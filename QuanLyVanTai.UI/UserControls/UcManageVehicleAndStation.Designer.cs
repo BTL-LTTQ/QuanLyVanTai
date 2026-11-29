@@ -17,6 +17,7 @@ namespace QuanLyVanTai.UI.UserControls
 
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             this.tabMain = new System.Windows.Forms.TabControl();
             this.tabVehicles = new System.Windows.Forms.TabPage();
             this.splitVehicles = new System.Windows.Forms.SplitContainer();
@@ -72,6 +73,10 @@ namespace QuanLyVanTai.UI.UserControls
             this.btnStDelete = new FontAwesome.Sharp.IconButton();
             this.btnStEdit = new FontAwesome.Sharp.IconButton();
             this.btnStAdd = new FontAwesome.Sharp.IconButton();
+            this.txtStLongitude = new System.Windows.Forms.TextBox();
+            this.lblStLongitude = new System.Windows.Forms.Label();
+            this.txtStLatitude = new System.Windows.Forms.TextBox();
+            this.lblStLatitude = new System.Windows.Forms.Label();
             this.cboStEditStatus = new System.Windows.Forms.ComboBox();
             this.lblStStatus = new System.Windows.Forms.Label();
             this.cboStEditCity = new System.Windows.Forms.ComboBox();
@@ -91,6 +96,7 @@ namespace QuanLyVanTai.UI.UserControls
             this.cboStStatus = new System.Windows.Forms.ComboBox();
             this.cboStCity = new System.Windows.Forms.ComboBox();
             this.txtStKeyword = new System.Windows.Forms.TextBox();
+            this.errorProviderMain = new System.Windows.Forms.ErrorProvider(this.components);
             this.tabMain.SuspendLayout();
             this.tabVehicles.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.splitVehicles)).BeginInit();
@@ -109,6 +115,7 @@ namespace QuanLyVanTai.UI.UserControls
             ((System.ComponentModel.ISupportInitialize)(this.dgvStations)).BeginInit();
             this.pnlStDetail.SuspendLayout();
             this.pnlStationsFilter.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.errorProviderMain)).BeginInit();
             this.SuspendLayout();
             // 
             // tabMain
@@ -274,6 +281,7 @@ namespace QuanLyVanTai.UI.UserControls
             // btnVehCancel
             // 
             this.btnVehCancel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.btnVehCancel.CausesValidation = false;
             this.btnVehCancel.Enabled = false;
             this.btnVehCancel.FlatAppearance.BorderSize = 0;
             this.btnVehCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -422,9 +430,9 @@ namespace QuanLyVanTai.UI.UserControls
             "Ready",
             "InTransit",
             "Maintenance"});
-            this.cboVehEditStatus.Location = new System.Drawing.Point(180, 212);
+            this.cboVehEditStatus.Location = new System.Drawing.Point(192, 212);
             this.cboVehEditStatus.Name = "cboVehEditStatus";
-            this.cboVehEditStatus.Size = new System.Drawing.Size(168, 29);
+            this.cboVehEditStatus.Size = new System.Drawing.Size(156, 29);
             this.cboVehEditStatus.TabIndex = 8;
             // 
             // lblVehStatus
@@ -432,7 +440,7 @@ namespace QuanLyVanTai.UI.UserControls
             this.lblVehStatus.AutoSize = true;
             this.lblVehStatus.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.lblVehStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
-            this.lblVehStatus.Location = new System.Drawing.Point(180, 190);
+            this.lblVehStatus.Location = new System.Drawing.Point(192, 190);
             this.lblVehStatus.Name = "lblVehStatus";
             this.lblVehStatus.Size = new System.Drawing.Size(89, 20);
             this.lblVehStatus.TabIndex = 7;
@@ -440,7 +448,6 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // numVehSeats
             // 
-            this.numVehSeats.Enabled = false;
             this.numVehSeats.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.numVehSeats.Location = new System.Drawing.Point(18, 212);
             this.numVehSeats.Maximum = new decimal(new int[] {
@@ -448,8 +455,13 @@ namespace QuanLyVanTai.UI.UserControls
             0,
             0,
             0});
+            this.numVehSeats.Minimum = new decimal(new int[] {
+            0,
+            0,
+            0,
+            0});
             this.numVehSeats.Name = "numVehSeats";
-            this.numVehSeats.Size = new System.Drawing.Size(150, 29);
+            this.numVehSeats.Size = new System.Drawing.Size(145, 29);
             this.numVehSeats.TabIndex = 6;
             this.numVehSeats.Value = new decimal(new int[] {
             28,
@@ -464,9 +476,9 @@ namespace QuanLyVanTai.UI.UserControls
             this.lblVehSeats.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
             this.lblVehSeats.Location = new System.Drawing.Point(18, 190);
             this.lblVehSeats.Name = "lblVehSeats";
-            this.lblVehSeats.Size = new System.Drawing.Size(189, 20);
+            this.lblVehSeats.Size = new System.Drawing.Size(142, 20);
             this.lblVehSeats.TabIndex = 5;
-            this.lblVehSeats.Text = "Tổng Số Chỗ Ghế/Giường:";
+            this.lblVehSeats.Text = "Số Ghế / Giường *:";
             // 
             // cboVehEditType
             // 
@@ -792,6 +804,10 @@ namespace QuanLyVanTai.UI.UserControls
             this.pnlStDetail.Controls.Add(this.btnStDelete);
             this.pnlStDetail.Controls.Add(this.btnStEdit);
             this.pnlStDetail.Controls.Add(this.btnStAdd);
+            this.pnlStDetail.Controls.Add(this.txtStLongitude);
+            this.pnlStDetail.Controls.Add(this.lblStLongitude);
+            this.pnlStDetail.Controls.Add(this.txtStLatitude);
+            this.pnlStDetail.Controls.Add(this.lblStLatitude);
             this.pnlStDetail.Controls.Add(this.cboStEditStatus);
             this.pnlStDetail.Controls.Add(this.lblStStatus);
             this.pnlStDetail.Controls.Add(this.cboStEditCity);
@@ -813,6 +829,7 @@ namespace QuanLyVanTai.UI.UserControls
             // btnStCancel
             // 
             this.btnStCancel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.btnStCancel.CausesValidation = false;
             this.btnStCancel.Enabled = false;
             this.btnStCancel.FlatAppearance.BorderSize = 0;
             this.btnStCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -823,10 +840,10 @@ namespace QuanLyVanTai.UI.UserControls
             this.btnStCancel.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnStCancel.IconSize = 18;
             this.btnStCancel.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnStCancel.Location = new System.Drawing.Point(364, 320);
+            this.btnStCancel.Location = new System.Drawing.Point(364, 385);
             this.btnStCancel.Name = "btnStCancel";
             this.btnStCancel.Size = new System.Drawing.Size(82, 36);
-            this.btnStCancel.TabIndex = 15;
+            this.btnStCancel.TabIndex = 19;
             this.btnStCancel.Text = " Hủy";
             this.btnStCancel.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnStCancel.UseVisualStyleBackColor = false;
@@ -844,10 +861,10 @@ namespace QuanLyVanTai.UI.UserControls
             this.btnStSave.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnStSave.IconSize = 18;
             this.btnStSave.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnStSave.Location = new System.Drawing.Point(276, 320);
+            this.btnStSave.Location = new System.Drawing.Point(276, 385);
             this.btnStSave.Name = "btnStSave";
             this.btnStSave.Size = new System.Drawing.Size(82, 36);
-            this.btnStSave.TabIndex = 14;
+            this.btnStSave.TabIndex = 18;
             this.btnStSave.Text = " Lưu";
             this.btnStSave.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnStSave.UseVisualStyleBackColor = false;
@@ -864,10 +881,10 @@ namespace QuanLyVanTai.UI.UserControls
             this.btnStDelete.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnStDelete.IconSize = 18;
             this.btnStDelete.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnStDelete.Location = new System.Drawing.Point(188, 320);
+            this.btnStDelete.Location = new System.Drawing.Point(188, 385);
             this.btnStDelete.Name = "btnStDelete";
             this.btnStDelete.Size = new System.Drawing.Size(82, 36);
-            this.btnStDelete.TabIndex = 13;
+            this.btnStDelete.TabIndex = 17;
             this.btnStDelete.Text = " Xóa";
             this.btnStDelete.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnStDelete.UseVisualStyleBackColor = false;
@@ -884,10 +901,10 @@ namespace QuanLyVanTai.UI.UserControls
             this.btnStEdit.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnStEdit.IconSize = 18;
             this.btnStEdit.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnStEdit.Location = new System.Drawing.Point(100, 320);
+            this.btnStEdit.Location = new System.Drawing.Point(100, 385);
             this.btnStEdit.Name = "btnStEdit";
             this.btnStEdit.Size = new System.Drawing.Size(82, 36);
-            this.btnStEdit.TabIndex = 12;
+            this.btnStEdit.TabIndex = 16;
             this.btnStEdit.Text = " Sửa";
             this.btnStEdit.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnStEdit.UseVisualStyleBackColor = false;
@@ -904,13 +921,53 @@ namespace QuanLyVanTai.UI.UserControls
             this.btnStAdd.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnStAdd.IconSize = 18;
             this.btnStAdd.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnStAdd.Location = new System.Drawing.Point(12, 320);
+            this.btnStAdd.Location = new System.Drawing.Point(12, 385);
             this.btnStAdd.Name = "btnStAdd";
             this.btnStAdd.Size = new System.Drawing.Size(82, 36);
-            this.btnStAdd.TabIndex = 11;
+            this.btnStAdd.TabIndex = 15;
             this.btnStAdd.Text = " Thêm";
             this.btnStAdd.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnStAdd.UseVisualStyleBackColor = false;
+            // 
+            // txtStLongitude
+            // 
+            this.txtStLongitude.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.txtStLongitude.Location = new System.Drawing.Point(195, 312);
+            this.txtStLongitude.Name = "txtStLongitude";
+            this.txtStLongitude.PlaceholderText = "VD: 105.8542";
+            this.txtStLongitude.Size = new System.Drawing.Size(153, 29);
+            this.txtStLongitude.TabIndex = 14;
+            // 
+            // lblStLongitude
+            // 
+            this.lblStLongitude.AutoSize = true;
+            this.lblStLongitude.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblStLongitude.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
+            this.lblStLongitude.Location = new System.Drawing.Point(195, 290);
+            this.lblStLongitude.Name = "lblStLongitude";
+            this.lblStLongitude.Size = new System.Drawing.Size(145, 20);
+            this.lblStLongitude.TabIndex = 13;
+            this.lblStLongitude.Text = "Kinh Độ (-180..180):";
+            // 
+            // txtStLatitude
+            // 
+            this.txtStLatitude.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.txtStLatitude.Location = new System.Drawing.Point(18, 312);
+            this.txtStLatitude.Name = "txtStLatitude";
+            this.txtStLatitude.PlaceholderText = "VD: 21.0285";
+            this.txtStLatitude.Size = new System.Drawing.Size(150, 29);
+            this.txtStLatitude.TabIndex = 12;
+            // 
+            // lblStLatitude
+            // 
+            this.lblStLatitude.AutoSize = true;
+            this.lblStLatitude.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblStLatitude.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
+            this.lblStLatitude.Location = new System.Drawing.Point(18, 290);
+            this.lblStLatitude.Name = "lblStLatitude";
+            this.lblStLatitude.Size = new System.Drawing.Size(120, 20);
+            this.lblStLatitude.TabIndex = 11;
+            this.lblStLatitude.Text = "Vĩ Độ (-90..90):";
             // 
             // cboStEditStatus
             // 
@@ -920,9 +977,9 @@ namespace QuanLyVanTai.UI.UserControls
             this.cboStEditStatus.Items.AddRange(new object[] {
             "Active",
             "Inactive"});
-            this.cboStEditStatus.Location = new System.Drawing.Point(185, 252);
+            this.cboStEditStatus.Location = new System.Drawing.Point(195, 252);
             this.cboStEditStatus.Name = "cboStEditStatus";
-            this.cboStEditStatus.Size = new System.Drawing.Size(163, 29);
+            this.cboStEditStatus.Size = new System.Drawing.Size(153, 29);
             this.cboStEditStatus.TabIndex = 10;
             // 
             // lblStStatus
@@ -930,7 +987,7 @@ namespace QuanLyVanTai.UI.UserControls
             this.lblStStatus.AutoSize = true;
             this.lblStStatus.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.lblStStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
-            this.lblStStatus.Location = new System.Drawing.Point(185, 230);
+            this.lblStStatus.Location = new System.Drawing.Point(195, 230);
             this.lblStStatus.Name = "lblStStatus";
             this.lblStStatus.Size = new System.Drawing.Size(89, 20);
             this.lblStStatus.TabIndex = 9;
@@ -951,7 +1008,7 @@ namespace QuanLyVanTai.UI.UserControls
             "Cần Thơ"});
             this.cboStEditCity.Location = new System.Drawing.Point(18, 252);
             this.cboStEditCity.Name = "cboStEditCity";
-            this.cboStEditCity.Size = new System.Drawing.Size(160, 29);
+            this.cboStEditCity.Size = new System.Drawing.Size(150, 29);
             this.cboStEditCity.TabIndex = 8;
             // 
             // lblStCity
@@ -1154,6 +1211,11 @@ namespace QuanLyVanTai.UI.UserControls
             this.txtStKeyword.Size = new System.Drawing.Size(220, 29);
             this.txtStKeyword.TabIndex = 0;
             // 
+            // errorProviderMain
+            // 
+            this.errorProviderMain.BlinkStyle = System.Windows.Forms.ErrorBlinkStyle.NeverBlink;
+            this.errorProviderMain.ContainerControl = this;
+            // 
             // UcManageVehicleAndStation
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
@@ -1186,6 +1248,7 @@ namespace QuanLyVanTai.UI.UserControls
             this.pnlStDetail.PerformLayout();
             this.pnlStationsFilter.ResumeLayout(false);
             this.pnlStationsFilter.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.errorProviderMain)).EndInit();
             this.ResumeLayout(false);
 
         }
@@ -1247,6 +1310,10 @@ namespace QuanLyVanTai.UI.UserControls
         private FontAwesome.Sharp.IconButton btnStDelete;
         private FontAwesome.Sharp.IconButton btnStEdit;
         private FontAwesome.Sharp.IconButton btnStAdd;
+        private System.Windows.Forms.TextBox txtStLongitude;
+        private System.Windows.Forms.Label lblStLongitude;
+        private System.Windows.Forms.TextBox txtStLatitude;
+        private System.Windows.Forms.Label lblStLatitude;
         private System.Windows.Forms.ComboBox cboStEditStatus;
         private System.Windows.Forms.Label lblStStatus;
         private System.Windows.Forms.ComboBox cboStEditCity;
@@ -1266,5 +1333,6 @@ namespace QuanLyVanTai.UI.UserControls
         private System.Windows.Forms.ComboBox cboStStatus;
         private System.Windows.Forms.ComboBox cboStCity;
         private System.Windows.Forms.TextBox txtStKeyword;
+        private System.Windows.Forms.ErrorProvider errorProviderMain;
     }
 }

@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Globalization;
 using Core.Configs;
 using Core.Helpers;
 using Core.Security;
@@ -80,6 +82,9 @@ namespace QuanLyVanTai.UI.UserControls
 
         private void WireEvents()
         {
+            // Chuyển tab: xóa lỗi của tab trước (không chặn chuyển tab)
+            tabMain.SelectedIndexChanged += (s, e) => ClearAllErrors();
+
             // Vehicles: debounce để tránh concurrent DbContext
             txtVehKeyword.TextChanged += (s, e) => ScheduleVehRefresh();
             cboVehType.SelectedIndexChanged += (s, e) => ScheduleVehRefresh();
@@ -108,6 +113,13 @@ namespace QuanLyVanTai.UI.UserControls
                 }
             };
 
+            // Validation Tab Phương tiện
+            txtVehLicense.Validating += txtVehLicense_Validating;
+            txtVehLicense.TextChanged += (s, e) => errorProviderMain.SetError(txtVehLicense, string.Empty);
+            numVehSeats.Validating += numVehSeats_Validating;
+            numVehSeats.ValueChanged += (s, e) => errorProviderMain.SetError(numVehSeats, string.Empty);
+            numVehSeats.TextChanged += (s, e) => errorProviderMain.SetError(numVehSeats, string.Empty);
+
             dgvVehicles.SelectionChanged += dgvVehicles_SelectionChanged;
             btnVehAdd.Click += (s, e) => StartVehAdd();
             btnVehEdit.Click += (s, e) => StartVehEdit();
@@ -131,6 +143,16 @@ namespace QuanLyVanTai.UI.UserControls
             };
 
             btnStExport.Click += async (s, e) => await ExportStationsAsync();
+
+            // Validation Tab Trạm dừng
+            txtStCode.Validating += txtStCode_Validating;
+            txtStCode.TextChanged += (s, e) => errorProviderMain.SetError(txtStCode, string.Empty);
+            txtStName.Validating += txtStName_Validating;
+            txtStName.TextChanged += (s, e) => errorProviderMain.SetError(txtStName, string.Empty);
+            txtStLatitude.Validating += txtStGps_Validating;
+            txtStLongitude.Validating += txtStGps_Validating;
+            txtStLatitude.TextChanged += OnStLatitudeTextChanged;
+            txtStLongitude.TextChanged += OnStLongitudeTextChanged;
 
             dgvStations.SelectionChanged += dgvStations_SelectionChanged;
             btnStAdd.Click += (s, e) => StartStAdd();
@@ -276,6 +298,7 @@ namespace QuanLyVanTai.UI.UserControls
 
         private void dgvVehicles_SelectionChanged(object? sender, EventArgs e)
         {
+            ClearVehicleErrors();
             if (_isVehAdding || dgvVehicles.SelectedRows.Count == 0) return;
 
             var row = dgvVehicles.SelectedRows[0];
@@ -283,30 +306,29 @@ namespace QuanLyVanTai.UI.UserControls
 
             txtVehLicense.Text = row.Cells["colVehPlate"].Value?.ToString() ?? "";
             var vType = row.Cells["colVehType"].Value?.ToString() ?? "";
+            int seats = Convert.ToInt32(row.Cells["colVehSeats"].Value ?? 28);
             if (SupportedVehicleTypes.ContainsKey(vType))
             {
                 cboVehEditType.SelectedItem = vType;
-                numVehSeats.Value = SupportedVehicleTypes[vType];
             }
             else
             {
                 // Fallback matching by seat count if legacy type name was stored
-                int seats = Convert.ToInt32(row.Cells["colVehSeats"].Value ?? 28);
                 var matched = SupportedVehicleTypes.FirstOrDefault(kv => kv.Value == seats);
                 if (!string.IsNullOrEmpty(matched.Key))
                 {
                     cboVehEditType.SelectedItem = matched.Key;
-                    numVehSeats.Value = matched.Value;
                 }
                 else
                 {
                     cboVehEditType.SelectedIndex = 2; // "Ghế ngồi 28 chỗ"
-                    numVehSeats.Value = 28;
                 }
             }
 
+            numVehSeats.Value = Math.Clamp(seats, (int)numVehSeats.Minimum, (int)numVehSeats.Maximum);
             txtVehManufacturer.Text = row.Cells["colVehMfr"].Value?.ToString() ?? "";
             cboVehEditStatus.SelectedItem = row.Cells["colVehStatus"].Value?.ToString() ?? "Ready";
+            ClearVehicleErrors();
         }
 
         private void StartVehAdd()
@@ -321,6 +343,7 @@ namespace QuanLyVanTai.UI.UserControls
             cboVehEditType.SelectedIndex = 2; // "Ghế ngồi 28 chỗ"
             numVehSeats.Value = 28;
             cboVehEditStatus.SelectedIndex = 0; // "Ready"
+            ClearVehicleErrors();
             btnVehSave.Enabled = true;
             btnVehCancel.Enabled = true;
             txtVehLicense.Focus();
@@ -332,6 +355,7 @@ namespace QuanLyVanTai.UI.UserControls
             if (_selectedVehId == null) return;
 
             _isVehAdding = false;
+            ClearVehicleErrors();
             btnVehSave.Enabled = true;
             btnVehCancel.Enabled = true;
             txtVehLicense.Focus();
@@ -339,19 +363,16 @@ namespace QuanLyVanTai.UI.UserControls
 
         private async Task SaveVehicleAsync()
         {
-            string plate = txtVehLicense.Text.Trim();
-            if (string.IsNullOrWhiteSpace(plate))
-            {
-                MessageBox.Show("Vui lòng nhập Biển kiểm soát xe!", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            if (!ValidateVehicleInputs(out int totalSeats))
                 return;
-            }
+
+            string plate = txtVehLicense.Text.Trim();
 
             int? assignedRouteId = null;
             if (cboVehRoute.SelectedIndex > 0 && cboVehRoute.SelectedIndex - 1 < _availableRoutes.Count)
                 assignedRouteId = _availableRoutes[cboVehRoute.SelectedIndex - 1].Id;
 
             string selectedType = cboVehEditType.SelectedItem?.ToString() ?? "Ghế ngồi 28 chỗ";
-            int totalSeats = SupportedVehicleTypes.TryGetValue(selectedType, out int s) ? s : 28;
 
             var dto = new VehicleFormDto
             {
@@ -372,6 +393,7 @@ namespace QuanLyVanTai.UI.UserControls
                     MessageBox.Show("Thêm phương tiện thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     btnVehSave.Enabled = false;
                     _isVehAdding = false;
+                    ClearVehicleErrors();
                     await FilterVehiclesAsync();
                 }
                 else if (_selectedVehId.HasValue)
@@ -379,6 +401,7 @@ namespace QuanLyVanTai.UI.UserControls
                     await _vehicleService.UpdateVehicleAsync(dto);
                     MessageBox.Show("Cập nhật phương tiện thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     btnVehSave.Enabled = false;
+                    ClearVehicleErrors();
                     await FilterVehiclesAsync();
                 }
             }
@@ -479,6 +502,7 @@ namespace QuanLyVanTai.UI.UserControls
                         ? Color.FromArgb(16, 185, 129)
                         : Color.FromArgb(239, 68, 68);
                     statusCell.Style.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+                    dgvStations.Rows[idx].Tag = s;
                 }
             }
             catch (DataAccessException ex)
@@ -497,6 +521,7 @@ namespace QuanLyVanTai.UI.UserControls
 
         private void dgvStations_SelectionChanged(object? sender, EventArgs e)
         {
+            ClearStationErrors();
             if (_isStAdding || dgvStations.SelectedRows.Count == 0) return;
 
             var row = dgvStations.SelectedRows[0];
@@ -505,8 +530,21 @@ namespace QuanLyVanTai.UI.UserControls
             txtStCode.Text = row.Cells["colStCode"].Value?.ToString() ?? "";
             txtStName.Text = row.Cells["colStName"].Value?.ToString() ?? "";
             txtStAddress.Text = row.Cells["colStAddress"].Value?.ToString() ?? "";
-            cboStEditCity.SelectedItem = row.Cells["colStCity"].Value?.ToString() ?? "Hà Nội";
+            cboStEditCity.Text = row.Cells["colStCity"].Value?.ToString() ?? "Hà Nội";
             cboStEditStatus.SelectedItem = row.Cells["colStStatus"].Value?.ToString() ?? "Active";
+
+            if (row.Tag is StationListDto dto)
+            {
+                txtStLatitude.Text = dto.Latitude?.ToString(CultureInfo.InvariantCulture) ?? "";
+                txtStLongitude.Text = dto.Longitude?.ToString(CultureInfo.InvariantCulture) ?? "";
+            }
+            else
+            {
+                txtStLatitude.Clear();
+                txtStLongitude.Clear();
+            }
+
+            ClearStationErrors();
         }
 
         private void StartStAdd()
@@ -518,6 +556,13 @@ namespace QuanLyVanTai.UI.UserControls
             txtStCode.Clear();
             txtStName.Clear();
             txtStAddress.Clear();
+            txtStLatitude.Clear();
+            txtStLongitude.Clear();
+            if (cboStEditCity.SelectedIndex < 0 && string.IsNullOrWhiteSpace(cboStEditCity.Text))
+                cboStEditCity.SelectedIndex = 0;
+            if (cboStEditStatus.SelectedIndex < 0)
+                cboStEditStatus.SelectedIndex = 0;
+            ClearStationErrors();
             btnStSave.Enabled = true;
             btnStCancel.Enabled = true;
             txtStCode.Focus();
@@ -529,6 +574,7 @@ namespace QuanLyVanTai.UI.UserControls
             if (_selectedStId == null) return;
 
             _isStAdding = false;
+            ClearStationErrors();
             btnStSave.Enabled = true;
             btnStCancel.Enabled = true;
             txtStCode.Focus();
@@ -536,14 +582,14 @@ namespace QuanLyVanTai.UI.UserControls
 
         private async Task SaveStationAsync()
         {
+            if (!ValidateStationInputs(out double? latitude, out double? longitude))
+                return;
+
             string code = txtStCode.Text.Trim();
             string name = txtStName.Text.Trim();
-
-            if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(name))
-            {
-                MessageBox.Show("Vui lòng điền đủ Mã trạm và Tên bến xe!", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+            string city = string.IsNullOrWhiteSpace(cboStEditCity.Text)
+                ? "Hà Nội"
+                : cboStEditCity.Text.Trim();
 
             var dto = new StationFormDto
             {
@@ -551,8 +597,10 @@ namespace QuanLyVanTai.UI.UserControls
                 StationCode = code,
                 StationName = name,
                 Address     = txtStAddress.Text.Trim(),
-                City        = cboStEditCity.SelectedItem?.ToString() ?? "Hà Nội",
-                Status      = cboStEditStatus.SelectedItem?.ToString() ?? "Active"
+                City        = city,
+                Status      = cboStEditStatus.SelectedItem?.ToString() ?? "Active",
+                Latitude    = latitude,
+                Longitude   = longitude
             };
 
             try
@@ -563,6 +611,7 @@ namespace QuanLyVanTai.UI.UserControls
                     MessageBox.Show("Thêm trạm dừng thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     btnStSave.Enabled = false;
                     _isStAdding = false;
+                    ClearStationErrors();
                     await FilterStationsAsync();
                 }
                 else if (_selectedStId.HasValue)
@@ -570,6 +619,7 @@ namespace QuanLyVanTai.UI.UserControls
                     await _stationService.UpdateStationAsync(dto);
                     MessageBox.Show("Cập nhật trạm dừng thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     btnStSave.Enabled = false;
+                    ClearStationErrors();
                     await FilterStationsAsync();
                 }
             }
@@ -635,9 +685,11 @@ namespace QuanLyVanTai.UI.UserControls
             txtVehLicense.Clear();
             txtVehManufacturer.Clear();
             cboVehRoute.SelectedIndex = 0;
+            numVehSeats.Value = 28;
             btnVehSave.Enabled = false;
             btnVehCancel.Enabled = false;
             dgvVehicles.ClearSelection();
+            ClearVehicleErrors();
         }
 
         private void CancelStEdit()
@@ -647,9 +699,272 @@ namespace QuanLyVanTai.UI.UserControls
             txtStCode.Clear();
             txtStName.Clear();
             txtStAddress.Clear();
+            txtStLatitude.Clear();
+            txtStLongitude.Clear();
             btnStSave.Enabled = false;
             btnStCancel.Enabled = false;
             dgvStations.ClearSelection();
+            ClearStationErrors();
+        }
+
+        // ==========================================
+        // VALIDATION VỚI ERRORPROVIDER
+        // ==========================================
+        private const string ErrVehLicenseRequired = "Vui lòng nhập biển số xe";
+        private const string ErrVehSeatsInvalid = "Số ghế phải lớn hơn 0";
+        private const string ErrStCodeRequired = "Vui lòng nhập mã trạm";
+        private const string ErrStNameRequired = "Vui lòng nhập tên bến xe";
+        private const string ErrStLatRange = "Vĩ độ phải từ -90 đến 90";
+        private const string ErrStLonRange = "Kinh độ phải từ -180 đến 180";
+        private const string ErrStGpsPair = "Vui lòng nhập đủ cả Vĩ độ và Kinh độ, hoặc để trống cả hai";
+
+        private void ClearVehicleErrors()
+        {
+            errorProviderMain.SetError(txtVehLicense, string.Empty);
+            errorProviderMain.SetError(numVehSeats, string.Empty);
+        }
+
+        private void ClearStationErrors()
+        {
+            errorProviderMain.SetError(txtStCode, string.Empty);
+            errorProviderMain.SetError(txtStName, string.Empty);
+            errorProviderMain.SetError(txtStLatitude, string.Empty);
+            errorProviderMain.SetError(txtStLongitude, string.Empty);
+        }
+
+        private void ClearAllErrors()
+        {
+            errorProviderMain.Clear();
+        }
+
+        private void txtVehLicense_Validating(object? sender, CancelEventArgs e)
+        {
+            ValidateVehLicense();
+        }
+
+        private void numVehSeats_Validating(object? sender, CancelEventArgs e)
+        {
+            ValidateVehSeats(out _);
+        }
+
+        private bool ValidateVehLicense()
+        {
+            if (string.IsNullOrWhiteSpace(txtVehLicense.Text))
+            {
+                errorProviderMain.SetError(txtVehLicense, ErrVehLicenseRequired);
+                return false;
+            }
+
+            errorProviderMain.SetError(txtVehLicense, string.Empty);
+            return true;
+        }
+
+        private bool ValidateVehSeats(out int seats)
+        {
+            string raw = numVehSeats.Text.Trim();
+            if (string.IsNullOrWhiteSpace(raw) || !int.TryParse(raw, out seats) || seats <= 0)
+            {
+                seats = 0;
+                errorProviderMain.SetError(numVehSeats, ErrVehSeatsInvalid);
+                return false;
+            }
+
+            if (seats >= numVehSeats.Minimum && seats <= numVehSeats.Maximum && numVehSeats.Value != seats)
+            {
+                numVehSeats.Value = seats;
+            }
+
+            errorProviderMain.SetError(numVehSeats, string.Empty);
+            return true;
+        }
+
+        private bool ValidateVehicleInputs(out int seats)
+        {
+            bool okLicense = ValidateVehLicense();
+            bool okSeats = ValidateVehSeats(out seats);
+
+            if (!okLicense)
+            {
+                txtVehLicense.Focus();
+                return false;
+            }
+
+            if (!okSeats)
+            {
+                numVehSeats.Focus();
+                return false;
+            }
+
+            return true;
+        }
+
+        private void txtStCode_Validating(object? sender, CancelEventArgs e)
+        {
+            ValidateStCode();
+        }
+
+        private void txtStName_Validating(object? sender, CancelEventArgs e)
+        {
+            ValidateStName();
+        }
+
+        private void txtStGps_Validating(object? sender, CancelEventArgs e)
+        {
+            ValidateStGps(out _, out _);
+        }
+
+        private void OnStLatitudeTextChanged(object? sender, EventArgs e)
+        {
+            errorProviderMain.SetError(txtStLatitude, string.Empty);
+            if (string.IsNullOrWhiteSpace(txtStLatitude.Text) && string.IsNullOrWhiteSpace(txtStLongitude.Text))
+            {
+                errorProviderMain.SetError(txtStLongitude, string.Empty);
+            }
+        }
+
+        private void OnStLongitudeTextChanged(object? sender, EventArgs e)
+        {
+            errorProviderMain.SetError(txtStLongitude, string.Empty);
+            if (string.IsNullOrWhiteSpace(txtStLatitude.Text) && string.IsNullOrWhiteSpace(txtStLongitude.Text))
+            {
+                errorProviderMain.SetError(txtStLatitude, string.Empty);
+            }
+        }
+
+        private bool ValidateStCode()
+        {
+            if (string.IsNullOrWhiteSpace(txtStCode.Text))
+            {
+                errorProviderMain.SetError(txtStCode, ErrStCodeRequired);
+                return false;
+            }
+
+            errorProviderMain.SetError(txtStCode, string.Empty);
+            return true;
+        }
+
+        private bool ValidateStName()
+        {
+            if (string.IsNullOrWhiteSpace(txtStName.Text))
+            {
+                errorProviderMain.SetError(txtStName, ErrStNameRequired);
+                return false;
+            }
+
+            errorProviderMain.SetError(txtStName, string.Empty);
+            return true;
+        }
+
+        private static bool TryParseCoordinate(string? input, out double value)
+        {
+            value = 0;
+            if (string.IsNullOrWhiteSpace(input))
+                return false;
+
+            string normalized = input.Trim().Replace(',', '.');
+            return double.TryParse(
+                normalized,
+                NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
+                CultureInfo.InvariantCulture,
+                out value) && !double.IsNaN(value) && !double.IsInfinity(value);
+        }
+
+        private bool ValidateStGps(out double? latitude, out double? longitude)
+        {
+            latitude = null;
+            longitude = null;
+
+            string latRaw = txtStLatitude.Text.Trim();
+            string lonRaw = txtStLongitude.Text.Trim();
+            bool hasLat = !string.IsNullOrEmpty(latRaw);
+            bool hasLon = !string.IsNullOrEmpty(lonRaw);
+
+            if (!hasLat && !hasLon)
+            {
+                errorProviderMain.SetError(txtStLatitude, string.Empty);
+                errorProviderMain.SetError(txtStLongitude, string.Empty);
+                return true;
+            }
+
+            bool latValid = true;
+            bool lonValid = true;
+
+            if (hasLat)
+            {
+                if (!TryParseCoordinate(latRaw, out double lat) || lat < -90 || lat > 90)
+                {
+                    errorProviderMain.SetError(txtStLatitude, ErrStLatRange);
+                    latValid = false;
+                }
+                else
+                {
+                    latitude = lat;
+                    errorProviderMain.SetError(txtStLatitude, string.Empty);
+                }
+            }
+            else
+            {
+                errorProviderMain.SetError(txtStLatitude, ErrStGpsPair);
+                latValid = false;
+            }
+
+            if (hasLon)
+            {
+                if (!TryParseCoordinate(lonRaw, out double lon) || lon < -180 || lon > 180)
+                {
+                    errorProviderMain.SetError(txtStLongitude, ErrStLonRange);
+                    lonValid = false;
+                }
+                else
+                {
+                    longitude = lon;
+                    errorProviderMain.SetError(txtStLongitude, string.Empty);
+                }
+            }
+            else
+            {
+                errorProviderMain.SetError(txtStLongitude, ErrStGpsPair);
+                lonValid = false;
+            }
+
+            if (!latValid || !lonValid)
+            {
+                latitude = null;
+                longitude = null;
+                return false;
+            }
+
+            return true;
+        }
+
+        private bool ValidateStationInputs(out double? latitude, out double? longitude)
+        {
+            bool okCode = ValidateStCode();
+            bool okName = ValidateStName();
+            bool okGps = ValidateStGps(out latitude, out longitude);
+
+            if (!okCode)
+            {
+                txtStCode.Focus();
+                return false;
+            }
+
+            if (!okName)
+            {
+                txtStName.Focus();
+                return false;
+            }
+
+            if (!okGps)
+            {
+                if (!string.IsNullOrEmpty(errorProviderMain.GetError(txtStLatitude)))
+                    txtStLatitude.Focus();
+                else if (!string.IsNullOrEmpty(errorProviderMain.GetError(txtStLongitude)))
+                    txtStLongitude.Focus();
+                return false;
+            }
+
+            return true;
         }
 
         private async Task ExportVehiclesAsync()

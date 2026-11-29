@@ -91,7 +91,7 @@ namespace QuanLyVanTai.BLL.Services
                 {
                     StationCode = dto.StationCode.Trim().ToUpper(),
                     StationName = dto.StationName.Trim(),
-                    Address     = dto.Address.Trim(),
+                    Address     = (dto.Address ?? string.Empty).Trim(),
                     City        = dto.City.Trim(),
                     Status      = dto.Status,
                     Latitude    = dto.Latitude,
@@ -157,7 +157,7 @@ namespace QuanLyVanTai.BLL.Services
 
                 station.StationCode = dto.StationCode.Trim().ToUpper();
                 station.StationName = dto.StationName.Trim();
-                station.Address     = dto.Address.Trim();
+                station.Address     = (dto.Address ?? string.Empty).Trim();
                 station.City        = dto.City.Trim();
                 station.Status      = dto.Status;
                 station.Latitude    = dto.Latitude;
@@ -226,8 +226,8 @@ namespace QuanLyVanTai.BLL.Services
             if (string.IsNullOrWhiteSpace(dto.StationName))
                 throw new Exceptions.ValidationException("Station", "StationName", "Tên trạm không được để trống.");
 
-            if (string.IsNullOrWhiteSpace(dto.Address))
-                throw new Exceptions.ValidationException("Station", "Address", "Địa chỉ không được để trống.");
+            if (dto.Address != null && dto.Address.Trim().Length > 255)
+                throw new Exceptions.ValidationException("Station", "Address", "Địa chỉ không vượt quá 255 ký tự.");
 
             if (string.IsNullOrWhiteSpace(dto.City))
                 throw new Exceptions.ValidationException("Station", "City", "Tỉnh/Thành phố không được để trống.");
@@ -236,6 +236,17 @@ namespace QuanLyVanTai.BLL.Services
             if (!validStatuses.Contains(dto.Status))
                 throw new Exceptions.ValidationException("Station", "Status",
                     $"Trạng thái không hợp lệ. Chỉ chấp nhận: {string.Join(", ", validStatuses)}.");
+
+            if (dto.Latitude.HasValue != dto.Longitude.HasValue)
+                throw new Exceptions.ValidationException("Station",
+                    dto.Latitude.HasValue ? "Longitude" : "Latitude",
+                    "Vui lòng nhập đủ cả Vĩ độ và Kinh độ, hoặc để trống cả hai.");
+
+            if (dto.Latitude.HasValue && (dto.Latitude.Value < -90 || dto.Latitude.Value > 90))
+                throw new Exceptions.ValidationException("Station", "Latitude", "Vĩ độ phải từ -90 đến 90.");
+
+            if (dto.Longitude.HasValue && (dto.Longitude.Value < -180 || dto.Longitude.Value > 180))
+                throw new Exceptions.ValidationException("Station", "Longitude", "Kinh độ phải từ -180 đến 180.");
         }
     }
 }
