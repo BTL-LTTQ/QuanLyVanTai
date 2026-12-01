@@ -142,5 +142,81 @@ namespace QuanLyVanTai.Tests.BLL
 
             Assert.Equal("Status", ex.FieldName);
         }
+
+        [Fact]
+        public async Task CreateStation_EmptyAddressAndEmptyGps_PassesValidation()
+        {
+            var service = new QuanLyVanTai.BLL.Services.StationManagementService();
+            var validateMethod = typeof(QuanLyVanTai.BLL.Services.StationManagementService)
+                .GetMethod("ValidateStationForm", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            Assert.NotNull(validateMethod);
+
+            var dto = new QuanLyVanTai.BLL.DTOs.StationFormDto
+            {
+                StationCode = "BX-TEST",
+                StationName = "Bến xe Test",
+                Address = "",
+                City = "Hà Nội",
+                Status = "Active",
+                Latitude = null,
+                Longitude = null
+            };
+
+            var ex = Record.Exception(() => validateMethod!.Invoke(null, [dto]));
+            Assert.Null(ex);
+            await Task.CompletedTask;
+        }
+
+        [Theory]
+        [InlineData(21.0285, null, "Longitude")]
+        [InlineData(null, 105.8542, "Latitude")]
+        [InlineData(91.0, 105.0, "Latitude")]
+        [InlineData(-90.1, 105.0, "Latitude")]
+        [InlineData(21.0, -181.0, "Longitude")]
+        [InlineData(21.0, 180.1, "Longitude")]
+        public void ValidateStationForm_InvalidGps_ThrowsValidationException(double? lat, double? lon, string expectedField)
+        {
+            var validateMethod = typeof(QuanLyVanTai.BLL.Services.StationManagementService)
+                .GetMethod("ValidateStationForm", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+
+            var dto = new QuanLyVanTai.BLL.DTOs.StationFormDto
+            {
+                StationCode = "BX-GPS",
+                StationName = "Bến xe GPS",
+                Address = "",
+                City = "Hà Nội",
+                Status = "Active",
+                Latitude = lat,
+                Longitude = lon
+            };
+
+            var tie = Assert.Throws<System.Reflection.TargetInvocationException>(() => validateMethod.Invoke(null, [dto]));
+            var ex = Assert.IsType<BllValidationException>(tie.InnerException);
+            Assert.Equal(expectedField, ex.FieldName);
+        }
+
+        [Theory]
+        [InlineData(-90.0, 180.0)]
+        [InlineData(90.0, -180.0)]
+        [InlineData(21.0285, 105.8542)]
+        public void ValidateStationForm_ValidBoundaryGps_Passes(double lat, double lon)
+        {
+            var validateMethod = typeof(QuanLyVanTai.BLL.Services.StationManagementService)
+                .GetMethod("ValidateStationForm", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+
+            var dto = new QuanLyVanTai.BLL.DTOs.StationFormDto
+            {
+                StationCode = "BX-GPS-OK",
+                StationName = "Bến xe GPS Hợp Lệ",
+                Address = "",
+                City = "Hà Nội",
+                Status = "Active",
+                Latitude = lat,
+                Longitude = lon
+            };
+
+            var ex = Record.Exception(() => validateMethod.Invoke(null, [dto]));
+            Assert.Null(ex);
+        }
     }
 }
