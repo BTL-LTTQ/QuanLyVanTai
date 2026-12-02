@@ -8,6 +8,7 @@ using QuanLyVanTai.Tests.Helpers;
 
 namespace QuanLyVanTai.Tests.BLL
 {
+    [Collection("UserSession")]
     public class AuthServiceTests
     {
         [Theory]

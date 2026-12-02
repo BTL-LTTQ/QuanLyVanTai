@@ -126,14 +126,7 @@ namespace QuanLyVanTai.UI.Forms
                 DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 9F, FontStyle.Bold), ForeColor = Color.FromArgb(37, 99, 235) }
             });
 
-            dgvTripStats.EnableHeadersVisualStyles = false;
-            dgvTripStats.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
-            dgvTripStats.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(241, 245, 249);
-            dgvTripStats.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(71, 85, 105);
-            dgvTripStats.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
-            dgvTripStats.ColumnHeadersHeight = 34;
-            dgvTripStats.RowTemplate.Height = 30;
-            dgvTripStats.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 252);
+            ThemeConfig.StyleDataGridView(dgvTripStats, rowHeight: 32, headerHeight: 36, headerFontSize: 8.5F, cellFontSize: 9F, headerWrap: false);
         }
 
         private void SetupDataGridView()
@@ -171,18 +164,20 @@ namespace QuanLyVanTai.UI.Forms
             dgvCheckedIn.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "colPhone",
-                HeaderText = "Số Điện Thoại",
+                HeaderText = "SĐT",
                 DataPropertyName = "CustomerPhone",
-                Width = 105,
+                FillWeight = 90,
+                MinimumWidth = 85,
                 DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter }
             });
 
             dgvCheckedIn.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "colRoute",
-                HeaderText = "Tuyến Đường",
+                HeaderText = "Tuyến",
                 DataPropertyName = "RouteName",
-                Width = 160
+                FillWeight = 140,
+                MinimumWidth = 110
             });
 
             dgvCheckedIn.Columns.Add(new DataGridViewTextBoxColumn
@@ -190,16 +185,18 @@ namespace QuanLyVanTai.UI.Forms
                 Name = "colVehicle",
                 HeaderText = "Biển Số",
                 DataPropertyName = "VehiclePlate",
-                Width = 95,
+                FillWeight = 85,
+                MinimumWidth = 80,
                 DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter }
             });
 
             dgvCheckedIn.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "colTime",
-                HeaderText = "Giờ Check-in",
+                HeaderText = "Giờ Lên",
                 DataPropertyName = "CheckInTime",
-                Width = 125,
+                FillWeight = 105,
+                MinimumWidth = 95,
                 DefaultCellStyle = { Format = "HH:mm:ss dd/MM", Alignment = DataGridViewContentAlignment.MiddleCenter }
             });
 
@@ -208,16 +205,11 @@ namespace QuanLyVanTai.UI.Forms
                 Name = "colStaff",
                 HeaderText = "Nhân Viên",
                 DataPropertyName = "CheckedInBy",
-                Width = 95
+                FillWeight = 85,
+                MinimumWidth = 80
             });
 
-            dgvCheckedIn.EnableHeadersVisualStyles = false;
-            dgvCheckedIn.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(241, 245, 249);
-            dgvCheckedIn.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(71, 85, 105);
-            dgvCheckedIn.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
-            dgvCheckedIn.ColumnHeadersHeight = 36;
-            dgvCheckedIn.RowTemplate.Height = 32;
-            dgvCheckedIn.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 252);
+            ThemeConfig.StyleDataGridView(dgvCheckedIn, rowHeight: 34, headerHeight: 38, headerFontSize: 8.8F, cellFontSize: 9F, headerWrap: false);
         }
 
         private void WireEvents()

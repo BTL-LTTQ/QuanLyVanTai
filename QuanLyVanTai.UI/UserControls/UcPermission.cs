@@ -42,33 +42,15 @@ namespace QuanLyVanTai.UI.UserControls
             dgvPhanQuyen.Size = new Size(this.ClientSize.Width - 70, this.ClientSize.Height - 215);
 
             dgvPhanQuyen.AllowUserToAddRows = false;
+            ThemeConfig.StyleDataGridView(dgvPhanQuyen, rowHeight: 40, headerHeight: 44, preserveHeaderAlignment: true, preserveCellAlignment: true);
+            dgvPhanQuyen.AllowUserToAddRows = false;
             dgvPhanQuyen.AllowUserToDeleteRows = false;
             dgvPhanQuyen.AllowUserToResizeRows = false;
             dgvPhanQuyen.AllowUserToResizeColumns = false;
-            dgvPhanQuyen.RowHeadersVisible = false;
             dgvPhanQuyen.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvPhanQuyen.ColumnHeadersHeight = 45;
-            dgvPhanQuyen.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            dgvPhanQuyen.RowTemplate.Height = 42;
-            dgvPhanQuyen.CellBorderStyle = DataGridViewCellBorderStyle.Single;
-            dgvPhanQuyen.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
-            dgvPhanQuyen.GridColor = Color.FromArgb(226, 232, 240);
-            dgvPhanQuyen.BorderStyle = BorderStyle.FixedSingle;
-
-            dgvPhanQuyen.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10, FontStyle.Bold);
-            dgvPhanQuyen.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(241, 245, 249);
-            dgvPhanQuyen.ColumnHeadersDefaultCellStyle.ForeColor = ThemeConfig.TextMain;
             dgvPhanQuyen.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dgvPhanQuyen.EnableHeadersVisualStyles = false;
-
-            dgvPhanQuyen.DefaultCellStyle.Font = new Font("Segoe UI", 10);
             dgvPhanQuyen.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dgvPhanQuyen.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvPhanQuyen.MultiSelect = false;
-
-            dgvPhanQuyen.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 249, 250);
-            dgvPhanQuyen.DefaultCellStyle.SelectionBackColor = Color.FromArgb(225, 235, 255);
-            dgvPhanQuyen.DefaultCellStyle.SelectionForeColor = Color.Black;
         }
 
         private void LoadVaiTro()

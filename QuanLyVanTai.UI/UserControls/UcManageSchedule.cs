@@ -74,6 +74,7 @@ namespace QuanLyVanTai.UI.UserControls
             this.Font = ThemeConfig.MainFont;
             this.BackColor = Color.FromArgb(248, 250, 252);
 
+            ThemeConfig.StyleDataGridView(dgvSchedules);
             DataGridViewHighlightHelper.AttachSearchHighlighter(dgvSchedules, () => txtSearch.Text);
 
             // Bộ lọc thời gian mặc định: 7 ngày trước → 30 ngày tới

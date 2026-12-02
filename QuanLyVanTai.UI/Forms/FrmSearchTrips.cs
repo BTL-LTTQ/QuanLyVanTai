@@ -122,13 +122,7 @@ namespace QuanLyVanTai.UI.Forms
                 DefaultCellStyle = { Format = "N0", Alignment = DataGridViewContentAlignment.MiddleRight, Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), ForeColor = Color.FromArgb(16, 185, 129) }
             });
 
-            dgvTrips.EnableHeadersVisualStyles = false;
-            dgvTrips.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(241, 245, 249);
-            dgvTrips.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(71, 85, 105);
-            dgvTrips.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
-            dgvTrips.ColumnHeadersHeight = 36;
-            dgvTrips.RowTemplate.Height = 34;
-            dgvTrips.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 252);
+            ThemeConfig.StyleDataGridView(dgvTrips, rowHeight: 36, headerHeight: 38);
 
             // Gắn highlighter từ khóa tìm kiếm (Real-time highlight)
             DataGridViewHighlightHelper.AttachSearchHighlighter(dgvTrips, () => txtKeyword.Text);

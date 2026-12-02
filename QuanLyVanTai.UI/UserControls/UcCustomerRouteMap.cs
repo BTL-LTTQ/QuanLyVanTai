@@ -57,6 +57,8 @@ namespace QuanLyVanTai.UI.UserControls
             StyleLayerButton(btnLayerStreet, true);
             StyleLayerButton(btnLayerSatellite, false);
             StyleLayerButton(btnLayerTopo, false);
+
+            ThemeConfig.StyleDataGridView(dgvStations, rowHeight: 34, headerHeight: 38);
         }
 
         private void StyleLayerButton(FontAwesome.Sharp.IconButton btn, bool isActive)

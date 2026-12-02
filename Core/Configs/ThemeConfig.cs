@@ -59,5 +59,85 @@ namespace Core.Configs
         {
             StyleButton(button, SuccessColor, Color.White, icon);
         }
+
+        /// <summary>
+        /// Áp dụng theme danh sách hiện đại (đồng bộ theo màn hình Bảng giá vé) cho DataGridView:
+        /// nền trắng, header xám nhạt chữ đậm, chọn dòng xanh nhạt dễ đọc, xen kẽ dòng thoáng.
+        /// </summary>
+        public static void StyleDataGridView(
+            DataGridView? dgv,
+            int rowHeight = 36,
+            int headerHeight = 46,
+            bool preserveHeaderAlignment = false,
+            bool preserveCellAlignment = false,
+            float headerFontSize = 9.5F,
+            float cellFontSize = 9.5F,
+            bool headerWrap = true)
+        {
+            if (dgv == null) return;
+
+            dgv.BackgroundColor = Color.White;
+            dgv.BorderStyle = BorderStyle.None;
+            dgv.CellBorderStyle = DataGridViewCellBorderStyle.Single;
+            dgv.GridColor = Color.FromArgb(226, 232, 240);
+            dgv.EnableHeadersVisualStyles = false;
+            dgv.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+            dgv.ColumnHeadersHeight = headerHeight;
+            dgv.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            dgv.RowHeadersVisible = false;
+            dgv.RowTemplate.Height = rowHeight;
+            dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+
+            var headerAlign = preserveHeaderAlignment && dgv.ColumnHeadersDefaultCellStyle.Alignment != DataGridViewContentAlignment.NotSet
+                ? dgv.ColumnHeadersDefaultCellStyle.Alignment
+                : DataGridViewContentAlignment.MiddleLeft;
+
+            dgv.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
+            {
+                Alignment = headerAlign,
+                BackColor = Color.FromArgb(248, 250, 252),
+                ForeColor = Color.FromArgb(30, 41, 59),
+                Font = new Font("Segoe UI", headerFontSize, FontStyle.Bold),
+                Padding = new Padding(4, 3, 4, 3),
+                SelectionBackColor = Color.FromArgb(248, 250, 252),
+                SelectionForeColor = Color.FromArgb(30, 41, 59),
+                WrapMode = headerWrap ? DataGridViewTriState.True : DataGridViewTriState.False
+            };
+
+            var cellAlign = preserveCellAlignment && dgv.DefaultCellStyle.Alignment != DataGridViewContentAlignment.NotSet
+                ? dgv.DefaultCellStyle.Alignment
+                : DataGridViewContentAlignment.MiddleLeft;
+
+            var rowSelectionBack = Color.FromArgb(219, 234, 254);
+            var rowSelectionFore = Color.FromArgb(15, 23, 42);
+
+            dgv.DefaultCellStyle = new DataGridViewCellStyle
+            {
+                Alignment = cellAlign,
+                BackColor = Color.White,
+                ForeColor = Color.FromArgb(15, 23, 42),
+                Font = new Font("Segoe UI", cellFontSize),
+                Padding = new Padding(6, 4, 6, 4),
+                SelectionBackColor = rowSelectionBack,
+                SelectionForeColor = rowSelectionFore
+            };
+
+            dgv.AlternatingRowsDefaultCellStyle = new DataGridViewCellStyle
+            {
+                Alignment = cellAlign,
+                BackColor = Color.FromArgb(248, 250, 252),
+                ForeColor = Color.FromArgb(15, 23, 42),
+                Font = new Font("Segoe UI", cellFontSize),
+                Padding = new Padding(6, 4, 6, 4),
+                SelectionBackColor = rowSelectionBack,
+                SelectionForeColor = rowSelectionFore
+            };
+
+            foreach (DataGridViewColumn col in dgv.Columns)
+            {
+                col.DefaultCellStyle.SelectionBackColor = rowSelectionBack;
+                col.DefaultCellStyle.SelectionForeColor = rowSelectionFore;
+            }
+        }
     }
 }

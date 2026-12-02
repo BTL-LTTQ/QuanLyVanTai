@@ -107,6 +107,7 @@ namespace QuanLyVanTai.UI.UserControls
                 dgvTickets.Columns.Add(new DataGridViewTextBoxColumn { Name = "colTicketStatus", HeaderText = "Trạng Thái", Width = 95, DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter } });
             }
 
+            ThemeConfig.StyleDataGridView(dgvTickets);
             DataGridViewHighlightHelper.AttachSearchHighlighter(dgvTickets, () => txtKeyword.Text);
 
             // Detail items

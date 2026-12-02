@@ -89,6 +89,7 @@ namespace QuanLyVanTai.UI.UserControls
                 dgvFares.Columns.Add(new DataGridViewTextBoxColumn { Name = "colStatus", HeaderText = "Trạng Thái", FillWeight = 85, MinimumWidth = 90, DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter } });
             }
 
+            ThemeConfig.StyleDataGridView(dgvFares);
             DataGridViewHighlightHelper.AttachSearchHighlighter(dgvFares, () => txtKeyword.Text);
             SetDetailMode(isEditing: false);
         }
