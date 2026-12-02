@@ -27,7 +27,8 @@ namespace Core.Security
         public const string Station = "TramDung";
         public const string Vehicle = "PhuongTien";
         public const string Staff = "NhanSu";
-        public const string Ticket = "GiaVe";
+        public const string TicketFare = "GiaVe";
+        public const string Ticket = "QuanLyVe";
         public const string Promotion = "KhuyenMai";
         public const string Permission = "PhanQuyen";
         public const string AuditLog = "NhatKyHoatDong";
@@ -39,6 +40,7 @@ namespace Core.Security
             (Station, "Quản lý Trạm dừng"),
             (Vehicle, "Quản lý Phương tiện"),
             (Staff, "Quản lý Nhân sự"),
+            (TicketFare, "Bảng giá vé"),
             (Ticket, "Quản lý Vé xe"),
             (Promotion, "Quản lý Khuyến mãi"),
             (Permission, "Quản lý Phân quyền"),

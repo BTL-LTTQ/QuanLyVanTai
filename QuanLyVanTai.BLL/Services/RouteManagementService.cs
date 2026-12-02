@@ -80,6 +80,146 @@ namespace QuanLyVanTai.BLL.Services
         }
 
         /// <summary>
+        /// Lấy danh sách Bảng giá vé niêm yết theo từng tuyến xe.
+        /// </summary>
+        public async Task<List<RouteFareDto>> GetFareTableAsync(string? keyword = null, string? status = null)
+        {
+            var db = CreateContext();
+            try
+            {
+                var query = db.Routes
+                    .Include(r => r.Vehicles)
+                    .AsNoTracking()
+                    .AsQueryable();
+
+                if (!string.IsNullOrWhiteSpace(keyword))
+                {
+                    string kw = keyword.Trim().ToLower();
+                    query = query.Where(r =>
+                        r.RouteCode.ToLower().Contains(kw) ||
+                        r.RouteName.ToLower().Contains(kw));
+                }
+
+                if (!string.IsNullOrWhiteSpace(status) && !string.Equals(status, "Tất cả", StringComparison.OrdinalIgnoreCase))
+                {
+                    query = query.Where(r => r.Status == status);
+                }
+
+                var routes = await query
+                    .OrderBy(r => r.RouteCode)
+                    .ToListAsync();
+
+                return routes.Select(r => new RouteFareDto
+                {
+                    Id = r.Id,
+                    RouteCode = r.RouteCode,
+                    RouteName = r.RouteName,
+                    DistanceKm = r.DistanceKm,
+                    EstimatedHours = r.EstimatedHours,
+                    BasePrice = r.BasePrice,
+                    Status = r.Status,
+                    VehicleCount = r.Vehicles.Count(v => !v.IsDeleted),
+                    UpdatedAt = r.UpdatedAt,
+                    UpdatedBy = r.UpdatedBy
+                }).ToList();
+            }
+            catch (Exception ex) when (ex is not BusStationException)
+            {
+                throw new DataAccessException("Route", "GetFareTable", ex);
+            }
+            finally
+            {
+                if (ShouldDisposeContext)
+                    await db.DisposeAsync();
+            }
+        }
+
+        /// <summary>
+        /// Cập nhật giá vé gốc niêm yết (và trạng thái khai thác nếu có) cho tuyến xe.
+        /// Không làm thay đổi giá của các vé đã phát hành trước đó.
+        /// </summary>
+        public async Task<RouteFareDto> UpdateRouteFareAsync(int routeId, decimal newBasePrice, string? status = null, string? updatedBy = null)
+        {
+            if (routeId <= 0)
+                throw new Exceptions.ValidationException("Route", "Id", "ID tuyến xe không hợp lệ.");
+
+            if (newBasePrice <= 0)
+                throw new Exceptions.ValidationException("Route", "BasePrice", "Giá vé niêm yết phải lớn hơn 0 VNĐ.");
+
+            if (!string.IsNullOrWhiteSpace(status) && status is not ("Active" or "Suspended"))
+                throw new Exceptions.ValidationException("Route", "Status", "Trạng thái chỉ chấp nhận Active hoặc Suspended.");
+
+            var db = CreateContext();
+            try
+            {
+                var route = await db.Routes
+                    .Include(r => r.Vehicles)
+                    .FirstOrDefaultAsync(r => r.Id == routeId)
+                    ?? throw new EntityNotFoundException("Route", routeId);
+
+                decimal oldPrice = route.BasePrice;
+                string oldStatus = route.Status;
+
+                route.BasePrice = newBasePrice;
+                if (!string.IsNullOrWhiteSpace(status))
+                    route.Status = status;
+                route.UpdatedAt = DateTime.UtcNow;
+                if (!string.IsNullOrWhiteSpace(updatedBy))
+                    route.UpdatedBy = updatedBy;
+
+                await db.SaveChangesAsync();
+
+                try
+                {
+                    db.AuditLogs.Add(new AuditLog
+                    {
+                        Action = "Sửa",
+                        EntityName = "Route",
+                        RecordId = route.Id.ToString(),
+                        Username = updatedBy ?? "System",
+                        Role = "Quản trị",
+                        OldValues = $"{{\"BasePrice\":{oldPrice:0},\"Status\":\"{oldStatus}\"}}",
+                        NewValues = $"{{\"BasePrice\":{route.BasePrice:0},\"Status\":\"{route.Status}\"}}",
+                        Timestamp = DateTime.UtcNow,
+                        Details = $"Cập nhật bảng giá tuyến {route.RouteCode}: {oldPrice:N0} -> {route.BasePrice:N0} đ"
+                    });
+                    await db.SaveChangesAsync();
+                }
+                catch
+                {
+                    // Audit log phụ không làm thất bại giao dịch chính
+                }
+
+                return new RouteFareDto
+                {
+                    Id = route.Id,
+                    RouteCode = route.RouteCode,
+                    RouteName = route.RouteName,
+                    DistanceKm = route.DistanceKm,
+                    EstimatedHours = route.EstimatedHours,
+                    BasePrice = route.BasePrice,
+                    Status = route.Status,
+                    VehicleCount = route.Vehicles.Count(v => !v.IsDeleted),
+                    UpdatedAt = route.UpdatedAt,
+                    UpdatedBy = route.UpdatedBy
+                };
+            }
+            catch (BusStationException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                throw new DataAccessException("Route", "UpdateRouteFare", ex);
+            }
+            finally
+            {
+                if (ShouldDisposeContext)
+                    await db.DisposeAsync();
+            }
+        }
+
+        /// <summary>
         /// Lấy chi tiết tuyến xe theo ID, kèm danh sách trạm dừng và phương tiện.
         /// </summary>
         /// <exception cref="EntityNotFoundException">Nếu không tìm thấy tuyến xe.</exception>

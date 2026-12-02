@@ -574,7 +574,7 @@ namespace QuanLyVanTai.DAL.Migrations
                             CanExport = true,
                             CanView = true,
                             MenuCode = "GiaVe",
-                            MenuName = "Quản lý Vé xe",
+                            MenuName = "Bảng giá vé",
                             RoleName = "Quản trị viên",
                             UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
@@ -586,8 +586,8 @@ namespace QuanLyVanTai.DAL.Migrations
                             CanEdit = true,
                             CanExport = true,
                             CanView = true,
-                            MenuCode = "KhuyenMai",
-                            MenuName = "Quản lý Khuyến mãi",
+                            MenuCode = "QuanLyVe",
+                            MenuName = "Quản lý Vé xe",
                             RoleName = "Quản trị viên",
                             UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
@@ -599,6 +599,19 @@ namespace QuanLyVanTai.DAL.Migrations
                             CanEdit = true,
                             CanExport = true,
                             CanView = true,
+                            MenuCode = "KhuyenMai",
+                            MenuName = "Quản lý Khuyến mãi",
+                            RoleName = "Quản trị viên",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CanAdd = true,
+                            CanDelete = true,
+                            CanEdit = true,
+                            CanExport = true,
+                            CanView = true,
                             MenuCode = "PhanQuyen",
                             MenuName = "Quản lý Phân quyền",
                             RoleName = "Quản trị viên",
@@ -606,7 +619,7 @@ namespace QuanLyVanTai.DAL.Migrations
                         },
                         new
                         {
-                            Id = 9,
+                            Id = 10,
                             CanAdd = true,
                             CanDelete = true,
                             CanEdit = true,
@@ -619,7 +632,7 @@ namespace QuanLyVanTai.DAL.Migrations
                         },
                         new
                         {
-                            Id = 10,
+                            Id = 11,
                             CanAdd = true,
                             CanDelete = false,
                             CanEdit = true,
@@ -632,7 +645,7 @@ namespace QuanLyVanTai.DAL.Migrations
                         },
                         new
                         {
-                            Id = 11,
+                            Id = 12,
                             CanAdd = true,
                             CanDelete = false,
                             CanEdit = true,
@@ -645,7 +658,7 @@ namespace QuanLyVanTai.DAL.Migrations
                         },
                         new
                         {
-                            Id = 12,
+                            Id = 13,
                             CanAdd = true,
                             CanDelete = false,
                             CanEdit = true,
@@ -658,7 +671,7 @@ namespace QuanLyVanTai.DAL.Migrations
                         },
                         new
                         {
-                            Id = 13,
+                            Id = 14,
                             CanAdd = true,
                             CanDelete = false,
                             CanEdit = true,
@@ -671,7 +684,7 @@ namespace QuanLyVanTai.DAL.Migrations
                         },
                         new
                         {
-                            Id = 14,
+                            Id = 15,
                             CanAdd = true,
                             CanDelete = false,
                             CanEdit = true,
@@ -684,20 +697,33 @@ namespace QuanLyVanTai.DAL.Migrations
                         },
                         new
                         {
-                            Id = 15,
+                            Id = 16,
                             CanAdd = true,
                             CanDelete = false,
                             CanEdit = true,
                             CanExport = true,
                             CanView = true,
                             MenuCode = "GiaVe",
+                            MenuName = "Bảng giá vé",
+                            RoleName = "Quản lý",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 17,
+                            CanAdd = true,
+                            CanDelete = false,
+                            CanEdit = true,
+                            CanExport = true,
+                            CanView = true,
+                            MenuCode = "QuanLyVe",
                             MenuName = "Quản lý Vé xe",
                             RoleName = "Quản lý",
                             UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
-                            Id = 16,
+                            Id = 18,
                             CanAdd = true,
                             CanDelete = false,
                             CanEdit = true,
@@ -710,7 +736,7 @@ namespace QuanLyVanTai.DAL.Migrations
                         },
                         new
                         {
-                            Id = 17,
+                            Id = 19,
                             CanAdd = false,
                             CanDelete = false,
                             CanEdit = false,
@@ -723,7 +749,7 @@ namespace QuanLyVanTai.DAL.Migrations
                         },
                         new
                         {
-                            Id = 18,
+                            Id = 20,
                             CanAdd = false,
                             CanDelete = false,
                             CanEdit = false,
@@ -736,7 +762,7 @@ namespace QuanLyVanTai.DAL.Migrations
                         },
                         new
                         {
-                            Id = 19,
+                            Id = 21,
                             CanAdd = false,
                             CanDelete = false,
                             CanEdit = false,
@@ -749,7 +775,7 @@ namespace QuanLyVanTai.DAL.Migrations
                         },
                         new
                         {
-                            Id = 20,
+                            Id = 22,
                             CanAdd = false,
                             CanDelete = false,
                             CanEdit = false,
@@ -762,7 +788,7 @@ namespace QuanLyVanTai.DAL.Migrations
                         },
                         new
                         {
-                            Id = 21,
+                            Id = 23,
                             CanAdd = false,
                             CanDelete = false,
                             CanEdit = false,
@@ -775,7 +801,7 @@ namespace QuanLyVanTai.DAL.Migrations
                         },
                         new
                         {
-                            Id = 22,
+                            Id = 24,
                             CanAdd = false,
                             CanDelete = false,
                             CanEdit = false,
@@ -788,7 +814,7 @@ namespace QuanLyVanTai.DAL.Migrations
                         },
                         new
                         {
-                            Id = 23,
+                            Id = 25,
                             CanAdd = false,
                             CanDelete = false,
                             CanEdit = false,
@@ -801,20 +827,33 @@ namespace QuanLyVanTai.DAL.Migrations
                         },
                         new
                         {
-                            Id = 24,
+                            Id = 26,
+                            CanAdd = false,
+                            CanDelete = false,
+                            CanEdit = false,
+                            CanExport = true,
+                            CanView = true,
+                            MenuCode = "GiaVe",
+                            MenuName = "Bảng giá vé",
+                            RoleName = "Nhân viên bán vé",
+                            UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 27,
                             CanAdd = true,
                             CanDelete = false,
                             CanEdit = true,
                             CanExport = true,
                             CanView = true,
-                            MenuCode = "GiaVe",
+                            MenuCode = "QuanLyVe",
                             MenuName = "Quản lý Vé xe",
                             RoleName = "Nhân viên bán vé",
                             UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
-                            Id = 25,
+                            Id = 28,
                             CanAdd = false,
                             CanDelete = false,
                             CanEdit = false,
@@ -827,7 +866,7 @@ namespace QuanLyVanTai.DAL.Migrations
                         },
                         new
                         {
-                            Id = 26,
+                            Id = 29,
                             CanAdd = false,
                             CanDelete = false,
                             CanEdit = false,
@@ -840,7 +879,7 @@ namespace QuanLyVanTai.DAL.Migrations
                         },
                         new
                         {
-                            Id = 27,
+                            Id = 30,
                             CanAdd = false,
                             CanDelete = false,
                             CanEdit = false,

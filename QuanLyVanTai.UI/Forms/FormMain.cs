@@ -113,6 +113,8 @@ namespace QuanLyVanTai.UI
             SetMenuVisible(mnuPhuongTien, SystemMenus.Vehicle);
             SetMenuVisible(mnuNhanSu, SystemMenus.Staff);
             SetMenuVisible(mnuLichTrinh, SystemMenus.Schedule);
+            SetMenuVisible(mnuBangGiaVe, SystemMenus.TicketFare);
+            SetMenuVisible(mnuQuanLyVe, SystemMenus.Ticket);
             SetMenuVisible(mnuKhuyenMai, SystemMenus.Promotion);
             SetMenuVisible(mnuCheckInQr, SystemMenus.Ticket);
             SetMenuVisible(mnuDashboard, SystemMenus.Route);
@@ -121,6 +123,7 @@ namespace QuanLyVanTai.UI
             SetMenuVisible(mnuPhanQuyen, SystemMenus.Permission);
 
             tsBtnDashboard.Visible = UserSession.HasPermission(SystemMenus.Route, PermissionAction.View);
+            tsBtnBangGiaVe.Visible = UserSession.HasPermission(SystemMenus.TicketFare, PermissionAction.View);
             tsBtnDatVe.Visible = UserSession.HasPermission(SystemMenus.Ticket, PermissionAction.View);
             tsBtnCheckInQr.Visible = UserSession.HasPermission(SystemMenus.Ticket, PermissionAction.View);
 
@@ -150,6 +153,8 @@ namespace QuanLyVanTai.UI
             mnuPhuongTien.Image = NavIcon(IconChar.Bus);
             mnuNhanSu.Image = NavIcon(IconChar.Users);
             mnuLichTrinh.Image = NavIcon(IconChar.CalendarDays);
+            mnuBangGiaVe.Image = NavIcon(IconChar.Tags);
+            mnuQuanLyVe.Image = NavIcon(IconChar.Ticket);
             mnuKhuyenMai.Image = NavIcon(IconChar.Percent);
             mnuCheckInQr.Image = NavIcon(IconChar.Qrcode);
 
@@ -160,7 +165,8 @@ namespace QuanLyVanTai.UI
             mnuThongTin.Image = NavIcon(IconChar.CircleInfo);
 
             tsBtnDashboard.Image = NavIcon(IconChar.ChartPie);
-            tsBtnDatVe.Image = NavIcon(IconChar.Tags);
+            tsBtnBangGiaVe.Image = NavIcon(IconChar.Tags);
+            tsBtnDatVe.Image = NavIcon(IconChar.Ticket);
             tsBtnCheckInQr.Image = NavIcon(IconChar.Qrcode);
             tsBtnLamMoi.Image = NavIcon(IconChar.ArrowsRotate);
             tsLblLanguage.Image = NavIcon(IconChar.Globe);
@@ -343,9 +349,14 @@ namespace QuanLyVanTai.UI
             OpenMenu(SystemMenus.Vehicle, "Quản lý phương tiện & trạm dừng", () => new UcManageVehicleAndStation(), mnuPhuongTien);
         }
 
-        private void tsBtnDatVe_Click(object? sender, EventArgs e)
+        private void mnuBangGiaVe_Click(object? sender, EventArgs e)
         {
-            OpenMenu(SystemMenus.Ticket, "Quản lý bảng giá vé", () => new UcManageTicket());
+            OpenMenu(SystemMenus.TicketFare, "Bảng giá vé niêm yết theo tuyến", () => new UcManageFare(), mnuBangGiaVe);
+        }
+
+        private void mnuQuanLyVe_Click(object? sender, EventArgs e)
+        {
+            OpenMenu(SystemMenus.Ticket, "Quản lý vé xe", () => new UcManageTicket(), mnuQuanLyVe);
         }
 
         private void mnuNhanSu_Click(object? sender, EventArgs e)
@@ -387,8 +398,10 @@ namespace QuanLyVanTai.UI
                 mnuLichTrinh_Click(sender, e);
             else if (_currentView is UcManageVehicleAndStation)
                 mnuPhuongTien_Click(sender, e);
+            else if (_currentView is UcManageFare)
+                mnuBangGiaVe_Click(sender, e);
             else if (_currentView is UcManageTicket)
-                tsBtnDatVe_Click(sender, e);
+                mnuQuanLyVe_Click(sender, e);
             else if (_currentView is UcManageStaff)
                 mnuNhanSu_Click(sender, e);
             else if (_currentView is UcManagePromotion)

@@ -152,8 +152,12 @@ namespace QuanLyVanTai.BLL.Services
 
             foreach (var menu in SystemMenus.AllMenus)
             {
-                bool isTicketRelated = menu.Code == SystemMenus.Ticket || menu.Code == SystemMenus.Route || menu.Code == SystemMenus.Promotion;
+                bool isTicketRelated = menu.Code == SystemMenus.Ticket
+                    || menu.Code == SystemMenus.TicketFare
+                    || menu.Code == SystemMenus.Route
+                    || menu.Code == SystemMenus.Promotion;
                 bool isTicketMenu = menu.Code == SystemMenus.Ticket;
+                bool isFareMenu = menu.Code == SystemMenus.TicketFare;
                 bool isSystemMenu = menu.Code == SystemMenus.Permission || menu.Code == SystemMenus.AuditLog;
 
                 result.Add(new RolePermission
@@ -165,7 +169,7 @@ namespace QuanLyVanTai.BLL.Services
                     CanAdd = isAdmin || (isManager && !isSystemMenu) || isTicketMenu,
                     CanEdit = isAdmin || (isManager && !isSystemMenu) || (isTicketStaff && isTicketMenu),
                     CanDelete = isAdmin,
-                    CanExport = isAdmin || isManager || (isTicketStaff && isTicketMenu),
+                    CanExport = isAdmin || isManager || (isTicketStaff && (isTicketMenu || isFareMenu)),
                     UpdatedAt = DateTime.UtcNow
                 });
             }

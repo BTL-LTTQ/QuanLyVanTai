@@ -23,23 +23,30 @@ namespace QuanLyVanTai.Tests.BLL
             Assert.True(ticketPerm.CanAdd);
             Assert.True(ticketPerm.CanEdit);
             Assert.True(ticketPerm.CanExport);
+
+            var farePerm = Assert.Single(perms, p => p.MenuCode == SystemMenus.TicketFare);
+            Assert.True(farePerm.CanView);
+            Assert.False(farePerm.CanAdd);
+            Assert.False(farePerm.CanEdit);
+            Assert.True(farePerm.CanExport);
         }
 
         [Fact]
-        public async Task UpdateTicketAsync_UpdatesPhoneAndEmail()
+        public async Task UpdateTicketAsync_UpdatesCustomerInfoAndKeepsRoutePriceSeatUnchanged()
         {
             using var db = TestDbContextFactory.Create();
             await SeedData.SeedBasicAsync(db);
 
+            var originalDeparture = DateTime.Now.AddDays(1);
             var ticket = new Ticket
             {
-                TicketCode = "TK_EDIT_001",
+                TicketCode = "K7M9P2",
                 CustomerName = "Nguyễn Văn A",
                 CustomerPhone = "0901111111",
                 CustomerEmail = "old@mail.com",
                 SeatNumber = "A01",
                 Price = 350000,
-                DepartureTime = DateTime.Now.AddDays(1),
+                DepartureTime = originalDeparture,
                 PaymentStatus = "Paid",
                 TicketStatus = "Booked",
                 RouteId = 1,
@@ -49,16 +56,37 @@ namespace QuanLyVanTai.Tests.BLL
             await db.SaveChangesAsync();
 
             var service = new TicketService(db);
-            ticket.CustomerPhone = "0909999999";
-            ticket.CustomerEmail = "new.customer@gmail.com";
+            var updatePayload = new Ticket
+            {
+                Id = ticket.Id,
+                CustomerName = "Nguyễn Văn B",
+                CustomerPhone = "0909999999",
+                CustomerEmail = "new.customer@gmail.com",
+                // Cố tình gửi giá/ghế/tuyến khác -> phải bị bỏ qua
+                SeatNumber = "B12",
+                Price = 999999,
+                DepartureTime = originalDeparture.AddDays(3),
+                RouteId = 2,
+                VehicleId = 2,
+                PaymentStatus = "Pending",
+                TicketStatus = "Cancelled"
+            };
 
-            var (ok, _) = await service.UpdateTicketAsync(ticket);
+            var (ok, _) = await service.UpdateTicketAsync(updatePayload);
 
             Assert.True(ok);
             var reloaded = await db.Tickets.FindAsync(ticket.Id);
             Assert.NotNull(reloaded);
+            Assert.Equal("Nguyễn Văn B", reloaded.CustomerName);
             Assert.Equal("0909999999", reloaded.CustomerPhone);
             Assert.Equal("new.customer@gmail.com", reloaded.CustomerEmail);
+            Assert.Equal("A01", reloaded.SeatNumber);
+            Assert.Equal(350000, reloaded.Price);
+            Assert.Equal(1, reloaded.RouteId);
+            Assert.Equal(1, reloaded.VehicleId);
+            Assert.Equal("Paid", reloaded.PaymentStatus);
+            Assert.Equal("Booked", reloaded.TicketStatus);
+            Assert.Equal(originalDeparture, reloaded.DepartureTime);
         }
 
         [Fact]
@@ -128,6 +156,41 @@ namespace QuanLyVanTai.Tests.BLL
 
             var updated = await db.Tickets.FindAsync(ticketId);
             Assert.Equal("Paid", updated!.PaymentStatus);
+        }
+
+        [Fact]
+        public async Task RouteFare_GetAndUpdateBasePrice_UpdatesRouteFareOnly()
+        {
+            using var db = TestDbContextFactory.Create();
+            await SeedData.SeedBasicAsync(db);
+
+            db.Tickets.Add(new Ticket
+            {
+                TicketCode = "F7R2X4",
+                CustomerName = "Khách Giá Cũ",
+                CustomerPhone = "0912345678",
+                SeatNumber = "A01",
+                Price = 350000,
+                DepartureTime = DateTime.Now.AddDays(1),
+                PaymentStatus = "Paid",
+                TicketStatus = "Booked",
+                RouteId = 1,
+                VehicleId = 1
+            });
+            await db.SaveChangesAsync();
+
+            var routeService = new RouteManagementService(db);
+            var fares = await routeService.GetFareTableAsync();
+            Assert.NotEmpty(fares);
+
+            var updated = await routeService.UpdateRouteFareAsync(1, 420000m, "Active", "admin");
+            Assert.Equal(420000m, updated.BasePrice);
+
+            var route = await db.Routes.FindAsync(1);
+            Assert.Equal(420000m, route!.BasePrice);
+
+            var existingTicket = db.Tickets.Single(t => t.TicketCode == "F7R2X4");
+            Assert.Equal(350000m, existingTicket.Price);
         }
     }
 }

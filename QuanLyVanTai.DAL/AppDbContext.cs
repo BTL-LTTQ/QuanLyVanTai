@@ -320,8 +320,12 @@ namespace QuanLyVanTai.DAL
                 // 3. Nhân viên bán vé
                 foreach (var menu in SystemMenus.AllMenus)
                 {
-                    bool isTicketRelated = menu.Code == SystemMenus.Ticket || menu.Code == SystemMenus.Route || menu.Code == SystemMenus.Promotion;
+                    bool isTicketRelated = menu.Code == SystemMenus.Ticket
+                        || menu.Code == SystemMenus.TicketFare
+                        || menu.Code == SystemMenus.Route
+                        || menu.Code == SystemMenus.Promotion;
                     bool isTicketMenu = menu.Code == SystemMenus.Ticket;
+                    bool isFareMenu = menu.Code == SystemMenus.TicketFare;
                     seedData.Add(new RolePermission
                     {
                         Id = permId++,
@@ -332,7 +336,7 @@ namespace QuanLyVanTai.DAL
                         CanAdd = isTicketMenu,
                         CanEdit = isTicketMenu,
                         CanDelete = false,
-                        CanExport = isTicketMenu,
+                        CanExport = isTicketMenu || isFareMenu,
                         UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
                     });
                 }

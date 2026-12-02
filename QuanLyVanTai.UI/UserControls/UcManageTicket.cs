@@ -516,13 +516,14 @@ namespace QuanLyVanTai.UI.UserControls
             txtCustomerName.ReadOnly = !fieldsEnabled;
             txtCustomerPhone.ReadOnly = !fieldsEnabled;
             txtCustomerEmail.ReadOnly = !fieldsEnabled;
-            txtSeatNumber.ReadOnly = !fieldsEnabled;
-            numPrice.Enabled = fieldsEnabled;
-            dtpDeparture.Enabled = fieldsEnabled;
-            cboDetailRoute.Enabled = fieldsEnabled;
-            cboDetailVehicle.Enabled = fieldsEnabled;
-            cboDetailPayStatus.Enabled = fieldsEnabled;
-            cboDetailTicketStatus.Enabled = fieldsEnabled && canEdit;
+            // Khi sửa vé chỉ cho phép chỉnh sửa thông tin khách hàng; giữ nguyên tuyến, xe, ghế, giá và giờ khởi hành.
+            txtSeatNumber.ReadOnly = !_isAdding;
+            numPrice.Enabled = _isAdding;
+            dtpDeparture.Enabled = _isAdding;
+            cboDetailRoute.Enabled = _isAdding;
+            cboDetailVehicle.Enabled = _isAdding;
+            cboDetailPayStatus.Enabled = _isAdding;
+            cboDetailTicketStatus.Enabled = _isAdding;
 
             btnAdd.Enabled = !fieldsEnabled && canAdd;
             btnEdit.Enabled = !fieldsEnabled && _selectedTicketId.HasValue && !isCancelled && canEdit;
@@ -643,29 +644,28 @@ namespace QuanLyVanTai.UI.UserControls
         {
             if (!ValidateInput()) return;
 
-            int routeIdx = cboDetailRoute.SelectedIndex;
-            int vehicleIdx = cboDetailVehicle.SelectedIndex;
-
-            var ticket = new Ticket
-            {
-                Id = _selectedTicketId ?? 0,
-                CustomerName = txtCustomerName.Text.Trim(),
-                CustomerPhone = txtCustomerPhone.Text.Trim(),
-                CustomerEmail = string.IsNullOrWhiteSpace(txtCustomerEmail.Text) ? null : txtCustomerEmail.Text.Trim(),
-                SeatNumber = txtSeatNumber.Text.Trim(),
-                Price = numPrice.Value,
-                DepartureTime = dtpDeparture.Value,
-                RouteId = _routes[routeIdx].Id,
-                VehicleId = _vehiclesForRoute[vehicleIdx].Id,
-                PaymentStatus = cboDetailPayStatus.SelectedItem?.ToString() ?? "Pending",
-                TicketStatus = cboDetailTicketStatus.SelectedItem?.ToString() ?? "Booked",
-                AccountId = UserSession.CurrentUserId > 0 ? UserSession.CurrentUserId : null
-            };
-
             if (_isAdding)
             {
+                int routeIdx = cboDetailRoute.SelectedIndex;
+                int vehicleIdx = cboDetailVehicle.SelectedIndex;
+
+                var newTicket = new Ticket
+                {
+                    CustomerName = txtCustomerName.Text.Trim(),
+                    CustomerPhone = txtCustomerPhone.Text.Trim(),
+                    CustomerEmail = string.IsNullOrWhiteSpace(txtCustomerEmail.Text) ? null : txtCustomerEmail.Text.Trim(),
+                    SeatNumber = txtSeatNumber.Text.Trim(),
+                    Price = numPrice.Value,
+                    DepartureTime = dtpDeparture.Value,
+                    RouteId = _routes[routeIdx].Id,
+                    VehicleId = _vehiclesForRoute[vehicleIdx].Id,
+                    PaymentStatus = cboDetailPayStatus.SelectedItem?.ToString() ?? "Pending",
+                    TicketStatus = cboDetailTicketStatus.SelectedItem?.ToString() ?? "Booked",
+                    AccountId = UserSession.CurrentUserId > 0 ? UserSession.CurrentUserId : null
+                };
+
                 if (!AuthorizationGuard.CheckAccess(SystemMenus.Ticket, PermissionAction.Add)) return;
-                var (ok, msg, created) = await _ticketService.CreateTicketAsync(ticket);
+                var (ok, msg, created) = await _ticketService.CreateTicketAsync(newTicket);
                 if (ok)
                 {
                     ClearErrors();
@@ -687,17 +687,24 @@ namespace QuanLyVanTai.UI.UserControls
             else if (_selectedTicketId.HasValue)
             {
                 if (!AuthorizationGuard.CheckAccess(SystemMenus.Ticket, PermissionAction.Edit)) return;
-                ticket.Id = _selectedTicketId.Value;
-                var (ok, msg) = await _ticketService.UpdateTicketAsync(ticket);
+                var updatedCustomerInfo = new Ticket
+                {
+                    Id = _selectedTicketId.Value,
+                    CustomerName = txtCustomerName.Text.Trim(),
+                    CustomerPhone = txtCustomerPhone.Text.Trim(),
+                    CustomerEmail = string.IsNullOrWhiteSpace(txtCustomerEmail.Text) ? null : txtCustomerEmail.Text.Trim()
+                };
+
+                var (ok, msg) = await _ticketService.UpdateTicketAsync(updatedCustomerInfo);
                 if (ok)
                 {
                     ClearErrors();
-                    _ = WriteAuditAsync("Sửa", ticket.Id.ToString(), $"Cập nhật thông tin vé #{ticket.Id} ({ticket.CustomerName} - {ticket.CustomerPhone})");
+                    _ = WriteAuditAsync("Sửa", updatedCustomerInfo.Id.ToString(), $"Cập nhật thông tin khách hàng vé #{updatedCustomerInfo.Id} ({updatedCustomerInfo.CustomerName} - {updatedCustomerInfo.CustomerPhone})");
                     MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     _isEditing = false;
                     lblDetailTitle.Text = "CHI TIẾT VÉ XE";
                     await RefreshGridAsync();
-                    SelectTicketRowById(ticket.Id);
+                    SelectTicketRowById(updatedCustomerInfo.Id);
                 }
                 else
                 {
@@ -952,6 +959,19 @@ namespace QuanLyVanTai.UI.UserControls
             bool isNameValid = ValidateCustomerName();
             bool isPhoneValid = ValidateCustomerPhone();
             bool isEmailValid = ValidateCustomerEmail();
+
+            if (!_isAdding)
+            {
+                Control? invalidCustomerField =
+                    !isNameValid ? txtCustomerName :
+                    !isPhoneValid ? txtCustomerPhone :
+                    !isEmailValid ? txtCustomerEmail :
+                    null;
+
+                invalidCustomerField?.Focus();
+                return invalidCustomerField == null;
+            }
+
             bool isSeatValid = ValidateSeatNumber();
             bool isRouteValid = ValidateRoute();
             bool isVehicleValid = ValidateVehicle();

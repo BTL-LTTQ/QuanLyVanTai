@@ -250,32 +250,17 @@ namespace QuanLyVanTai.BLL.Services
                 if (existing == null)
                     return (false, "Không tìm thấy vé cần cập nhật!");
 
-                if (ticket.TicketStatus != "Cancelled")
-                {
-                    bool seatTaken = await db.Tickets.AnyAsync(t =>
-                        t.Id != ticket.Id &&
-                        t.VehicleId == ticket.VehicleId &&
-                        t.SeatNumber == ticket.SeatNumber &&
-                        t.DepartureTime == ticket.DepartureTime &&
-                        t.TicketStatus != "Cancelled");
+                if (string.Equals(existing.TicketStatus, "Cancelled", StringComparison.OrdinalIgnoreCase))
+                    return (false, "Vé đã hủy, không thể chỉnh sửa thông tin!");
 
-                    if (seatTaken)
-                        return (false, $"Ghế {ticket.SeatNumber} đã có hành khách khác đặt trên chuyến này!");
-                }
-
+                // Chỉ cập nhật thông tin liên hệ hành khách; giữ nguyên tuyến, xe, ghế, giá vé và giờ khởi hành.
                 existing.CustomerName = ticket.CustomerName.Trim();
                 existing.CustomerPhone = ticket.CustomerPhone.Trim();
                 existing.CustomerEmail = cleanEmail;
-                existing.SeatNumber = ticket.SeatNumber.Trim();
-                existing.Price = ticket.Price;
-                existing.DepartureTime = ticket.DepartureTime;
-                existing.PaymentStatus = ticket.PaymentStatus;
-                existing.TicketStatus = ticket.TicketStatus;
-                existing.RouteId = ticket.RouteId;
-                existing.VehicleId = ticket.VehicleId;
+                existing.UpdatedAt = DateTime.UtcNow;
 
                 await db.SaveChangesAsync();
-                return (true, "Cập nhật thông tin vé thành công!");
+                return (true, "Cập nhật thông tin hành khách thành công!");
             }
             finally
             {
