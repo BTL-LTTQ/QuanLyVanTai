@@ -13,7 +13,7 @@ namespace QuanLyVanTai.DAL.Models
 
         [Required]
         [MaxLength(30)]
-        public string TicketCode { get; set; } = string.Empty; // Mã vé điện tử (VD: TK20260926001)
+        public string TicketCode { get; set; } = string.Empty; // Mã vé điện tử 6 ký tự ngẫu nhiên (VD: K7M9P2)
 
         [Required]
         [MaxLength(100)]

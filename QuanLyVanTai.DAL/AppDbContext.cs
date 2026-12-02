@@ -321,6 +321,7 @@ namespace QuanLyVanTai.DAL
                 foreach (var menu in SystemMenus.AllMenus)
                 {
                     bool isTicketRelated = menu.Code == SystemMenus.Ticket || menu.Code == SystemMenus.Route || menu.Code == SystemMenus.Promotion;
+                    bool isTicketMenu = menu.Code == SystemMenus.Ticket;
                     seedData.Add(new RolePermission
                     {
                         Id = permId++,
@@ -328,10 +329,10 @@ namespace QuanLyVanTai.DAL
                         MenuCode = menu.Code,
                         MenuName = menu.Name,
                         CanView = isTicketRelated,
-                        CanAdd = menu.Code == SystemMenus.Ticket,
-                        CanEdit = false,
+                        CanAdd = isTicketMenu,
+                        CanEdit = isTicketMenu,
                         CanDelete = false,
-                        CanExport = false,
+                        CanExport = isTicketMenu,
                         UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
                     });
                 }
@@ -369,6 +370,7 @@ namespace QuanLyVanTai.DAL
             {
                 entity.HasKey(e => e.Id);
                 entity.HasIndex(e => e.ScheduleCode).IsUnique();
+                entity.HasIndex(e => e.RecurrenceGroupId);
                 // Index tăng tốc conflict query (VehicleId + khoảng thời gian)
                 entity.HasIndex(e => new { e.VehicleId, e.DepartureTime });
                 entity.Property(e => e.CreatedAt).HasDefaultValueSql("GETDATE()");

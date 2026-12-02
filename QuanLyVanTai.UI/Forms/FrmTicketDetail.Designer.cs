@@ -104,7 +104,7 @@ namespace QuanLyVanTai.UI.Forms
             lblTicketCodeTitle.Name = "lblTicketCodeTitle";
             lblTicketCodeTitle.Size = new Size(279, 30);
             lblTicketCodeTitle.TabIndex = 0;
-            lblTicketCodeTitle.Text = "THÔNG TIN VÉ: TK000000";
+            lblTicketCodeTitle.Text = "THÔNG TIN VÉ: ------";
             // 
             // pnlContent
             // 

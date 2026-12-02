@@ -20,12 +20,19 @@ namespace QuanLyVanTai.BLL.Services
     public class PassengerCheckInService
     {
         private readonly AppDbContext? _injectedContext;
+        private readonly Func<DateTime> _nowProvider;
 
-        public PassengerCheckInService() { }
+        public PassengerCheckInService() : this(() => DateTime.Now) { }
 
-        public PassengerCheckInService(AppDbContext context)
+        public PassengerCheckInService(Func<DateTime> nowProvider)
+        {
+            _nowProvider = nowProvider ?? (() => DateTime.Now);
+        }
+
+        public PassengerCheckInService(AppDbContext context, Func<DateTime>? nowProvider = null)
         {
             _injectedContext = context;
+            _nowProvider = nowProvider ?? (() => DateTime.Now);
         }
 
         private AppDbContext CreateContext() => _injectedContext ?? new AppDbContext();
@@ -46,6 +53,7 @@ namespace QuanLyVanTai.BLL.Services
                     Options = new ZXing.Common.DecodingOptions
                     {
                         TryHarder = true,
+                        TryInverted = true,
                         PossibleFormats = new List<BarcodeFormat>
                         {
                             BarcodeFormat.QR_CODE,
@@ -84,8 +92,8 @@ namespace QuanLyVanTai.BLL.Services
         }
 
         /// <summary>
-        /// Trích xuất mã vé điện tử từ chuỗi mã QR chuẩn hoặc chuỗi quét trực tiếp
-        /// Chuẩn hệ thống: QLVT|MAVE:{TicketCode}|TUYEN:... hoặc chuỗi mã vé thuần TK...
+        /// Trích xuất mã vé điện tử từ chuỗi mã QR chuẩn (mã vé 6 ký tự) hoặc chuỗi quét trực tiếp.
+        /// Tương thích cả chuỗi mã vé thuần (VD: K7M9P2) lẫn định dạng cũ QLVT|MAVE:{TicketCode}|...
         /// </summary>
         public string ParseTicketCode(string? rawQrOrCode)
         {
@@ -114,7 +122,7 @@ namespace QuanLyVanTai.BLL.Services
                 }
             }
 
-            // Trường hợp 3: Chuỗi mã vé trực tiếp (VD: TK20261001, TICKET-01, ...)
+            // Trường hợp 3: Chuỗi mã vé trực tiếp (VD: K7M9P2 hoặc mã cũ)
             return payload.ToUpperInvariant();
         }
 
@@ -217,9 +225,78 @@ namespace QuanLyVanTai.BLL.Services
                         SeatNumber = ticket.SeatNumber,
                         Price = ticket.Price,
                         DepartureTime = ticket.DepartureTime,
-                        CheckInTime = ticket.UpdatedAt?.ToLocalTime() ?? DateTime.Now,
+                        CheckInTime = ticket.UpdatedAt?.ToLocalTime() ?? _nowProvider(),
                         CheckedInBy = ticket.UpdatedBy ?? "Nhân viên",
                         Message = $"CẢNH BÁO: Vé {ticket.TicketCode} đã được check-in lên xe lúc {(ticket.UpdatedAt?.ToLocalTime().ToString("HH:mm dd/MM/yyyy") ?? "trước đó")}!"
+                    };
+                }
+
+                DateTime now = _nowProvider();
+
+                // Kiểm tra 4: Vé đã hoàn thành
+                if (string.Equals(ticket.TicketStatus, "Completed", StringComparison.OrdinalIgnoreCase))
+                {
+                    return new CheckInResultDto
+                    {
+                        Success = false,
+                        Status = CheckInStatus.Expired,
+                        TicketId = ticket.Id,
+                        TicketCode = ticket.TicketCode,
+                        CustomerName = ticket.CustomerName,
+                        CustomerPhone = ticket.CustomerPhone,
+                        RouteName = routeName,
+                        VehiclePlate = vehiclePlate,
+                        SeatNumber = ticket.SeatNumber,
+                        Price = ticket.Price,
+                        DepartureTime = ticket.DepartureTime,
+                        CheckInTime = now,
+                        Message = $"VÉ ĐÃ HOÀN THÀNH: Chuyến xe của vé {ticket.TicketCode} đã kết thúc trước đó, không thể check-in lại!"
+                    };
+                }
+
+                // Kiểm tra 5: Chỉ cho phép check-in các chuyến của NGÀY HÔM NAY
+                if (ticket.DepartureTime.Date != now.Date)
+                {
+                    string dateIssueMsg = ticket.DepartureTime.Date > now.Date
+                        ? $"SAI NGÀY KHỞI HÀNH (CHUYẾN HÔM SAU): Vé {ticket.TicketCode} thuộc chuyến ngày {ticket.DepartureTime:dd/MM/yyyy HH:mm}. Hệ thống chỉ cho phép check-in các chuyến trong ngày hôm nay ({now:dd/MM/yyyy})!"
+                        : $"VÉ QUÁ NGÀY: Vé {ticket.TicketCode} thuộc chuyến ngày {ticket.DepartureTime:dd/MM/yyyy HH:mm}, không thuộc ngày hôm nay ({now:dd/MM/yyyy})!";
+
+                    return new CheckInResultDto
+                    {
+                        Success = false,
+                        Status = CheckInStatus.WrongDate,
+                        TicketId = ticket.Id,
+                        TicketCode = ticket.TicketCode,
+                        CustomerName = ticket.CustomerName,
+                        CustomerPhone = ticket.CustomerPhone,
+                        RouteName = routeName,
+                        VehiclePlate = vehiclePlate,
+                        SeatNumber = ticket.SeatNumber,
+                        Price = ticket.Price,
+                        DepartureTime = ticket.DepartureTime,
+                        CheckInTime = now,
+                        Message = dateIssueMsg
+                    };
+                }
+
+                // Kiểm tra 6: Chuyến hôm nay nhưng đã qua giờ khởi hành
+                if (ticket.DepartureTime < now)
+                {
+                    return new CheckInResultDto
+                    {
+                        Success = false,
+                        Status = CheckInStatus.Expired,
+                        TicketId = ticket.Id,
+                        TicketCode = ticket.TicketCode,
+                        CustomerName = ticket.CustomerName,
+                        CustomerPhone = ticket.CustomerPhone,
+                        RouteName = routeName,
+                        VehiclePlate = vehiclePlate,
+                        SeatNumber = ticket.SeatNumber,
+                        Price = ticket.Price,
+                        DepartureTime = ticket.DepartureTime,
+                        CheckInTime = now,
+                        Message = $"ĐÃ QUA GIỜ KHỞI HÀNH: Chuyến xe của vé {ticket.TicketCode} khởi hành lúc {ticket.DepartureTime:HH:mm} (hiện tại {now:HH:mm}) đã qua giờ, không thể check-in!"
                     };
                 }
 
@@ -244,7 +321,7 @@ namespace QuanLyVanTai.BLL.Services
                     SeatNumber = ticket.SeatNumber,
                     Price = ticket.Price,
                     DepartureTime = ticket.DepartureTime,
-                    CheckInTime = DateTime.Now,
+                    CheckInTime = now,
                     CheckedInBy = staff,
                     Message = $"Check-in THÀNH CÔNG! Ghế: {ticket.SeatNumber} - Mời khách {ticket.CustomerName} lên xe."
                 };
@@ -288,29 +365,32 @@ namespace QuanLyVanTai.BLL.Services
         }
 
         /// <summary>
-        /// Lấy danh sách hành khách đã check-in lên xe trong ngày làm việc
+        /// Lấy danh sách hành khách đã check-in lên xe trong ngày hôm nay
         /// </summary>
         public async Task<List<CheckedInPassengerDto>> GetTodayCheckedInTicketsAsync(int? routeId = null)
         {
             var db = CreateContext();
             try
             {
-                var todayUtc = DateTime.UtcNow.Date;
+                var today = _nowProvider().Date;
+                var utcToday = DateTime.UtcNow.Date;
 
                 var query = db.Tickets
                     .Include(t => t.Route)
                     .Include(t => t.Vehicle)
-                    .Where(t => !t.IsDeleted && t.TicketStatus == "Boarded");
+                    .AsNoTracking()
+                    .Where(t => !t.IsDeleted &&
+                                t.TicketStatus == "Boarded" &&
+                                (t.DepartureTime.Date == today || t.DepartureTime.Date == utcToday));
 
                 if (routeId.HasValue && routeId.Value > 0)
                 {
                     query = query.Where(t => t.RouteId == routeId.Value);
                 }
 
-                // Lấy các vé check-in trong ngày hôm nay hoặc sắp xếp theo thời gian mới nhất
                 var list = await query
                     .OrderByDescending(t => t.UpdatedAt)
-                    .Take(50)
+                    .Take(100)
                     .ToListAsync();
 
                 return list.Select(t => new CheckedInPassengerDto
@@ -327,6 +407,111 @@ namespace QuanLyVanTai.BLL.Services
                     CheckInTime = t.UpdatedAt?.ToLocalTime() ?? t.CreatedAt.ToLocalTime(),
                     CheckedInBy = t.UpdatedBy ?? "—"
                 }).ToList();
+            }
+            finally
+            {
+                if (ShouldDisposeContext)
+                {
+                    await db.DisposeAsync();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Thống kê số lượng khách check-in theo từng chuyến trong ngày hôm nay (Realtime)
+        /// </summary>
+        public async Task<List<TripCheckInStatDto>> GetTodayTripCheckInStatsAsync(int? routeId = null)
+        {
+            var db = CreateContext();
+            try
+            {
+                var today = _nowProvider().Date;
+                var tomorrow = today.AddDays(1);
+
+                var scheduleQuery = db.Schedules
+                    .Include(s => s.Route)
+                    .Include(s => s.Vehicle)
+                    .AsNoTracking()
+                    .Where(s => !s.IsDeleted &&
+                                s.Status != "Cancelled" &&
+                                s.DepartureTime >= today &&
+                                s.DepartureTime < tomorrow);
+
+                if (routeId.HasValue && routeId.Value > 0)
+                    scheduleQuery = scheduleQuery.Where(s => s.RouteId == routeId.Value);
+
+                var schedules = await scheduleQuery
+                    .OrderBy(s => s.DepartureTime)
+                    .ToListAsync();
+
+                var ticketQuery = db.Tickets
+                    .Include(t => t.Route)
+                    .Include(t => t.Vehicle)
+                    .AsNoTracking()
+                    .Where(t => !t.IsDeleted &&
+                                t.TicketStatus != "Cancelled" &&
+                                t.PaymentStatus == "Paid" &&
+                                t.DepartureTime >= today &&
+                                t.DepartureTime < tomorrow);
+
+                if (routeId.HasValue && routeId.Value > 0)
+                    ticketQuery = ticketQuery.Where(t => t.RouteId == routeId.Value);
+
+                var todayTickets = await ticketQuery.ToListAsync();
+
+                var statsByKey = new Dictionary<(int RouteId, int VehicleId, int Hour, int Minute), TripCheckInStatDto>();
+
+                foreach (var s in schedules)
+                {
+                    var key = (s.RouteId, s.VehicleId, s.DepartureTime.Hour, s.DepartureTime.Minute);
+                    if (!statsByKey.ContainsKey(key))
+                    {
+                        statsByKey[key] = new TripCheckInStatDto
+                        {
+                            ScheduleId = s.Id,
+                            ScheduleCode = s.ScheduleCode,
+                            RouteId = s.RouteId,
+                            RouteName = s.Route?.RouteName ?? $"Tuyến #{s.RouteId}",
+                            VehicleId = s.VehicleId,
+                            VehiclePlate = s.Vehicle?.LicensePlate ?? "—",
+                            DepartureTime = s.DepartureTime,
+                            ScheduleStatus = s.Status,
+                            TotalSeats = s.Vehicle?.TotalSeats ?? 0
+                        };
+                    }
+                }
+
+                foreach (var t in todayTickets)
+                {
+                    var key = (t.RouteId, t.VehicleId, t.DepartureTime.Hour, t.DepartureTime.Minute);
+                    if (!statsByKey.TryGetValue(key, out var stat))
+                    {
+                        stat = new TripCheckInStatDto
+                        {
+                            ScheduleId = 0,
+                            ScheduleCode = "—",
+                            RouteId = t.RouteId,
+                            RouteName = t.Route?.RouteName ?? $"Tuyến #{t.RouteId}",
+                            VehicleId = t.VehicleId,
+                            VehiclePlate = t.Vehicle?.LicensePlate ?? "—",
+                            DepartureTime = t.DepartureTime,
+                            ScheduleStatus = "Scheduled",
+                            TotalSeats = t.Vehicle?.TotalSeats ?? 0
+                        };
+                        statsByKey[key] = stat;
+                    }
+
+                    stat.PaidTicketsCount++;
+                    if (string.Equals(t.TicketStatus, "Boarded", StringComparison.OrdinalIgnoreCase))
+                    {
+                        stat.CheckedInCount++;
+                    }
+                }
+
+                return statsByKey.Values
+                    .OrderBy(x => x.DepartureTime)
+                    .ThenBy(x => x.RouteName)
+                    .ToList();
             }
             finally
             {

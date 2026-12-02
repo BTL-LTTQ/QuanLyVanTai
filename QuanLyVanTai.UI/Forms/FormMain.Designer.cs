@@ -31,7 +31,6 @@ namespace QuanLyVanTai.UI
             mnuLichTrinh = new ToolStripMenuItem();
             mnuNhanSu = new ToolStripMenuItem();
             mnuKhuyenMai = new ToolStripMenuItem();
-            mnuDichVu = new ToolStripMenuItem();
             mnuCheckInQr = new ToolStripMenuItem();
             mnuBaoCao = new ToolStripMenuItem();
             mnuDashboard = new ToolStripMenuItem();
@@ -151,7 +150,6 @@ namespace QuanLyVanTai.UI
             mnuNghiepVu.DropDownItems.AddRange(new ToolStripItem[] {
                 mnuLichTrinh,
                 mnuKhuyenMai,
-                mnuDichVu,
                 mnuCheckInQr
             });
             mnuNghiepVu.Name = "mnuNghiepVu";
@@ -181,14 +179,6 @@ namespace QuanLyVanTai.UI
             mnuKhuyenMai.Size = new Size(328, 26);
             mnuKhuyenMai.Text = "&Chương trình Khuyến mãi";
             mnuKhuyenMai.Click += mnuKhuyenMai_Click;
-            // 
-            // mnuDichVu
-            // 
-            mnuDichVu.Name = "mnuDichVu";
-            mnuDichVu.ShortcutKeys = Keys.Control | Keys.D7;
-            mnuDichVu.Size = new Size(328, 26);
-            mnuDichVu.Text = "&Dịch vụ Vận tải";
-            mnuDichVu.Click += mnuDichVu_Click;
             // 
             // mnuCheckInQr
             // 
@@ -558,7 +548,6 @@ namespace QuanLyVanTai.UI
         private ToolStripMenuItem mnuLichTrinh;
         private ToolStripMenuItem mnuNhanSu;
         private ToolStripMenuItem mnuKhuyenMai;
-        private ToolStripMenuItem mnuDichVu;
         private ToolStripMenuItem mnuCheckInQr;
         private ToolStripMenuItem mnuBaoCao;
         private ToolStripMenuItem mnuDashboard;

@@ -25,6 +25,8 @@ namespace QuanLyVanTai.UI.UserControls
         private bool _suppressComboEvents = false;
         private int? _selectedScheduleId = null;
         private string _originalStatus = "Scheduled";
+        private string? _selectedRecurrenceGroupId = null;
+        private DateTime _selectedDepartureTime = DateTime.Now;
 
         private List<ScheduleListDto> _allSchedules = [];
         private List<RouteListDto> _allRoutes = [];
@@ -145,6 +147,11 @@ namespace QuanLyVanTai.UI.UserControls
             cboTaiXePhu.Validating += cboTaiXePhu_Validating;
             dtpKhoiHanh.Validating += dtpKhoiHanh_Validating;
             dtpDuKienDen.Validating += dtpDuKienDen_Validating;
+
+            chkLapHangNgay.CheckedChanged += (s, e) =>
+            {
+                numSoNgayLap.Enabled = _isAddingNew && chkLapHangNgay.Checked;
+            };
         }
 
         private void ApplySecurity()
@@ -370,6 +377,7 @@ namespace QuanLyVanTai.UI.UserControls
                     s.EstimatedArrivalTime.ToString("dd/MM/yyyy HH:mm"),
                     string.IsNullOrWhiteSpace(s.PrimaryDriverName) ? "(chưa phân công)" : s.PrimaryDriverName,
                     StatusLabels.TryGetValue(s.Status, out var label) ? label : s.Status,
+                    s.RecurrenceDisplay,
                     s.Notes ?? string.Empty);
 
                 dgvSchedules.Rows[rowIndex].Tag = s.Status;
@@ -428,6 +436,8 @@ namespace QuanLyVanTai.UI.UserControls
             {
                 txtMaChuyen.Text = detail.ScheduleCode;
                 _originalStatus = detail.Status;
+                _selectedRecurrenceGroupId = detail.RecurrenceGroupId;
+                _selectedDepartureTime = detail.DepartureTime;
 
                 SelectComboById(cboTuyen, detail.RouteId);
                 SelectComboById(cboXe, detail.VehicleId);
@@ -445,6 +455,15 @@ namespace QuanLyVanTai.UI.UserControls
 
                 SelectStatusCombo(cboTrangThaiChuyen, detail.Status);
                 txtGhiChu.Text = detail.Notes ?? string.Empty;
+
+                bool hasGroup = !string.IsNullOrWhiteSpace(detail.RecurrenceGroupId);
+                chkLapHangNgay.Checked = hasGroup;
+                numSoNgayLap.Value = Math.Clamp(detail.RecurrenceDays ?? 1, 1, ScheduleService.MaxRecurrenceDays);
+                lblChuoiLap.Text = hasGroup
+                    ? $"Chuỗi lặp: {detail.RecurrenceGroupId} ({detail.RecurrenceDays ?? 1} ngày)"
+                    : "Chuỗi lặp: Chuyến đơn lẻ";
+                chkDongBoChuoi.Visible = hasGroup;
+                chkDongBoChuoi.Checked = hasGroup;
             }
             finally
             {
@@ -466,6 +485,9 @@ namespace QuanLyVanTai.UI.UserControls
             cboTaiXeChinh.Enabled = editable;
             cboTaiXePhu.Enabled = editable;
             cboTrangThaiChuyen.Enabled = editable && !_isAddingNew;
+            chkLapHangNgay.Enabled = editable && _isAddingNew;
+            numSoNgayLap.Enabled = editable && _isAddingNew && chkLapHangNgay.Checked;
+            chkDongBoChuoi.Enabled = editable && !_isAddingNew && !string.IsNullOrWhiteSpace(_selectedRecurrenceGroupId);
             txtGhiChu.ReadOnly = !editable;
 
             bool hasSelection = dgvSchedules.SelectedRows.Count > 0;
@@ -492,6 +514,7 @@ namespace QuanLyVanTai.UI.UserControls
 
             _isAddingNew = true;
             _selectedScheduleId = null;
+            _selectedRecurrenceGroupId = null;
 
             _suppressComboEvents = true;
             try
@@ -505,6 +528,11 @@ namespace QuanLyVanTai.UI.UserControls
                 dtpKhoiHanh.Value = DateTime.Now.AddHours(2);
                 dtpDuKienDen.Value = DateTime.Now.AddHours(3);
                 txtMaChuyen.Text = "(Tự sinh khi lưu)";
+                chkLapHangNgay.Checked = true;
+                numSoNgayLap.Value = 7;
+                lblChuoiLap.Text = "Chuỗi lặp: Tạo đồng bộ hàng ngày (tối đa 15 ngày)";
+                chkDongBoChuoi.Visible = false;
+                chkDongBoChuoi.Checked = false;
                 txtGhiChu.Clear();
             }
             finally
@@ -670,6 +698,8 @@ namespace QuanLyVanTai.UI.UserControls
                 DepartureTime = dtpKhoiHanh.Value,
                 EstimatedArrivalTime = dtpDuKienDen.Value,
                 Notes = string.IsNullOrWhiteSpace(txtGhiChu.Text) ? null : txtGhiChu.Text.Trim(),
+                RepeatDaily = _isAddingNew && chkLapHangNgay.Checked,
+                RepeatDays = _isAddingNew && chkLapHangNgay.Checked ? (int)numSoNgayLap.Value : 1,
                 Drivers =
                 [
                     new AssignDriverDto { DriverId = primaryDriverId, Role = "Primary" }
@@ -685,21 +715,29 @@ namespace QuanLyVanTai.UI.UserControls
 
                 if (_isAddingNew)
                 {
-                    var created = await _scheduleService.CreateScheduleAsync(dto);
-                    _selectedScheduleId = created.Id;
-                    MessageBox.Show($"Thêm chuyến xe [{created.ScheduleCode}] thành công!",
-                        "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    var batch = await _scheduleService.CreateRecurringScheduleAsync(dto);
+                    _selectedScheduleId = batch.CreatedSchedules.FirstOrDefault()?.Id;
+                    string successMsg = batch.TotalCreated > 1
+                        ? $"Đã lập lịch & phân công đồng bộ {batch.TotalCreated} chuyến xe hàng ngày!\n" +
+                          $"• Nhóm lặp: {batch.RecurrenceGroupId}\n" +
+                          $"• Từ {dto.DepartureTime:dd/MM/yyyy} đến {dto.DepartureTime.AddDays(batch.TotalCreated - 1):dd/MM/yyyy} ({dto.DepartureTime:HH:mm})"
+                        : $"Thêm chuyến xe [{batch.CreatedSchedules[0].ScheduleCode}] thành công!";
+                    MessageBox.Show(successMsg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else if (_selectedScheduleId.HasValue)
                 {
-                    await _scheduleService.UpdateScheduleAsync(_selectedScheduleId.Value, dto);
+                    bool syncSeries = chkDongBoChuoi.Visible && chkDongBoChuoi.Checked &&
+                                      !string.IsNullOrWhiteSpace(_selectedRecurrenceGroupId);
+                    int updatedCount = await _scheduleService.UpdateScheduleSeriesAsync(_selectedScheduleId.Value, dto, syncSeries);
 
                     string newStatus = (cboTrangThaiChuyen.SelectedItem as StatusItem)?.Value ?? _originalStatus;
                     if (newStatus != _originalStatus)
                         await _scheduleService.UpdateScheduleStatusAsync(_selectedScheduleId.Value, newStatus);
 
-                    MessageBox.Show("Cập nhật chuyến xe thành công!",
-                        "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    string updateMsg = updatedCount > 1
+                        ? $"Đã cập nhật đồng bộ {updatedCount} chuyến xe trong chuỗi [{_selectedRecurrenceGroupId}]!"
+                        : "Cập nhật chuyến xe thành công!";
+                    MessageBox.Show(updateMsg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
 
                 _isAddingNew = false;
@@ -751,18 +789,47 @@ namespace QuanLyVanTai.UI.UserControls
             }
 
             string code = txtMaChuyen.Text;
-            var confirm = MessageBox.Show(
-                $"Bạn có chắc chắn muốn hủy chuyến [{code}]?\n" +
-                "Xe và tài xế của chuyến sẽ được giải phóng khỏi lịch trình này.",
-                "Xác nhận hủy chuyến", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-            if (confirm != DialogResult.Yes)
-                return;
+            bool cancelSeries = false;
+
+            if (!string.IsNullOrWhiteSpace(_selectedRecurrenceGroupId))
+            {
+                var seriesChoice = MessageBox.Show(
+                    $"Chuyến [{code}] thuộc chuỗi lặp hàng ngày [{_selectedRecurrenceGroupId}].\n\n" +
+                    "• Chọn YES để HỦY ĐỒNG BỘ tất cả chuyến sắp tới từ ngày này trở đi trong chuỗi.\n" +
+                    "• Chọn NO để chỉ hủy riêng chuyến đang chọn.\n" +
+                    "• Chọn CANCEL để giữ nguyên không hủy.",
+                    "Hủy lịch trình lặp lại", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
+
+                if (seriesChoice == DialogResult.Cancel)
+                    return;
+
+                cancelSeries = seriesChoice == DialogResult.Yes;
+            }
+            else
+            {
+                var confirm = MessageBox.Show(
+                    $"Bạn có chắc chắn muốn hủy chuyến [{code}]?\n" +
+                    "Xe và tài xế của chuyến sẽ được giải phóng khỏi lịch trình này.",
+                    "Xác nhận hủy chuyến", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (confirm != DialogResult.Yes)
+                    return;
+            }
 
             try
             {
                 BeginBusy(true, "Đang hủy chuyến...");
-                await _scheduleService.UpdateScheduleStatusAsync(_selectedScheduleId.Value, "Cancelled");
-                MessageBox.Show($"Đã hủy chuyến [{code}]!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                if (cancelSeries && !string.IsNullOrWhiteSpace(_selectedRecurrenceGroupId))
+                {
+                    int cancelledCount = await _scheduleService.CancelScheduleSeriesAsync(
+                        _selectedRecurrenceGroupId, _selectedDepartureTime);
+                    MessageBox.Show($"Đã hủy đồng bộ {cancelledCount} chuyến xe trong chuỗi [{_selectedRecurrenceGroupId}]!",
+                        "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                else
+                {
+                    await _scheduleService.UpdateScheduleStatusAsync(_selectedScheduleId.Value, "Cancelled");
+                    MessageBox.Show($"Đã hủy chuyến [{code}]!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
                 await ReloadSchedulesAsync();
             }
             catch (BusinessRuleViolationException ex)

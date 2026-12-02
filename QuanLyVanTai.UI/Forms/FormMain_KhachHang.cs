@@ -3,12 +3,14 @@ using Core.Configs;
 using Core.Helpers;
 using Core.Security;
 using FontAwesome.Sharp;
+using QuanLyVanTai.BLL.Services;
 using QuanLyVanTai.UI.UserControls;
 
 namespace QuanLyVanTai.UI.Forms
 {
     public partial class FormMain_KhachHang : Form
     {
+        private readonly PermissionService _permissionService = new();
         private readonly List<Image> _navIcons = [];
         private UserControl? _currentView;
 
@@ -43,23 +45,34 @@ namespace QuanLyVanTai.UI.Forms
         {
             bool isStaff = IsStaffRole();
 
-            // Phân quyền chuẩn: Chỉ hiển thị nút và menu Quét QR Check-in cho Nhân viên / Lơ xe
+            // Phân quyền chuẩn: Chỉ hiển thị nút và menu Quét QR Check-in và Quản lý vé cho Nhân viên / Lơ xe
             tsBtnCheckInQr.Visible = isStaff;
             mnuCheckInQr.Visible = isStaff;
+            bool canManageTicket = isStaff && UserSession.HasPermission(SystemMenus.Ticket, PermissionAction.View);
+            tsBtnManageTickets.Visible = canManageTicket;
+            mnuQuanLyVe.Visible = canManageTicket;
 
             if (SessionManager.IsLoggedIn && SessionManager.CurrentUser != null)
             {
                 var user = SessionManager.CurrentUser;
                 if (isStaff)
                 {
-                    this.Text = "Hệ Thống Bán Vé & Quét QR Check-in (Dành Cho Nhân Viên / Lơ Xe)";
-                    lblCurrentUser.Text = $"{UiTranslator.Translate(user.FullName)} ({UiTranslator.Translate(user.Role)} - {UiTranslator.Translate("Nhà xe")})";
+                    this.Text = "Hệ Thống Bán Vé, Quản Lý Vé & Quét QR Check-in (Nhân Viên Bán Vé)";
+                    lblCurrentUser.Text = $"{UiTranslator.Translate(user.FullName)} ({UiTranslator.Translate(user.Role)} - {UiTranslator.Translate("Quầy vé")})";
                     tsBtnCheckInQr.ToolTipText = "Chức năng dành riêng cho Nhân viên / Lơ xe: Quét mã QR Check-in hành khách lên xe (Ctrl+Q)";
+                    mnuDatVe.Text = "&Bán / Đặt vé tại quầy";
+                    tsBtnBooking.Text = "Bán / Đặt Vé Quầy";
+                    mnuLichSuDatVe.Text = "&Tra cứu vé (Tất cả)";
+                    tsBtnHistory.Text = "Tra Cứu Vé";
                 }
                 else
                 {
                     this.Text = "Hệ Thống Đặt Vé Xe Trực Tuyến - Dành Cho Khách Hàng";
                     lblCurrentUser.Text = $"{UiTranslator.Translate(user.FullName)} ({UiTranslator.Translate("Khách hàng")})";
+                    mnuDatVe.Text = "&Đặt vé trực tuyến";
+                    tsBtnBooking.Text = "Đặt Vé Xe";
+                    mnuLichSuDatVe.Text = "&Vé của tôi (Lịch sử)";
+                    tsBtnHistory.Text = "Vé Của Tôi";
                 }
             }
             else
@@ -96,8 +109,19 @@ namespace QuanLyVanTai.UI.Forms
 
         private void WireEvents()
         {
-            this.Load += (s, e) =>
+            this.Load += async (s, e) =>
             {
+                if (IsStaffRole())
+                {
+                    try
+                    {
+                        await _permissionService.LoadPermissionsToUserSessionAsync(UserSession.CurrentRole);
+                    }
+                    catch
+                    {
+                        // Bỏ qua lỗi nạp quyền dự phòng
+                    }
+                }
                 ApplyRolePermissions();
                 ShowBookingView();
             };
@@ -116,6 +140,9 @@ namespace QuanLyVanTai.UI.Forms
 
             mnuLichSuDatVe.Click += (s, e) => ShowHistoryView();
             tsBtnHistory.Click += (s, e) => ShowHistoryView();
+
+            mnuQuanLyVe.Click += (s, e) => ShowManageTicketView();
+            tsBtnManageTickets.Click += (s, e) => ShowManageTicketView();
 
             // Quét mã QR Check-in hành khách (Ctrl+Q)
             mnuCheckInQr.Click += (s, e) => OpenCheckInDialog();
@@ -166,14 +193,15 @@ namespace QuanLyVanTai.UI.Forms
 
         public void ShowBookingView(int? initialRouteId = null)
         {
-            var bookingView = new UcCustomerBooking(initialRouteId);
+            bool isStaff = IsStaffRole();
+            var bookingView = new UcCustomerBooking(initialRouteId, isCounterStaff: isStaff);
             bookingView.OnStatusChanged += (msg, isLoading) => SetStatus(msg, isLoading);
             bookingView.OnNavigateToHistory += () => ShowHistoryView();
             bookingView.OnNavigateToMap += (routeId) => ShowRouteMapView(routeId);
 
             SwitchView(bookingView);
-            SetStatus("Màn hình: Đặt vé trực quan bằng sơ đồ ghế", false);
-            UpdateNavigationButtonState(isBooking: true, isRouteMap: false);
+            SetStatus(isStaff ? "Màn hình: Bán vé & Đặt giữ chỗ tại quầy" : "Màn hình: Đặt vé trực quan bằng sơ đồ ghế", false);
+            UpdateNavigationButtonState(isBooking: true);
         }
 
         public void ShowRouteMapView(int? initialRouteId = null)
@@ -184,25 +212,46 @@ namespace QuanLyVanTai.UI.Forms
 
             SwitchView(mapView);
             SetStatus("Màn hình: Bản đồ lộ trình tuyến xe & vị trí trạm dừng (Map API)", false);
-            UpdateNavigationButtonState(isBooking: false, isRouteMap: true);
+            UpdateNavigationButtonState(isRouteMap: true);
         }
 
         public void ShowHistoryView(string? phoneOrKeyword = null)
         {
+            bool isStaff = IsStaffRole();
             string? searchPhone = phoneOrKeyword;
-            if (string.IsNullOrWhiteSpace(searchPhone) && !IsStaffRole())
+            if (string.IsNullOrWhiteSpace(searchPhone) && !isStaff)
             {
                 // Khách hàng: gợi ý tìm theo SĐT tài khoản; danh sách luôn chỉ giới hạn trong tài khoản đang đăng nhập
                 searchPhone = SessionManager.CurrentUser?.PhoneNumber;
             }
 
-            var historyView = new UcCustomerTicketHistory(searchPhone, SessionManager.CurrentUser?.Id);
+            // Nhân viên bán vé được tra cứu toàn bộ vé trong hệ thống (accountId = null)
+            int? scopeAccountId = isStaff ? null : SessionManager.CurrentUser?.Id;
+            var historyView = new UcCustomerTicketHistory(searchPhone, scopeAccountId);
             historyView.OnStatusChanged += (msg, isLoading) => SetStatus(msg, isLoading);
             historyView.OnNavigateToBooking += () => ShowBookingView();
 
             SwitchView(historyView);
-            SetStatus("Màn hình: Lịch sử đặt vé & In vé điện tử", false);
-            UpdateNavigationButtonState(isBooking: false, isRouteMap: false);
+            SetStatus(isStaff ? "Màn hình: Tra cứu toàn bộ vé & In vé" : "Màn hình: Lịch sử đặt vé & In vé điện tử", false);
+            UpdateNavigationButtonState(isHistory: true);
+        }
+
+        public void ShowManageTicketView()
+        {
+            if (!IsStaffRole())
+            {
+                MessageBox.Show(
+                    "Chức năng Quản lý vé chỉ dành cho Nhân viên bán vé / Quản trị viên!",
+                    "Giới Hạn Quyền Hạn",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            var manageView = new UcManageTicket();
+            SwitchView(manageView);
+            SetStatus("Màn hình: Quản lý vé (Sửa SĐT/Email, Thu tiền, Hủy vé đã thanh toán, In vé)", false);
+            UpdateNavigationButtonState(isManageTickets: true);
         }
 
         private void RefreshCurrentView()
@@ -219,17 +268,23 @@ namespace QuanLyVanTai.UI.Forms
             {
                 _ = historyView.RefreshDataAsync();
             }
+            else if (_currentView is UcManageTicket)
+            {
+                ShowManageTicketView();
+            }
         }
 
-        private void UpdateNavigationButtonState(bool isBooking, bool isRouteMap = false)
+        private void UpdateNavigationButtonState(bool isBooking = false, bool isRouteMap = false, bool isHistory = false, bool isManageTickets = false)
         {
             tsBtnBooking.Checked = isBooking;
             tsBtnRouteMap.Checked = isRouteMap;
-            tsBtnHistory.Checked = !isBooking && !isRouteMap;
+            tsBtnHistory.Checked = isHistory;
+            tsBtnManageTickets.Checked = isManageTickets;
 
             mnuDatVe.Checked = isBooking;
             mnuBanDoLoTrinh.Checked = isRouteMap;
-            mnuLichSuDatVe.Checked = !isBooking && !isRouteMap;
+            mnuLichSuDatVe.Checked = isHistory;
+            mnuQuanLyVe.Checked = isManageTickets;
         }
 
         /// <summary>Gán icon FontAwesome thống nhất cho menu và toolbar.</summary>
@@ -241,6 +296,7 @@ namespace QuanLyVanTai.UI.Forms
             mnuDatVe.Image = NavIcon(IconChar.Ticket);
             mnuBanDoLoTrinh.Image = NavIcon(IconChar.MapLocationDot);
             mnuLichSuDatVe.Image = NavIcon(IconChar.ClockRotateLeft);
+            mnuQuanLyVe.Image = NavIcon(IconChar.Tags);
             mnuCheckInQr.Image = NavIcon(IconChar.Qrcode);
             mnuLamMoi.Image = NavIcon(IconChar.ArrowsRotate);
 
@@ -250,6 +306,7 @@ namespace QuanLyVanTai.UI.Forms
             tsBtnBooking.Image = NavIcon(IconChar.Ticket);
             tsBtnRouteMap.Image = NavIcon(IconChar.MapLocationDot);
             tsBtnHistory.Image = NavIcon(IconChar.ClockRotateLeft);
+            tsBtnManageTickets.Image = NavIcon(IconChar.Tags);
             tsBtnCheckInQr.Image = NavIcon(IconChar.Qrcode);
             tsBtnRefresh.Image = NavIcon(IconChar.ArrowsRotate);
             tsBtnGuide.Image = NavIcon(IconChar.CircleQuestion);

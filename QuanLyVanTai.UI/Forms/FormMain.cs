@@ -114,7 +114,6 @@ namespace QuanLyVanTai.UI
             SetMenuVisible(mnuNhanSu, SystemMenus.Staff);
             SetMenuVisible(mnuLichTrinh, SystemMenus.Schedule);
             SetMenuVisible(mnuKhuyenMai, SystemMenus.Promotion);
-            SetMenuVisible(mnuDichVu, SystemMenus.Service);
             SetMenuVisible(mnuCheckInQr, SystemMenus.Ticket);
             SetMenuVisible(mnuDashboard, SystemMenus.Route);
             SetMenuVisible(mnuAdoReport, SystemMenus.AuditLog);
@@ -152,7 +151,6 @@ namespace QuanLyVanTai.UI
             mnuNhanSu.Image = NavIcon(IconChar.Users);
             mnuLichTrinh.Image = NavIcon(IconChar.CalendarDays);
             mnuKhuyenMai.Image = NavIcon(IconChar.Percent);
-            mnuDichVu.Image = NavIcon(IconChar.BellConcierge);
             mnuCheckInQr.Image = NavIcon(IconChar.Qrcode);
 
             mnuDashboard.Image = NavIcon(IconChar.ChartPie);
@@ -360,11 +358,6 @@ namespace QuanLyVanTai.UI
             OpenMenu(SystemMenus.Promotion, "Quản lý chương trình khuyến mãi", () => new UcManagePromotion(), mnuKhuyenMai);
         }
 
-        private void mnuDichVu_Click(object? sender, EventArgs e)
-        {
-            OpenMenu(SystemMenus.Service, "Quản lý dịch vụ vận tải", () => new UcManageService(), mnuDichVu);
-        }
-
         private void mnuCheckInQr_Click(object? sender, EventArgs e)
         {
             using var frm = new Forms.FrmPassengerCheckIn();
@@ -400,8 +393,6 @@ namespace QuanLyVanTai.UI
                 mnuNhanSu_Click(sender, e);
             else if (_currentView is UcManagePromotion)
                 mnuKhuyenMai_Click(sender, e);
-            else if (_currentView is UcManageService)
-                mnuDichVu_Click(sender, e);
             else if (_currentView is UcPermission)
                 mnuPhanQuyen_Click(sender, e);
             else if (_currentView is UcAuditLog)

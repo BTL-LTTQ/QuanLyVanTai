@@ -27,6 +27,7 @@ namespace QuanLyVanTai.UI.Forms
             mnuDatVe = new ToolStripMenuItem();
             mnuBanDoLoTrinh = new ToolStripMenuItem();
             mnuLichSuDatVe = new ToolStripMenuItem();
+            mnuQuanLyVe = new ToolStripMenuItem();
             mnuCheckInQr = new ToolStripMenuItem();
             toolStripSeparator2 = new ToolStripSeparator();
             mnuLamMoi = new ToolStripMenuItem();
@@ -37,6 +38,7 @@ namespace QuanLyVanTai.UI.Forms
             tsBtnBooking = new ToolStripButton();
             tsBtnRouteMap = new ToolStripButton();
             tsBtnHistory = new ToolStripButton();
+            tsBtnManageTickets = new ToolStripButton();
             tsBtnCheckInQr = new ToolStripButton();
             toolStripSeparator3 = new ToolStripSeparator();
             tsBtnRefresh = new ToolStripButton();
@@ -96,7 +98,7 @@ namespace QuanLyVanTai.UI.Forms
             // 
             // mnuChucNang
             // 
-            mnuChucNang.DropDownItems.AddRange(new ToolStripItem[] { mnuDatVe, mnuBanDoLoTrinh, mnuLichSuDatVe, mnuCheckInQr, toolStripSeparator2, mnuLamMoi });
+            mnuChucNang.DropDownItems.AddRange(new ToolStripItem[] { mnuDatVe, mnuBanDoLoTrinh, mnuLichSuDatVe, mnuQuanLyVe, mnuCheckInQr, toolStripSeparator2, mnuLamMoi });
             mnuChucNang.Name = "mnuChucNang";
             mnuChucNang.Size = new Size(95, 25);
             mnuChucNang.Text = "&Chức năng";
@@ -121,6 +123,13 @@ namespace QuanLyVanTai.UI.Forms
             mnuLichSuDatVe.ShortcutKeys = Keys.Control | Keys.H;
             mnuLichSuDatVe.Size = new Size(260, 26);
             mnuLichSuDatVe.Text = "&Vé của tôi (Lịch sử)";
+            // 
+            // mnuQuanLyVe
+            // 
+            mnuQuanLyVe.Name = "mnuQuanLyVe";
+            mnuQuanLyVe.ShortcutKeys = Keys.Control | Keys.T;
+            mnuQuanLyVe.Size = new Size(260, 26);
+            mnuQuanLyVe.Text = "&Quản lý vé (Quầy)";
             // 
             // mnuCheckInQr
             // 
@@ -167,7 +176,7 @@ namespace QuanLyVanTai.UI.Forms
             tsMain.Font = new Font("Segoe UI", 9.5F);
             tsMain.GripStyle = ToolStripGripStyle.Hidden;
             tsMain.ImageScalingSize = new Size(20, 20);
-            tsMain.Items.AddRange(new ToolStripItem[] { tsBtnBooking, tsBtnRouteMap, tsBtnHistory, tsBtnCheckInQr, toolStripSeparator3, tsBtnRefresh, toolStripSeparator4, tsBtnGuide, tsBtnLogout });
+            tsMain.Items.AddRange(new ToolStripItem[] { tsBtnBooking, tsBtnRouteMap, tsBtnHistory, tsBtnManageTickets, tsBtnCheckInQr, toolStripSeparator3, tsBtnRefresh, toolStripSeparator4, tsBtnGuide, tsBtnLogout });
             tsMain.Location = new Point(0, 35);
             tsMain.Name = "tsMain";
             tsMain.Padding = new Padding(12, 4, 12, 4);
@@ -207,6 +216,17 @@ namespace QuanLyVanTai.UI.Forms
             tsBtnHistory.Size = new Size(138, 31);
             tsBtnHistory.Text = "Vé Của Tôi";
             tsBtnHistory.ToolTipText = "Tra cứu, xem lại và in vé điện tử (Ctrl+H)";
+            // 
+            // tsBtnManageTickets
+            // 
+            tsBtnManageTickets.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            tsBtnManageTickets.ForeColor = Color.FromArgb(124, 58, 237);
+            tsBtnManageTickets.ImageTransparentColor = Color.Magenta;
+            tsBtnManageTickets.Margin = new Padding(0, 1, 8, 2);
+            tsBtnManageTickets.Name = "tsBtnManageTickets";
+            tsBtnManageTickets.Size = new Size(132, 31);
+            tsBtnManageTickets.Text = "Quản Lý Vé";
+            tsBtnManageTickets.ToolTipText = "Quản lý vé, sửa thông tin, thu tiền và hủy vé tại quầy (Ctrl+T)";
             // 
             // tsBtnCheckInQr
             // 
@@ -355,6 +375,7 @@ namespace QuanLyVanTai.UI.Forms
         private ToolStripMenuItem mnuDatVe;
         private ToolStripMenuItem mnuBanDoLoTrinh;
         private ToolStripMenuItem mnuLichSuDatVe;
+        private ToolStripMenuItem mnuQuanLyVe;
         private ToolStripMenuItem mnuCheckInQr;
         private ToolStripSeparator toolStripSeparator2;
         private ToolStripMenuItem mnuLamMoi;
@@ -365,6 +386,7 @@ namespace QuanLyVanTai.UI.Forms
         private ToolStripButton tsBtnBooking;
         private ToolStripButton tsBtnRouteMap;
         private ToolStripButton tsBtnHistory;
+        private ToolStripButton tsBtnManageTickets;
         private ToolStripButton tsBtnCheckInQr;
         private ToolStripSeparator toolStripSeparator3;
         private ToolStripButton tsBtnRefresh;

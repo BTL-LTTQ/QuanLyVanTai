@@ -17,6 +17,7 @@ namespace QuanLyVanTai.UI.Forms
     {
         private readonly PassengerCheckInService _checkInService = new();
         private string? _lastScannedTicketCode = null;
+        private bool _isRefreshingRealtime = false;
 
         public FrmPassengerCheckIn()
         {
@@ -45,14 +46,101 @@ namespace QuanLyVanTai.UI.Forms
             ThemeConfig.StyleSecondaryButton(btnRefreshList, IconChar.RotateLeft);
             ThemeConfig.StyleSecondaryButton(btnClose, IconChar.Xmark);
 
-            // Bảng danh sách
+            // Bảng danh sách & bảng thống kê chuyến hôm nay
+            SetupTripStatsGridView();
             SetupDataGridView();
+        }
+
+        private void SetupTripStatsGridView()
+        {
+            dgvTripStats.Columns.Clear();
+            dgvTripStats.AutoGenerateColumns = false;
+            dgvTripStats.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+
+            dgvTripStats.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "colTripTime",
+                HeaderText = "Giờ",
+                DataPropertyName = "DepartureTime",
+                FillWeight = 55,
+                MinimumWidth = 60,
+                DefaultCellStyle = { Format = "HH:mm", Alignment = DataGridViewContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 9F, FontStyle.Bold) }
+            });
+
+            dgvTripStats.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "colTripRoute",
+                HeaderText = "Tuyến Đường",
+                DataPropertyName = "RouteName",
+                FillWeight = 165,
+                MinimumWidth = 140
+            });
+
+            dgvTripStats.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "colTripVehicle",
+                HeaderText = "Biển Số",
+                DataPropertyName = "VehiclePlate",
+                FillWeight = 85,
+                MinimumWidth = 85,
+                DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter }
+            });
+
+            dgvTripStats.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "colTripCheckedIn",
+                HeaderText = "Đã Lên",
+                DataPropertyName = "CheckedInCount",
+                FillWeight = 60,
+                MinimumWidth = 60,
+                DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), ForeColor = Color.FromArgb(16, 185, 129) }
+            });
+
+            dgvTripStats.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "colTripPaid",
+                HeaderText = "Vé TT",
+                DataPropertyName = "PaidTicketsCount",
+                FillWeight = 55,
+                MinimumWidth = 55,
+                DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 9F, FontStyle.Bold) }
+            });
+
+            dgvTripStats.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "colTripPending",
+                HeaderText = "Thiếu",
+                DataPropertyName = "PendingCheckInCount",
+                FillWeight = 55,
+                MinimumWidth = 55,
+                DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter, ForeColor = Color.FromArgb(245, 158, 11) }
+            });
+
+            dgvTripStats.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "colTripProgress",
+                HeaderText = "Tiến Độ",
+                DataPropertyName = "CheckInProgressText",
+                FillWeight = 80,
+                MinimumWidth = 80,
+                DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 9F, FontStyle.Bold), ForeColor = Color.FromArgb(37, 99, 235) }
+            });
+
+            dgvTripStats.EnableHeadersVisualStyles = false;
+            dgvTripStats.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
+            dgvTripStats.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(241, 245, 249);
+            dgvTripStats.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(71, 85, 105);
+            dgvTripStats.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
+            dgvTripStats.ColumnHeadersHeight = 34;
+            dgvTripStats.RowTemplate.Height = 30;
+            dgvTripStats.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 252);
         }
 
         private void SetupDataGridView()
         {
             dgvCheckedIn.Columns.Clear();
             dgvCheckedIn.AutoGenerateColumns = false;
+            dgvCheckedIn.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
 
             dgvCheckedIn.Columns.Add(new DataGridViewTextBoxColumn
             {
@@ -136,8 +224,22 @@ namespace QuanLyVanTai.UI.Forms
         {
             this.Load += async (s, e) =>
             {
-                await LoadCheckedInListAsync();
+                await RefreshRealtimeDataAsync();
+                timerRealtime.Start();
                 txtQrInput.Focus();
+            };
+
+            this.FormClosed += (s, e) =>
+            {
+                timerRealtime.Stop();
+            };
+
+            timerRealtime.Tick += async (s, e) =>
+            {
+                if (!this.IsDisposed && this.Visible)
+                {
+                    await RefreshRealtimeDataAsync();
+                }
             };
 
             this.KeyDown += (s, e) =>
@@ -160,7 +262,7 @@ namespace QuanLyVanTai.UI.Forms
             btnCheckIn.Click += async (s, e) => await HandleCheckInActionAsync();
             btnScanCamera.Click += async (s, e) => await HandleScanCameraAsync();
             btnRevert.Click += async (s, e) => await HandleRevertActionAsync();
-            btnRefreshList.Click += async (s, e) => await LoadCheckedInListAsync();
+            btnRefreshList.Click += async (s, e) => await RefreshRealtimeDataAsync();
             btnClose.Click += (s, e) => this.Close();
         }
 
@@ -187,7 +289,7 @@ namespace QuanLyVanTai.UI.Forms
                 {
                     _lastScannedTicketCode = result.TicketCode;
                     lblFooterStatus.Text = $"Check-in thành công vé {result.TicketCode} lúc {DateTime.Now:HH:mm:ss}";
-                    await LoadCheckedInListAsync();
+                    await RefreshRealtimeDataAsync();
                 }
                 else
                 {
@@ -240,7 +342,7 @@ namespace QuanLyVanTai.UI.Forms
                     MessageBox.Show($"Đã hoàn tác check-in vé {_lastScannedTicketCode} thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     ResetCardStatus();
                     _lastScannedTicketCode = null;
-                    await LoadCheckedInListAsync();
+                    await RefreshRealtimeDataAsync();
                 }
                 else
                 {
@@ -293,10 +395,17 @@ namespace QuanLyVanTai.UI.Forms
                 }
                 else
                 {
-                    // Lỗi nghiêm trọng: Vé hủy / Chưa thanh toán / Không tồn tại - Màu đỏ nguy hiểm
+                    // Lỗi nghiêm trọng: Vé hủy / Chưa thanh toán / Sai ngày / Đã qua giờ / Không tồn tại - Màu đỏ nguy hiểm
                     pnlCardStatus.BackColor = Color.FromArgb(239, 68, 68);
                     lblCardStatusTitle.ForeColor = Color.White;
-                    lblCardStatusTitle.Text = $"⛔ {result.Status switch { CheckInStatus.Cancelled => "VÉ ĐÃ BỊ HỦY", CheckInStatus.Unpaid => "VÉ CHƯA THANH TOÁN", CheckInStatus.NotFound => "KHÔNG TÌM THẤY VÉ", _ => "MÃ QR KHÔNG HỢP LỆ" }}";
+                    lblCardStatusTitle.Text = $"⛔ {result.Status switch {
+                        CheckInStatus.Cancelled => "VÉ ĐÃ BỊ HỦY",
+                        CheckInStatus.Unpaid => "VÉ CHƯA THANH TOÁN",
+                        CheckInStatus.WrongDate => "SAI NGÀY (CHỈ CHECK-IN HÔM NAY)",
+                        CheckInStatus.Expired => "ĐÃ QUA GIỜ KHỞI HÀNH",
+                        CheckInStatus.NotFound => "KHÔNG TÌM THẤY VÉ",
+                        _ => "MÃ QR KHÔNG HỢP LỆ"
+                    }}";
 
                     lblCardTicketCode.Text = !string.IsNullOrEmpty(result.TicketCode) ? result.TicketCode : "—";
                     lblCardCustomerName.Text = !string.IsNullOrEmpty(result.CustomerName) ? result.CustomerName : "—";
@@ -330,11 +439,42 @@ namespace QuanLyVanTai.UI.Forms
             lblCardCheckInTime.Text = "—";
         }
 
+        private async Task RefreshRealtimeDataAsync()
+        {
+            if (_isRefreshingRealtime || IsDisposed) return;
+            _isRefreshingRealtime = true;
+            try
+            {
+                var stats = await _checkInService.GetTodayTripCheckInStatsAsync();
+                if (IsDisposed) return;
+
+                dgvTripStats.DataSource = null;
+                dgvTripStats.AutoGenerateColumns = false;
+                dgvTripStats.DataSource = stats;
+
+                int totalCheckedIn = stats.Sum(s => s.CheckedInCount);
+                int totalPaid = stats.Sum(s => s.PaidTicketsCount);
+                lblTripSummaryBadge.Text = $"{stats.Count} chuyến | {totalCheckedIn}/{totalPaid} khách";
+
+                await LoadCheckedInListAsync();
+                lblRealtimeStatus.Text = $"● Realtime ({DateTime.Now:HH:mm:ss})";
+            }
+            catch (Exception ex)
+            {
+                lblFooterStatus.Text = $"Lỗi cập nhật realtime: {ex.Message}";
+            }
+            finally
+            {
+                _isRefreshingRealtime = false;
+            }
+        }
+
         private async Task LoadCheckedInListAsync()
         {
             try
             {
                 var list = await _checkInService.GetTodayCheckedInTicketsAsync();
+                if (IsDisposed) return;
                 dgvCheckedIn.DataSource = list;
                 lblCountBadge.Text = string.Format(UiTranslator.Translate("{0} hành khách"), list.Count);
             }

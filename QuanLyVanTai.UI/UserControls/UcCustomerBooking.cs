@@ -22,19 +22,21 @@ namespace QuanLyVanTai.UI.UserControls
         private VehicleSeatMapDto? _currentSeatMap;
         private PromotionVerifyResultDto? _currentPromotion;
         private int? _initialRouteId;
+        private readonly bool _isCounterStaff;
 
         public event Action<string, bool>? OnStatusChanged;
         public event Action? OnNavigateToHistory;
         public event Action<int>? OnNavigateToMap;
 
-        public UcCustomerBooking() : this(null)
+        public UcCustomerBooking() : this(null, false)
         {
         }
 
-        public UcCustomerBooking(int? initialRouteId)
+        public UcCustomerBooking(int? initialRouteId, bool isCounterStaff = false)
         {
             InitializeComponent();
             _initialRouteId = initialRouteId;
+            _isCounterStaff = isCounterStaff;
 
             // Chống crash Visual Studio Designer
             if (LicenseManager.UsageMode == LicenseUsageMode.Designtime || this.DesignMode)
@@ -59,29 +61,45 @@ namespace QuanLyVanTai.UI.UserControls
 
             // Cấu hình danh sách phương thức thanh toán
             cboPhuongThucThanhToan.Items.Clear();
-            cboPhuongThucThanhToan.Items.AddRange(new object[]
+            if (_isCounterStaff)
             {
-                "VNPay Sandbox (QR / Thẻ ATM)",
-                "MoMo Sandbox (Ví MoMo QR / App)",
-                "Tiền mặt tại quầy vé"
-            });
-            cboPhuongThucThanhToan.SelectedIndex = 0;
+                cboPhuongThucThanhToan.Items.AddRange(new object[]
+                {
+                    "Tiền mặt tại quầy (Bán vé - Đã thanh toán)",
+                    "Đặt giữ chỗ tại quầy (Chưa thanh toán)",
+                    "VNPay Sandbox (QR / Thẻ ATM)",
+                    "MoMo Sandbox (Ví MoMo QR / App)"
+                });
+                cboPhuongThucThanhToan.SelectedIndex = 0;
+                btnDatVe.Text = " XÁC NHẬN BÁN / ĐẶT VÉ";
+                btnXemLichSu.Text = "Tra cứu vé";
+            }
+            else
+            {
+                cboPhuongThucThanhToan.Items.AddRange(new object[]
+                {
+                    "VNPay Sandbox (QR / Thẻ ATM)",
+                    "MoMo Sandbox (Ví MoMo QR / App)",
+                    "Tiền mặt tại quầy vé"
+                });
+                cboPhuongThucThanhToan.SelectedIndex = 0;
 
-            // Điền thông tin người dùng từ phiên đăng nhập nếu có
-            if (SessionManager.IsLoggedIn && SessionManager.CurrentUser != null)
-            {
-                var user = SessionManager.CurrentUser;
-                if (!string.IsNullOrWhiteSpace(user.FullName) && string.IsNullOrWhiteSpace(txtTenKhachHang.Text))
+                // Điền thông tin người dùng từ phiên đăng nhập nếu là Khách hàng
+                if (SessionManager.IsLoggedIn && SessionManager.CurrentUser != null)
                 {
-                    txtTenKhachHang.Text = user.FullName;
-                }
-                if (!string.IsNullOrWhiteSpace(user.PhoneNumber) && string.IsNullOrWhiteSpace(txtSoDienThoai.Text))
-                {
-                    txtSoDienThoai.Text = user.PhoneNumber;
-                }
-                if (!string.IsNullOrWhiteSpace(user.Email) && string.IsNullOrWhiteSpace(txtEmail.Text))
-                {
-                    txtEmail.Text = user.Email;
+                    var user = SessionManager.CurrentUser;
+                    if (!string.IsNullOrWhiteSpace(user.FullName) && string.IsNullOrWhiteSpace(txtTenKhachHang.Text))
+                    {
+                        txtTenKhachHang.Text = user.FullName;
+                    }
+                    if (!string.IsNullOrWhiteSpace(user.PhoneNumber) && string.IsNullOrWhiteSpace(txtSoDienThoai.Text))
+                    {
+                        txtSoDienThoai.Text = user.PhoneNumber;
+                    }
+                    if (!string.IsNullOrWhiteSpace(user.Email) && string.IsNullOrWhiteSpace(txtEmail.Text))
+                    {
+                        txtEmail.Text = user.Email;
+                    }
                 }
             }
         }
@@ -548,19 +566,24 @@ namespace QuanLyVanTai.UI.UserControls
             var selectedSeats = seatMapControl.GetSelectedSeats();
             var seatCodes = selectedSeats.Select(s => s.SeatCode).ToList();
 
-            int selectedMethodIndex = cboPhuongThucThanhToan.SelectedIndex;
-            bool isCash = selectedMethodIndex == 2;
-            string chosenGateway = selectedMethodIndex == 1 ? "MoMo" : "VNPay";
-            string paymentMethodName = isCash ? "Tiền mặt" : $"{chosenGateway} Sandbox";
+            string selectedMethod = cboPhuongThucThanhToan.SelectedItem?.ToString() ?? string.Empty;
+            bool isCounterReservePending = selectedMethod.Contains("Chưa thanh toán", StringComparison.OrdinalIgnoreCase);
+            bool isDirectCounter = isCounterReservePending || selectedMethod.Contains("Tiền mặt", StringComparison.OrdinalIgnoreCase);
+            string chosenGateway = selectedMethod.Contains("MoMo", StringComparison.OrdinalIgnoreCase) ? "MoMo" : "VNPay";
+            string paymentMethodName = isCounterReservePending
+                ? "Đặt giữ chỗ tại quầy"
+                : (isDirectCounter ? "Tiền mặt tại quầy" : $"{chosenGateway} Sandbox");
+            string initialPaymentStatus = isCounterReservePending ? "Pending" : (isDirectCounter ? "Paid" : "Pending");
 
-            string confirmMsg = $"XÁC NHẬN ĐẶT VÉ:\n\n" +
+            string confirmMsg = $"XÁC NHẬN {(isCounterReservePending ? "ĐẶT GIỮ CHỖ" : (_isCounterStaff ? "BÁN VÉ TẠI QUẦY" : "ĐẶT VÉ"))}:\n\n" +
                                 $"• Hành khách: {txtTenKhachHang.Text.Trim()}\n" +
                                 $"• Điện thoại: {txtSoDienThoai.Text.Trim()}\n" +
                                 $"• Chuyến: {trip.LicensePlate} ({trip.DepartureTime:dd/MM/yyyy HH:mm})\n" +
                                 $"• Vị trí ghế: {string.Join(", ", seatCodes)}\n" +
                                 $"• Phương thức: {paymentMethodName}\n" +
+                                $"• Trạng thái thanh toán: {(initialPaymentStatus == "Paid" ? "Đã thanh toán" : "Chưa thanh toán (Giữ chỗ)")}\n" +
                                 $"• Tổng thanh toán: {lblTongTien.Text}\n\n" +
-                                $"Quý khách có chắc chắn muốn tiến hành đặt vé không?";
+                                $"Xác nhận thực hiện giao dịch này?";
 
             if (MessageBox.Show(confirmMsg, "Xác nhận đặt vé", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             {
@@ -588,7 +611,7 @@ namespace QuanLyVanTai.UI.UserControls
                     PromotionCode = txtMaKhuyenMai.Text.Trim(),
                     AccountId = accountId,
                     PaymentMethod = paymentMethodName,
-                    PaymentStatus = isCash ? "Paid" : "Pending"
+                    PaymentStatus = initialPaymentStatus
                 };
 
                 var result = await _bookingService.BookTicketsAsync(bookingRequest);
@@ -599,8 +622,8 @@ namespace QuanLyVanTai.UI.UserControls
                     return;
                 }
 
-                // 1. Trường hợp Khách chọn Tiền mặt: Hoàn tất ngay
-                if (isCash)
+                // 1. Trường hợp Bán/Đặt tại quầy (Tiền mặt Paid hoặc Giữ chỗ Pending): Hoàn tất ngay
+                if (isDirectCounter)
                 {
                     System.Media.SystemSounds.Asterisk.Play();
                     SetStatus(result.Message, false);
@@ -608,14 +631,15 @@ namespace QuanLyVanTai.UI.UserControls
 
                     string emailNotice = string.Empty;
                     string customerEmail = txtEmail.Text.Trim();
-                    if (!string.IsNullOrWhiteSpace(customerEmail) && _emailService.Settings.EnableAutoSendOnPayment)
+                    string customerNameSnapshot = txtTenKhachHang.Text.Trim();
+                    if (!isCounterReservePending && !string.IsNullOrWhiteSpace(customerEmail) && _emailService.Settings.EnableAutoSendOnPayment)
                     {
                         _ = Task.Run(async () =>
                         {
                             try
                             {
                                 var receipts = await _bookingService.GetTicketReceiptsAsync(result.CreatedTicketIds);
-                                await _emailService.SendTicketEmailAsync(customerEmail, txtTenKhachHang.Text.Trim(), receipts);
+                                await _emailService.SendTicketEmailAsync(customerEmail, customerNameSnapshot, receipts);
                             }
                             catch (Exception ex)
                             {
@@ -625,15 +649,47 @@ namespace QuanLyVanTai.UI.UserControls
                         emailNotice = $"\n\n📧 Hệ thống đã tự động gửi vé điện tử (kèm tệp PDF) tới email:\n{customerEmail}";
                     }
 
-                    var ask = MessageBox.Show(
-                        $"{result.Message}\n\nVé của quý khách đã được lưu vào hệ thống thành công!{emailNotice}\n\nQuý khách có muốn chuyển ngay sang màn hình 'Vé của tôi' để xem và In vé không?",
-                        "Đặt Vé Thành Công",
-                        MessageBoxButtons.YesNo,
-                        MessageBoxIcon.Information);
-
-                    if (ask == DialogResult.Yes)
+                    if (_isCounterStaff)
                     {
-                        OnNavigateToHistory?.Invoke();
+                        string stateLine = isCounterReservePending
+                            ? "Trạng thái: Đã đặt giữ chỗ (Chưa thanh toán)."
+                            : "Trạng thái: Đã bán & thanh toán tiền mặt tại quầy.";
+                        var askPrint = MessageBox.Show(
+                            $"{result.Message}\n{stateLine}{emailNotice}\n\nBạn có muốn IN VÉ LÊN XE ngay cho hành khách không?",
+                            "Giao Dịch Quầy Thành Công",
+                            MessageBoxButtons.YesNo,
+                            MessageBoxIcon.Information);
+
+                        if (askPrint == DialogResult.Yes)
+                        {
+                            var receipts = await _bookingService.GetTicketReceiptsAsync(result.CreatedTicketIds);
+                            if (receipts.Count > 0)
+                            {
+                                using var previewForm = new FrmTicketPrintPreview(receipts);
+                                previewForm.ShowDialog(this.FindForm());
+                            }
+                        }
+
+                        // Xóa thông tin khách vừa nhập để sẵn sàng phục vụ khách tiếp theo tại quầy
+                        txtTenKhachHang.Clear();
+                        txtSoDienThoai.Clear();
+                        txtEmail.Clear();
+                        txtGhiChu.Clear();
+                        txtMaKhuyenMai.Clear();
+                        errorProviderMain.Clear();
+                    }
+                    else
+                    {
+                        var ask = MessageBox.Show(
+                            $"{result.Message}\n\nVé của quý khách đã được lưu vào hệ thống thành công!{emailNotice}\n\nQuý khách có muốn chuyển ngay sang màn hình 'Vé của tôi' để xem và In vé không?",
+                            "Đặt Vé Thành Công",
+                            MessageBoxButtons.YesNo,
+                            MessageBoxIcon.Information);
+
+                        if (ask == DialogResult.Yes)
+                        {
+                            OnNavigateToHistory?.Invoke();
+                        }
                     }
                     return;
                 }

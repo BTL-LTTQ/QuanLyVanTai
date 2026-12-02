@@ -317,7 +317,7 @@ namespace QuanLyVanTai.UI.Forms
             lblMaDon.Name = "lblMaDon";
             lblMaDon.Size = new Size(119, 21);
             lblMaDon.TabIndex = 1;
-            lblMaDon.Text = "TK20261017001";
+            lblMaDon.Text = "K7M9P2";
             // 
             // lblHanhKhachTitle
             // 

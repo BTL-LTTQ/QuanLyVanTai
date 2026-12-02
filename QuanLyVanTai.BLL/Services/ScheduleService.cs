@@ -31,6 +31,21 @@ namespace QuanLyVanTai.BLL.Services
         // Khoảng đệm tài xế — nghỉ giải lao tối thiểu giữa 2 chuyến (phút).
         private const int DriverBufferMinutes = 15;
 
+        /// <summary>Số ngày lặp lại hàng ngày tối đa cho phép trong một lần lập lịch.</summary>
+        public const int MaxRecurrenceDays = 15;
+
+        private readonly AppDbContext? _injectedContext;
+
+        public ScheduleService() { }
+
+        public ScheduleService(AppDbContext context)
+        {
+            _injectedContext = context;
+        }
+
+        private AppDbContext CreateContext() => _injectedContext ?? new AppDbContext();
+        private bool ShouldDisposeContext => _injectedContext == null;
+
         // ── Truy vấn ──────────────────────────────────────────────────────────
 
         /// <summary>Lấy danh sách chuyến xe với bộ lọc tuỳ ý.</summary>
@@ -41,9 +56,9 @@ namespace QuanLyVanTai.BLL.Services
             int? routeId = null,
             int? vehicleId = null)
         {
+            var db = CreateContext();
             try
             {
-                using var db = new AppDbContext();
                 var repo = new ScheduleRepository(db);
                 var schedules = await repo.GetSchedulesAsync(from, to, status, routeId, vehicleId);
                 return schedules.Select(MapToListDto).ToList();
@@ -52,20 +67,28 @@ namespace QuanLyVanTai.BLL.Services
             {
                 throw new DataAccessException("Schedule", "GetSchedules", ex);
             }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
+            }
         }
 
         /// <summary>Lấy chi tiết 1 chuyến kèm tài xế phân công.</summary>
         public async Task<ScheduleDetailDto> GetScheduleDetailAsync(int id)
         {
+            var db = CreateContext();
             try
             {
-                using var db = new AppDbContext();
                 var schedule = await new ScheduleRepository(db).GetByIdWithDetailsAsync(id)
                     ?? throw new EntityNotFoundException("Schedule", id);
                 return MapToDetailDto(schedule);
             }
             catch (BusStationException) { throw; }
             catch (Exception ex) { throw new DataAccessException("Schedule", "GetScheduleDetail", ex); }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
+            }
         }
 
         /// <summary>
@@ -74,9 +97,9 @@ namespace QuanLyVanTai.BLL.Services
         /// </summary>
         public async Task<List<DriverLookupDto>> GetActiveDriversAsync()
         {
+            var db = CreateContext();
             try
             {
-                using var db = new AppDbContext();
                 var drivers = await new DriverRepository(db).GetActiveDriversAsync();
                 return drivers.Select(d => new DriverLookupDto
                 {
@@ -91,31 +114,36 @@ namespace QuanLyVanTai.BLL.Services
             {
                 throw new DataAccessException("Driver", "GetActiveDrivers", ex);
             }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
+            }
         }
 
         // ── Tạo mới chuyến xe ─────────────────────────────────────────────────
 
         /// <summary>
-        /// Tạo một chuyến xe mới, gán xe, tuyến, thời gian và phân công tài xế.
+        /// Tạo một chuyến xe mới (hoặc chuyến đầu tiên nếu RepeatDaily), gán xe, tuyến, thời gian và phân công tài xế.
         /// Toàn bộ validate chạy trước khi bất kỳ thay đổi nào được ghi xuống DB.
         /// </summary>
-        /// <exception cref="ValidationException">Dữ liệu form không hợp lệ.</exception>
-        /// <exception cref="EntityNotFoundException">Route / Vehicle / Driver không tồn tại.</exception>
-        /// <exception cref="BusinessRuleViolationException">
-        /// Vi phạm quy tắc nghiệp vụ: xe hoặc tài xế đang bận chuyến khác,
-        /// GPLX hết hạn, route bị suspended...
-        /// </exception>
-        /// <exception cref="DataAccessException">Lỗi lưu database.</exception>
         public async Task<ScheduleDetailDto> CreateScheduleAsync(CreateScheduleDto dto)
         {
-            // ── Bước 1: Validate dữ liệu đầu vào ─────────────────────────────
+            var batch = await CreateRecurringScheduleAsync(dto);
+            return batch.CreatedSchedules[0];
+        }
+
+        /// <summary>
+        /// Tạo lịch chạy xe và phân công tài xế lặp lại hàng ngày (tối đa <see cref="MaxRecurrenceDays"/> = 15 ngày).
+        /// Toàn bộ ngày trong chuỗi được kiểm tra xung đột xe/tài xế/GPLX và lưu đồng bộ trong 1 transaction.
+        /// </summary>
+        public async Task<RecurringScheduleBatchResultDto> CreateRecurringScheduleAsync(CreateScheduleDto dto)
+        {
             ValidateScheduleForm(dto);
 
+            int totalDays = dto.RepeatDaily ? dto.RepeatDays : 1;
+            var db = CreateContext();
             try
             {
-                using var db = new AppDbContext();
-
-                // ── Bước 2: Kiểm tra Route ─────────────────────────────────────
                 var route = await db.Routes.FindAsync(dto.RouteId)
                     ?? throw new EntityNotFoundException("Route", dto.RouteId);
 
@@ -124,7 +152,6 @@ namespace QuanLyVanTai.BLL.Services
                         $"Tuyến [{route.RouteCode}] đang ở trạng thái '{route.Status}'. " +
                         "Chỉ có thể lập lịch cho tuyến Active.");
 
-                // ── Bước 3: Kiểm tra Vehicle ───────────────────────────────────
                 var vehicle = await db.Vehicles.FindAsync(dto.VehicleId)
                     ?? throw new EntityNotFoundException("Vehicle", dto.VehicleId);
 
@@ -133,57 +160,92 @@ namespace QuanLyVanTai.BLL.Services
                         $"Xe [{vehicle.LicensePlate}] đang trong trạng thái Bảo dưỡng. " +
                         "Không thể lập lịch cho xe này.");
 
-                // ── Tính thời gian kết thúc dự kiến ───────────────────────────
-                DateTime arrival = dto.EstimatedArrivalTime
+                DateTime firstArrival = dto.EstimatedArrivalTime
                     ?? dto.DepartureTime.AddHours((double)route.EstimatedHours);
+                TimeSpan tripDuration = firstArrival - dto.DepartureTime;
 
-                // ── Bước 4: Load và validate tất cả tài xế trước khi detect conflict ──
-                var driverEntities = await LoadAndValidateDriversAsync(db, dto.Drivers, arrival);
+                if (totalDays > 1 && tripDuration.Add(TimeSpan.FromMinutes(VehicleBufferMinutes)) > TimeSpan.FromDays(1))
+                {
+                    throw new BusinessRuleViolationException("Schedule",
+                        $"Thời lượng chuyến ({tripDuration.TotalHours:0.#} giờ) cộng thời gian quay đầu ({VehicleBufferMinutes} phút) vượt quá 24 giờ, " +
+                        "nên không thể lặp lại hàng ngày cho cùng một xe/tài xế.");
+                }
 
-                // ── Bước 5: Detect conflict xe ─────────────────────────────────
-                await CheckVehicleConflictAsync(db, vehicle, dto.DepartureTime, arrival,
-                    excludeScheduleId: null);
+                // Kiểm tra GPLX của tất cả tài xế phải còn hạn tới hết ngày cuối cùng trong chuỗi lặp
+                DateTime lastArrival = dto.DepartureTime.AddDays(totalDays - 1).Add(tripDuration);
+                var driverEntities = await LoadAndValidateDriversAsync(db, dto.Drivers, lastArrival);
 
-                // ── Bước 6: Detect conflict tài xế ────────────────────────────
-                await CheckDriverConflictsAsync(db, driverEntities, dto.DepartureTime, arrival,
-                    excludeScheduleId: null);
+                // Kiểm tra xung đột xe & tài xế cho TỪNG NGÀY trước khi ghi DB
+                var daySlots = new List<(DateTime Departure, DateTime Arrival)>(totalDays);
+                for (int dayOffset = 0; dayOffset < totalDays; dayOffset++)
+                {
+                    DateTime dep = dto.DepartureTime.AddDays(dayOffset);
+                    DateTime arr = dep.Add(tripDuration);
+                    await CheckVehicleConflictAsync(db, vehicle, dep, arr, excludeScheduleIds: null);
+                    await CheckDriverConflictsAsync(db, driverEntities, dep, arr, excludeScheduleIds: null);
+                    daySlots.Add((dep, arr));
+                }
 
-                // ── Bước 7: Tạo Schedule và lưu (trong transaction) ───────────
+                string? recurrenceGroupId = dto.RepeatDaily
+                    ? $"REC-{dto.DepartureTime:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}"
+                    : null;
+                int? recurrenceDays = dto.RepeatDaily ? totalDays : null;
+
                 await using var transaction = await db.Database.BeginTransactionAsync();
                 try
                 {
-                    var schedule = new Schedule
+                    var createdIds = new List<int>(totalDays);
+                    foreach (var (dep, arr) in daySlots)
                     {
-                        ScheduleCode         = GenerateScheduleCode(dto.DepartureTime),
-                        RouteId              = dto.RouteId,
-                        VehicleId            = dto.VehicleId,
-                        DepartureTime        = dto.DepartureTime,
-                        EstimatedArrivalTime = arrival,
-                        Status               = "Scheduled",
-                        Notes                = dto.Notes
-                    };
-
-                    db.Schedules.Add(schedule);
-                    await db.SaveChangesAsync();
-
-                    // Phân công tài xế
-                    foreach (var assignDto in dto.Drivers)
-                    {
-                        db.DriverAssignments.Add(new DriverAssignment
+                        var schedule = new Schedule
                         {
-                            ScheduleId       = schedule.Id,
-                            DriverId         = assignDto.DriverId,
-                            Role             = assignDto.Role,
-                            AssignmentStatus = "Assigned",
-                            Notes            = assignDto.Notes
-                        });
+                            ScheduleCode         = GenerateScheduleCode(dep),
+                            RouteId              = dto.RouteId,
+                            VehicleId            = dto.VehicleId,
+                            DepartureTime        = dep,
+                            EstimatedArrivalTime = arr,
+                            Status               = "Scheduled",
+                            Notes                = dto.Notes,
+                            RecurrenceGroupId    = recurrenceGroupId,
+                            RecurrenceDays       = recurrenceDays
+                        };
+
+                        db.Schedules.Add(schedule);
+                        await db.SaveChangesAsync();
+
+                        foreach (var assignDto in dto.Drivers)
+                        {
+                            db.DriverAssignments.Add(new DriverAssignment
+                            {
+                                ScheduleId       = schedule.Id,
+                                DriverId         = assignDto.DriverId,
+                                Role             = assignDto.Role,
+                                AssignmentStatus = "Assigned",
+                                Notes            = assignDto.Notes
+                            });
+                        }
+
+                        await db.SaveChangesAsync();
+                        createdIds.Add(schedule.Id);
                     }
-                    await db.SaveChangesAsync();
+
                     await transaction.CommitAsync();
 
-                    // Trả về detail DTO đầy đủ
-                    var saved = await new ScheduleRepository(db).GetByIdWithDetailsAsync(schedule.Id);
-                    return MapToDetailDto(saved!);
+                    var repo = new ScheduleRepository(db);
+                    var details = new List<ScheduleDetailDto>(createdIds.Count);
+                    foreach (int id in createdIds)
+                    {
+                        var saved = await repo.GetByIdWithDetailsAsync(id);
+                        if (saved != null)
+                            details.Add(MapToDetailDto(saved));
+                    }
+
+                    return new RecurringScheduleBatchResultDto
+                    {
+                        RecurrenceGroupId = recurrenceGroupId,
+                        TotalCreated      = details.Count,
+                        CreatedSchedules  = details
+                    };
                 }
                 catch
                 {
@@ -193,6 +255,10 @@ namespace QuanLyVanTai.BLL.Services
             }
             catch (BusStationException) { throw; }
             catch (Exception ex) { throw new DataAccessException("Schedule", "CreateSchedule", ex); }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
+            }
         }
 
         // ── Cập nhật chuyến xe ────────────────────────────────────────────────
@@ -205,9 +271,9 @@ namespace QuanLyVanTai.BLL.Services
         {
             ValidateScheduleForm(dto);
 
+            var db = CreateContext();
             try
             {
-                using var db = new AppDbContext();
                 var scheduleRepo = new ScheduleRepository(db);
 
                 var existing = await scheduleRepo.GetByIdWithDetailsAsync(scheduleId)
@@ -237,12 +303,9 @@ namespace QuanLyVanTai.BLL.Services
 
                 var driverEntities = await LoadAndValidateDriversAsync(db, dto.Drivers, arrival);
 
-                // Loại trừ chính chuyến này khi kiểm tra conflict
-                await CheckVehicleConflictAsync(db, vehicle, dto.DepartureTime, arrival,
-                    excludeScheduleId: scheduleId);
-
-                await CheckDriverConflictsAsync(db, driverEntities, dto.DepartureTime, arrival,
-                    excludeScheduleId: scheduleId);
+                var excludeIds = new HashSet<int> { scheduleId };
+                await CheckVehicleConflictAsync(db, vehicle, dto.DepartureTime, arrival, excludeIds);
+                await CheckDriverConflictsAsync(db, driverEntities, dto.DepartureTime, arrival, excludeIds);
 
                 await using var transaction = await db.Database.BeginTransactionAsync();
                 try
@@ -253,11 +316,8 @@ namespace QuanLyVanTai.BLL.Services
                     existing.EstimatedArrivalTime = arrival;
                     existing.Notes                = dto.Notes;
 
-                    // Xóa phân công cũ, flush trước rồi mới tạo mới
-                    // để tránh vi phạm UNIQUE index (ScheduleId, DriverId, Role)
-                    // khi EF xử lý cùng lúc delete + insert cùng key.
                     db.DriverAssignments.RemoveRange(existing.DriverAssignments);
-                    await db.SaveChangesAsync(); // flush delete
+                    await db.SaveChangesAsync();
 
                     foreach (var assignDto in dto.Drivers)
                     {
@@ -285,6 +345,182 @@ namespace QuanLyVanTai.BLL.Services
             }
             catch (BusStationException) { throw; }
             catch (Exception ex) { throw new DataAccessException("Schedule", "UpdateSchedule", ex); }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
+            }
+        }
+
+        /// <summary>
+        /// Cập nhật đồng bộ chuyến đang chọn và các chuyến sắp tới trong cùng chuỗi lặp (<see cref="Schedule.RecurrenceGroupId"/>).
+        /// </summary>
+        public async Task<int> UpdateScheduleSeriesAsync(int scheduleId, CreateScheduleDto dto, bool applyToFollowingInSeries)
+        {
+            if (!applyToFollowingInSeries)
+            {
+                await UpdateScheduleAsync(scheduleId, dto);
+                return 1;
+            }
+
+            ValidateScheduleForm(dto);
+
+            var db = CreateContext();
+            try
+            {
+                var scheduleRepo = new ScheduleRepository(db);
+                var existing = await scheduleRepo.GetByIdWithDetailsAsync(scheduleId)
+                    ?? throw new EntityNotFoundException("Schedule", scheduleId);
+
+                if (string.IsNullOrWhiteSpace(existing.RecurrenceGroupId))
+                {
+                    await UpdateScheduleAsync(scheduleId, dto);
+                    return 1;
+                }
+
+                if (existing.Status is "Completed" or "Cancelled")
+                    throw new BusinessRuleViolationException("Schedule",
+                        $"Chuyến [{existing.ScheduleCode}] đã ở trạng thái '{existing.Status}'. Không thể chỉnh sửa.");
+
+                var route = await db.Routes.FindAsync(dto.RouteId)
+                    ?? throw new EntityNotFoundException("Route", dto.RouteId);
+                if (route.Status != "Active")
+                    throw new BusinessRuleViolationException("Schedule",
+                        $"Tuyến [{route.RouteCode}] đang ở trạng thái '{route.Status}'.");
+
+                var vehicle = await db.Vehicles.FindAsync(dto.VehicleId)
+                    ?? throw new EntityNotFoundException("Vehicle", dto.VehicleId);
+                if (vehicle.Status == "Maintenance")
+                    throw new BusinessRuleViolationException("Schedule",
+                        $"Xe [{vehicle.LicensePlate}] đang Bảo dưỡng.");
+
+                var targets = await db.Schedules
+                    .Include(s => s.DriverAssignments)
+                    .Where(s => s.RecurrenceGroupId == existing.RecurrenceGroupId &&
+                                s.DepartureTime >= existing.DepartureTime &&
+                                s.Status != "Completed" &&
+                                s.Status != "Cancelled")
+                    .OrderBy(s => s.DepartureTime)
+                    .ToListAsync();
+
+                if (targets.Count == 0)
+                    return 0;
+
+                DateTime firstArrival = dto.EstimatedArrivalTime
+                    ?? dto.DepartureTime.AddHours((double)route.EstimatedHours);
+                TimeSpan tripDuration = firstArrival - dto.DepartureTime;
+                TimeSpan dateShift = dto.DepartureTime.Date - existing.DepartureTime.Date;
+                TimeSpan newTimeOfDay = dto.DepartureTime.TimeOfDay;
+
+                if (targets.Count > 1 && tripDuration.Add(TimeSpan.FromMinutes(VehicleBufferMinutes)) > TimeSpan.FromDays(1))
+                {
+                    throw new BusinessRuleViolationException("Schedule",
+                        $"Thời lượng chuyến ({tripDuration.TotalHours:0.#} giờ) cộng thời gian quay đầu ({VehicleBufferMinutes} phút) vượt quá 24 giờ, " +
+                        "không thể áp dụng đồng bộ cho chuỗi lặp hàng ngày.");
+                }
+
+                var targetPlans = new List<(Schedule Entity, DateTime NewDep, DateTime NewArr)>(targets.Count);
+                foreach (var target in targets)
+                {
+                    DateTime newDep = target.DepartureTime.Date.Add(dateShift).Add(newTimeOfDay);
+                    if (newDep <= DateTime.Now)
+                        throw new ValidationException("Schedule", "DepartureTime",
+                            $"Thời gian khởi hành đồng bộ ({newDep:dd/MM/yyyy HH:mm}) phải là thời điểm trong tương lai.");
+
+                    targetPlans.Add((target, newDep, newDep.Add(tripDuration)));
+                }
+
+                DateTime lastArrival = targetPlans[^1].NewArr;
+                var driverEntities = await LoadAndValidateDriversAsync(db, dto.Drivers, lastArrival);
+
+                var excludeIds = targets.Select(t => t.Id).ToHashSet();
+                foreach (var (_, newDep, newArr) in targetPlans)
+                {
+                    await CheckVehicleConflictAsync(db, vehicle, newDep, newArr, excludeIds);
+                    await CheckDriverConflictsAsync(db, driverEntities, newDep, newArr, excludeIds);
+                }
+
+                await using var transaction = await db.Database.BeginTransactionAsync();
+                try
+                {
+                    foreach (var (target, newDep, newArr) in targetPlans)
+                    {
+                        target.RouteId              = dto.RouteId;
+                        target.VehicleId            = dto.VehicleId;
+                        target.DepartureTime        = newDep;
+                        target.EstimatedArrivalTime = newArr;
+                        target.Notes                = dto.Notes;
+
+                        db.DriverAssignments.RemoveRange(target.DriverAssignments);
+                    }
+
+                    await db.SaveChangesAsync();
+
+                    foreach (var (target, _, _) in targetPlans)
+                    {
+                        foreach (var assignDto in dto.Drivers)
+                        {
+                            db.DriverAssignments.Add(new DriverAssignment
+                            {
+                                ScheduleId       = target.Id,
+                                DriverId         = assignDto.DriverId,
+                                Role             = assignDto.Role,
+                                AssignmentStatus = "Assigned",
+                                Notes            = assignDto.Notes
+                            });
+                        }
+                    }
+
+                    await db.SaveChangesAsync();
+                    await transaction.CommitAsync();
+                    return targetPlans.Count;
+                }
+                catch
+                {
+                    await transaction.RollbackAsync();
+                    throw;
+                }
+            }
+            catch (BusStationException) { throw; }
+            catch (Exception ex) { throw new DataAccessException("Schedule", "UpdateScheduleSeries", ex); }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
+            }
+        }
+
+        /// <summary>
+        /// Hủy đồng bộ tất cả các chuyến chưa hoàn tất trong cùng chuỗi lặp kể từ mốc <paramref name="fromDepartureTime"/>.
+        /// </summary>
+        public async Task<int> CancelScheduleSeriesAsync(string recurrenceGroupId, DateTime fromDepartureTime)
+        {
+            if (string.IsNullOrWhiteSpace(recurrenceGroupId))
+                return 0;
+
+            var db = CreateContext();
+            try
+            {
+                var targets = await db.Schedules
+                    .Where(s => s.RecurrenceGroupId == recurrenceGroupId &&
+                                s.DepartureTime >= fromDepartureTime &&
+                                s.Status != "Completed" &&
+                                s.Status != "Cancelled")
+                    .ToListAsync();
+
+                foreach (var schedule in targets)
+                {
+                    EnsureValidStatusTransition(schedule.Status, "Cancelled", schedule.ScheduleCode);
+                    schedule.Status = "Cancelled";
+                }
+
+                await db.SaveChangesAsync();
+                return targets.Count;
+            }
+            catch (BusStationException) { throw; }
+            catch (Exception ex) { throw new DataAccessException("Schedule", "CancelScheduleSeries", ex); }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
+            }
         }
 
         // ── Cập nhật trạng thái ───────────────────────────────────────────────
@@ -313,9 +549,9 @@ namespace QuanLyVanTai.BLL.Services
                         "Thời gian đến mới khi trễ phải ở tương lai.");
             }
 
+            var db = CreateContext();
             try
             {
-                using var db = new AppDbContext();
                 var schedule = await db.Schedules.FindAsync(scheduleId)
                     ?? throw new EntityNotFoundException("Schedule", scheduleId);
 
@@ -334,6 +570,10 @@ namespace QuanLyVanTai.BLL.Services
             }
             catch (BusStationException) { throw; }
             catch (Exception ex) { throw new DataAccessException("Schedule", "UpdateStatus", ex); }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
+            }
         }
 
         // ── Validate helpers ──────────────────────────────────────────────────
@@ -354,6 +594,10 @@ namespace QuanLyVanTai.BLL.Services
                 dto.EstimatedArrivalTime.Value <= dto.DepartureTime)
                 throw new ValidationException("Schedule", "EstimatedArrivalTime",
                     "Thời gian dự kiến đến phải sau thời gian khởi hành.");
+
+            if (dto.RepeatDaily && (dto.RepeatDays < 1 || dto.RepeatDays > MaxRecurrenceDays))
+                throw new ValidationException("Schedule", "RepeatDays",
+                    $"Lịch lặp lại hàng ngày chỉ cho phép từ 1 đến tối đa {MaxRecurrenceDays} ngày.");
 
             if (dto.Drivers.Count == 0)
                 throw new ValidationException("Schedule", "Drivers",
@@ -428,19 +672,23 @@ namespace QuanLyVanTai.BLL.Services
             Vehicle vehicle,
             DateTime departure,
             DateTime arrival,
-            int? excludeScheduleId)
+            HashSet<int>? excludeScheduleIds)
         {
             // Mở rộng cửa sổ kiểm tra bằng buffer
             DateTime checkStart = departure.AddMinutes(-VehicleBufferMinutes);
             DateTime checkEnd   = arrival.AddMinutes(VehicleBufferMinutes);
 
             var conflicts = await new ScheduleRepository(db)
-                .GetActiveSchedulesForVehicleAsync(vehicle.Id, checkStart, checkEnd, excludeScheduleId);
+                .GetActiveSchedulesForVehicleAsync(vehicle.Id, checkStart, checkEnd, null);
 
-            if (conflicts.Count == 0) return;
+            var filtered = excludeScheduleIds is { Count: > 0 }
+                ? conflicts.Where(c => !excludeScheduleIds.Contains(c.Id)).ToList()
+                : conflicts;
+
+            if (filtered.Count == 0) return;
 
             // Lấy conflict đầu tiên để tạo message cụ thể
-            var conflict = conflicts[0];
+            var conflict = filtered[0];
             string timeRange = FormatTimeRange(conflict.DepartureTime, conflict.EstimatedArrivalTime);
             string routeName = conflict.Route?.RouteName ?? $"Tuyến #{conflict.RouteId}";
 
@@ -457,7 +705,7 @@ namespace QuanLyVanTai.BLL.Services
             List<Driver> drivers,
             DateTime departure,
             DateTime arrival,
-            int? excludeScheduleId)
+            HashSet<int>? excludeScheduleIds)
         {
             // Buffer tài xế nhỏ hơn: chỉ cần nghỉ ngắn giữa 2 chuyến
             DateTime checkStart = departure.AddMinutes(-DriverBufferMinutes);
@@ -468,11 +716,15 @@ namespace QuanLyVanTai.BLL.Services
             foreach (var driver in drivers)
             {
                 var conflicts = await scheduleRepo.GetActiveSchedulesForDriverAsync(
-                    driver.Id, checkStart, checkEnd, excludeScheduleId);
+                    driver.Id, checkStart, checkEnd, null);
 
-                if (conflicts.Count == 0) continue;
+                var filtered = excludeScheduleIds is { Count: > 0 }
+                    ? conflicts.Where(c => !excludeScheduleIds.Contains(c.Id)).ToList()
+                    : conflicts;
 
-                var conflict = conflicts[0];
+                if (filtered.Count == 0) continue;
+
+                var conflict = filtered[0];
                 string timeRange = FormatTimeRange(conflict.DepartureTime, conflict.EstimatedArrivalTime);
                 string routeName = conflict.Route?.RouteName ?? $"Tuyến #{conflict.RouteId}";
 
@@ -542,6 +794,8 @@ namespace QuanLyVanTai.BLL.Services
                 PrimaryDriverName    = primaryAssignment?.Driver?.FullName ?? string.Empty,
                 SecondaryDriverName  = secondaryAssignment?.Driver?.FullName,
                 Notes                = s.Notes,
+                RecurrenceGroupId    = s.RecurrenceGroupId,
+                RecurrenceDays       = s.RecurrenceDays,
                 CreatedAt            = s.CreatedAt
             };
         }
@@ -563,6 +817,8 @@ namespace QuanLyVanTai.BLL.Services
             ActualArrivalTime    = s.ActualArrivalTime,
             Status               = s.Status,
             Notes                = s.Notes,
+            RecurrenceGroupId    = s.RecurrenceGroupId,
+            RecurrenceDays       = s.RecurrenceDays,
             CreatedAt            = s.CreatedAt,
             CreatedBy            = s.CreatedBy,
             UpdatedAt            = s.UpdatedAt,
