@@ -71,13 +71,32 @@ namespace QuanLyVanTai.Tests.BLL
         }
 
         [Fact]
-        public async Task CheckIn_FromCameraFrame_DecodesAndRejectsSecondScan()
+        public void ParseTicketCode_WithShort6CharCode_ReturnsUppercaseCode()
+        {
+            var service = new PassengerCheckInService();
+            string code = service.ParseTicketCode("k7m9p2");
+
+            Assert.Equal("K7M9P2", code);
+        }
+
+        [Fact]
+        public void GenerateQrCode_Short6CharCode_ProducesSmallerMatrixThanLegacyPayload()
+        {
+            using var shortQr = TicketPdfExportService.GenerateQrCode("K7M9P2", 4);
+            using var legacyQr = TicketPdfExportService.GenerateQrCode("QLVT|MAVE:TK20261017001|TUYEN:HN-DN|GHE:A01|GIA:350000", 4);
+
+            Assert.True(shortQr.Width < legacyQr.Width, $"Expected compact Version-1 QR ({shortQr.Width}) < legacy ({legacyQr.Width})");
+        }
+
+        [Fact]
+        public async Task CheckIn_FromCameraFrame_Decodes6CharQrAndRejectsSecondScan()
         {
             using var db = TestDbContextFactory.Create();
             await SeedData.SeedBasicAsync(db);
+            var fixedNow = new DateTime(2026, 12, 2, 10, 0, 0);
             var ticket = new Ticket
             {
-                TicketCode = "TK_CAMERA_TEST",
+                TicketCode = "K7M9P2",
                 CustomerName = "Khách kiểm thử camera",
                 CustomerPhone = "0901234567",
                 RouteId = 1,
@@ -86,25 +105,25 @@ namespace QuanLyVanTai.Tests.BLL
                 Price = 350000,
                 PaymentStatus = "Paid",
                 TicketStatus = "Booked",
-                DepartureTime = DateTime.Now.AddDays(1)
+                DepartureTime = fixedNow.AddHours(2)
             };
             db.Tickets.Add(ticket);
             await db.SaveChangesAsync();
 
-            var service = new PassengerCheckInService(db);
+            var service = new PassengerCheckInService(db, () => fixedNow);
             using var frame = new Bitmap(640, 480);
             using (var graphics = Graphics.FromImage(frame))
             {
                 graphics.Clear(Color.Gray);
-                using var qr = TicketPdfExportService.GenerateQrCode("QLVT|MAVE:TK_CAMERA_TEST|GHE:A05", 6);
+                using var qr = TicketPdfExportService.GenerateQrCode("K7M9P2", 6);
                 qr.RotateFlip(RotateFlipType.Rotate90FlipNone);
                 graphics.DrawImageUnscaled(qr, 160, 80);
             }
 
             string? payload = service.DecodeQrFromBitmap(frame);
-            Assert.NotNull(payload);
-            var first = await service.ProcessCheckInAsync(payload, "CameraStaff");
-            var second = await service.ProcessCheckInAsync(payload, "CameraStaff");
+            Assert.Equal("K7M9P2", payload);
+            var first = await service.ProcessCheckInAsync(payload!, "CameraStaff");
+            var second = await service.ProcessCheckInAsync(payload!, "CameraStaff");
 
             Assert.True(first.Success);
             Assert.Equal("Boarded", ticket.TicketStatus);
@@ -253,6 +272,7 @@ namespace QuanLyVanTai.Tests.BLL
         {
             using var db = TestDbContextFactory.Create();
             await SeedData.SeedBasicAsync(db);
+            var fixedNow = new DateTime(2026, 12, 2, 10, 0, 0);
 
             var ticket = new Ticket
             {
@@ -265,12 +285,12 @@ namespace QuanLyVanTai.Tests.BLL
                 Price = 350000,
                 PaymentStatus = "Paid",
                 TicketStatus = "Booked",
-                DepartureTime = DateTime.UtcNow.AddDays(1)
+                DepartureTime = fixedNow.AddHours(3)
             };
             db.Tickets.Add(ticket);
             await db.SaveChangesAsync();
 
-            var service = new PassengerCheckInService(db);
+            var service = new PassengerCheckInService(db, () => fixedNow);
             var result = await service.ProcessCheckInAsync("QLVT|MAVE:TK20261017003|TUYEN:HN-DN|GHE:A05", "NhanVienSo1");
 
             Assert.True(result.Success);
@@ -284,6 +304,106 @@ namespace QuanLyVanTai.Tests.BLL
             Assert.NotNull(updatedTicket);
             Assert.Equal("Boarded", updatedTicket.TicketStatus);
             Assert.Equal("NhanVienSo1", updatedTicket.UpdatedBy);
+        }
+
+        [Fact]
+        public async Task ProcessCheckInAsync_WhenTicketIsTomorrow_ReturnsWrongDate()
+        {
+            using var db = TestDbContextFactory.Create();
+            await SeedData.SeedBasicAsync(db);
+            var fixedNow = new DateTime(2026, 12, 2, 10, 0, 0);
+
+            var ticket = new Ticket
+            {
+                TicketCode = "TK_TOMORROW_01",
+                CustomerName = "Nguyễn Văn Mai",
+                CustomerPhone = "0901234567",
+                RouteId = 1,
+                VehicleId = 1,
+                SeatNumber = "A06",
+                Price = 350000,
+                PaymentStatus = "Paid",
+                TicketStatus = "Booked",
+                DepartureTime = fixedNow.AddDays(1)
+            };
+            db.Tickets.Add(ticket);
+            await db.SaveChangesAsync();
+
+            var service = new PassengerCheckInService(db, () => fixedNow);
+            var result = await service.ProcessCheckInAsync("TK_TOMORROW_01", "Staff01");
+
+            Assert.False(result.Success);
+            Assert.Equal(CheckInStatus.WrongDate, result.Status);
+            Assert.Contains("HÔM SAU", result.Message);
+            Assert.Equal("Booked", (await db.Tickets.FindAsync(ticket.Id))!.TicketStatus);
+        }
+
+        [Fact]
+        public async Task ProcessCheckInAsync_WhenTicketIsTodayButPastDeparture_ReturnsExpired()
+        {
+            using var db = TestDbContextFactory.Create();
+            await SeedData.SeedBasicAsync(db);
+            var fixedNow = new DateTime(2026, 12, 2, 12, 30, 0);
+
+            var ticket = new Ticket
+            {
+                TicketCode = "TK_EXPIRED_01",
+                CustomerName = "Phạm Văn Trễ",
+                CustomerPhone = "0901234567",
+                RouteId = 1,
+                VehicleId = 1,
+                SeatNumber = "A07",
+                Price = 350000,
+                PaymentStatus = "Paid",
+                TicketStatus = "Booked",
+                DepartureTime = new DateTime(2026, 12, 2, 10, 0, 0)
+            };
+            db.Tickets.Add(ticket);
+            await db.SaveChangesAsync();
+
+            var service = new PassengerCheckInService(db, () => fixedNow);
+            var result = await service.ProcessCheckInAsync("TK_EXPIRED_01", "Staff01");
+
+            Assert.False(result.Success);
+            Assert.Equal(CheckInStatus.Expired, result.Status);
+            Assert.Contains("ĐÃ QUA GIỜ", result.Message);
+            Assert.Equal("Booked", (await db.Tickets.FindAsync(ticket.Id))!.TicketStatus);
+        }
+
+        [Fact]
+        public async Task GetTodayTripCheckInStatsAsync_AggregatesCountsPerTrip()
+        {
+            using var db = TestDbContextFactory.Create();
+            await SeedData.SeedBasicAsync(db);
+            var fixedNow = new DateTime(2026, 12, 2, 10, 0, 0);
+            var dep1 = new DateTime(2026, 12, 2, 14, 0, 0);
+
+            db.Schedules.Add(new Schedule
+            {
+                ScheduleCode = "SCH-STATS-01",
+                RouteId = 1,
+                VehicleId = 1,
+                DepartureTime = dep1,
+                EstimatedArrivalTime = dep1.AddHours(3),
+                Status = "Scheduled"
+            });
+
+            db.Tickets.AddRange(
+                new Ticket { TicketCode = "TK_S1", CustomerName = "K1", RouteId = 1, VehicleId = 1, SeatNumber = "A01", Price = 100000, PaymentStatus = "Paid", TicketStatus = "Boarded", DepartureTime = dep1 },
+                new Ticket { TicketCode = "TK_S2", CustomerName = "K2", RouteId = 1, VehicleId = 1, SeatNumber = "A02", Price = 100000, PaymentStatus = "Paid", TicketStatus = "Booked", DepartureTime = dep1 },
+                new Ticket { TicketCode = "TK_S3", CustomerName = "K3", RouteId = 1, VehicleId = 1, SeatNumber = "A03", Price = 100000, PaymentStatus = "Pending", TicketStatus = "Booked", DepartureTime = dep1 },
+                new Ticket { TicketCode = "TK_S4", CustomerName = "K4", RouteId = 1, VehicleId = 1, SeatNumber = "A04", Price = 100000, PaymentStatus = "Paid", TicketStatus = "Cancelled", DepartureTime = dep1 }
+            );
+            await db.SaveChangesAsync();
+
+            var service = new PassengerCheckInService(db, () => fixedNow);
+            var stats = await service.GetTodayTripCheckInStatsAsync();
+
+            var stat = Assert.Single(stats);
+            Assert.Equal("SCH-STATS-01", stat.ScheduleCode);
+            Assert.Equal(2, stat.PaidTicketsCount);
+            Assert.Equal(1, stat.CheckedInCount);
+            Assert.Equal(1, stat.PendingCheckInCount);
         }
 
         [Fact]

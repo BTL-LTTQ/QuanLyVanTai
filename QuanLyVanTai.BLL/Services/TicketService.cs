@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using QuanLyVanTai.DAL;
 using QuanLyVanTai.DAL.Models;
@@ -73,6 +74,7 @@ namespace QuanLyVanTai.BLL.Services
                     t.TicketCode.ToLower().Contains(kw) ||
                     t.CustomerName.ToLower().Contains(kw) ||
                     t.CustomerPhone.Contains(kw) ||
+                    (t.CustomerEmail != null && t.CustomerEmail.ToLower().Contains(kw)) ||
                     t.SeatNumber.ToLower().Contains(kw) ||
                     (t.Route != null && (t.Route.RouteName.ToLower().Contains(kw) || t.Route.RouteCode.ToLower().Contains(kw))) ||
                     (t.Vehicle != null && t.Vehicle.LicensePlate.ToLower().Contains(kw)));
@@ -116,34 +118,81 @@ namespace QuanLyVanTai.BLL.Services
         }
     }
 
+        public const int TicketCodeLength = 6;
+        private const string TicketCodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+        /// <summary>
+        /// Sinh ngẫu nhiên một mã vé 6 ký tự chữ hoa và số dễ đọc (loại bỏ 0/O, 1/I để tránh nhầm lẫn).
+        /// </summary>
+        public static string GenerateRandomTicketCode()
+        {
+            Span<char> buffer = stackalloc char[TicketCodeLength];
+            for (int i = 0; i < TicketCodeLength; i++)
+            {
+                buffer[i] = TicketCodeAlphabet[RandomNumberGenerator.GetInt32(TicketCodeAlphabet.Length)];
+            }
+
+            return new string(buffer);
+        }
+
         internal static async Task<List<string>> AllocateTicketCodesAsync(AppDbContext db, int quantity)
         {
-            string prefix = "TK" + DateTime.Today.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+            if (quantity <= 0)
+            {
+                return new List<string>();
+            }
+
             if (db.Database.IsSqlServer())
             {
-                // Giữ khóa tới khi lưu xong để hai phiên đặt vé không cùng đọc một số thứ tự.
+                // Giữ khóa tới khi lưu xong để hai phiên đặt vé không cùng cấp trùng mã ngẫu nhiên.
                 await db.Database.ExecuteSqlInterpolatedAsync($"""
                     DECLARE @lockResult int;
-                    EXEC @lockResult = sys.sp_getapplock @Resource = {prefix}, @LockMode = 'Exclusive',
+                    EXEC @lockResult = sys.sp_getapplock @Resource = N'QLVT_TICKET_CODE_ALLOC', @LockMode = 'Exclusive',
                         @LockOwner = 'Transaction', @LockTimeout = 10000;
                     IF @lockResult < 0
                         THROW 51000, N'Không thể cấp mã vé lúc này. Vui lòng thử lại.', 1;
                     """);
             }
 
-            var issuedCodes = await db.Tickets.IgnoreQueryFilters()
-                .Where(t => t.TicketCode.StartsWith(prefix))
-                .Select(t => t.TicketCode)
-                .ToListAsync();
+            var allocated = new List<string>(quantity);
+            var allocatedSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            long highestNumber = 0;
-            foreach (string code in issuedCodes)
+            for (int attempt = 0; attempt < 10 && allocated.Count < quantity; attempt++)
             {
-                if (long.TryParse(code.AsSpan(prefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out long number))
-                    highestNumber = Math.Max(highestNumber, number);
+                int remaining = quantity - allocated.Count;
+                var candidates = new List<string>(remaining);
+                var batchSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                while (candidates.Count < remaining)
+                {
+                    string candidate = GenerateRandomTicketCode();
+                    if (!allocatedSet.Contains(candidate) && batchSet.Add(candidate))
+                    {
+                        candidates.Add(candidate);
+                    }
+                }
+
+                var existing = await db.Tickets.IgnoreQueryFilters()
+                    .Where(t => candidates.Contains(t.TicketCode))
+                    .Select(t => t.TicketCode)
+                    .ToListAsync();
+
+                var existingSet = new HashSet<string>(existing, StringComparer.OrdinalIgnoreCase);
+                foreach (string candidate in candidates)
+                {
+                    if (!existingSet.Contains(candidate) && allocatedSet.Add(candidate))
+                    {
+                        allocated.Add(candidate);
+                    }
+                }
             }
 
-            return Enumerable.Range(1, quantity).Select(offset => $"{prefix}{highestNumber + offset:D3}").ToList();
+            if (allocated.Count < quantity)
+            {
+                throw new InvalidOperationException("Không thể cấp đủ mã vé ngẫu nhiên duy nhất. Vui lòng thử lại.");
+            }
+
+            return allocated;
         }
 
         public async Task<(bool Success, string Message, Ticket? Ticket)> CreateTicketAsync(Ticket ticket)
@@ -184,6 +233,16 @@ namespace QuanLyVanTai.BLL.Services
 
         public async Task<(bool Success, string Message)> UpdateTicketAsync(Ticket ticket)
         {
+            if (string.IsNullOrWhiteSpace(ticket.CustomerName))
+                return (false, "Tên hành khách không được để trống!");
+
+            if (string.IsNullOrWhiteSpace(ticket.CustomerPhone))
+                return (false, "Số điện thoại hành khách không được để trống!");
+
+            string? cleanEmail = string.IsNullOrWhiteSpace(ticket.CustomerEmail) ? null : ticket.CustomerEmail.Trim();
+            if (cleanEmail != null && !System.Text.RegularExpressions.Regex.IsMatch(cleanEmail, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+                return (false, "Địa chỉ email không đúng định dạng!");
+
             var db = CreateContext();
             try
             {
@@ -191,18 +250,17 @@ namespace QuanLyVanTai.BLL.Services
                 if (existing == null)
                     return (false, "Không tìm thấy vé cần cập nhật!");
 
-                existing.CustomerName = ticket.CustomerName;
-                existing.CustomerPhone = ticket.CustomerPhone;
-                existing.SeatNumber = ticket.SeatNumber;
-                existing.Price = ticket.Price;
-                existing.DepartureTime = ticket.DepartureTime;
-                existing.PaymentStatus = ticket.PaymentStatus;
-                existing.TicketStatus = ticket.TicketStatus;
-                existing.RouteId = ticket.RouteId;
-                existing.VehicleId = ticket.VehicleId;
+                if (string.Equals(existing.TicketStatus, "Cancelled", StringComparison.OrdinalIgnoreCase))
+                    return (false, "Vé đã hủy, không thể chỉnh sửa thông tin!");
+
+                // Chỉ cập nhật thông tin liên hệ hành khách; giữ nguyên tuyến, xe, ghế, giá vé và giờ khởi hành.
+                existing.CustomerName = ticket.CustomerName.Trim();
+                existing.CustomerPhone = ticket.CustomerPhone.Trim();
+                existing.CustomerEmail = cleanEmail;
+                existing.UpdatedAt = DateTime.UtcNow;
 
                 await db.SaveChangesAsync();
-                return (true, "Cập nhật vé thành công!");
+                return (true, "Cập nhật thông tin hành khách thành công!");
             }
             finally
             {
@@ -213,7 +271,10 @@ namespace QuanLyVanTai.BLL.Services
             }
         }
 
-        public async Task<(bool Success, string Message)> CancelTicketAsync(int ticketId)
+        public Task<(bool Success, string Message)> CancelTicketAsync(int ticketId)
+            => CancelTicketAsync(ticketId, isStaffCounterCancel: false);
+
+        public async Task<(bool Success, string Message)> CancelTicketAsync(int ticketId, bool isStaffCounterCancel)
         {
             var db = CreateContext();
             try
@@ -225,22 +286,57 @@ namespace QuanLyVanTai.BLL.Services
                 if (ticket.TicketStatus == "Cancelled")
                     return (false, "Vé đã được hủy trước đó!");
 
-                // Quy định nghiệp vụ: Chỉ cho phép hủy vé trước giờ khởi hành tối thiểu 1 giờ (60 phút)
+                if (ticket.TicketStatus is "Boarded" or "Completed")
+                    return (false, "Vé đã check-in lên xe hoặc đã hoàn thành, không thể hủy!");
+
+                // Quy định nghiệp vụ: Khách hàng chỉ được hủy trước giờ khởi hành tối thiểu 1 giờ;
+                // nhân viên tại quầy có thể hủy vé trước khi xe khởi hành.
                 if (ticket.DepartureTime <= DateTime.Now)
                     return (false, "Chuyến xe đã khởi hành, không thể hủy vé!");
 
-                if (ticket.DepartureTime - DateTime.Now < TimeSpan.FromHours(1))
+                if (!isStaffCounterCancel && ticket.DepartureTime - DateTime.Now < TimeSpan.FromHours(1))
                 {
                     var remaining = ticket.DepartureTime - DateTime.Now;
                     int remainingMinutes = Math.Max(0, (int)remaining.TotalMinutes);
                     return (false, $"Không thể hủy vé! Chuyến xe sẽ khởi hành sau {remainingMinutes} phút nữa.\nTheo quy định của hệ thống, quý khách chỉ được hủy vé trước giờ xe chạy tối thiểu 60 phút (1 giờ).");
                 }
 
+                bool wasPaid = string.Equals(ticket.PaymentStatus, "Paid", StringComparison.OrdinalIgnoreCase);
                 ticket.TicketStatus = "Cancelled";
-                ticket.PaymentStatus = ticket.PaymentStatus == "Paid" ? "Refunded" : ticket.PaymentStatus;
+                ticket.PaymentStatus = wasPaid ? "Refunded" : ticket.PaymentStatus;
 
                 await db.SaveChangesAsync();
-                return (true, $"Đã hủy vé [{ticket.TicketCode}] thành công!");
+                return wasPaid
+                    ? (true, $"Đã hủy vé đã thanh toán [{ticket.TicketCode}] và chuyển trạng thái hoàn tiền ({ticket.Price:N0} VNĐ) thành công!")
+                    : (true, $"Đã hủy vé [{ticket.TicketCode}] thành công!");
+            }
+            finally
+            {
+                if (ShouldDisposeContext)
+                {
+                    await db.DisposeAsync();
+                }
+            }
+        }
+
+        public async Task<(bool Success, string Message)> ConfirmCounterPaymentAsync(int ticketId)
+        {
+            var db = CreateContext();
+            try
+            {
+                var ticket = await db.Tickets.FindAsync(ticketId);
+                if (ticket == null)
+                    return (false, "Không tìm thấy vé cần thu tiền!");
+
+                if (ticket.TicketStatus == "Cancelled")
+                    return (false, "Vé đã bị hủy, không thể xác nhận thanh toán!");
+
+                if (string.Equals(ticket.PaymentStatus, "Paid", StringComparison.OrdinalIgnoreCase))
+                    return (false, $"Vé [{ticket.TicketCode}] đã được thanh toán trước đó.");
+
+                ticket.PaymentStatus = "Paid";
+                await db.SaveChangesAsync();
+                return (true, $"Đã xác nhận thu tiền tại quầy cho vé [{ticket.TicketCode}] ({ticket.Price:N0} VNĐ)!");
             }
             finally
             {

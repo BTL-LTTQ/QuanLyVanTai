@@ -95,6 +95,7 @@ namespace QuanLyVanTai.UI.UserControls
                 dgvStaff.Columns.Add(new DataGridViewTextBoxColumn { Name = "colCreated", HeaderText = "Ngày Tạo", Width = 110, DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter } });
             }
 
+            ThemeConfig.StyleDataGridView(dgvStaff);
             DataGridViewHighlightHelper.AttachSearchHighlighter(dgvStaff, () => txtKeyword.Text);
 
             // Detail items

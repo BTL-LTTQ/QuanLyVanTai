@@ -68,6 +68,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnImport.BackColor = Color.FromArgb(245, 158, 11);
 
             // Attach Real-time Highlight Helper
+            ThemeConfig.StyleDataGridView(dgvRoutes);
             DataGridViewHighlightHelper.AttachSearchHighlighter(dgvRoutes, () => txtSearch.Text);
 
             SetFormEditable(false);

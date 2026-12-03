@@ -49,6 +49,8 @@ namespace QuanLyVanTai.UI.UserControls
             this.Font = ThemeConfig.MainFont;
             this.BackColor = Color.FromArgb(248, 250, 252);
 
+            ThemeConfig.StyleDataGridView(dgvRecentTransactions, rowHeight: 34, headerHeight: 38, headerFontSize: 9F, cellFontSize: 9F);
+
             // Bật DoubleBuffered chống nhấp nháy cho các canvas GDI+
             EnableDoubleBuffering(pnlTimeChartGdi);
             EnableDoubleBuffering(pnlRouteChartGdi);

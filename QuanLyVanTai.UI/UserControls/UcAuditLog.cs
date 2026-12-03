@@ -61,6 +61,7 @@ namespace QuanLyVanTai.UI.UserControls
             dgvAuditLog.Location = new Point(30, 200);
             dgvAuditLog.Size = new Size(this.ClientSize.Width - 60, this.ClientSize.Height - 220);
 
+            ThemeConfig.StyleDataGridView(dgvAuditLog);
             DataGridViewHighlightHelper.AttachSearchHighlighter(dgvAuditLog, () => comboBox1.SelectedItem?.ToString() == "Tất cả" ? "" : comboBox1.SelectedItem?.ToString() ?? "");
         }
 

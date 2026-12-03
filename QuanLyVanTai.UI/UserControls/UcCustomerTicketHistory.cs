@@ -74,7 +74,7 @@ namespace QuanLyVanTai.UI.UserControls
             cboTrangThai.SelectedIndex = 0;
 
             dgvTickets.AutoGenerateColumns = false;
-            dgvTickets.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
+            ThemeConfig.StyleDataGridView(dgvTickets);
         }
 
         private void WireEvents()

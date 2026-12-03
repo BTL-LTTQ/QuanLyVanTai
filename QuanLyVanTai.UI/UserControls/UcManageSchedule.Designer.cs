@@ -64,8 +64,14 @@ namespace QuanLyVanTai.UI.UserControls
             this.colDuKienDen = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colTaiXe = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colTrangThai = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colChuoiLap = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colGhiChu = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.pnlDetail = new System.Windows.Forms.Panel();
+            this.chkDongBoChuoi = new System.Windows.Forms.CheckBox();
+            this.lblChuoiLap = new System.Windows.Forms.Label();
+            this.numSoNgayLap = new System.Windows.Forms.NumericUpDown();
+            this.lblSoNgayLap = new System.Windows.Forms.Label();
+            this.chkLapHangNgay = new System.Windows.Forms.CheckBox();
             this.txtGhiChu = new System.Windows.Forms.TextBox();
             this.lblGhiChu = new System.Windows.Forms.Label();
             this.cboTaiXePhu = new System.Windows.Forms.ComboBox();
@@ -100,6 +106,7 @@ namespace QuanLyVanTai.UI.UserControls
             this.splitMain.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvSchedules)).BeginInit();
             this.pnlDetail.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.numSoNgayLap)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.errorProviderMain)).BeginInit();
             this.SuspendLayout();
             // 
@@ -604,6 +611,7 @@ namespace QuanLyVanTai.UI.UserControls
             this.colDuKienDen,
             this.colTaiXe,
             this.colTrangThai,
+            this.colChuoiLap,
             this.colGhiChu});
             this.dgvSchedules.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvSchedules.EnableHeadersVisualStyles = false;
@@ -677,19 +685,30 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // colTrangThai
             // 
+            this.colTrangThai.FillWeight = 95F;
             this.colTrangThai.HeaderText = "Trạng Thái";
-            this.colTrangThai.MinimumWidth = 6;
+            this.colTrangThai.MinimumWidth = 90;
             this.colTrangThai.Name = "colTrangThai";
             this.colTrangThai.ReadOnly = true;
-            this.colTrangThai.Width = 130;
+            this.colTrangThai.Width = 110;
+            // 
+            // colChuoiLap
+            // 
+            this.colChuoiLap.FillWeight = 95F;
+            this.colChuoiLap.HeaderText = "Lặp Hàng Ngày";
+            this.colChuoiLap.MinimumWidth = 95;
+            this.colChuoiLap.Name = "colChuoiLap";
+            this.colChuoiLap.ReadOnly = true;
+            this.colChuoiLap.Width = 110;
             // 
             // colGhiChu
             // 
-            this.colGhiChu.HeaderText = "Ghi Chú Điều Phối";
-            this.colGhiChu.MinimumWidth = 6;
+            this.colGhiChu.FillWeight = 90F;
+            this.colGhiChu.HeaderText = "Ghi Chú";
+            this.colGhiChu.MinimumWidth = 80;
             this.colGhiChu.Name = "colGhiChu";
             this.colGhiChu.ReadOnly = true;
-            this.colGhiChu.Width = 190;
+            this.colGhiChu.Width = 120;
             // 
             // pnlDetail
             // 
@@ -697,6 +716,11 @@ namespace QuanLyVanTai.UI.UserControls
             this.pnlDetail.BackColor = System.Drawing.Color.White;
             this.pnlDetail.Controls.Add(this.txtGhiChu);
             this.pnlDetail.Controls.Add(this.lblGhiChu);
+            this.pnlDetail.Controls.Add(this.chkDongBoChuoi);
+            this.pnlDetail.Controls.Add(this.lblChuoiLap);
+            this.pnlDetail.Controls.Add(this.numSoNgayLap);
+            this.pnlDetail.Controls.Add(this.lblSoNgayLap);
+            this.pnlDetail.Controls.Add(this.chkLapHangNgay);
             this.pnlDetail.Controls.Add(this.cboTaiXePhu);
             this.pnlDetail.Controls.Add(this.lblTaiXePhu);
             this.pnlDetail.Controls.Add(this.cboTaiXeChinh);
@@ -901,26 +925,83 @@ namespace QuanLyVanTai.UI.UserControls
             this.cboTaiXePhu.Size = new System.Drawing.Size(406, 29);
             this.cboTaiXePhu.TabIndex = 16;
             // 
+            // chkLapHangNgay
+            // 
+            this.chkLapHangNgay.AutoSize = true;
+            this.chkLapHangNgay.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.chkLapHangNgay.ForeColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            this.chkLapHangNgay.Location = new System.Drawing.Point(18, 446);
+            this.chkLapHangNgay.Name = "chkLapHangNgay";
+            this.chkLapHangNgay.Size = new System.Drawing.Size(156, 24);
+            this.chkLapHangNgay.TabIndex = 17;
+            this.chkLapHangNgay.Text = "Lặp lại hàng ngày";
+            this.chkLapHangNgay.UseVisualStyleBackColor = true;
+            // 
+            // lblSoNgayLap
+            // 
+            this.lblSoNgayLap.AutoSize = true;
+            this.lblSoNgayLap.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblSoNgayLap.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
+            this.lblSoNgayLap.Location = new System.Drawing.Point(210, 448);
+            this.lblSoNgayLap.Name = "lblSoNgayLap";
+            this.lblSoNgayLap.Size = new System.Drawing.Size(112, 20);
+            this.lblSoNgayLap.TabIndex = 18;
+            this.lblSoNgayLap.Text = "Số ngày (≤15):";
+            // 
+            // numSoNgayLap
+            // 
+            this.numSoNgayLap.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.numSoNgayLap.Location = new System.Drawing.Point(344, 444);
+            this.numSoNgayLap.Maximum = new decimal(new int[] { 15, 0, 0, 0 });
+            this.numSoNgayLap.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            this.numSoNgayLap.Name = "numSoNgayLap";
+            this.numSoNgayLap.Size = new System.Drawing.Size(80, 29);
+            this.numSoNgayLap.TabIndex = 19;
+            this.numSoNgayLap.Value = new decimal(new int[] { 7, 0, 0, 0 });
+            // 
+            // lblChuoiLap
+            // 
+            this.lblChuoiLap.AutoSize = true;
+            this.lblChuoiLap.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Italic);
+            this.lblChuoiLap.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
+            this.lblChuoiLap.Location = new System.Drawing.Point(18, 476);
+            this.lblChuoiLap.Name = "lblChuoiLap";
+            this.lblChuoiLap.Size = new System.Drawing.Size(130, 19);
+            this.lblChuoiLap.TabIndex = 20;
+            this.lblChuoiLap.Text = "Chuỗi lặp: Đơn lẻ";
+            // 
+            // chkDongBoChuoi
+            // 
+            this.chkDongBoChuoi.AutoSize = true;
+            this.chkDongBoChuoi.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.chkDongBoChuoi.ForeColor = System.Drawing.Color.FromArgb(16, 185, 129);
+            this.chkDongBoChuoi.Location = new System.Drawing.Point(18, 498);
+            this.chkDongBoChuoi.Name = "chkDongBoChuoi";
+            this.chkDongBoChuoi.Size = new System.Drawing.Size(374, 23);
+            this.chkDongBoChuoi.TabIndex = 21;
+            this.chkDongBoChuoi.Text = "Đồng bộ sửa/hủy các chuyến sắp tới trong chuỗi lặp";
+            this.chkDongBoChuoi.UseVisualStyleBackColor = true;
+            // 
             // lblGhiChu
             // 
             this.lblGhiChu.AutoSize = true;
             this.lblGhiChu.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.lblGhiChu.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
-            this.lblGhiChu.Location = new System.Drawing.Point(18, 448);
+            this.lblGhiChu.Location = new System.Drawing.Point(18, 528);
             this.lblGhiChu.Name = "lblGhiChu";
             this.lblGhiChu.Size = new System.Drawing.Size(145, 20);
-            this.lblGhiChu.TabIndex = 17;
+            this.lblGhiChu.TabIndex = 22;
             this.lblGhiChu.Text = "Ghi Chú Điều Phối:";
             // 
             // txtGhiChu
             // 
             this.txtGhiChu.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.txtGhiChu.Location = new System.Drawing.Point(18, 472);
+            this.txtGhiChu.Location = new System.Drawing.Point(18, 552);
             this.txtGhiChu.Multiline = true;
             this.txtGhiChu.Name = "txtGhiChu";
             this.txtGhiChu.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.txtGhiChu.Size = new System.Drawing.Size(406, 70);
-            this.txtGhiChu.TabIndex = 18;
+            this.txtGhiChu.TabIndex = 23;
             // 
             // errorProviderMain
             // 
@@ -959,6 +1040,7 @@ namespace QuanLyVanTai.UI.UserControls
             ((System.ComponentModel.ISupportInitialize)(this.dgvSchedules)).EndInit();
             this.pnlDetail.ResumeLayout(false);
             this.pnlDetail.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.numSoNgayLap)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.errorProviderMain)).EndInit();
             this.ResumeLayout(false);
 
@@ -1012,8 +1094,14 @@ namespace QuanLyVanTai.UI.UserControls
         private System.Windows.Forms.DataGridViewTextBoxColumn colDuKienDen;
         private System.Windows.Forms.DataGridViewTextBoxColumn colTaiXe;
         private System.Windows.Forms.DataGridViewTextBoxColumn colTrangThai;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colChuoiLap;
         private System.Windows.Forms.DataGridViewTextBoxColumn colGhiChu;
         private System.Windows.Forms.Panel pnlDetail;
+        private System.Windows.Forms.CheckBox chkLapHangNgay;
+        private System.Windows.Forms.Label lblSoNgayLap;
+        private System.Windows.Forms.NumericUpDown numSoNgayLap;
+        private System.Windows.Forms.Label lblChuoiLap;
+        private System.Windows.Forms.CheckBox chkDongBoChuoi;
         private System.Windows.Forms.Label lblDetailTitle;
         private System.Windows.Forms.Label lblMaChuyen;
         private System.Windows.Forms.TextBox txtMaChuyen;

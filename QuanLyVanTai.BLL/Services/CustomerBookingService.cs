@@ -336,8 +336,8 @@ namespace QuanLyVanTai.BLL.Services
                     if (t.SeatNumber.StartsWith("B", StringComparison.OrdinalIgnoreCase)) floor = 2;
                     else if (t.SeatNumber.StartsWith("P", StringComparison.OrdinalIgnoreCase) && int.TryParse(t.SeatNumber.Substring(1), out int pNum) && pNum > 16) floor = 2;
 
-                    // Chuỗi mã QR tiêu chuẩn: QLVT|MAVE:...|TUYEN:...|GHE:...|GIA:...|NGAY:...
-                    string qrData = $"QLVT|MAVE:{t.TicketCode}|TUYEN:{routeCode}|GHE:{t.SeatNumber}|GIA:{t.Price:0}|NGAY:{t.DepartureTime:yyyy-MM-dd HH:mm}";
+                    // Mã QR tối giản chỉ chứa mã vé 6 ký tự để tạo ma trận QR Version 1 (21x21) cực thưa và dễ quét
+                    string qrData = t.TicketCode;
 
                     result.Add(new TicketReceiptDto
                     {

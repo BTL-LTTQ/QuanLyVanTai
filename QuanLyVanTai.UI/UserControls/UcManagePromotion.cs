@@ -6,6 +6,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Text;
 using System.Windows.Forms;
+using Core.Configs;
 using Core.Security;
 using QuanLyVanTai.BLL.Services;
 using UserSession = Core.Security.UserSession;
@@ -31,6 +32,7 @@ namespace QuanLyVanTai.UI.UserControls
                 return;
 
             dgvKhuyenMai.Visible = true;
+            ThemeConfig.StyleDataGridView(dgvKhuyenMai, rowHeight: 42, headerHeight: 42, preserveHeaderAlignment: true);
             WirePromotionSecurityAndAudit();
             this.Load += UcManagePromotion_Load;
             dgvKhuyenMai.CellPainting += dgvKhuyenMai_CellPainting;

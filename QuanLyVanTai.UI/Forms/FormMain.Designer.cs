@@ -30,8 +30,9 @@ namespace QuanLyVanTai.UI
             mnuNghiepVu = new ToolStripMenuItem();
             mnuLichTrinh = new ToolStripMenuItem();
             mnuNhanSu = new ToolStripMenuItem();
+            mnuBangGiaVe = new ToolStripMenuItem();
+            mnuQuanLyVe = new ToolStripMenuItem();
             mnuKhuyenMai = new ToolStripMenuItem();
-            mnuDichVu = new ToolStripMenuItem();
             mnuCheckInQr = new ToolStripMenuItem();
             mnuBaoCao = new ToolStripMenuItem();
             mnuDashboard = new ToolStripMenuItem();
@@ -44,6 +45,7 @@ namespace QuanLyVanTai.UI
             tsMain = new ToolStrip();
             tsBtnDashboard = new ToolStripButton();
             tsBtnLamMoi = new ToolStripButton();
+            tsBtnBangGiaVe = new ToolStripButton();
             tsBtnDatVe = new ToolStripButton();
             tsBtnCheckInQr = new ToolStripButton();
             toolStripSeparator2 = new ToolStripSeparator();
@@ -150,13 +152,30 @@ namespace QuanLyVanTai.UI
             // 
             mnuNghiepVu.DropDownItems.AddRange(new ToolStripItem[] {
                 mnuLichTrinh,
+                mnuBangGiaVe,
+                mnuQuanLyVe,
                 mnuKhuyenMai,
-                mnuDichVu,
                 mnuCheckInQr
             });
             mnuNghiepVu.Name = "mnuNghiepVu";
             mnuNghiepVu.Size = new Size(96, 25);
             mnuNghiepVu.Text = "&Nghiệp vụ";
+            // 
+            // mnuBangGiaVe
+            // 
+            mnuBangGiaVe.Name = "mnuBangGiaVe";
+            mnuBangGiaVe.ShortcutKeys = Keys.Control | Keys.D5;
+            mnuBangGiaVe.Size = new Size(328, 26);
+            mnuBangGiaVe.Text = "&Bảng giá vé";
+            mnuBangGiaVe.Click += mnuBangGiaVe_Click;
+            // 
+            // mnuQuanLyVe
+            // 
+            mnuQuanLyVe.Name = "mnuQuanLyVe";
+            mnuQuanLyVe.ShortcutKeys = Keys.Control | Keys.D7;
+            mnuQuanLyVe.Size = new Size(328, 26);
+            mnuQuanLyVe.Text = "&Quản lý Vé xe";
+            mnuQuanLyVe.Click += mnuQuanLyVe_Click;
             // 
             // mnuLichTrinh
             // 
@@ -181,14 +200,6 @@ namespace QuanLyVanTai.UI
             mnuKhuyenMai.Size = new Size(328, 26);
             mnuKhuyenMai.Text = "&Chương trình Khuyến mãi";
             mnuKhuyenMai.Click += mnuKhuyenMai_Click;
-            // 
-            // mnuDichVu
-            // 
-            mnuDichVu.Name = "mnuDichVu";
-            mnuDichVu.ShortcutKeys = Keys.Control | Keys.D7;
-            mnuDichVu.Size = new Size(328, 26);
-            mnuDichVu.Text = "&Dịch vụ Vận tải";
-            mnuDichVu.Click += mnuDichVu_Click;
             // 
             // mnuCheckInQr
             // 
@@ -268,6 +279,7 @@ namespace QuanLyVanTai.UI
             tsMain.ImageScalingSize = new Size(20, 20);
             tsMain.Items.AddRange(new ToolStripItem[] {
                 tsBtnDashboard,
+                tsBtnBangGiaVe,
                 tsBtnDatVe,
                 tsBtnCheckInQr,
                 toolStripSeparator2,
@@ -305,15 +317,25 @@ namespace QuanLyVanTai.UI
             tsBtnLamMoi.ToolTipText = "Làm mới dữ liệu toàn hệ thống (F5)";
             tsBtnLamMoi.Click += mnuLamMoi_Click;
             // 
+            // tsBtnBangGiaVe
+            // 
+            tsBtnBangGiaVe.ForeColor = Color.FromArgb(30, 41, 59);
+            tsBtnBangGiaVe.Name = "tsBtnBangGiaVe";
+            tsBtnBangGiaVe.Padding = new Padding(6, 2, 6, 2);
+            tsBtnBangGiaVe.Size = new Size(124, 28);
+            tsBtnBangGiaVe.Text = "Bảng giá vé";
+            tsBtnBangGiaVe.ToolTipText = "Mở nhanh Bảng giá vé niêm yết theo tuyến (Ctrl+5)";
+            tsBtnBangGiaVe.Click += mnuBangGiaVe_Click;
+            // 
             // tsBtnDatVe
             // 
             tsBtnDatVe.ForeColor = Color.FromArgb(30, 41, 59);
             tsBtnDatVe.Name = "tsBtnDatVe";
             tsBtnDatVe.Padding = new Padding(6, 2, 6, 2);
             tsBtnDatVe.Size = new Size(124, 28);
-            tsBtnDatVe.Text = "Bảng giá vé";
-            tsBtnDatVe.ToolTipText = "Mở nhanh màn hình Quản lý bảng giá vé & Đặt vé";
-            tsBtnDatVe.Click += tsBtnDatVe_Click;
+            tsBtnDatVe.Text = "Quản lý vé";
+            tsBtnDatVe.ToolTipText = "Mở nhanh màn hình Quản lý vé xe (Ctrl+7)";
+            tsBtnDatVe.Click += mnuQuanLyVe_Click;
             // 
             // tsBtnCheckInQr
             // 
@@ -557,8 +579,9 @@ namespace QuanLyVanTai.UI
         private ToolStripMenuItem mnuNghiepVu;
         private ToolStripMenuItem mnuLichTrinh;
         private ToolStripMenuItem mnuNhanSu;
+        private ToolStripMenuItem mnuBangGiaVe;
+        private ToolStripMenuItem mnuQuanLyVe;
         private ToolStripMenuItem mnuKhuyenMai;
-        private ToolStripMenuItem mnuDichVu;
         private ToolStripMenuItem mnuCheckInQr;
         private ToolStripMenuItem mnuBaoCao;
         private ToolStripMenuItem mnuDashboard;
@@ -572,6 +595,7 @@ namespace QuanLyVanTai.UI
         private ToolStrip tsMain;
         private ToolStripButton tsBtnDashboard;
         private ToolStripButton tsBtnLamMoi;
+        private ToolStripButton tsBtnBangGiaVe;
         private ToolStripButton tsBtnDatVe;
         private ToolStripButton tsBtnCheckInQr;
         private ToolStripSeparator toolStripSeparator2;

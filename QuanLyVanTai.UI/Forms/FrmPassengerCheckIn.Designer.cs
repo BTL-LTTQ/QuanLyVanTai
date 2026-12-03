@@ -36,11 +36,18 @@ namespace QuanLyVanTai.UI.Forms
         private System.Windows.Forms.Label lblTitleCheckInTime;
         private System.Windows.Forms.Label lblCardCheckInTime;
         private System.Windows.Forms.Panel pnlRight;
+        private System.Windows.Forms.SplitContainer splitRightStatsAndList;
+        private System.Windows.Forms.Panel pnlTripStatsToolbar;
+        private System.Windows.Forms.Label lblTripStatsTitle;
+        private System.Windows.Forms.Label lblTripSummaryBadge;
+        private System.Windows.Forms.DataGridView dgvTripStats;
         private System.Windows.Forms.Panel pnlListToolbar;
         private System.Windows.Forms.Label lblListTitle;
         private System.Windows.Forms.Label lblCountBadge;
+        private System.Windows.Forms.Label lblRealtimeStatus;
         private FontAwesome.Sharp.IconButton btnRefreshList;
         private System.Windows.Forms.DataGridView dgvCheckedIn;
+        private System.Windows.Forms.Timer timerRealtime;
         private System.Windows.Forms.Panel pnlFooter;
         private FontAwesome.Sharp.IconButton btnClose;
         private System.Windows.Forms.Label lblFooterStatus;
@@ -58,6 +65,7 @@ namespace QuanLyVanTai.UI.Forms
 
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
             pnlHeader = new System.Windows.Forms.Panel();
             lblHeaderSubtitle = new System.Windows.Forms.Label();
             lblHeaderTitle = new System.Windows.Forms.Label();
@@ -91,11 +99,18 @@ namespace QuanLyVanTai.UI.Forms
             txtQrInput = new System.Windows.Forms.TextBox();
             lblInputHint = new System.Windows.Forms.Label();
             pnlRight = new System.Windows.Forms.Panel();
+            splitRightStatsAndList = new System.Windows.Forms.SplitContainer();
+            pnlTripStatsToolbar = new System.Windows.Forms.Panel();
+            lblTripSummaryBadge = new System.Windows.Forms.Label();
+            lblTripStatsTitle = new System.Windows.Forms.Label();
+            dgvTripStats = new System.Windows.Forms.DataGridView();
             dgvCheckedIn = new System.Windows.Forms.DataGridView();
             pnlListToolbar = new System.Windows.Forms.Panel();
+            lblRealtimeStatus = new System.Windows.Forms.Label();
             btnRefreshList = new FontAwesome.Sharp.IconButton();
             lblCountBadge = new System.Windows.Forms.Label();
             lblListTitle = new System.Windows.Forms.Label();
+            timerRealtime = new System.Windows.Forms.Timer(components);
             pnlFooter = new System.Windows.Forms.Panel();
             btnClose = new FontAwesome.Sharp.IconButton();
             lblFooterStatus = new System.Windows.Forms.Label();
@@ -111,6 +126,12 @@ namespace QuanLyVanTai.UI.Forms
             grpScanner.SuspendLayout();
             flpScanActions.SuspendLayout();
             pnlRight.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)splitRightStatsAndList).BeginInit();
+            splitRightStatsAndList.Panel1.SuspendLayout();
+            splitRightStatsAndList.Panel2.SuspendLayout();
+            splitRightStatsAndList.SuspendLayout();
+            pnlTripStatsToolbar.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvTripStats).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgvCheckedIn).BeginInit();
             pnlListToolbar.SuspendLayout();
             pnlFooter.SuspendLayout();
@@ -169,9 +190,9 @@ namespace QuanLyVanTai.UI.Forms
             splitMain.Panel2.BackColor = System.Drawing.Color.White;
             splitMain.Panel2.Controls.Add(pnlRight);
             splitMain.Panel2.Padding = new System.Windows.Forms.Padding(12);
-            splitMain.Panel2MinSize = 480;
-            splitMain.Size = new System.Drawing.Size(1080, 574);
-            splitMain.SplitterDistance = 460;
+            splitMain.Panel2MinSize = 620;
+            splitMain.Size = new System.Drawing.Size(1260, 630);
+            splitMain.SplitterDistance = 440;
             splitMain.TabIndex = 1;
             // 
             // pnlLeft
@@ -563,17 +584,89 @@ namespace QuanLyVanTai.UI.Forms
             lblInputHint.Padding = new System.Windows.Forms.Padding(0, 0, 0, 5);
             lblInputHint.Size = new System.Drawing.Size(329, 20);
             lblInputHint.TabIndex = 0;
-            lblInputHint.Text = "Nhập mã vé (VD: TK20261001) hoặc quét chuỗi QR:";
+            lblInputHint.Text = "Nhập mã vé (VD: K7M9P2) hoặc quét QR:";
             // 
             // pnlRight
             // 
-            pnlRight.Controls.Add(dgvCheckedIn);
-            pnlRight.Controls.Add(pnlListToolbar);
+            pnlRight.Controls.Add(splitRightStatsAndList);
             pnlRight.Dock = System.Windows.Forms.DockStyle.Fill;
             pnlRight.Location = new System.Drawing.Point(12, 12);
             pnlRight.Name = "pnlRight";
             pnlRight.Size = new System.Drawing.Size(592, 550);
             pnlRight.TabIndex = 0;
+            // 
+            // splitRightStatsAndList
+            // 
+            splitRightStatsAndList.BackColor = System.Drawing.Color.FromArgb(226, 232, 240);
+            splitRightStatsAndList.Dock = System.Windows.Forms.DockStyle.Fill;
+            splitRightStatsAndList.Location = new System.Drawing.Point(0, 0);
+            splitRightStatsAndList.Name = "splitRightStatsAndList";
+            splitRightStatsAndList.Orientation = System.Windows.Forms.Orientation.Horizontal;
+            splitRightStatsAndList.Panel1.BackColor = System.Drawing.Color.White;
+            splitRightStatsAndList.Panel1.Controls.Add(dgvTripStats);
+            splitRightStatsAndList.Panel1.Controls.Add(pnlTripStatsToolbar);
+            splitRightStatsAndList.Panel1MinSize = 180;
+            splitRightStatsAndList.Panel2.BackColor = System.Drawing.Color.White;
+            splitRightStatsAndList.Panel2.Controls.Add(dgvCheckedIn);
+            splitRightStatsAndList.Panel2.Controls.Add(pnlListToolbar);
+            splitRightStatsAndList.Panel2MinSize = 200;
+            splitRightStatsAndList.Size = new System.Drawing.Size(592, 550);
+            splitRightStatsAndList.SplitterDistance = 235;
+            splitRightStatsAndList.SplitterWidth = 6;
+            splitRightStatsAndList.TabIndex = 0;
+            // 
+            // pnlTripStatsToolbar
+            // 
+            pnlTripStatsToolbar.BackColor = System.Drawing.Color.White;
+            pnlTripStatsToolbar.Controls.Add(lblTripSummaryBadge);
+            pnlTripStatsToolbar.Controls.Add(lblTripStatsTitle);
+            pnlTripStatsToolbar.Dock = System.Windows.Forms.DockStyle.Top;
+            pnlTripStatsToolbar.Location = new System.Drawing.Point(0, 0);
+            pnlTripStatsToolbar.Name = "pnlTripStatsToolbar";
+            pnlTripStatsToolbar.Size = new System.Drawing.Size(592, 44);
+            pnlTripStatsToolbar.TabIndex = 0;
+            // 
+            // lblTripStatsTitle
+            // 
+            lblTripStatsTitle.AutoSize = true;
+            lblTripStatsTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold);
+            lblTripStatsTitle.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
+            lblTripStatsTitle.Location = new System.Drawing.Point(3, 11);
+            lblTripStatsTitle.Name = "lblTripStatsTitle";
+            lblTripStatsTitle.Size = new System.Drawing.Size(318, 23);
+            lblTripStatsTitle.TabIndex = 0;
+            lblTripStatsTitle.Text = "📊 Thống kê check-in theo chuyến hôm nay:";
+            // 
+            // lblTripSummaryBadge
+            // 
+            lblTripSummaryBadge.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            lblTripSummaryBadge.AutoSize = true;
+            lblTripSummaryBadge.BackColor = System.Drawing.Color.FromArgb(220, 252, 231);
+            lblTripSummaryBadge.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold);
+            lblTripSummaryBadge.ForeColor = System.Drawing.Color.FromArgb(22, 101, 52);
+            lblTripSummaryBadge.Location = new System.Drawing.Point(390, 11);
+            lblTripSummaryBadge.Name = "lblTripSummaryBadge";
+            lblTripSummaryBadge.Padding = new System.Windows.Forms.Padding(8, 3, 8, 3);
+            lblTripSummaryBadge.Size = new System.Drawing.Size(185, 26);
+            lblTripSummaryBadge.TabIndex = 1;
+            lblTripSummaryBadge.Text = "0 chuyến | 0/0 khách";
+            // 
+            // dgvTripStats
+            // 
+            dgvTripStats.AllowUserToAddRows = false;
+            dgvTripStats.AllowUserToDeleteRows = false;
+            dgvTripStats.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            dgvTripStats.BackgroundColor = System.Drawing.Color.White;
+            dgvTripStats.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            dgvTripStats.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvTripStats.Dock = System.Windows.Forms.DockStyle.Fill;
+            dgvTripStats.Location = new System.Drawing.Point(0, 44);
+            dgvTripStats.Name = "dgvTripStats";
+            dgvTripStats.ReadOnly = true;
+            dgvTripStats.RowHeadersVisible = false;
+            dgvTripStats.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            dgvTripStats.Size = new System.Drawing.Size(592, 191);
+            dgvTripStats.TabIndex = 1;
             // 
             // dgvCheckedIn
             // 
@@ -583,26 +676,43 @@ namespace QuanLyVanTai.UI.Forms
             dgvCheckedIn.BorderStyle = System.Windows.Forms.BorderStyle.None;
             dgvCheckedIn.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvCheckedIn.Dock = System.Windows.Forms.DockStyle.Fill;
-            dgvCheckedIn.Location = new System.Drawing.Point(0, 50);
+            dgvCheckedIn.Location = new System.Drawing.Point(0, 48);
             dgvCheckedIn.Name = "dgvCheckedIn";
             dgvCheckedIn.ReadOnly = true;
             dgvCheckedIn.RowHeadersVisible = false;
             dgvCheckedIn.RowHeadersWidth = 51;
             dgvCheckedIn.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            dgvCheckedIn.Size = new System.Drawing.Size(592, 500);
+            dgvCheckedIn.Size = new System.Drawing.Size(592, 261);
             dgvCheckedIn.TabIndex = 1;
             // 
             // pnlListToolbar
             // 
             pnlListToolbar.BackColor = System.Drawing.Color.White;
+            pnlListToolbar.Controls.Add(lblRealtimeStatus);
             pnlListToolbar.Controls.Add(btnRefreshList);
             pnlListToolbar.Controls.Add(lblCountBadge);
             pnlListToolbar.Controls.Add(lblListTitle);
             pnlListToolbar.Dock = System.Windows.Forms.DockStyle.Top;
             pnlListToolbar.Location = new System.Drawing.Point(0, 0);
             pnlListToolbar.Name = "pnlListToolbar";
-            pnlListToolbar.Size = new System.Drawing.Size(592, 50);
+            pnlListToolbar.Size = new System.Drawing.Size(710, 48);
             pnlListToolbar.TabIndex = 0;
+            // 
+            // lblRealtimeStatus
+            // 
+            lblRealtimeStatus.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            lblRealtimeStatus.AutoSize = true;
+            lblRealtimeStatus.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Italic);
+            lblRealtimeStatus.ForeColor = System.Drawing.Color.FromArgb(16, 185, 129);
+            lblRealtimeStatus.Location = new System.Drawing.Point(435, 15);
+            lblRealtimeStatus.Name = "lblRealtimeStatus";
+            lblRealtimeStatus.Size = new System.Drawing.Size(136, 20);
+            lblRealtimeStatus.TabIndex = 3;
+            lblRealtimeStatus.Text = "● Realtime (5s)";
+            // 
+            // timerRealtime
+            // 
+            timerRealtime.Interval = 5000;
             // 
             // btnRefreshList
             // 
@@ -617,7 +727,7 @@ namespace QuanLyVanTai.UI.Forms
             btnRefreshList.IconColor = System.Drawing.Color.FromArgb(71, 85, 105);
             btnRefreshList.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnRefreshList.IconSize = 14;
-            btnRefreshList.Location = new System.Drawing.Point(472, 8);
+            btnRefreshList.Location = new System.Drawing.Point(588, 8);
             btnRefreshList.Name = "btnRefreshList";
             btnRefreshList.Size = new System.Drawing.Size(110, 32);
             btnRefreshList.TabIndex = 2;
@@ -631,7 +741,7 @@ namespace QuanLyVanTai.UI.Forms
             lblCountBadge.BackColor = System.Drawing.Color.FromArgb(238, 242, 255);
             lblCountBadge.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold);
             lblCountBadge.ForeColor = System.Drawing.Color.FromArgb(79, 70, 229);
-            lblCountBadge.Location = new System.Drawing.Point(230, 14);
+            lblCountBadge.Location = new System.Drawing.Point(175, 13);
             lblCountBadge.Name = "lblCountBadge";
             lblCountBadge.Padding = new System.Windows.Forms.Padding(6, 2, 6, 2);
             lblCountBadge.Size = new System.Drawing.Size(73, 24);
@@ -641,13 +751,13 @@ namespace QuanLyVanTai.UI.Forms
             // lblListTitle
             // 
             lblListTitle.AutoSize = true;
-            lblListTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 10.5F, System.Drawing.FontStyle.Bold);
+            lblListTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold);
             lblListTitle.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
-            lblListTitle.Location = new System.Drawing.Point(3, 14);
+            lblListTitle.Location = new System.Drawing.Point(3, 13);
             lblListTitle.Name = "lblListTitle";
-            lblListTitle.Size = new System.Drawing.Size(221, 25);
+            lblListTitle.Size = new System.Drawing.Size(160, 23);
             lblListTitle.TabIndex = 0;
-            lblListTitle.Text = "📋 Khách đã lên xe trong ca:";
+            lblListTitle.Text = "Khách đã lên xe:";
             // 
             // pnlFooter
             // 
@@ -698,12 +808,12 @@ namespace QuanLyVanTai.UI.Forms
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            ClientSize = new System.Drawing.Size(1080, 694);
+            ClientSize = new System.Drawing.Size(1260, 750);
             Controls.Add(splitMain);
             Controls.Add(pnlFooter);
             Controls.Add(pnlHeader);
             Font = new System.Drawing.Font("Segoe UI", 9F);
-            MinimumSize = new System.Drawing.Size(980, 640);
+            MinimumSize = new System.Drawing.Size(1120, 680);
             Name = "FrmPassengerCheckIn";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             Text = "Check-in Hành Khách Bằng Quét Mã QR";
@@ -722,6 +832,13 @@ namespace QuanLyVanTai.UI.Forms
             grpScanner.PerformLayout();
             flpScanActions.ResumeLayout(false);
             pnlRight.ResumeLayout(false);
+            splitRightStatsAndList.Panel1.ResumeLayout(false);
+            splitRightStatsAndList.Panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)splitRightStatsAndList).EndInit();
+            splitRightStatsAndList.ResumeLayout(false);
+            pnlTripStatsToolbar.ResumeLayout(false);
+            pnlTripStatsToolbar.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvTripStats).EndInit();
             ((System.ComponentModel.ISupportInitialize)dgvCheckedIn).EndInit();
             pnlListToolbar.ResumeLayout(false);
             pnlListToolbar.PerformLayout();

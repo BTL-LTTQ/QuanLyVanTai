@@ -573,8 +573,8 @@ namespace QuanLyVanTai.DAL.Migrations
                             CanEdit = true,
                             CanExport = true,
                             CanView = true,
-                            MenuCode = "DichVu",
-                            MenuName = "Quản lý Dịch vụ",
+                            MenuCode = "GiaVe",
+                            MenuName = "Bảng giá vé",
                             RoleName = "Quản trị viên",
                             UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
@@ -586,8 +586,8 @@ namespace QuanLyVanTai.DAL.Migrations
                             CanEdit = true,
                             CanExport = true,
                             CanView = true,
-                            MenuCode = "GiaVe",
-                            MenuName = "Quản lý Giá vé",
+                            MenuCode = "QuanLyVe",
+                            MenuName = "Quản lý Vé xe",
                             RoleName = "Quản trị viên",
                             UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
@@ -703,8 +703,8 @@ namespace QuanLyVanTai.DAL.Migrations
                             CanEdit = true,
                             CanExport = true,
                             CanView = true,
-                            MenuCode = "DichVu",
-                            MenuName = "Quản lý Dịch vụ",
+                            MenuCode = "GiaVe",
+                            MenuName = "Bảng giá vé",
                             RoleName = "Quản lý",
                             UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
@@ -716,8 +716,8 @@ namespace QuanLyVanTai.DAL.Migrations
                             CanEdit = true,
                             CanExport = true,
                             CanView = true,
-                            MenuCode = "GiaVe",
-                            MenuName = "Quản lý Giá vé",
+                            MenuCode = "QuanLyVe",
+                            MenuName = "Quản lý Vé xe",
                             RoleName = "Quản lý",
                             UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
@@ -831,10 +831,10 @@ namespace QuanLyVanTai.DAL.Migrations
                             CanAdd = false,
                             CanDelete = false,
                             CanEdit = false,
-                            CanExport = false,
-                            CanView = false,
-                            MenuCode = "DichVu",
-                            MenuName = "Quản lý Dịch vụ",
+                            CanExport = true,
+                            CanView = true,
+                            MenuCode = "GiaVe",
+                            MenuName = "Bảng giá vé",
                             RoleName = "Nhân viên bán vé",
                             UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
@@ -843,11 +843,11 @@ namespace QuanLyVanTai.DAL.Migrations
                             Id = 27,
                             CanAdd = true,
                             CanDelete = false,
-                            CanEdit = false,
-                            CanExport = false,
+                            CanEdit = true,
+                            CanExport = true,
                             CanView = true,
-                            MenuCode = "GiaVe",
-                            MenuName = "Quản lý Giá vé",
+                            MenuCode = "QuanLyVe",
+                            MenuName = "Quản lý Vé xe",
                             RoleName = "Nhân viên bán vé",
                             UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
@@ -998,6 +998,13 @@ namespace QuanLyVanTai.DAL.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<int?>("RecurrenceDays")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RecurrenceGroupId")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
                     b.Property<int>("RouteId")
                         .HasColumnType("int");
 
@@ -1022,6 +1029,8 @@ namespace QuanLyVanTai.DAL.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RecurrenceGroupId");
 
                     b.HasIndex("RouteId");
 

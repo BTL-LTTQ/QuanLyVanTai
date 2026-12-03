@@ -159,6 +159,22 @@ namespace QuanLyVanTai.BLL.DTOs
         public double? Longitude { get; set; }
     }
 
+    /// <summary>DTO hiển thị & cập nhật Bảng giá vé niêm yết theo tuyến.</summary>
+    public class RouteFareDto
+    {
+        public int Id { get; set; }
+        public string RouteCode { get; set; } = string.Empty;
+        public string RouteName { get; set; } = string.Empty;
+        public decimal DistanceKm { get; set; }
+        public decimal EstimatedHours { get; set; }
+        public decimal BasePrice { get; set; }
+        public decimal PricePerKm => DistanceKm > 0 ? Math.Round(BasePrice / DistanceKm, 0) : 0;
+        public string Status { get; set; } = "Active";
+        public int VehicleCount { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+        public string? UpdatedBy { get; set; }
+    }
+
     /// <summary>DTO tóm tắt phương tiện — dùng trong RouteDetailDto.</summary>
     public class VehicleSummaryDto
     {

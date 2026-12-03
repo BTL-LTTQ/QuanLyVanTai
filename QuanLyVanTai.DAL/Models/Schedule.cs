@@ -64,6 +64,13 @@ namespace QuanLyVanTai.DAL.Models
         [MaxLength(500)]
         public string? Notes { get; set; }
 
+        /// <summary>Mã nhóm lịch lặp lại hàng ngày (dùng để đồng bộ chuỗi chuyến).</summary>
+        [MaxLength(40)]
+        public string? RecurrenceGroupId { get; set; }
+
+        /// <summary>Số ngày lặp lại trong chuỗi (1..15) nếu chuyến thuộc lịch lặp hàng ngày.</summary>
+        public int? RecurrenceDays { get; set; }
+
         // Tracking / Auditing
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         [MaxLength(50)]

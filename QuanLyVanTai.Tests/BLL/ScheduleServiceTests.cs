@@ -556,6 +556,77 @@ namespace QuanLyVanTai.Tests.BLL
             Assert.False(await repo.IsDriverCodeExistsAsync("TX-001", excludeId: 1));
         }
 
+        // ── 8. Recurring daily schedules (max 15 days) & series sync ───────────
+
+        [Fact]
+        public async Task CreateRecurringScheduleAsync_Exceeds15Days_ThrowsValidationException()
+        {
+            using var db = TestDbContextFactory.Create();
+            await ScheduleSeedData.SeedAsync(db);
+            var service = new QuanLyVanTai.BLL.Services.ScheduleService(db);
+
+            var dto = new CreateScheduleDto
+            {
+                RouteId = 10,
+                VehicleId = 10,
+                DepartureTime = DateTime.Now.Date.AddDays(5).AddHours(8),
+                RepeatDaily = true,
+                RepeatDays = 16,
+                Drivers = [new AssignDriverDto { DriverId = 1, Role = "Primary" }]
+            };
+
+            var ex = await Assert.ThrowsAsync<BllValidationException>(() => service.CreateRecurringScheduleAsync(dto));
+            Assert.Equal("RepeatDays", ex.FieldName);
+        }
+
+        [Fact]
+        public async Task CreateRecurringScheduleAsync_15Days_CreatesAndSynchronizesSeries()
+        {
+            using var db = TestDbContextFactory.Create();
+            await ScheduleSeedData.SeedAsync(db);
+            var service = new QuanLyVanTai.BLL.Services.ScheduleService(db);
+
+            DateTime startDep = DateTime.Now.Date.AddDays(5).AddHours(7);
+            var batch = await service.CreateRecurringScheduleAsync(new CreateScheduleDto
+            {
+                RouteId = 10,
+                VehicleId = 10,
+                DepartureTime = startDep,
+                EstimatedArrivalTime = startDep.AddHours(3),
+                RepeatDaily = true,
+                RepeatDays = 15,
+                Notes = "Chuỗi 15 ngày",
+                Drivers = [new AssignDriverDto { DriverId = 1, Role = "Primary" }]
+            });
+
+            Assert.Equal(15, batch.TotalCreated);
+            Assert.False(string.IsNullOrWhiteSpace(batch.RecurrenceGroupId));
+            Assert.Equal(15, batch.CreatedSchedules.Count);
+            Assert.All(batch.CreatedSchedules, s => Assert.Equal(batch.RecurrenceGroupId, s.RecurrenceGroupId));
+
+            // Đồng bộ sửa từ ngày thứ 2 trở đi (14 chuyến) sang tài xế 2 & giờ khởi hành 09:00
+            int secondId = batch.CreatedSchedules[1].Id;
+            int updatedCount = await service.UpdateScheduleSeriesAsync(secondId, new CreateScheduleDto
+            {
+                RouteId = 10,
+                VehicleId = 11,
+                DepartureTime = startDep.AddDays(1).Date.AddHours(9),
+                EstimatedArrivalTime = startDep.AddDays(1).Date.AddHours(12),
+                Notes = "Đã đổi giờ & xe đồng bộ",
+                Drivers = [new AssignDriverDto { DriverId = 2, Role = "Primary" }]
+            }, applyToFollowingInSeries: true);
+
+            Assert.Equal(14, updatedCount);
+            var secondDetail = await service.GetScheduleDetailAsync(secondId);
+            Assert.Equal(11, secondDetail.VehicleId);
+            Assert.Equal(9, secondDetail.DepartureTime.Hour);
+            Assert.Equal(2, secondDetail.Assignments.Single().DriverId);
+
+            // Hủy đồng bộ từ ngày thứ 2 trở đi
+            int cancelledCount = await service.CancelScheduleSeriesAsync(batch.RecurrenceGroupId!, secondDetail.DepartureTime);
+            Assert.Equal(14, cancelledCount);
+        }
+
         // ── Helpers gọi private static method thông qua logic tương đương ─────
 
         /// <summary>

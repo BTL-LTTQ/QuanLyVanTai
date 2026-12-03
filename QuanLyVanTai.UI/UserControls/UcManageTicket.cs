@@ -15,14 +15,17 @@ namespace QuanLyVanTai.UI.UserControls
         // SERVICES
         // ==========================================
         private readonly TicketService _ticketService = new();
+        private readonly CustomerBookingService _bookingService = new();
         private readonly AuditLogService _auditLogService = new();
 
         // ==========================================
         // STATE
         // ==========================================
         private bool _isAdding = false;
+        private bool _isEditing = false;
         private bool _isRefreshing = false;
         private int? _selectedTicketId = null;
+        private List<Ticket> _loadedTickets = [];
         private List<Route> _routes = [];
         private List<Vehicle> _vehiclesForRoute = [];
         private readonly CancellationTokenSource _lifetimeCts = new();
@@ -93,16 +96,18 @@ namespace QuanLyVanTai.UI.UserControls
             {
                 dgvTickets.Columns.Add(new DataGridViewTextBoxColumn { Name = "colId", HeaderText = "ID", Visible = false });
                 dgvTickets.Columns.Add(new DataGridViewTextBoxColumn { Name = "colCode", HeaderText = "Mã Vé", Width = 130, DefaultCellStyle = { Font = new Font("Segoe UI", 9F, FontStyle.Bold) } });
-                dgvTickets.Columns.Add(new DataGridViewTextBoxColumn { Name = "colCustomer", HeaderText = "Tên Hành Khách", Width = 160 });
-                dgvTickets.Columns.Add(new DataGridViewTextBoxColumn { Name = "colPhone", HeaderText = "Số Điện Thoại", Width = 115, DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter } });
-                dgvTickets.Columns.Add(new DataGridViewTextBoxColumn { Name = "colRoute", HeaderText = "Tuyến Xe", Width = 180 });
-                dgvTickets.Columns.Add(new DataGridViewTextBoxColumn { Name = "colSeat", HeaderText = "Số Ghế", Width = 75, DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter } });
-                dgvTickets.Columns.Add(new DataGridViewTextBoxColumn { Name = "colDeparture", HeaderText = "Khởi Hành", Width = 140, DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter } });
-                dgvTickets.Columns.Add(new DataGridViewTextBoxColumn { Name = "colPrice", HeaderText = "Giá Vé (đ)", Width = 105, DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleRight } });
-                dgvTickets.Columns.Add(new DataGridViewTextBoxColumn { Name = "colPayStatus", HeaderText = "Thanh Toán", Width = 100, DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter } });
-                dgvTickets.Columns.Add(new DataGridViewTextBoxColumn { Name = "colTicketStatus", HeaderText = "Trạng Thái", Width = 100, DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter } });
+                dgvTickets.Columns.Add(new DataGridViewTextBoxColumn { Name = "colCustomer", HeaderText = "Tên Hành Khách", Width = 150 });
+                dgvTickets.Columns.Add(new DataGridViewTextBoxColumn { Name = "colPhone", HeaderText = "Số Điện Thoại", Width = 110, DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter } });
+                dgvTickets.Columns.Add(new DataGridViewTextBoxColumn { Name = "colEmail", HeaderText = "Email", Width = 150 });
+                dgvTickets.Columns.Add(new DataGridViewTextBoxColumn { Name = "colRoute", HeaderText = "Tuyến Xe", Width = 170 });
+                dgvTickets.Columns.Add(new DataGridViewTextBoxColumn { Name = "colSeat", HeaderText = "Số Ghế", Width = 70, DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter } });
+                dgvTickets.Columns.Add(new DataGridViewTextBoxColumn { Name = "colDeparture", HeaderText = "Khởi Hành", Width = 135, DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter } });
+                dgvTickets.Columns.Add(new DataGridViewTextBoxColumn { Name = "colPrice", HeaderText = "Giá Vé (đ)", Width = 100, DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleRight } });
+                dgvTickets.Columns.Add(new DataGridViewTextBoxColumn { Name = "colPayStatus", HeaderText = "Thanh Toán", Width = 95, DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter } });
+                dgvTickets.Columns.Add(new DataGridViewTextBoxColumn { Name = "colTicketStatus", HeaderText = "Trạng Thái", Width = 95, DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter } });
             }
 
+            ThemeConfig.StyleDataGridView(dgvTickets);
             DataGridViewHighlightHelper.AttachSearchHighlighter(dgvTickets, () => txtKeyword.Text);
 
             // Detail items
@@ -114,10 +119,13 @@ namespace QuanLyVanTai.UI.UserControls
             cboDetailTicketStatus.Items.AddRange(["Booked", "Boarded", "Completed", "Cancelled"]);
             cboDetailTicketStatus.SelectedIndex = 0;
 
+            ThemeConfig.StylePrimaryButton(btnEdit, IconChar.PenToSquare);
             ThemeConfig.StylePrimaryButton(btnSave, IconChar.FloppyDisk);
             ThemeConfig.StyleSecondaryButton(btnCancel, IconChar.Xmark);
-            ThemeConfig.StyleDangerButton(btnDelete, IconChar.Trash);
+            ThemeConfig.StyleSuccessButton(btnConfirmPay, IconChar.MoneyBillWave);
             ThemeConfig.StyleSecondaryButton(btnCancelTicket, IconChar.Ban);
+            ThemeConfig.StylePrimaryButton(btnPrintTicket, IconChar.Print);
+            ThemeConfig.StyleDangerButton(btnDelete, IconChar.Trash);
 
             SetDetailMode(false);
         }
@@ -191,6 +199,7 @@ namespace QuanLyVanTai.UI.UserControls
             dgvTickets.SelectionChanged += DgvTickets_SelectionChanged;
             cboDetailRoute.SelectedIndexChanged += async (s, e) =>
             {
+                if (_suppressRouteChange) return;
                 errorProviderMain.SetError(cboDetailRoute, string.Empty);
                 errorProviderMain.SetError(cboDetailVehicle, string.Empty);
                 await LoadVehiclesForSelectedRouteAsync();
@@ -199,19 +208,24 @@ namespace QuanLyVanTai.UI.UserControls
 
             txtCustomerName.TextChanged += (s, e) => errorProviderMain.SetError(txtCustomerName, string.Empty);
             txtCustomerPhone.TextChanged += (s, e) => errorProviderMain.SetError(txtCustomerPhone, string.Empty);
+            txtCustomerEmail.TextChanged += (s, e) => errorProviderMain.SetError(txtCustomerEmail, string.Empty);
             txtSeatNumber.TextChanged += (s, e) => errorProviderMain.SetError(txtSeatNumber, string.Empty);
             numPrice.ValueChanged += (s, e) => errorProviderMain.SetError(numPrice, string.Empty);
             numPrice.TextChanged += (s, e) => errorProviderMain.SetError(numPrice, string.Empty);
 
             txtCustomerName.Validating += (s, e) => ValidateCustomerName();
             txtCustomerPhone.Validating += (s, e) => ValidateCustomerPhone();
+            txtCustomerEmail.Validating += (s, e) => ValidateCustomerEmail();
             txtSeatNumber.Validating += (s, e) => ValidateSeatNumber();
             numPrice.Validating += (s, e) => ValidatePrice();
             cboDetailRoute.Validating += (s, e) => ValidateRoute();
             cboDetailVehicle.Validating += (s, e) => ValidateVehicle();
 
+            btnEdit.Click += (s, e) => StartEdit();
             btnSave.Click += async (s, e) => await SaveAsync();
             btnCancel.Click += (s, e) => CancelEdit();
+            btnConfirmPay.Click += async (s, e) => await ConfirmPaymentAsync();
+            btnPrintTicket.Click += async (s, e) => await PrintSelectedTicketAsync();
             btnDelete.Click += async (s, e) => await DeleteAsync();
             btnCancelTicket.Click += async (s, e) => await CancelTicketAsync();
         }
@@ -313,6 +327,7 @@ namespace QuanLyVanTai.UI.UserControls
 
                 var tickets = await _ticketService.SearchAndFilterTicketsAsync(criteria);
                 if (token.IsCancellationRequested || IsDisposed) return;
+                _loadedTickets = tickets;
                 RenderGrid(tickets);
                 UpdateStats(tickets);
             }
@@ -360,6 +375,7 @@ namespace QuanLyVanTai.UI.UserControls
                     t.TicketCode,
                     t.CustomerName,
                     t.CustomerPhone,
+                    t.CustomerEmail ?? string.Empty,
                     t.Route?.RouteName ?? "—",
                     t.SeatNumber,
                     t.DepartureTime.ToString("dd/MM/yyyy HH:mm"),
@@ -404,73 +420,121 @@ namespace QuanLyVanTai.UI.UserControls
         // ==========================================
         // DETAIL PANEL LOGIC
         // ==========================================
-        private void DgvTickets_SelectionChanged(object? sender, EventArgs e)
+        private bool _suppressRouteChange = false;
+
+        private async void DgvTickets_SelectionChanged(object? sender, EventArgs e)
         {
-            if (_isAdding || dgvTickets.SelectedRows.Count == 0) return;
+            if (_isAdding || _isEditing || dgvTickets.SelectedRows.Count == 0) return;
 
             ClearErrors();
 
             var row = dgvTickets.SelectedRows[0];
             _selectedTicketId = Convert.ToInt32(row.Cells["colId"].Value);
 
-            FillDetailFromRow(row);
+            await FillDetailFromSelectedAsync(row);
             SetDetailMode(isEditing: false);
         }
 
-        private void FillDetailFromRow(DataGridViewRow row)
+        private async Task FillDetailFromSelectedAsync(DataGridViewRow row)
         {
-            txtTicketCode.Text = row.Cells["colCode"].Value?.ToString() ?? "";
-            txtCustomerName.Text = row.Cells["colCustomer"].Value?.ToString() ?? "";
-            txtCustomerPhone.Text = row.Cells["colPhone"].Value?.ToString() ?? "";
-            txtSeatNumber.Text = row.Cells["colSeat"].Value?.ToString() ?? "";
+            var ticket = _loadedTickets.FirstOrDefault(t => t.Id == _selectedTicketId);
 
-            if (decimal.TryParse(row.Cells["colPrice"].Value?.ToString()?.Replace(",", ""), out decimal price))
-                numPrice.Value = price;
+            txtTicketCode.Text = ticket?.TicketCode ?? row.Cells["colCode"].Value?.ToString() ?? "";
+            txtCustomerName.Text = ticket?.CustomerName ?? row.Cells["colCustomer"].Value?.ToString() ?? "";
+            txtCustomerPhone.Text = ticket?.CustomerPhone ?? row.Cells["colPhone"].Value?.ToString() ?? "";
+            txtCustomerEmail.Text = ticket?.CustomerEmail ?? row.Cells["colEmail"].Value?.ToString() ?? "";
+            txtSeatNumber.Text = ticket?.SeatNumber ?? row.Cells["colSeat"].Value?.ToString() ?? "";
 
-            if (DateTime.TryParseExact(row.Cells["colDeparture"].Value?.ToString(), "dd/MM/yyyy HH:mm",
-                System.Globalization.CultureInfo.InvariantCulture,
-                System.Globalization.DateTimeStyles.None, out DateTime dep))
-                dtpDeparture.Value = dep;
-
-            // Route
-            string routeName = row.Cells["colRoute"].Value?.ToString() ?? "";
-            for (int i = 0; i < _routes.Count; i++)
+            if (ticket != null)
             {
-                if (_routes[i].RouteName == routeName)
-                {
-                    cboDetailRoute.SelectedIndex = i;
-                    break;
-                }
+                numPrice.Value = Math.Clamp(ticket.Price, numPrice.Minimum, numPrice.Maximum);
+                dtpDeparture.Value = ticket.DepartureTime;
+            }
+            else
+            {
+                if (decimal.TryParse(row.Cells["colPrice"].Value?.ToString()?.Replace(",", ""), out decimal price))
+                    numPrice.Value = Math.Clamp(price, numPrice.Minimum, numPrice.Maximum);
+
+                if (DateTime.TryParseExact(row.Cells["colDeparture"].Value?.ToString(), "dd/MM/yyyy HH:mm",
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None, out DateTime dep))
+                    dtpDeparture.Value = dep;
             }
 
-            string ps = row.Cells["colPayStatus"].Value?.ToString() ?? "";
+            // Route + Vehicle
+            _suppressRouteChange = true;
+            try
+            {
+                int targetRouteIdx = -1;
+                if (ticket != null)
+                {
+                    targetRouteIdx = _routes.FindIndex(r => r.Id == ticket.RouteId);
+                }
+                else
+                {
+                    string routeName = row.Cells["colRoute"].Value?.ToString() ?? "";
+                    targetRouteIdx = _routes.FindIndex(r => r.RouteName == routeName);
+                }
+
+                if (targetRouteIdx >= 0)
+                {
+                    cboDetailRoute.SelectedIndex = targetRouteIdx;
+                    await LoadVehiclesForSelectedRouteAsync();
+                    if (ticket != null)
+                    {
+                        int vIdx = _vehiclesForRoute.FindIndex(v => v.Id == ticket.VehicleId);
+                        if (vIdx >= 0 && vIdx < cboDetailVehicle.Items.Count)
+                            cboDetailVehicle.SelectedIndex = vIdx;
+                    }
+                }
+            }
+            finally
+            {
+                _suppressRouteChange = false;
+            }
+
+            string ps = ticket?.PaymentStatus ?? row.Cells["colPayStatus"].Value?.ToString() ?? "";
             cboDetailPayStatus.SelectedItem = ps;
 
-            string ts = row.Cells["colTicketStatus"].Value?.ToString() ?? "";
+            string ts = ticket?.TicketStatus ?? row.Cells["colTicketStatus"].Value?.ToString() ?? "";
             cboDetailTicketStatus.SelectedItem = ts;
         }
 
         private void SetDetailMode(bool isEditing)
         {
+            _isEditing = isEditing && !_isAdding;
+            bool canAdd = UserSession.HasPermission(SystemMenus.Ticket, PermissionAction.Add);
             bool canEdit = UserSession.HasPermission(SystemMenus.Ticket, PermissionAction.Edit);
             bool canDelete = UserSession.HasPermission(SystemMenus.Ticket, PermissionAction.Delete);
 
             bool fieldsEnabled = isEditing || _isAdding;
 
+            var selected = _loadedTickets.FirstOrDefault(t => t.Id == _selectedTicketId);
+            bool isCancelled = string.Equals(selected?.TicketStatus, "Cancelled", StringComparison.OrdinalIgnoreCase);
+            bool isCompletedOrBoarded = selected?.TicketStatus is "Completed" or "Boarded";
+            bool isPendingPay = string.Equals(selected?.PaymentStatus, "Pending", StringComparison.OrdinalIgnoreCase);
+
             txtCustomerName.ReadOnly = !fieldsEnabled;
             txtCustomerPhone.ReadOnly = !fieldsEnabled;
-            txtSeatNumber.ReadOnly = !fieldsEnabled;
-            numPrice.Enabled = fieldsEnabled;
-            dtpDeparture.Enabled = fieldsEnabled;
-            cboDetailRoute.Enabled = fieldsEnabled;
-            cboDetailVehicle.Enabled = fieldsEnabled;
-            cboDetailPayStatus.Enabled = fieldsEnabled;
-            cboDetailTicketStatus.Enabled = fieldsEnabled && canEdit;
+            txtCustomerEmail.ReadOnly = !fieldsEnabled;
+            // Khi sửa vé chỉ cho phép chỉnh sửa thông tin khách hàng; giữ nguyên tuyến, xe, ghế, giá và giờ khởi hành.
+            txtSeatNumber.ReadOnly = !_isAdding;
+            numPrice.Enabled = _isAdding;
+            dtpDeparture.Enabled = _isAdding;
+            cboDetailRoute.Enabled = _isAdding;
+            cboDetailVehicle.Enabled = _isAdding;
+            cboDetailPayStatus.Enabled = _isAdding;
+            cboDetailTicketStatus.Enabled = _isAdding;
 
+            btnAdd.Enabled = !fieldsEnabled && canAdd;
+            btnEdit.Enabled = !fieldsEnabled && _selectedTicketId.HasValue && !isCancelled && canEdit;
             btnSave.Enabled = fieldsEnabled;
             btnCancel.Enabled = fieldsEnabled;
+            btnConfirmPay.Enabled = !fieldsEnabled && _selectedTicketId.HasValue && !isCancelled && isPendingPay && canEdit;
+            btnCancelTicket.Enabled = !fieldsEnabled && _selectedTicketId.HasValue && !isCancelled && !isCompletedOrBoarded && canEdit;
+            btnPrintTicket.Enabled = !fieldsEnabled && _selectedTicketId.HasValue && !isCancelled;
             btnDelete.Enabled = !fieldsEnabled && _selectedTicketId.HasValue && canDelete;
-            btnCancelTicket.Enabled = !fieldsEnabled && _selectedTicketId.HasValue && canEdit;
+            dgvTickets.Enabled = !fieldsEnabled;
         }
 
         private void StartAdd()
@@ -478,32 +542,57 @@ namespace QuanLyVanTai.UI.UserControls
             if (!AuthorizationGuard.CheckAccess(SystemMenus.Ticket, PermissionAction.Add)) return;
 
             _isAdding = true;
+            _isEditing = false;
             _selectedTicketId = null;
             dgvTickets.ClearSelection();
 
-            lblDetailTitle.Text = "THÊM VÉ MỚI";
+            lblDetailTitle.Text = "BÁN / ĐẶT VÉ MỚI";
             txtTicketCode.Text = "(Tự động sinh)";
             txtCustomerName.Text = "";
             txtCustomerPhone.Text = "";
+            txtCustomerEmail.Text = "";
             txtSeatNumber.Text = "";
-            numPrice.Value = 0;
+            numPrice.Value = _routes.FirstOrDefault()?.BasePrice ?? 0;
             dtpDeparture.Value = DateTime.Now.AddHours(2);
             if (cboDetailRoute.Items.Count > 0) cboDetailRoute.SelectedIndex = 0;
-            cboDetailPayStatus.SelectedIndex = 0;
-            cboDetailTicketStatus.SelectedIndex = 0;
+            cboDetailPayStatus.SelectedItem = "Paid";
+            cboDetailTicketStatus.SelectedItem = "Booked";
 
             ClearErrors();
             SetDetailMode(isEditing: true);
             txtCustomerName.Focus();
         }
 
+        private void StartEdit()
+        {
+            if (!AuthorizationGuard.CheckAccess(SystemMenus.Ticket, PermissionAction.Edit)) return;
+            if (!_selectedTicketId.HasValue)
+            {
+                MessageBox.Show("Vui lòng chọn một vé cần sửa!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            _isAdding = false;
+            lblDetailTitle.Text = $"CHỈNH SỬA VÉ #{txtTicketCode.Text}";
+            ClearErrors();
+            SetDetailMode(isEditing: true);
+            txtCustomerPhone.Focus();
+        }
+
         private void CancelEdit()
         {
             _isAdding = false;
+            _isEditing = false;
             lblDetailTitle.Text = "CHI TIẾT VÉ XE";
             SetDetailMode(isEditing: false);
-            dgvTickets.ClearSelection();
-            ClearDetailPanel();
+            if (dgvTickets.SelectedRows.Count > 0)
+            {
+                DgvTickets_SelectionChanged(null, EventArgs.Empty);
+            }
+            else
+            {
+                ClearDetailPanel();
+            }
         }
 
         private void ClearDetailPanel()
@@ -512,6 +601,7 @@ namespace QuanLyVanTai.UI.UserControls
             txtTicketCode.Text = "";
             txtCustomerName.Text = "";
             txtCustomerPhone.Text = "";
+            txtCustomerEmail.Text = "";
             txtSeatNumber.Text = "";
             numPrice.Value = 0;
             cboDetailPayStatus.SelectedIndex = 0;
@@ -555,61 +645,89 @@ namespace QuanLyVanTai.UI.UserControls
         {
             if (!ValidateInput()) return;
 
-            int routeIdx = cboDetailRoute.SelectedIndex;
-            int vehicleIdx = cboDetailVehicle.SelectedIndex;
-
-            var ticket = new Ticket
-            {
-                Id = _selectedTicketId ?? 0,
-                CustomerName = txtCustomerName.Text.Trim(),
-                CustomerPhone = txtCustomerPhone.Text.Trim(),
-                SeatNumber = txtSeatNumber.Text.Trim(),
-                Price = numPrice.Value,
-                DepartureTime = dtpDeparture.Value,
-                RouteId = _routes[routeIdx].Id,
-                VehicleId = _vehiclesForRoute[vehicleIdx].Id,
-                PaymentStatus = cboDetailPayStatus.SelectedItem?.ToString() ?? "Pending",
-                TicketStatus = cboDetailTicketStatus.SelectedItem?.ToString() ?? "Booked",
-                AccountId = UserSession.CurrentUserId > 0 ? UserSession.CurrentUserId : null
-            };
-
             if (_isAdding)
             {
+                int routeIdx = cboDetailRoute.SelectedIndex;
+                int vehicleIdx = cboDetailVehicle.SelectedIndex;
+
+                var newTicket = new Ticket
+                {
+                    CustomerName = txtCustomerName.Text.Trim(),
+                    CustomerPhone = txtCustomerPhone.Text.Trim(),
+                    CustomerEmail = string.IsNullOrWhiteSpace(txtCustomerEmail.Text) ? null : txtCustomerEmail.Text.Trim(),
+                    SeatNumber = txtSeatNumber.Text.Trim(),
+                    Price = numPrice.Value,
+                    DepartureTime = dtpDeparture.Value,
+                    RouteId = _routes[routeIdx].Id,
+                    VehicleId = _vehiclesForRoute[vehicleIdx].Id,
+                    PaymentStatus = cboDetailPayStatus.SelectedItem?.ToString() ?? "Pending",
+                    TicketStatus = cboDetailTicketStatus.SelectedItem?.ToString() ?? "Booked",
+                    AccountId = UserSession.CurrentUserId > 0 ? UserSession.CurrentUserId : null
+                };
+
                 if (!AuthorizationGuard.CheckAccess(SystemMenus.Ticket, PermissionAction.Add)) return;
-                var (ok, msg, created) = await _ticketService.CreateTicketAsync(ticket);
+                var (ok, msg, created) = await _ticketService.CreateTicketAsync(newTicket);
                 if (ok)
                 {
                     ClearErrors();
                     _ = WriteAuditAsync("Thêm", created!.Id.ToString(), $"Thêm vé [{created.TicketCode}] cho [{created.CustomerName}]");
                     MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     _isAdding = false;
+                    _isEditing = false;
+                    _selectedTicketId = created.Id;
                     lblDetailTitle.Text = "CHI TIẾT VÉ XE";
                     await RefreshGridAsync();
+                    SelectTicketRowById(created.Id);
                 }
                 else
                 {
                     MessageBox.Show(msg, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
                 }
             }
             else if (_selectedTicketId.HasValue)
             {
                 if (!AuthorizationGuard.CheckAccess(SystemMenus.Ticket, PermissionAction.Edit)) return;
-                ticket.Id = _selectedTicketId.Value;
-                var (ok, msg) = await _ticketService.UpdateTicketAsync(ticket);
+                var updatedCustomerInfo = new Ticket
+                {
+                    Id = _selectedTicketId.Value,
+                    CustomerName = txtCustomerName.Text.Trim(),
+                    CustomerPhone = txtCustomerPhone.Text.Trim(),
+                    CustomerEmail = string.IsNullOrWhiteSpace(txtCustomerEmail.Text) ? null : txtCustomerEmail.Text.Trim()
+                };
+
+                var (ok, msg) = await _ticketService.UpdateTicketAsync(updatedCustomerInfo);
                 if (ok)
                 {
                     ClearErrors();
-                    _ = WriteAuditAsync("Sửa", ticket.Id.ToString(), $"Cập nhật vé #{ticket.Id}");
+                    _ = WriteAuditAsync("Sửa", updatedCustomerInfo.Id.ToString(), $"Cập nhật thông tin khách hàng vé #{updatedCustomerInfo.Id} ({updatedCustomerInfo.CustomerName} - {updatedCustomerInfo.CustomerPhone})");
                     MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    _isEditing = false;
+                    lblDetailTitle.Text = "CHI TIẾT VÉ XE";
                     await RefreshGridAsync();
+                    SelectTicketRowById(updatedCustomerInfo.Id);
                 }
                 else
                 {
                     MessageBox.Show(msg, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
                 }
             }
 
             SetDetailMode(isEditing: false);
+        }
+
+        private void SelectTicketRowById(int ticketId)
+        {
+            foreach (DataGridViewRow row in dgvTickets.Rows)
+            {
+                if (Convert.ToInt32(row.Cells["colId"].Value) == ticketId)
+                {
+                    row.Selected = true;
+                    dgvTickets.CurrentCell = row.Cells["colCode"];
+                    break;
+                }
+            }
         }
 
         private async Task DeleteAsync()
@@ -645,24 +763,86 @@ namespace QuanLyVanTai.UI.UserControls
             if (!_selectedTicketId.HasValue) return;
             if (!AuthorizationGuard.CheckAccess(SystemMenus.Ticket, PermissionAction.Edit)) return;
 
+            var selected = _loadedTickets.FirstOrDefault(t => t.Id == _selectedTicketId.Value);
+            bool isPaid = string.Equals(selected?.PaymentStatus, "Paid", StringComparison.OrdinalIgnoreCase);
+
+            string confirmText = isPaid
+                ? $"Vé [{selected?.TicketCode}] ĐÃ THANH TOÁN ({selected?.Price:N0} VNĐ).\n\nBạn có chắc chắn muốn HỦY VÉ ĐÃ THANH TOÁN này và hoàn tiền (Refunded) không?"
+                : $"Bạn có chắc muốn hủy vé [{selected?.TicketCode}]? Trạng thái sẽ chuyển sang Cancelled.";
+
             var result = MessageBox.Show(
-                "Bạn có chắc muốn hủy vé này? Trạng thái sẽ chuyển sang Cancelled.",
+                confirmText,
                 "Xác nhận hủy vé",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question);
 
             if (result != DialogResult.Yes) return;
 
-            var (ok, msg) = await _ticketService.CancelTicketAsync(_selectedTicketId.Value);
+            int ticketId = _selectedTicketId.Value;
+            var (ok, msg) = await _ticketService.CancelTicketAsync(ticketId, isStaffCounterCancel: true);
             if (ok)
             {
-                _ = WriteAuditAsync("Hủy vé", _selectedTicketId.Value.ToString(), msg);
+                _ = WriteAuditAsync("Hủy vé", ticketId.ToString(), msg);
                 MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 await RefreshGridAsync();
+                SelectTicketRowById(ticketId);
             }
             else
             {
                 MessageBox.Show(msg, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private async Task ConfirmPaymentAsync()
+        {
+            if (!_selectedTicketId.HasValue) return;
+            if (!AuthorizationGuard.CheckAccess(SystemMenus.Ticket, PermissionAction.Edit)) return;
+
+            var selected = _loadedTickets.FirstOrDefault(t => t.Id == _selectedTicketId.Value);
+            if (selected == null) return;
+
+            var confirm = MessageBox.Show(
+                $"Xác nhận khách hàng đã thanh toán tại quầy cho vé [{selected.TicketCode}]?\nSố tiền: {selected.Price:N0} VNĐ",
+                "Xác nhận thu tiền tại quầy",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (confirm != DialogResult.Yes) return;
+
+            int ticketId = selected.Id;
+            var (ok, msg) = await _ticketService.ConfirmCounterPaymentAsync(ticketId);
+            if (ok)
+            {
+                _ = WriteAuditAsync("Thu tiền", ticketId.ToString(), msg);
+                MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                await RefreshGridAsync();
+                SelectTicketRowById(ticketId);
+            }
+            else
+            {
+                MessageBox.Show(msg, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private async Task PrintSelectedTicketAsync()
+        {
+            if (!_selectedTicketId.HasValue) return;
+
+            try
+            {
+                var receipts = await _bookingService.GetTicketReceiptsAsync([_selectedTicketId.Value]);
+                if (receipts.Count == 0)
+                {
+                    MessageBox.Show("Không tìm thấy thông tin vé để in!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                using var previewForm = new Forms.FrmTicketPrintPreview(receipts);
+                previewForm.ShowDialog(this.FindForm());
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Lỗi khi in vé: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -704,6 +884,19 @@ namespace QuanLyVanTai.UI.UserControls
             }
 
             errorProviderMain.SetError(txtCustomerPhone, string.Empty);
+            return true;
+        }
+
+        private bool ValidateCustomerEmail()
+        {
+            string email = txtCustomerEmail.Text.Trim();
+            if (!string.IsNullOrEmpty(email) && !Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+            {
+                errorProviderMain.SetError(txtCustomerEmail, "Địa chỉ email không đúng định dạng");
+                return false;
+            }
+
+            errorProviderMain.SetError(txtCustomerEmail, string.Empty);
             return true;
         }
 
@@ -766,6 +959,20 @@ namespace QuanLyVanTai.UI.UserControls
         {
             bool isNameValid = ValidateCustomerName();
             bool isPhoneValid = ValidateCustomerPhone();
+            bool isEmailValid = ValidateCustomerEmail();
+
+            if (!_isAdding)
+            {
+                Control? invalidCustomerField =
+                    !isNameValid ? txtCustomerName :
+                    !isPhoneValid ? txtCustomerPhone :
+                    !isEmailValid ? txtCustomerEmail :
+                    null;
+
+                invalidCustomerField?.Focus();
+                return invalidCustomerField == null;
+            }
+
             bool isSeatValid = ValidateSeatNumber();
             bool isRouteValid = ValidateRoute();
             bool isVehicleValid = ValidateVehicle();
@@ -774,6 +981,7 @@ namespace QuanLyVanTai.UI.UserControls
             Control? firstInvalid =
                 !isNameValid ? txtCustomerName :
                 !isPhoneValid ? txtCustomerPhone :
+                !isEmailValid ? txtCustomerEmail :
                 !isSeatValid ? txtSeatNumber :
                 !isRouteValid ? cboDetailRoute :
                 !isVehicleValid ? cboDetailVehicle :

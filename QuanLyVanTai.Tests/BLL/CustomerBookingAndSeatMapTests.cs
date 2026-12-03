@@ -92,7 +92,7 @@ namespace QuanLyVanTai.Tests.BLL
         [Fact]
         public void GenerateQrCode_ReturnsValidBitmap()
         {
-            string sampleData = "QLVT|MAVE:TK20261010001|TUYEN:HN-DN|GHE:A01|GIA:350000";
+            string sampleData = "K7M9P2";
             using var bitmap = TicketPdfExportService.GenerateQrCode(sampleData, 3);
 
             Assert.NotNull(bitmap);
@@ -228,43 +228,28 @@ namespace QuanLyVanTai.Tests.BLL
             Assert.All(receipts, r =>
             {
                 Assert.Equal("Trần Thị Lan", r.CustomerName);
-                Assert.StartsWith("QLVT|MAVE:", r.QrCodeContent);
                 Assert.NotNull(r.TicketCode);
+                Assert.Equal(6, r.TicketCode.Length);
+                Assert.Matches("^[A-Z0-9]{6}$", r.TicketCode);
+                Assert.Equal(r.TicketCode, r.QrCodeContent);
             });
         }
 
-        [Theory]
-        [InlineData("001", "002", true, 3)]
-        [InlineData("001", "010", false, 11)]
-        [InlineData("999", "1000", false, 1001)]
-        public async Task TicketCreation_UsesHighestIssuedNumberAcrossBothFlows(
-            string firstSuffix, string lastSuffix, bool lastIsDeleted, int nextNumber)
+        [Fact]
+        public async Task TicketCreation_GeneratesUniqueRandom6CharCodesAcrossBothFlows()
         {
             using var db = QuanLyVanTai.Tests.Helpers.TestDbContextFactory.Create();
             await QuanLyVanTai.Tests.Helpers.SeedData.SeedBasicAsync(db);
-            var prefix = $"TK{DateTime.Today:yyyyMMdd}";
             var departure = DateTime.Today.AddDays(2).AddHours(8);
-            db.Tickets.AddRange(
-                new QuanLyVanTai.DAL.Models.Ticket
-                {
-                    TicketCode = prefix + firstSuffix, RouteId = 1, VehicleId = 1,
-                    SeatNumber = "A01", DepartureTime = departure
-                },
-                new QuanLyVanTai.DAL.Models.Ticket
-                {
-                    TicketCode = prefix + lastSuffix, RouteId = 1, VehicleId = 1,
-                    SeatNumber = "A02", DepartureTime = departure, IsDeleted = lastIsDeleted
-                });
-            await db.SaveChangesAsync();
 
             var booking = await new CustomerBookingService(db).BookTicketsAsync(new BookingRequestDto
             {
                 CustomerName = "Khách kiểm thử", CustomerPhone = "0905123456",
                 RouteId = 1, VehicleId = 1, DepartureTime = departure,
-                SelectedSeats = ["A03", "A04"]
+                SelectedSeats = ["A01", "A02", "A03", "A04"]
             });
             Assert.True(booking.Success, booking.Message);
-            Assert.Equal(new[] { $"{prefix}{nextNumber:D3}", $"{prefix}{nextNumber + 1:D3}" }, booking.CreatedTicketCodes);
+            Assert.Equal(4, booking.CreatedTicketCodes.Count);
 
             var manual = await new TicketService(db).CreateTicketAsync(new QuanLyVanTai.DAL.Models.Ticket
             {
@@ -272,7 +257,14 @@ namespace QuanLyVanTai.Tests.BLL
                 RouteId = 1, VehicleId = 1, SeatNumber = "A05", DepartureTime = departure
             });
             Assert.True(manual.Success, manual.Message);
-            Assert.Equal($"{prefix}{nextNumber + 2:D3}", manual.Ticket!.TicketCode);
+
+            var allCodes = booking.CreatedTicketCodes.Append(manual.Ticket!.TicketCode).ToList();
+            Assert.Equal(5, allCodes.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+            Assert.All(allCodes, code =>
+            {
+                Assert.Equal(6, code.Length);
+                Assert.Matches("^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$", code);
+            });
         }
     }
 }

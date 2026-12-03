@@ -15,15 +15,15 @@ namespace QuanLyVanTai.BLL.Services
         /// <summary>
         /// Sinh ảnh QR Code từ chuỗi dữ liệu bằng thư viện QRCoder thuần C#
         /// </summary>
-        public static Bitmap GenerateQrCode(string content, int pixelsPerModule = 6)
+        public static Bitmap GenerateQrCode(string content, int pixelsPerModule = 8)
         {
             if (string.IsNullOrWhiteSpace(content))
-                content = "QLVT|EMPTY";
+                content = "QLVT";
 
             using var qrGenerator = new QRCodeGenerator();
-            // ECCLevel.M (15% sửa lỗi) là chuẩn công nghiệp tối ưu cho vé điện tử:
-            // Ô module to, rõ ràng, ma trận thông thoáng, giúp camera điện thoại (Zalo/iOS/Android) bắt nét cực nhạy
-            using var qrCodeData = qrGenerator.CreateQrCode(content, QRCodeGenerator.ECCLevel.M);
+            // ECCLevel.L (7% sửa lỗi) kết hợp chuỗi mã vé ngắn tạo ma trận nhỏ gọn nhất (Version 1: 21x21),
+            // các ô vuông lớn, thoáng và rất dễ bắt nét qua webcam / điện thoại.
+            using var qrCodeData = qrGenerator.CreateQrCode(content, QRCodeGenerator.ECCLevel.L);
             
             // QRCoder v1.6+: QRCode.GetGraphic(pixelsPerModule)
             using var qrCode = new QRCode(qrCodeData);
@@ -125,7 +125,7 @@ namespace QuanLyVanTai.BLL.Services
                     g.DrawRectangle(borderPen, qrX - 4, qrY - 4, qrSize + 8, qrSize + 8);
                 }
 
-                using var qrBmp = GenerateQrCode(ticket.QrCodeContent, 6);
+                using var qrBmp = GenerateQrCode(string.IsNullOrWhiteSpace(ticket.QrCodeContent) ? ticket.TicketCode : ticket.QrCodeContent, 8);
 
                 // Quan trọng: Sử dụng NearestNeighbor để các ô vuông mã QR sắc nét 100%, không bị nhòe mờ do Bicubic
                 var prevInterpolation = g.InterpolationMode;
@@ -157,7 +157,7 @@ namespace QuanLyVanTai.BLL.Services
                 var sizeLbl = g.MeasureString(codeLabel, fontCodeLabel);
                 g.DrawString(codeLabel, fontCodeLabel, brushLabel, qrX + (qrSize - sizeLbl.Width) / 2, qrY + qrSize + 2);
 
-                string codeVal = string.IsNullOrWhiteSpace(ticket.TicketCode) ? "TK" + ticket.TicketId.ToString("D8") : ticket.TicketCode;
+                string codeVal = string.IsNullOrWhiteSpace(ticket.TicketCode) ? $"V{ticket.TicketId:D5}" : ticket.TicketCode;
                 var sizeVal = g.MeasureString(codeVal, fontCodeVal);
                 g.DrawString(codeVal, fontCodeVal, brushDark, qrX + (qrSize - sizeVal.Width) / 2, qrY + qrSize + 16);
             }

@@ -196,15 +196,7 @@ namespace QuanLyVanTai.UI.UserControls
                 Font                  = new System.Drawing.Font("Segoe UI", 9f)
             };
 
-            dgv.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(30, 41, 59);
-            dgv.ColumnHeadersDefaultCellStyle.ForeColor = System.Drawing.Color.White;
-            dgv.ColumnHeadersDefaultCellStyle.Font      = new System.Drawing.Font("Segoe UI", 9f, System.Drawing.FontStyle.Bold);
-            dgv.ColumnHeadersHeight = 32;
-            dgv.EnableHeadersVisualStyles = false;
-
-            dgv.AlternatingRowsDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
-            dgv.RowTemplate.Height = 28;
-
+            Core.Configs.ThemeConfig.StyleDataGridView(dgv, rowHeight: 34, headerHeight: 38);
             return dgv;
         }
     }

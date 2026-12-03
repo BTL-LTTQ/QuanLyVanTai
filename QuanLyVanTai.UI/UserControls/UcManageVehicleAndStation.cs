@@ -49,7 +49,9 @@ namespace QuanLyVanTai.UI.UserControls
             this.Font = ThemeConfig.MainFont;
             this.BackColor = ThemeConfig.BackgroundColor;
 
-            // Highlight Search
+            // Highlight Search & uniform grid theme
+            ThemeConfig.StyleDataGridView(dgvVehicles);
+            ThemeConfig.StyleDataGridView(dgvStations);
             DataGridViewHighlightHelper.AttachSearchHighlighter(dgvVehicles, () => txtVehKeyword.Text);
             DataGridViewHighlightHelper.AttachSearchHighlighter(dgvStations, () => txtStKeyword.Text);
 

@@ -26,6 +26,20 @@ namespace QuanLyVanTai.BLL.DTOs
         public List<AssignDriverDto> Drivers { get; set; } = [];
 
         public string? Notes { get; set; }
+
+        /// <summary>Có lặp lại hàng ngày hay không (tối đa 15 ngày).</summary>
+        public bool RepeatDaily { get; set; } = false;
+
+        /// <summary>Số ngày lặp lại hàng ngày (1..15 ngày).</summary>
+        public int RepeatDays { get; set; } = 1;
+    }
+
+    /// <summary>Kết quả tạo chuỗi lịch trình lặp lại hàng ngày.</summary>
+    public class RecurringScheduleBatchResultDto
+    {
+        public string? RecurrenceGroupId { get; set; }
+        public int TotalCreated { get; set; }
+        public List<ScheduleDetailDto> CreatedSchedules { get; set; } = [];
     }
 
     /// <summary>DTO tối giản cho ComboBox chọn tài xế khi phân công chuyến.</summary>
@@ -80,6 +94,11 @@ namespace QuanLyVanTai.BLL.DTOs
         public string? SecondaryDriverName { get; set; }
 
         public string? Notes { get; set; }
+        public string? RecurrenceGroupId { get; set; }
+        public int? RecurrenceDays { get; set; }
+        public string RecurrenceDisplay => string.IsNullOrWhiteSpace(RecurrenceGroupId)
+            ? "Đơn lẻ"
+            : $"Lặp {RecurrenceDays ?? 1} ngày";
         public DateTime CreatedAt { get; set; }
     }
 
@@ -104,6 +123,8 @@ namespace QuanLyVanTai.BLL.DTOs
         public DateTime? ActualArrivalTime { get; set; }
         public string Status { get; set; } = string.Empty;
         public string? Notes { get; set; }
+        public string? RecurrenceGroupId { get; set; }
+        public int? RecurrenceDays { get; set; }
 
         public List<DriverAssignmentDto> Assignments { get; set; } = [];
 
