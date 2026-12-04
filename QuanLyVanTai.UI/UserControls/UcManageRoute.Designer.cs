@@ -1,4 +1,4 @@
-namespace QuanLyVanTai.UI.UserControls
+﻿namespace QuanLyVanTai.UI.UserControls
 {
     partial class UcManageRoute
     {
@@ -53,6 +53,7 @@ namespace QuanLyVanTai.UI.UserControls
             splitMain = new SplitContainer();
             dgvRoutes = new DataGridView();
             cmsRoutes = new ContextMenuStrip(components);
+            errorProviderMain = new ErrorProvider(components);
             mnuXuatExcel = new ToolStripMenuItem();
             mnuXuatJson = new ToolStripMenuItem();
             colId = new DataGridViewTextBoxColumn();
@@ -102,6 +103,7 @@ namespace QuanLyVanTai.UI.UserControls
             ((System.ComponentModel.ISupportInitialize)numBasePrice).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numEstimatedHours).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numDistance).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)errorProviderMain).BeginInit();
             SuspendLayout();
             // 
             // pnlDashboard
@@ -405,6 +407,7 @@ namespace QuanLyVanTai.UI.UserControls
             // btnCancel
             // 
             btnCancel.BackColor = Color.FromArgb(100, 116, 139);
+            btnCancel.CausesValidation = false;
             btnCancel.Enabled = false;
             btnCancel.FlatAppearance.BorderSize = 0;
             btnCancel.FlatStyle = FlatStyle.Flat;
@@ -767,10 +770,11 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             numBasePrice.Font = new Font("Segoe UI", 9.5F);
             numBasePrice.Increment = new decimal(new int[] { 10000, 0, 0, 0 });
-            numBasePrice.Location = new Point(270, 204);
+            numBasePrice.Location = new Point(274, 204);
             numBasePrice.Maximum = new decimal(new int[] { 10000000, 0, 0, 0 });
+            numBasePrice.Minimum = new decimal(new int[] { 10000000, 0, 0, -2147483648 });
             numBasePrice.Name = "numBasePrice";
-            numBasePrice.Size = new Size(130, 29);
+            numBasePrice.Size = new Size(126, 29);
             numBasePrice.TabIndex = 12;
             numBasePrice.ThousandsSeparator = true;
             // 
@@ -779,7 +783,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblBasePrice.AutoSize = true;
             lblBasePrice.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblBasePrice.ForeColor = Color.FromArgb(71, 85, 105);
-            lblBasePrice.Location = new Point(270, 180);
+            lblBasePrice.Location = new Point(274, 180);
             lblBasePrice.Name = "lblBasePrice";
             lblBasePrice.Size = new Size(106, 20);
             lblBasePrice.TabIndex = 11;
@@ -789,9 +793,10 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             numEstimatedHours.DecimalPlaces = 1;
             numEstimatedHours.Font = new Font("Segoe UI", 9.5F);
-            numEstimatedHours.Location = new Point(150, 204);
+            numEstimatedHours.Location = new Point(146, 204);
+            numEstimatedHours.Minimum = new decimal(new int[] { 1000, 0, 0, -2147483648 });
             numEstimatedHours.Name = "numEstimatedHours";
-            numEstimatedHours.Size = new Size(110, 29);
+            numEstimatedHours.Size = new Size(105, 29);
             numEstimatedHours.TabIndex = 10;
             // 
             // lblEstimatedHours
@@ -799,7 +804,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblEstimatedHours.AutoSize = true;
             lblEstimatedHours.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblEstimatedHours.ForeColor = Color.FromArgb(71, 85, 105);
-            lblEstimatedHours.Location = new Point(150, 180);
+            lblEstimatedHours.Location = new Point(146, 180);
             lblEstimatedHours.Name = "lblEstimatedHours";
             lblEstimatedHours.Size = new Size(118, 20);
             lblEstimatedHours.TabIndex = 9;
@@ -811,8 +816,9 @@ namespace QuanLyVanTai.UI.UserControls
             numDistance.Font = new Font("Segoe UI", 9.5F);
             numDistance.Location = new Point(18, 204);
             numDistance.Maximum = new decimal(new int[] { 5000, 0, 0, 0 });
+            numDistance.Minimum = new decimal(new int[] { 5000, 0, 0, -2147483648 });
             numDistance.Name = "numDistance";
-            numDistance.Size = new Size(120, 29);
+            numDistance.Size = new Size(105, 29);
             numDistance.TabIndex = 8;
             // 
             // lblDistance
@@ -851,9 +857,9 @@ namespace QuanLyVanTai.UI.UserControls
             cboStatus.Font = new Font("Segoe UI", 9.5F);
             cboStatus.FormattingEnabled = true;
             cboStatus.Items.AddRange(new object[] { "Active", "Suspended" });
-            cboStatus.Location = new Point(215, 74);
+            cboStatus.Location = new Point(214, 74);
             cboStatus.Name = "cboStatus";
-            cboStatus.Size = new Size(185, 29);
+            cboStatus.Size = new Size(186, 29);
             cboStatus.TabIndex = 4;
             // 
             // lblRouteStatus
@@ -861,7 +867,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblRouteStatus.AutoSize = true;
             lblRouteStatus.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblRouteStatus.ForeColor = Color.FromArgb(71, 85, 105);
-            lblRouteStatus.Location = new Point(215, 50);
+            lblRouteStatus.Location = new Point(214, 50);
             lblRouteStatus.Name = "lblRouteStatus";
             lblRouteStatus.Size = new Size(87, 20);
             lblRouteStatus.TabIndex = 3;
@@ -872,7 +878,7 @@ namespace QuanLyVanTai.UI.UserControls
             txtRouteCode.Font = new Font("Segoe UI", 9.5F);
             txtRouteCode.Location = new Point(18, 74);
             txtRouteCode.Name = "txtRouteCode";
-            txtRouteCode.Size = new Size(180, 29);
+            txtRouteCode.Size = new Size(172, 29);
             txtRouteCode.TabIndex = 2;
             // 
             // lblRouteCode
@@ -932,6 +938,12 @@ namespace QuanLyVanTai.UI.UserControls
             ((System.ComponentModel.ISupportInitialize)numBasePrice).EndInit();
             ((System.ComponentModel.ISupportInitialize)numEstimatedHours).EndInit();
             ((System.ComponentModel.ISupportInitialize)numDistance).EndInit();
+            ((System.ComponentModel.ISupportInitialize)errorProviderMain).EndInit();
+            // 
+            // errorProviderMain
+            // 
+            errorProviderMain.BlinkStyle = ErrorBlinkStyle.NeverBlink;
+            errorProviderMain.ContainerControl = this;
             ResumeLayout(false);
 
         }
@@ -1005,5 +1017,6 @@ namespace QuanLyVanTai.UI.UserControls
         private System.Windows.Forms.Label lblVehiclesTitle;
         private System.Windows.Forms.ComboBox cboFkVehicle;
         private System.Windows.Forms.CheckedListBox clbVehicles;
+        private System.Windows.Forms.ErrorProvider errorProviderMain;
     }
 }

@@ -1,4 +1,4 @@
-namespace QuanLyVanTai.UI
+﻿namespace QuanLyVanTai.UI
 {
     partial class FormMain
     {
@@ -22,6 +22,9 @@ namespace QuanLyVanTai.UI
             mnuHeThong = new ToolStripMenuItem();
             mnuLamMoi = new ToolStripMenuItem();
             toolStripSeparator1 = new ToolStripSeparator();
+            mnuHoSoCaNhan = new ToolStripMenuItem();
+            mnuDoiMatKhau = new ToolStripMenuItem();
+            toolStripSeparatorHeThong = new ToolStripSeparator();
             mnuDangXuat = new ToolStripMenuItem();
             mnuThoat = new ToolStripMenuItem();
             mnuDanhMuc = new ToolStripMenuItem();
@@ -91,7 +94,7 @@ namespace QuanLyVanTai.UI
             // 
             // mnuHeThong
             // 
-            mnuHeThong.DropDownItems.AddRange(new ToolStripItem[] { mnuLamMoi, toolStripSeparator1, mnuDangXuat, mnuThoat });
+            mnuHeThong.DropDownItems.AddRange(new ToolStripItem[] { mnuLamMoi, toolStripSeparator1, mnuHoSoCaNhan, mnuDoiMatKhau, toolStripSeparatorHeThong, mnuDangXuat, mnuThoat });
             mnuHeThong.Name = "mnuHeThong";
             mnuHeThong.Size = new Size(88, 25);
             mnuHeThong.Text = "&Hệ thống";
@@ -108,6 +111,25 @@ namespace QuanLyVanTai.UI
             // 
             toolStripSeparator1.Name = "toolStripSeparator1";
             toolStripSeparator1.Size = new Size(215, 6);
+            // 
+            // mnuHoSoCaNhan
+            // 
+            mnuHoSoCaNhan.Name = "mnuHoSoCaNhan";
+            mnuHoSoCaNhan.Size = new Size(218, 26);
+            mnuHoSoCaNhan.Text = "Hồ sơ cá nhân";
+            mnuHoSoCaNhan.Click += mnuHoSoCaNhan_Click;
+            // 
+            // mnuDoiMatKhau
+            // 
+            mnuDoiMatKhau.Name = "mnuDoiMatKhau";
+            mnuDoiMatKhau.Size = new Size(218, 26);
+            mnuDoiMatKhau.Text = "Đổi mật khẩu";
+            mnuDoiMatKhau.Click += mnuDoiMatKhau_Click;
+            // 
+            // toolStripSeparatorHeThong
+            // 
+            toolStripSeparatorHeThong.Name = "toolStripSeparatorHeThong";
+            toolStripSeparatorHeThong.Size = new Size(215, 6);
             // 
             // mnuDangXuat
             // 
@@ -571,6 +593,9 @@ namespace QuanLyVanTai.UI
         private ToolStripMenuItem mnuHeThong;
         private ToolStripMenuItem mnuLamMoi;
         private ToolStripSeparator toolStripSeparator1;
+        private ToolStripMenuItem mnuHoSoCaNhan;
+        private ToolStripMenuItem mnuDoiMatKhau;
+        private ToolStripSeparator toolStripSeparatorHeThong;
         private ToolStripMenuItem mnuDangXuat;
         private ToolStripMenuItem mnuThoat;
         private ToolStripMenuItem mnuDanhMuc;

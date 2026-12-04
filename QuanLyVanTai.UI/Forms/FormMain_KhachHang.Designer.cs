@@ -20,6 +20,9 @@ namespace QuanLyVanTai.UI.Forms
             components = new System.ComponentModel.Container();
             msMain = new MenuStrip();
             mnuHeThong = new ToolStripMenuItem();
+            mnuHoSoCaNhan = new ToolStripMenuItem();
+            mnuDoiMatKhau = new ToolStripMenuItem();
+            toolStripSeparatorHeThong = new ToolStripSeparator();
             mnuDangXuat = new ToolStripMenuItem();
             toolStripSeparator1 = new ToolStripSeparator();
             mnuThoat = new ToolStripMenuItem();
@@ -72,10 +75,27 @@ namespace QuanLyVanTai.UI.Forms
             // 
             // mnuHeThong
             // 
-            mnuHeThong.DropDownItems.AddRange(new ToolStripItem[] { mnuDangXuat, toolStripSeparator1, mnuThoat });
+            mnuHeThong.DropDownItems.AddRange(new ToolStripItem[] { mnuHoSoCaNhan, mnuDoiMatKhau, toolStripSeparatorHeThong, mnuDangXuat, toolStripSeparator1, mnuThoat });
             mnuHeThong.Name = "mnuHeThong";
             mnuHeThong.Size = new Size(88, 25);
             mnuHeThong.Text = "&Hệ thống";
+            // 
+            // mnuHoSoCaNhan
+            // 
+            mnuHoSoCaNhan.Name = "mnuHoSoCaNhan";
+            mnuHoSoCaNhan.Size = new Size(224, 26);
+            mnuHoSoCaNhan.Text = "Hồ sơ cá nhân";
+            // 
+            // mnuDoiMatKhau
+            // 
+            mnuDoiMatKhau.Name = "mnuDoiMatKhau";
+            mnuDoiMatKhau.Size = new Size(224, 26);
+            mnuDoiMatKhau.Text = "Đổi mật khẩu";
+            // 
+            // toolStripSeparatorHeThong
+            // 
+            toolStripSeparatorHeThong.Name = "toolStripSeparatorHeThong";
+            toolStripSeparatorHeThong.Size = new Size(221, 6);
             // 
             // mnuDangXuat
             // 
@@ -368,6 +388,9 @@ namespace QuanLyVanTai.UI.Forms
 
         private MenuStrip msMain;
         private ToolStripMenuItem mnuHeThong;
+        private ToolStripMenuItem mnuHoSoCaNhan;
+        private ToolStripMenuItem mnuDoiMatKhau;
+        private ToolStripSeparator toolStripSeparatorHeThong;
         private ToolStripMenuItem mnuDangXuat;
         private ToolStripSeparator toolStripSeparator1;
         private ToolStripMenuItem mnuThoat;

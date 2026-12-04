@@ -157,7 +157,9 @@ namespace QuanLyVanTai.UI.Forms
             tsBtnGuide.Click += (s, e) => ShowGuideDialog();
             mnuThongTin.Click += (s, e) => ShowAboutDialog();
 
-            // Đăng xuất & Thoát
+            // Tài khoản & Đăng xuất & Thoát
+            mnuHoSoCaNhan.Click += (s, e) => OpenUpdateProfileDialog();
+            mnuDoiMatKhau.Click += (s, e) => OpenChangePasswordDialog();
             mnuDangXuat.Click += (s, e) => PerformLogout();
             tsBtnLogout.Click += (s, e) => PerformLogout();
             mnuThoat.Click += (s, e) => Application.Exit();
@@ -290,6 +292,8 @@ namespace QuanLyVanTai.UI.Forms
         /// <summary>Gán icon FontAwesome thống nhất cho menu và toolbar.</summary>
         private void ApplyNavigationIcons()
         {
+            mnuHoSoCaNhan.Image = NavIcon(IconChar.UserPen);
+            mnuDoiMatKhau.Image = NavIcon(IconChar.Key);
             mnuDangXuat.Image = NavIcon(IconChar.RightFromBracket, ThemeConfig.DangerColor);
             mnuThoat.Image = NavIcon(IconChar.DoorOpen);
 
@@ -343,6 +347,21 @@ namespace QuanLyVanTai.UI.Forms
             }
 
             using var frm = new FrmPassengerCheckIn();
+            frm.ShowDialog(this);
+        }
+
+        private void OpenUpdateProfileDialog()
+        {
+            using var frm = new FrmUpdateProfile();
+            if (frm.ShowDialog(this) == DialogResult.OK)
+            {
+                ApplyRolePermissions();
+            }
+        }
+
+        private void OpenChangePasswordDialog()
+        {
+            using var frm = new FrmChangePassword();
             frm.ShowDialog(this);
         }
 

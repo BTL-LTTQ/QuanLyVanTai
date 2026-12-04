@@ -80,6 +80,15 @@ namespace Core.Security
             SessionChanged?.Invoke();
         }
 
+        public static void UpdateFullName(string fullName)
+        {
+            if (string.IsNullOrWhiteSpace(fullName))
+                return;
+
+            CurrentFullName = fullName.Trim();
+            SessionChanged?.Invoke();
+        }
+
         public static bool HasPermission(string menuCode, PermissionAction action)
         {
             // Admin role has full access

@@ -195,5 +195,253 @@ namespace QuanLyVanTai.Tests.BLL
             Assert.False(result.Success);
             Assert.Contains("đã được sử dụng", result.Message);
         }
+
+        [Fact]
+        public async Task ChangePasswordAsync_ValidInput_UpdatesHashAndSaltAndPreservesRoleAndStatus()
+        {
+            using var db = TestDbContextFactory.Create();
+            string oldSalt = SecurityHelper.GenerateSalt();
+            string oldHash = SecurityHelper.HashPassword("OldPass@123", oldSalt);
+
+            var account = new Account
+            {
+                Username = "change_pass_ok",
+                FullName = "Admin Change Pass",
+                Email = "admin_cp@vantai.com",
+                PhoneNumber = "0901234567",
+                PasswordHash = oldHash,
+                PasswordSalt = oldSalt,
+                Role = SystemRoles.Admin,
+                Status = "Active",
+                FailedLoginAttempts = 0
+            };
+            db.Accounts.Add(account);
+            await db.SaveChangesAsync();
+
+            var service = new AuthService(db);
+            var result = await service.ChangePasswordAsync(account.Id, "OldPass@123", "NewPass@456");
+
+            Assert.True(result.Success);
+
+            var updated = await db.Accounts.FirstAsync(a => a.Id == account.Id);
+            Assert.NotEqual(oldSalt, updated.PasswordSalt);
+            Assert.NotEqual(oldHash, updated.PasswordHash);
+            Assert.Equal(SystemRoles.Admin, updated.Role);
+            Assert.Equal("Active", updated.Status);
+            Assert.Equal("Admin Change Pass", updated.FullName);
+
+            var loginOld = await service.LoginAsync(new LoginRequestDto { Username = "change_pass_ok", Password = "OldPass@123" });
+            Assert.False(loginOld.Success);
+
+            var loginNew = await service.LoginAsync(new LoginRequestDto { Username = "change_pass_ok", Password = "NewPass@456" });
+            Assert.True(loginNew.Success);
+        }
+
+        [Fact]
+        public async Task ChangePasswordAsync_WrongOldPassword_ReturnsFailureAndKeepsOldHash()
+        {
+            using var db = TestDbContextFactory.Create();
+            string salt = SecurityHelper.GenerateSalt();
+            string hash = SecurityHelper.HashPassword("Correct@123", salt);
+
+            var account = new Account
+            {
+                Username = "wrong_old_pass",
+                FullName = "Customer User",
+                PasswordHash = hash,
+                PasswordSalt = salt,
+                Role = SystemRoles.Customer,
+                Status = "Active"
+            };
+            db.Accounts.Add(account);
+            await db.SaveChangesAsync();
+
+            var service = new AuthService(db);
+            var result = await service.ChangePasswordAsync(account.Id, "WrongOld@999", "NewPass@456");
+
+            Assert.False(result.Success);
+            Assert.True(result.IsOldPasswordIncorrect);
+            Assert.Contains("Mật khẩu hiện tại không đúng", result.Message);
+
+            var unchanged = await db.Accounts.FirstAsync(a => a.Id == account.Id);
+            Assert.Equal(hash, unchanged.PasswordHash);
+            Assert.Equal(salt, unchanged.PasswordSalt);
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("12345")]
+        [InlineData("     ")]
+        public async Task ChangePasswordAsync_InvalidNewPassword_ReturnsFailure(string invalidNewPassword)
+        {
+            using var db = TestDbContextFactory.Create();
+            string salt = SecurityHelper.GenerateSalt();
+            string hash = SecurityHelper.HashPassword("Current@123", salt);
+
+            var account = new Account
+            {
+                Username = "invalid_new_pass",
+                FullName = "Test User",
+                PasswordHash = hash,
+                PasswordSalt = salt,
+                Role = SystemRoles.Customer,
+                Status = "Active"
+            };
+            db.Accounts.Add(account);
+            await db.SaveChangesAsync();
+
+            var service = new AuthService(db);
+            var result = await service.ChangePasswordAsync(account.Id, "Current@123", invalidNewPassword);
+
+            Assert.False(result.Success);
+            Assert.Contains("6 ký tự", result.Message);
+
+            var unchanged = await db.Accounts.FirstAsync(a => a.Id == account.Id);
+            Assert.Equal(hash, unchanged.PasswordHash);
+        }
+
+        [Fact]
+        public async Task ChangePasswordAsync_SameAsOldPassword_ReturnsFailure()
+        {
+            using var db = TestDbContextFactory.Create();
+            string salt = SecurityHelper.GenerateSalt();
+            string hash = SecurityHelper.HashPassword("SamePass@123", salt);
+
+            var account = new Account
+            {
+                Username = "same_pass_user",
+                FullName = "Same Pass User",
+                PasswordHash = hash,
+                PasswordSalt = salt,
+                Role = SystemRoles.Customer,
+                Status = "Active"
+            };
+            db.Accounts.Add(account);
+            await db.SaveChangesAsync();
+
+            var service = new AuthService(db);
+            var result = await service.ChangePasswordAsync(account.Id, "SamePass@123", "SamePass@123");
+
+            Assert.False(result.Success);
+            Assert.Contains("khác mật khẩu hiện tại", result.Message);
+        }
+
+        [Fact]
+        public async Task ChangePasswordAsync_ResetsFailedAttemptsAndLockoutWithoutChangingRoleOrStatus()
+        {
+            using var db = TestDbContextFactory.Create();
+            string salt = SecurityHelper.GenerateSalt();
+            string hash = SecurityHelper.HashPassword("Current@123", salt);
+
+            var account = new Account
+            {
+                Username = "lockout_reset_user",
+                FullName = "Lockout Reset User",
+                PasswordHash = hash,
+                PasswordSalt = salt,
+                Role = SystemRoles.TicketStaff,
+                Status = "Locked",
+                FailedLoginAttempts = 4,
+                LockoutEndTime = DateTime.UtcNow.AddMinutes(5)
+            };
+            db.Accounts.Add(account);
+            await db.SaveChangesAsync();
+
+            var service = new AuthService(db);
+            var result = await service.ChangePasswordAsync(account.Id, "Current@123", "NewValid@789");
+
+            Assert.True(result.Success);
+
+            var updated = await db.Accounts.FirstAsync(a => a.Id == account.Id);
+            Assert.Equal(0, updated.FailedLoginAttempts);
+            Assert.Null(updated.LockoutEndTime);
+            Assert.Equal(SystemRoles.TicketStaff, updated.Role);
+            Assert.Equal("Locked", updated.Status);
+        }
+
+        [Fact]
+        public async Task UpdateProfileAsync_ValidData_UpdatesOnlyProfileFieldsAndPreservesRoleStatus()
+        {
+            using var db = TestDbContextFactory.Create();
+            var account = new Account
+            {
+                Username = "profile_user",
+                FullName = "Old Name",
+                Email = "old@vantai.com",
+                PhoneNumber = "0900000001",
+                PasswordHash = "hash",
+                PasswordSalt = "salt",
+                Role = SystemRoles.Customer,
+                Status = "Active"
+            };
+            db.Accounts.Add(account);
+            await db.SaveChangesAsync();
+
+            var service = new AuthService(db);
+            var result = await service.UpdateProfileAsync(account.Id, "  Nguyễn Văn Mới  ", "0912345678", "new@vantai.com");
+
+            Assert.True(result.Success);
+            var updated = await db.Accounts.FirstAsync(a => a.Id == account.Id);
+            Assert.Equal("Nguyễn Văn Mới", updated.FullName);
+            Assert.Equal("0912345678", updated.PhoneNumber);
+            Assert.Equal("new@vantai.com", updated.Email);
+            Assert.Equal(SystemRoles.Customer, updated.Role);
+            Assert.Equal("Active", updated.Status);
+        }
+
+        [Fact]
+        public async Task UpdateProfileAsync_EmptyEmailAndPhone_Succeeds()
+        {
+            using var db = TestDbContextFactory.Create();
+            var account = new Account
+            {
+                Username = "profile_optional",
+                FullName = "Old Name",
+                Email = "old@vantai.com",
+                PhoneNumber = "0900000001",
+                PasswordHash = "hash",
+                PasswordSalt = "salt",
+                Role = SystemRoles.Admin,
+                Status = "Active"
+            };
+            db.Accounts.Add(account);
+            await db.SaveChangesAsync();
+
+            var service = new AuthService(db);
+            var result = await service.UpdateProfileAsync(account.Id, "Tên Mới", "", "   ");
+
+            Assert.True(result.Success);
+            var updated = await db.Accounts.FirstAsync(a => a.Id == account.Id);
+            Assert.Equal("Tên Mới", updated.FullName);
+            Assert.Null(updated.PhoneNumber);
+            Assert.Null(updated.Email);
+        }
+
+        [Theory]
+        [InlineData("", "0912345678", "a@b.com", "Vui lòng nhập họ và tên")]
+        [InlineData("Nguyễn A", "0912345678", "abc", "Email không hợp lệ")]
+        [InlineData("Nguyễn A", "01234567", "a@b.com", "Số điện thoại không hợp lệ")]
+        [InlineData("Nguyễn A", "012345678901", "a@b.com", "Số điện thoại không hợp lệ")]
+        public async Task UpdateProfileAsync_InvalidInputs_ReturnsFailure(string fullName, string phone, string email, string expectedMessage)
+        {
+            using var db = TestDbContextFactory.Create();
+            var account = new Account
+            {
+                Username = "profile_invalid",
+                FullName = "Original Name",
+                PasswordHash = "hash",
+                PasswordSalt = "salt",
+                Role = SystemRoles.Customer,
+                Status = "Active"
+            };
+            db.Accounts.Add(account);
+            await db.SaveChangesAsync();
+
+            var service = new AuthService(db);
+            var result = await service.UpdateProfileAsync(account.Id, fullName, phone, email);
+
+            Assert.False(result.Success);
+            Assert.Equal(expectedMessage, result.Message);
+        }
     }
 }

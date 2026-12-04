@@ -51,4 +51,29 @@ namespace QuanLyVanTai.BLL.DTOs
         public string Message { get; set; } = string.Empty;
         public string? SecurityQuestion { get; set; }
     }
+
+    public class ChangePasswordResultDto
+    {
+        public bool Success { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public bool IsOldPasswordIncorrect { get; set; }
+    }
+
+    public class UserProfileDto
+    {
+        public int Id { get; set; }
+        public string Username { get; set; } = string.Empty;
+        public string FullName { get; set; } = string.Empty;
+        public string? PhoneNumber { get; set; }
+        public string? Email { get; set; }
+        public string Role { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+    }
+
+    public class ProfileUpdateResultDto
+    {
+        public bool Success { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public UserProfileDto? Profile { get; set; }
+    }
 }

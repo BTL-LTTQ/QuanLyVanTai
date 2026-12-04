@@ -1,4 +1,4 @@
-using Core.Configs;
+﻿using Core.Configs;
 using Core.Helpers;
 using Core.Logging;
 using Core.Security;
@@ -146,6 +146,8 @@ namespace QuanLyVanTai.UI
         private void ApplyNavigationIcons()
         {
             mnuLamMoi.Image = NavIcon(IconChar.ArrowsRotate);
+            mnuHoSoCaNhan.Image = NavIcon(IconChar.UserPen);
+            mnuDoiMatKhau.Image = NavIcon(IconChar.Key);
             mnuDangXuat.Image = NavIcon(IconChar.RightFromBracket, ThemeConfig.DangerColor);
             mnuThoat.Image = NavIcon(IconChar.DoorOpen);
 
@@ -412,6 +414,21 @@ namespace QuanLyVanTai.UI
                 mnuNhatKy_Click(sender, e);
             else
                 mnuDashboard_Click(sender, e);
+        }
+
+        private void mnuHoSoCaNhan_Click(object? sender, EventArgs e)
+        {
+            using var frm = new Forms.FrmUpdateProfile();
+            if (frm.ShowDialog(this) == DialogResult.OK)
+            {
+                UpdateUserInfoDisplay();
+            }
+        }
+
+        private void mnuDoiMatKhau_Click(object? sender, EventArgs e)
+        {
+            using var frm = new Forms.FrmChangePassword();
+            frm.ShowDialog(this);
         }
 
         private void mnuDangXuat_Click(object? sender, EventArgs e)
