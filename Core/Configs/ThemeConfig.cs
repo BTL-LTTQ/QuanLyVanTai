@@ -122,9 +122,10 @@ namespace Core.Configs
                 SelectionForeColor = rowSelectionFore
             };
 
+            // Không đặt Alignment ở đây: style dòng xen kẽ ưu tiên cao hơn style cột,
+            // đặt sẽ đè canh phải/giữa của từng cột và gây so le giữa dòng chẵn và dòng lẻ.
             dgv.AlternatingRowsDefaultCellStyle = new DataGridViewCellStyle
             {
-                Alignment = cellAlign,
                 BackColor = Color.FromArgb(248, 250, 252),
                 ForeColor = Color.FromArgb(15, 23, 42),
                 Font = new Font("Segoe UI", cellFontSize),
@@ -137,6 +138,13 @@ namespace Core.Configs
             {
                 col.DefaultCellStyle.SelectionBackColor = rowSelectionBack;
                 col.DefaultCellStyle.SelectionForeColor = rowSelectionFore;
+
+                // Canh tiêu đề cột theo đúng canh của dữ liệu (số → phải, trạng thái → giữa)
+                var colAlign = col.DefaultCellStyle.Alignment;
+                if (colAlign != DataGridViewContentAlignment.NotSet)
+                {
+                    col.HeaderCell.Style.Alignment = colAlign;
+                }
             }
         }
     }

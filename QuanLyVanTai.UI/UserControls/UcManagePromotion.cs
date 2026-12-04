@@ -8,6 +8,7 @@ using System.Text;
 using System.Windows.Forms;
 using Core.Configs;
 using Core.Security;
+using FontAwesome.Sharp;
 using QuanLyVanTai.BLL.Services;
 using UserSession = Core.Security.UserSession;
 
@@ -32,11 +33,15 @@ namespace QuanLyVanTai.UI.UserControls
                 return;
 
             dgvKhuyenMai.Visible = true;
-            ThemeConfig.StyleDataGridView(dgvKhuyenMai, rowHeight: 42, headerHeight: 42, preserveHeaderAlignment: true);
+            ThemeConfig.StyleDataGridView(dgvKhuyenMai, rowHeight: 42, headerHeight: 46);
+            ThemeConfig.StyleSuccessButton(btnThemKhuyenMai, IconChar.Plus);
+            BuildStatCards();
             WirePromotionSecurityAndAudit();
             this.Load += UcManagePromotion_Load;
-            dgvKhuyenMai.CellPainting += dgvKhuyenMai_CellPainting;
-            dgvKhuyenMai.CellMouseClick += dgvKhuyenMai_CellMouseClick;
+
+            cboTrangThai.SelectedIndex = 0;
+            txtKeyword.TextChanged += (_, _) => ApplyPromotionFilter();
+            cboTrangThai.SelectedIndexChanged += (_, _) => ApplyPromotionFilter();
 
             // Dữ liệu mẫu
             dgvKhuyenMai.Rows.Add(
@@ -54,6 +59,96 @@ namespace QuanLyVanTai.UI.UserControls
                 "25/04/2026 - 05/05/2026",
                 "Đã kết thúc"
             );
+
+            UpdatePromotionStats();
+        }
+
+        private Label lblStatTotal = null!;
+        private Label lblStatActive = null!;
+        private Label lblStatEnded = null!;
+
+        private void BuildStatCards()
+        {
+            pnlStats.Controls.Clear();
+            pnlStats.Controls.Add(CreateStatCard("🎁 Tổng chương trình", "0", Color.FromArgb(59, 130, 246), 0, out lblStatTotal));
+            pnlStats.Controls.Add(CreateStatCard("✅ Đang áp dụng", "0", Color.FromArgb(16, 185, 129), 230, out lblStatActive));
+            pnlStats.Controls.Add(CreateStatCard("⛔ Đã kết thúc", "0", Color.FromArgb(239, 68, 68), 460, out lblStatEnded));
+        }
+
+        private Panel CreateStatCard(string title, string value, Color accent, int x, out Label valueLabel)
+        {
+            var card = new Panel
+            {
+                Size = new Size(215, 64),
+                Location = new Point(x, 0),
+                BackColor = Color.White,
+                BorderStyle = BorderStyle.None
+            };
+
+            card.Controls.Add(new Panel { Size = new Size(4, 64), Location = new Point(0, 0), BackColor = accent });
+
+            card.Controls.Add(new Label
+            {
+                Text = title,
+                Font = new Font("Segoe UI", 8F),
+                ForeColor = Color.FromArgb(100, 116, 139),
+                Location = new Point(14, 10),
+                AutoSize = true
+            });
+
+            valueLabel = new Label
+            {
+                Text = value,
+                Font = new Font("Segoe UI", 18F, FontStyle.Bold),
+                ForeColor = accent,
+                Location = new Point(14, 28),
+                AutoSize = true
+            };
+            card.Controls.Add(valueLabel);
+
+            card.Paint += (s, e) =>
+            {
+                using var pen = new Pen(Color.FromArgb(226, 232, 240), 1);
+                e.Graphics.DrawRectangle(pen, 0, 0, card.Width - 1, card.Height - 1);
+            };
+
+            return card;
+        }
+
+        private void UpdatePromotionStats()
+        {
+            if (lblStatTotal == null)
+                return;
+
+            int total = dgvKhuyenMai.Rows.Count;
+            int active = 0;
+            foreach (DataGridViewRow row in dgvKhuyenMai.Rows)
+            {
+                if (row.Cells[4].Value?.ToString() == "Đang áp dụng")
+                    active++;
+            }
+
+            lblStatTotal.Text = total.ToString();
+            lblStatActive.Text = active.ToString();
+            lblStatEnded.Text = (total - active).ToString();
+        }
+
+        private void ApplyPromotionFilter()
+        {
+            string keyword = txtKeyword.Text.Trim();
+            string status = cboTrangThai.SelectedItem?.ToString() ?? "Tất cả trạng thái";
+
+            foreach (DataGridViewRow row in dgvKhuyenMai.Rows)
+            {
+                string ten = row.Cells[0].Value?.ToString() ?? "";
+                string trangThai = row.Cells[4].Value?.ToString() ?? "";
+
+                bool matchKeyword = keyword.Length == 0 ||
+                    ten.Contains(keyword, StringComparison.CurrentCultureIgnoreCase);
+                bool matchStatus = status == "Tất cả trạng thái" || trangThai == status;
+
+                row.Visible = matchKeyword && matchStatus;
+            }
         }
         private void dgvKhuyenMai_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
         {
@@ -70,12 +165,7 @@ namespace QuanLyVanTai.UI.UserControls
                 return;
             }
 
-            using (Brush bg = new SolidBrush(Color.White))
-            {
-                e.Graphics.FillRectangle(
-                    bg,
-                    e.CellBounds);
-            }
+            e.PaintBackground(e.CellBounds, true);
 
             int buttonWidth = 38;
             int buttonHeight = 30;
@@ -231,6 +321,8 @@ namespace QuanLyVanTai.UI.UserControls
 
             dgvKhuyenMai.Rows.Add("Chương trình mới", "Giảm giá %", "10%", DateTime.Now.ToString("dd/MM/yyyy"), "Đang áp dụng");
             int rowIndex = dgvKhuyenMai.Rows.Count - 1;
+            UpdatePromotionStats();
+            ApplyPromotionFilter();
             _ = WriteAuditTrailAsync("Thêm", rowIndex.ToString(), "Thêm chương trình khuyến mãi");
             MessageBox.Show("Đã thêm chương trình khuyến mãi mẫu.", "Thêm khuyến mãi", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
@@ -281,6 +373,8 @@ namespace QuanLyVanTai.UI.UserControls
             if (result == DialogResult.Yes)
             {
                 dgvKhuyenMai.Rows.RemoveAt(rowIndex);
+                UpdatePromotionStats();
+                ApplyPromotionFilter();
                 _ = WriteAuditTrailAsync("Xóa", rowIndex.ToString(), $"Xóa khuyến mãi [{ten}]");
             }
         }
