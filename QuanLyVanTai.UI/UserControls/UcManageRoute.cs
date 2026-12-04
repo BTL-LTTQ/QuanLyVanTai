@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Globalization;
 using Core.Configs;
 using Core.Helpers;
 using Core.Security;
@@ -470,6 +472,81 @@ namespace QuanLyVanTai.UI.UserControls
 
             cboFkStation.SelectedIndexChanged += (s, e) => ApplyFkStationSelection();
             cboFkVehicle.SelectedIndexChanged += (s, e) => ApplyFkVehicleSelection();
+<<<<<<< Updated upstream
+=======
+
+            // ErrorProvider: Validating cho 6 control nhập liệu (không chặn Hủy/chuyển dòng)
+            txtRouteCode.Validating += TxtRouteCode_Validating;
+            txtRouteName.Validating += TxtRouteName_Validating;
+            numDistance.Validating += NumDistance_Validating;
+            numEstimatedHours.Validating += NumEstimatedHours_Validating;
+            numBasePrice.Validating += NumBasePrice_Validating;
+            cboStatus.Validating += CboStatus_Validating;
+
+            // Xóa icon lỗi ngay khi người dùng sửa lại dữ liệu
+            txtRouteCode.TextChanged += (_, _) => errorProviderMain.SetError(txtRouteCode, string.Empty);
+            txtRouteName.TextChanged += (_, _) => errorProviderMain.SetError(txtRouteName, string.Empty);
+            numDistance.ValueChanged += (_, _) => errorProviderMain.SetError(numDistance, string.Empty);
+            numDistance.TextChanged += (_, _) => errorProviderMain.SetError(numDistance, string.Empty);
+            numEstimatedHours.ValueChanged += (_, _) => errorProviderMain.SetError(numEstimatedHours, string.Empty);
+            numEstimatedHours.TextChanged += (_, _) => errorProviderMain.SetError(numEstimatedHours, string.Empty);
+            numBasePrice.ValueChanged += (_, _) => errorProviderMain.SetError(numBasePrice, string.Empty);
+            numBasePrice.TextChanged += (_, _) => errorProviderMain.SetError(numBasePrice, string.Empty);
+            cboStatus.SelectedIndexChanged += (_, _) => errorProviderMain.SetError(cboStatus, string.Empty);
+
+            // ── Drag & Drop: kéo file .xlsx thả vào DataGridView để import ──
+            dgvRoutes.AllowDrop = true;
+            dgvRoutes.DragEnter += DgvRoutes_DragEnter;
+            dgvRoutes.DragDrop  += DgvRoutes_DragDrop;
+        }
+
+        /// <summary>
+        /// Kiểm tra file kéo vào có phải .xlsx không.
+        /// Nếu đúng: đổi cursor thành Copy để báo hiệu "có thể thả".
+        /// Nếu sai : đổi cursor thành None để báo hiệu "không chấp nhận".
+        /// </summary>
+        private void DgvRoutes_DragEnter(object? sender, DragEventArgs e)
+        {
+            if (e.Data is null) return;
+
+            bool isExcelFile =
+                e.Data.GetDataPresent(DataFormats.FileDrop) &&
+                e.Data.GetData(DataFormats.FileDrop) is string[] files &&
+                files.Length == 1 &&
+                files[0].EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase);
+
+            e.Effect = isExcelFile ? DragDropEffects.Copy : DragDropEffects.None;
+        }
+
+        /// <summary>
+        /// Người dùng thả file .xlsx vào DataGridView → gọi import luôn,
+        /// không cần mở OpenFileDialog.
+        /// </summary>
+        private async void DgvRoutes_DragDrop(object? sender, DragEventArgs e)
+        {
+            if (e.Data?.GetData(DataFormats.FileDrop) is not string[] files || files.Length == 0)
+                return;
+
+            string filePath = files[0];
+
+            if (!filePath.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("Chỉ hỗ trợ file Excel định dạng .xlsx.",
+                    "Định dạng không hỗ trợ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (!AuthorizationGuard.CheckAccess(SystemMenus.Route, PermissionAction.Add))
+                return;
+
+            // Xác nhận trước khi import
+            var confirm = MessageBox.Show(
+                $"Import tuyến xe từ file:\n{Path.GetFileName(filePath)}\n\nXác nhận tiến hành?",
+                "Xác nhận Import", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (confirm != DialogResult.Yes) return;
+
+            await ImportRoutesFromFileAsync(filePath);
+>>>>>>> Stashed changes
         }
 
         private void ApplySecurity()
@@ -556,6 +633,8 @@ namespace QuanLyVanTai.UI.UserControls
 
         private async void dgvRoutes_SelectionChanged(object? sender, EventArgs e)
         {
+            errorProviderMain.Clear();
+
             if (_isAddingNew || dgvRoutes.SelectedRows.Count == 0)
                 return;
 
@@ -580,12 +659,27 @@ namespace QuanLyVanTai.UI.UserControls
 
         private void DisplayRouteDetails(RouteDetailDto route)
         {
+<<<<<<< Updated upstream
             txtRouteCode.Text = route.RouteCode;
             txtRouteName.Text = route.RouteName;
             numDistance.Value = Math.Min(numDistance.Maximum, route.DistanceKm);
             numEstimatedHours.Value = Math.Min(numEstimatedHours.Maximum, route.EstimatedHours);
             numBasePrice.Value = Math.Min(numBasePrice.Maximum, route.BasePrice);
             cboStatus.SelectedItem = route.Status;
+=======
+            errorProviderMain.Clear();
+
+            // Gán model cho BindingSource — toàn bộ text/numeric/combo tự cập nhật nhờ data binding
+            _routeBindingSource.DataSource = new RouteEditModel
+            {
+                RouteCode      = route.RouteCode,
+                RouteName      = route.RouteName,
+                DistanceKm     = Math.Clamp(route.DistanceKm, numDistance.Minimum, numDistance.Maximum),
+                EstimatedHours = Math.Clamp(route.EstimatedHours, numEstimatedHours.Minimum, numEstimatedHours.Maximum),
+                BasePrice      = Math.Clamp(route.BasePrice, numBasePrice.Minimum, numBasePrice.Maximum),
+                Status         = route.Status
+            };
+>>>>>>> Stashed changes
 
             // Check multi-table Stations
             var routeStationIds = route.Stations.Select(s => s.Id).ToHashSet();
@@ -631,6 +725,7 @@ namespace QuanLyVanTai.UI.UserControls
 
             _isAddingNew = true;
             _selectedRouteId = null;
+            errorProviderMain.Clear();
 
             txtRouteCode.Clear();
             txtRouteName.Clear();
@@ -661,6 +756,7 @@ namespace QuanLyVanTai.UI.UserControls
             }
 
             _isAddingNew = false;
+            errorProviderMain.Clear();
             SetFormEditable(true);
             txtRouteCode.Focus();
         }
@@ -668,27 +764,227 @@ namespace QuanLyVanTai.UI.UserControls
         private void CancelEdit()
         {
             _isAddingNew = false;
+            errorProviderMain.Clear();
             SetFormEditable(false);
             dgvRoutes_SelectionChanged(null, EventArgs.Empty);
         }
 
+        // ==========================================
+        // VALIDATION VỚI ERRORPROVIDER
+        // ==========================================
+
+        private void TxtRouteCode_Validating(object? sender, CancelEventArgs e)
+        {
+            if (!btnSave.Enabled)
+            {
+                errorProviderMain.SetError(txtRouteCode, string.Empty);
+                return;
+            }
+            ValidateRouteCode();
+        }
+
+        private void TxtRouteName_Validating(object? sender, CancelEventArgs e)
+        {
+            if (!btnSave.Enabled)
+            {
+                errorProviderMain.SetError(txtRouteName, string.Empty);
+                return;
+            }
+            ValidateRouteName();
+        }
+
+        private void NumDistance_Validating(object? sender, CancelEventArgs e)
+        {
+            if (!btnSave.Enabled)
+            {
+                errorProviderMain.SetError(numDistance, string.Empty);
+                return;
+            }
+            ValidateDistance();
+        }
+
+        private void NumEstimatedHours_Validating(object? sender, CancelEventArgs e)
+        {
+            if (!btnSave.Enabled)
+            {
+                errorProviderMain.SetError(numEstimatedHours, string.Empty);
+                return;
+            }
+            ValidateEstimatedHours();
+        }
+
+        private void NumBasePrice_Validating(object? sender, CancelEventArgs e)
+        {
+            if (!btnSave.Enabled)
+            {
+                errorProviderMain.SetError(numBasePrice, string.Empty);
+                return;
+            }
+            ValidateBasePrice();
+        }
+
+        private void CboStatus_Validating(object? sender, CancelEventArgs e)
+        {
+            if (!btnSave.Enabled)
+            {
+                errorProviderMain.SetError(cboStatus, string.Empty);
+                return;
+            }
+            ValidateStatus();
+        }
+
+        private static bool TryGetNumericValue(NumericUpDown control, out decimal value)
+        {
+            string raw = control.Text.Trim();
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                value = 0;
+                return false;
+            }
+
+            if (decimal.TryParse(raw, NumberStyles.Number, CultureInfo.CurrentCulture, out value))
+                return true;
+
+            string normalized = raw.Replace(",", "");
+            return decimal.TryParse(normalized, NumberStyles.Number, CultureInfo.InvariantCulture, out value);
+        }
+
+        private bool ValidateRouteCode()
+        {
+            if (string.IsNullOrWhiteSpace(txtRouteCode.Text))
+            {
+                errorProviderMain.SetError(txtRouteCode, UiTranslator.Translate("Vui lòng nhập Mã tuyến xe"));
+                return false;
+            }
+
+            errorProviderMain.SetError(txtRouteCode, string.Empty);
+            return true;
+        }
+
+        private bool ValidateRouteName()
+        {
+            if (string.IsNullOrWhiteSpace(txtRouteName.Text))
+            {
+                errorProviderMain.SetError(txtRouteName, UiTranslator.Translate("Vui lòng nhập Tên lộ trình tuyến xe"));
+                return false;
+            }
+
+            errorProviderMain.SetError(txtRouteName, string.Empty);
+            return true;
+        }
+
+        private bool ValidateDistance()
+        {
+            if (!TryGetNumericValue(numDistance, out decimal distance) || distance <= 0)
+            {
+                errorProviderMain.SetError(numDistance, UiTranslator.Translate("Khoảng cách phải lớn hơn 0"));
+                return false;
+            }
+
+            errorProviderMain.SetError(numDistance, string.Empty);
+            return true;
+        }
+
+        private bool ValidateEstimatedHours()
+        {
+            if (!TryGetNumericValue(numEstimatedHours, out decimal hours) || hours <= 0)
+            {
+                errorProviderMain.SetError(numEstimatedHours, UiTranslator.Translate("Thời gian ước tính phải lớn hơn 0"));
+                return false;
+            }
+
+            errorProviderMain.SetError(numEstimatedHours, string.Empty);
+            return true;
+        }
+
+        private bool ValidateBasePrice()
+        {
+            if (!TryGetNumericValue(numBasePrice, out decimal price) || price < 0)
+            {
+                errorProviderMain.SetError(numBasePrice, UiTranslator.Translate("Giá vé cơ bản không được âm"));
+                return false;
+            }
+
+            errorProviderMain.SetError(numBasePrice, string.Empty);
+            return true;
+        }
+
+        private bool ValidateStatus()
+        {
+            if (cboStatus.SelectedItem == null || string.IsNullOrWhiteSpace(cboStatus.SelectedItem.ToString()))
+            {
+                errorProviderMain.SetError(cboStatus, UiTranslator.Translate("Vui lòng chọn trạng thái"));
+                return false;
+            }
+
+            errorProviderMain.SetError(cboStatus, string.Empty);
+            return true;
+        }
+
+        private bool ValidateForm()
+        {
+            bool okCode = ValidateRouteCode();
+            bool okName = ValidateRouteName();
+            bool okDistance = ValidateDistance();
+            bool okHours = ValidateEstimatedHours();
+            bool okPrice = ValidateBasePrice();
+            bool okStatus = ValidateStatus();
+
+            if (!okCode)
+            {
+                txtRouteCode.Focus();
+                return false;
+            }
+
+            if (!okName)
+            {
+                txtRouteName.Focus();
+                return false;
+            }
+
+            if (!okDistance)
+            {
+                numDistance.Focus();
+                return false;
+            }
+
+            if (!okHours)
+            {
+                numEstimatedHours.Focus();
+                return false;
+            }
+
+            if (!okPrice)
+            {
+                numBasePrice.Focus();
+                return false;
+            }
+
+            if (!okStatus)
+            {
+                cboStatus.Focus();
+                return false;
+            }
+
+            return true;
+        }
+
         private async Task SaveRouteAsync()
         {
+<<<<<<< Updated upstream
             string code = txtRouteCode.Text.Trim();
             string name = txtRouteName.Text.Trim();
+=======
+            if (!ValidateForm())
+                return;
 
-            if (string.IsNullOrWhiteSpace(code))
-            {
-                MessageBox.Show("Vui lòng nhập Mã tuyến xe!", "Lỗi nhập liệu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtRouteCode.Focus();
-                return;
-            }
-            if (string.IsNullOrWhiteSpace(name))
-            {
-                MessageBox.Show("Vui lòng nhập Tên lộ trình tuyến xe!", "Lỗi nhập liệu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtRouteName.Focus();
-                return;
-            }
+            // Đẩy nốt giá trị control đang chỉnh dở xuống model (binding hai chiều)
+            _routeBindingSource.EndEdit();
+            RouteEditModel model = CurrentRouteModel;
+
+            string code = model.RouteCode.Trim();
+            string name = model.RouteName.Trim();
+>>>>>>> Stashed changes
 
             var selectedStationIds = new List<int>();
             for (int i = 0; i < clbStations.Items.Count; i++)
@@ -719,6 +1015,7 @@ namespace QuanLyVanTai.UI.UserControls
                 {
                     var created = await _routeService.CreateRouteAsync(dto);
                     _selectedRouteId = created.Id;
+                    errorProviderMain.Clear();
                     MessageBox.Show("Thêm tuyến xe thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     SetFormEditable(false);
                     _isAddingNew = false;
@@ -727,6 +1024,7 @@ namespace QuanLyVanTai.UI.UserControls
                 else if (_selectedRouteId.HasValue)
                 {
                     await _routeService.UpdateRouteAsync(dto);
+                    errorProviderMain.Clear();
                     MessageBox.Show("Cập nhật tuyến xe thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     SetFormEditable(false);
                     await ReloadRoutesListAsync();

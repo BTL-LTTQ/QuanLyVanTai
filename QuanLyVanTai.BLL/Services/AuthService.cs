@@ -1,3 +1,5 @@
+using System.Net.Mail;
+using System.Text.RegularExpressions;
 using Core.Helpers;
 using Core.Logging;
 using Microsoft.EntityFrameworkCore;
@@ -442,6 +444,204 @@ namespace QuanLyVanTai.BLL.Services
             catch (Exception ex)
             {
                 return new PasswordResetResultDto { Success = false, Message = $"Lỗi khi đặt lại mật khẩu: {ex.Message}" };
+            }
+        }
+
+        public async Task<ChangePasswordResultDto> ChangePasswordAsync(int accountId, string oldPassword, string newPassword)
+        {
+            if (accountId <= 0)
+            {
+                return new ChangePasswordResultDto { Success = false, Message = "Tài khoản không hợp lệ." };
+            }
+
+            if (string.IsNullOrEmpty(oldPassword))
+            {
+                return new ChangePasswordResultDto { Success = false, Message = "Vui lòng nhập mật khẩu hiện tại." };
+            }
+
+            if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 6)
+            {
+                return new ChangePasswordResultDto { Success = false, Message = "Mật khẩu mới phải có ít nhất 6 ký tự." };
+            }
+
+            try
+            {
+                var account = await _db.Accounts.FirstOrDefaultAsync(a => a.Id == accountId);
+                if (account == null)
+                {
+                    return new ChangePasswordResultDto { Success = false, Message = "Không tìm thấy tài khoản." };
+                }
+
+                bool isOldPasswordValid = SecurityHelper.VerifyPassword(
+                    oldPassword,
+                    account.PasswordHash,
+                    account.PasswordSalt,
+                    out _);
+
+                if (!isOldPasswordValid)
+                {
+                    LoggerService.Warning("[SECURITY] Đổi mật khẩu thất bại cho [{Username}]: sai mật khẩu hiện tại.", account.Username);
+                    return new ChangePasswordResultDto
+                    {
+                        Success = false,
+                        IsOldPasswordIncorrect = true,
+                        Message = "Mật khẩu hiện tại không đúng"
+                    };
+                }
+
+                if (newPassword == oldPassword)
+                {
+                    return new ChangePasswordResultDto
+                    {
+                        Success = false,
+                        Message = "Mật khẩu mới phải khác mật khẩu hiện tại"
+                    };
+                }
+
+                string newSalt = SecurityHelper.GenerateSalt();
+                account.PasswordSalt = newSalt;
+                account.PasswordHash = SecurityHelper.HashPassword(newPassword, newSalt);
+                account.FailedLoginAttempts = 0;
+                account.LockoutEndTime = null;
+
+                await _db.SaveChangesAsync();
+
+                LoggerService.Info("[SECURITY] Tài khoản [{Username}] đã tự đổi mật khẩu thành công.", account.Username);
+
+                return new ChangePasswordResultDto
+                {
+                    Success = true,
+                    Message = "Đổi mật khẩu thành công!"
+                };
+            }
+            catch (Exception ex)
+            {
+                LoggerService.Error(ex, "[SECURITY] Lỗi hệ thống khi đổi mật khẩu cho AccountId={AccountId}.", accountId);
+                return new ChangePasswordResultDto { Success = false, Message = $"Lỗi khi đổi mật khẩu: {ex.Message}" };
+            }
+        }
+
+        public async Task<UserProfileDto?> GetProfileAsync(int accountId)
+        {
+            if (accountId <= 0)
+                return null;
+
+            var account = await _db.Accounts
+                .AsNoTracking()
+                .FirstOrDefaultAsync(a => a.Id == accountId);
+
+            if (account == null)
+                return null;
+
+            return new UserProfileDto
+            {
+                Id = account.Id,
+                Username = account.Username,
+                FullName = account.FullName,
+                PhoneNumber = account.PhoneNumber,
+                Email = account.Email,
+                Role = account.Role,
+                Status = account.Status
+            };
+        }
+
+        public async Task<ProfileUpdateResultDto> UpdateProfileAsync(int accountId, string fullName, string? phone, string? email)
+        {
+            if (accountId <= 0)
+            {
+                return new ProfileUpdateResultDto { Success = false, Message = "Tài khoản không hợp lệ." };
+            }
+
+            string cleanFullName = fullName?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(cleanFullName))
+            {
+                return new ProfileUpdateResultDto { Success = false, Message = "Vui lòng nhập họ và tên" };
+            }
+
+            string? cleanEmail = string.IsNullOrWhiteSpace(email) ? null : email.Trim();
+            if (cleanEmail != null)
+            {
+                if (!MailAddress.TryCreate(cleanEmail, out var mailAddress) ||
+                    !string.Equals(mailAddress.Address, cleanEmail, StringComparison.OrdinalIgnoreCase))
+                {
+                    return new ProfileUpdateResultDto { Success = false, Message = "Email không hợp lệ" };
+                }
+            }
+
+            string? cleanPhone = string.IsNullOrWhiteSpace(phone) ? null : phone.Trim();
+            if (cleanPhone != null && !Regex.IsMatch(cleanPhone, @"^\d{9,11}$"))
+            {
+                return new ProfileUpdateResultDto { Success = false, Message = "Số điện thoại không hợp lệ" };
+            }
+
+            try
+            {
+                var account = await _db.Accounts.FirstOrDefaultAsync(a => a.Id == accountId);
+                if (account == null)
+                {
+                    return new ProfileUpdateResultDto { Success = false, Message = "Không tìm thấy tài khoản." };
+                }
+
+                if (cleanEmail != null)
+                {
+                    string lowerEmail = cleanEmail.ToLower();
+                    bool emailExists = await _db.Accounts.AnyAsync(a =>
+                        a.Id != accountId && a.Email != null && a.Email.ToLower() == lowerEmail);
+                    if (emailExists)
+                    {
+                        return new ProfileUpdateResultDto
+                        {
+                            Success = false,
+                            Message = "Email này đã được sử dụng bởi tài khoản khác."
+                        };
+                    }
+                }
+
+                account.FullName = cleanFullName;
+                account.PhoneNumber = cleanPhone;
+                account.Email = cleanEmail;
+
+                await _db.SaveChangesAsync();
+
+                if (SessionManager.CurrentUser != null && SessionManager.CurrentUser.Id == account.Id)
+                {
+                    SessionManager.SetCurrentUser(
+                        account.Id,
+                        account.Username,
+                        account.FullName,
+                        account.Email,
+                        account.PhoneNumber,
+                        account.Role
+                    );
+                }
+
+                if (UserSession.CurrentUserId == account.Id)
+                {
+                    UserSession.UpdateFullName(account.FullName);
+                }
+
+                LoggerService.Info("[PROFILE] Tài khoản [{Username}] đã cập nhật hồ sơ cá nhân.", account.Username);
+
+                return new ProfileUpdateResultDto
+                {
+                    Success = true,
+                    Message = "Cập nhật hồ sơ cá nhân thành công!",
+                    Profile = new UserProfileDto
+                    {
+                        Id = account.Id,
+                        Username = account.Username,
+                        FullName = account.FullName,
+                        PhoneNumber = account.PhoneNumber,
+                        Email = account.Email,
+                        Role = account.Role,
+                        Status = account.Status
+                    }
+                };
+            }
+            catch (Exception ex)
+            {
+                LoggerService.Error(ex, "[PROFILE] Lỗi khi cập nhật hồ sơ cá nhân cho AccountId={AccountId}.", accountId);
+                return new ProfileUpdateResultDto { Success = false, Message = $"Lỗi khi cập nhật hồ sơ: {ex.Message}" };
             }
         }
     }

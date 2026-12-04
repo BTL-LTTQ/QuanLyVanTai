@@ -17,6 +17,7 @@ namespace QuanLyVanTai.UI
 
         private void InitializeComponent()
         {
+<<<<<<< Updated upstream
             pnlSidebar = new Panel();
             pnlSidebarTop = new Panel();
             lblAppName = new Label();
@@ -32,6 +33,56 @@ namespace QuanLyVanTai.UI
             pnlHeader = new Panel();
             lblTitle = new Label();
             pnlContent = new Panel();
+=======
+            components = new System.ComponentModel.Container();
+            msMain = new MenuStrip();
+            mnuHeThong = new ToolStripMenuItem();
+            mnuLamMoi = new ToolStripMenuItem();
+            toolStripSeparator1 = new ToolStripSeparator();
+            mnuHoSoCaNhan = new ToolStripMenuItem();
+            mnuDoiMatKhau = new ToolStripMenuItem();
+            toolStripSeparatorHeThong = new ToolStripSeparator();
+            mnuDangXuat = new ToolStripMenuItem();
+            mnuThoat = new ToolStripMenuItem();
+            mnuDanhMuc = new ToolStripMenuItem();
+            mnuTuyenXe = new ToolStripMenuItem();
+            mnuPhuongTien = new ToolStripMenuItem();
+            mnuNghiepVu = new ToolStripMenuItem();
+            mnuLichTrinh = new ToolStripMenuItem();
+            mnuNhanSu = new ToolStripMenuItem();
+            mnuBangGiaVe = new ToolStripMenuItem();
+            mnuQuanLyVe = new ToolStripMenuItem();
+            mnuKhuyenMai = new ToolStripMenuItem();
+            mnuCheckInQr = new ToolStripMenuItem();
+            mnuBaoCao = new ToolStripMenuItem();
+            mnuDashboard = new ToolStripMenuItem();
+            mnuNhatKy = new ToolStripMenuItem();
+            mnuAdoReport = new ToolStripMenuItem();
+            mnuQuanTri = new ToolStripMenuItem();
+            mnuPhanQuyen = new ToolStripMenuItem();
+            mnuTroGiup = new ToolStripMenuItem();
+            mnuThongTin = new ToolStripMenuItem();
+            tsMain = new ToolStrip();
+            tsBtnDashboard = new ToolStripButton();
+            tsBtnLamMoi = new ToolStripButton();
+            tsBtnBangGiaVe = new ToolStripButton();
+            tsBtnDatVe = new ToolStripButton();
+            tsBtnCheckInQr = new ToolStripButton();
+            toolStripSeparator2 = new ToolStripSeparator();
+            tsLblLanguage = new ToolStripLabel();
+            tsCboLanguage = new ToolStripComboBox();
+            toolStripSeparator3 = new ToolStripSeparator();
+            tsBtnDangXuat = new ToolStripButton();
+            ssStatus = new StatusStrip();
+            lblStatusReady = new ToolStripStatusLabel();
+            prgAction = new ToolStripProgressBar();
+            lblStatusSpring = new ToolStripStatusLabel();
+            lblStatusDb = new ToolStripStatusLabel();
+            lblStatusUser = new ToolStripStatusLabel();
+            lblStatusVersion = new ToolStripStatusLabel();
+            lblClock = new ToolStripStatusLabel();
+            pnlContentHost = new Panel();
+>>>>>>> Stashed changes
             pnlCanhBao = new Panel();
             btnDong = new Button();
             lblTieuDe = new Label();
@@ -46,6 +97,161 @@ namespace QuanLyVanTai.UI
             pnlCanhBao.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picCanhBao).BeginInit();
             SuspendLayout();
+<<<<<<< Updated upstream
+=======
+            // 
+            // msMain
+            // 
+            msMain.BackColor = Color.White;
+            msMain.Font = new Font("Segoe UI", 9.5F);
+            msMain.ImageScalingSize = new Size(20, 20);
+            msMain.Items.AddRange(new ToolStripItem[] { mnuHeThong, mnuDanhMuc, mnuNghiepVu, mnuBaoCao, mnuQuanTri, mnuTroGiup });
+            msMain.Location = new Point(0, 0);
+            msMain.Name = "msMain";
+            msMain.Padding = new Padding(8, 4, 0, 4);
+            msMain.Size = new Size(1280, 33);
+            msMain.TabIndex = 0;
+            msMain.Text = "msMain";
+            // 
+            // mnuHeThong
+            // 
+            mnuHeThong.DropDownItems.AddRange(new ToolStripItem[] { mnuLamMoi, toolStripSeparator1, mnuHoSoCaNhan, mnuDoiMatKhau, toolStripSeparatorHeThong, mnuDangXuat, mnuThoat });
+            mnuHeThong.Name = "mnuHeThong";
+            mnuHeThong.Size = new Size(88, 25);
+            mnuHeThong.Text = "&Hệ thống";
+            // 
+            // mnuLamMoi
+            // 
+            mnuLamMoi.Name = "mnuLamMoi";
+            mnuLamMoi.ShortcutKeys = Keys.F5;
+            mnuLamMoi.Size = new Size(218, 26);
+            mnuLamMoi.Text = "&Làm mới";
+            mnuLamMoi.Click += mnuLamMoi_Click;
+            // 
+            // toolStripSeparator1
+            // 
+            toolStripSeparator1.Name = "toolStripSeparator1";
+            toolStripSeparator1.Size = new Size(215, 6);
+            // 
+            // mnuHoSoCaNhan
+            // 
+            mnuHoSoCaNhan.Name = "mnuHoSoCaNhan";
+            mnuHoSoCaNhan.Size = new Size(218, 26);
+            mnuHoSoCaNhan.Text = "Hồ sơ cá nhân";
+            mnuHoSoCaNhan.Click += mnuHoSoCaNhan_Click;
+            // 
+            // mnuDoiMatKhau
+            // 
+            mnuDoiMatKhau.Name = "mnuDoiMatKhau";
+            mnuDoiMatKhau.Size = new Size(218, 26);
+            mnuDoiMatKhau.Text = "Đổi mật khẩu";
+            mnuDoiMatKhau.Click += mnuDoiMatKhau_Click;
+            // 
+            // toolStripSeparatorHeThong
+            // 
+            toolStripSeparatorHeThong.Name = "toolStripSeparatorHeThong";
+            toolStripSeparatorHeThong.Size = new Size(215, 6);
+            // 
+            // mnuDangXuat
+            // 
+            mnuDangXuat.Name = "mnuDangXuat";
+            mnuDangXuat.ShortcutKeys = Keys.Control | Keys.L;
+            mnuDangXuat.Size = new Size(218, 26);
+            mnuDangXuat.Text = "&Đăng xuất";
+            mnuDangXuat.Click += mnuDangXuat_Click;
+            // 
+            // mnuThoat
+            // 
+            mnuThoat.Name = "mnuThoat";
+            mnuThoat.ShortcutKeys = Keys.Alt | Keys.F4;
+            mnuThoat.Size = new Size(218, 26);
+            mnuThoat.Text = "&Thoát";
+            mnuThoat.Click += mnuThoat_Click;
+            // 
+            // mnuDanhMuc
+            // 
+            mnuDanhMuc.DropDownItems.AddRange(new ToolStripItem[] { mnuTuyenXe, mnuPhuongTien, mnuNhanSu });
+            mnuDanhMuc.Name = "mnuDanhMuc";
+            mnuDanhMuc.Size = new Size(95, 25);
+            mnuDanhMuc.Text = "&Danh mục";
+            // 
+            // mnuTuyenXe
+            // 
+            mnuTuyenXe.Name = "mnuTuyenXe";
+            mnuTuyenXe.ShortcutKeys = Keys.Control | Keys.D1;
+            mnuTuyenXe.Size = new Size(290, 26);
+            mnuTuyenXe.Text = "&Tuyến xe && Lộ trình";
+            mnuTuyenXe.Click += mnuTuyenXe_Click;
+            // 
+            // mnuPhuongTien
+            // 
+            mnuPhuongTien.Name = "mnuPhuongTien";
+            mnuPhuongTien.ShortcutKeys = Keys.Control | Keys.D2;
+            mnuPhuongTien.Size = new Size(290, 26);
+            mnuPhuongTien.Text = "&Phương tiện && Trạm";
+            mnuPhuongTien.Click += mnuPhuongTien_Click;
+            // 
+            // mnuNghiepVu
+            // 
+            mnuNghiepVu.DropDownItems.AddRange(new ToolStripItem[] {
+                mnuLichTrinh,
+                mnuBangGiaVe,
+                mnuQuanLyVe,
+                mnuKhuyenMai,
+                mnuCheckInQr
+            });
+            mnuNghiepVu.Name = "mnuNghiepVu";
+            mnuNghiepVu.Size = new Size(96, 25);
+            mnuNghiepVu.Text = "&Nghiệp vụ";
+            // 
+            // mnuBangGiaVe
+            // 
+            mnuBangGiaVe.Name = "mnuBangGiaVe";
+            mnuBangGiaVe.ShortcutKeys = Keys.Control | Keys.D5;
+            mnuBangGiaVe.Size = new Size(328, 26);
+            mnuBangGiaVe.Text = "&Bảng giá vé";
+            mnuBangGiaVe.Click += mnuBangGiaVe_Click;
+            // 
+            // mnuQuanLyVe
+            // 
+            mnuQuanLyVe.Name = "mnuQuanLyVe";
+            mnuQuanLyVe.ShortcutKeys = Keys.Control | Keys.D7;
+            mnuQuanLyVe.Size = new Size(328, 26);
+            mnuQuanLyVe.Text = "&Quản lý Vé xe";
+            mnuQuanLyVe.Click += mnuQuanLyVe_Click;
+            // 
+            // mnuLichTrinh
+            // 
+            mnuLichTrinh.Name = "mnuLichTrinh";
+            mnuLichTrinh.ShortcutKeys = Keys.Control | Keys.D4;
+            mnuLichTrinh.Size = new Size(328, 26);
+            mnuLichTrinh.Text = "&Điều độ Lịch trình";
+            mnuLichTrinh.Click += mnuLichTrinh_Click;
+            // 
+            // mnuNhanSu
+            // 
+            mnuNhanSu.Name = "mnuNhanSu";
+            mnuNhanSu.ShortcutKeys = Keys.Control | Keys.D3;
+            mnuNhanSu.Size = new Size(328, 26);
+            mnuNhanSu.Text = "&Quản lý Nhân sự";
+            mnuNhanSu.Click += mnuNhanSu_Click;
+            // 
+            // mnuKhuyenMai
+            // 
+            mnuKhuyenMai.Name = "mnuKhuyenMai";
+            mnuKhuyenMai.ShortcutKeys = Keys.Control | Keys.D6;
+            mnuKhuyenMai.Size = new Size(328, 26);
+            mnuKhuyenMai.Text = "&Chương trình Khuyến mãi";
+            mnuKhuyenMai.Click += mnuKhuyenMai_Click;
+            // 
+            // mnuCheckInQr
+            // 
+            mnuCheckInQr.Name = "mnuCheckInQr";
+            mnuCheckInQr.ShortcutKeys = Keys.Control | Keys.Q;
+            mnuCheckInQr.Size = new Size(280, 26);
+            mnuCheckInQr.Text = "&Check-in Quét mã QR";
+            mnuCheckInQr.Click += mnuCheckInQr_Click;
+>>>>>>> Stashed changes
 
             // pnlSidebar
             pnlSidebar.BackColor = Color.FromArgb(30, 41, 59);
@@ -348,6 +554,36 @@ namespace QuanLyVanTai.UI
         }
 
         #endregion
+<<<<<<< Updated upstream
+=======
+        private MenuStrip msMain;
+        private ToolStripMenuItem mnuHeThong;
+        private ToolStripMenuItem mnuLamMoi;
+        private ToolStripSeparator toolStripSeparator1;
+        private ToolStripMenuItem mnuHoSoCaNhan;
+        private ToolStripMenuItem mnuDoiMatKhau;
+        private ToolStripSeparator toolStripSeparatorHeThong;
+        private ToolStripMenuItem mnuDangXuat;
+        private ToolStripMenuItem mnuThoat;
+        private ToolStripMenuItem mnuDanhMuc;
+        private ToolStripMenuItem mnuTuyenXe;
+        private ToolStripMenuItem mnuPhuongTien;
+        private ToolStripMenuItem mnuNghiepVu;
+        private ToolStripMenuItem mnuLichTrinh;
+        private ToolStripMenuItem mnuNhanSu;
+        private ToolStripMenuItem mnuBangGiaVe;
+        private ToolStripMenuItem mnuQuanLyVe;
+        private ToolStripMenuItem mnuKhuyenMai;
+        private ToolStripMenuItem mnuCheckInQr;
+        private ToolStripMenuItem mnuBaoCao;
+        private ToolStripMenuItem mnuDashboard;
+        private ToolStripMenuItem mnuNhatKy;
+        private ToolStripMenuItem mnuAdoReport;
+        private ToolStripMenuItem mnuQuanTri;
+        private ToolStripMenuItem mnuPhanQuyen;
+        private ToolStripMenuItem mnuTroGiup;
+        private ToolStripMenuItem mnuThongTin;
+>>>>>>> Stashed changes
 
         private Panel pnlSidebar;
         private Panel pnlSidebarTop;

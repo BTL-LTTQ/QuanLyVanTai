@@ -127,6 +127,7 @@ namespace QuanLyVanTai.UI
             // 2. Combobox ngôn ngữ
             cboMainLanguage = new ComboBox
             {
+<<<<<<< Updated upstream
                 Size = new Size(135, 36),
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Font = new Font("Segoe UI", 9F),
@@ -135,6 +136,104 @@ namespace QuanLyVanTai.UI
             cboMainLanguage.DisplayMember = "DisplayName";
             cboMainLanguage.ValueMember = "Code";
             cboMainLanguage.DataSource = CultureHelper.SupportedCultures
+=======
+                lblStatusUser.Text = $"{UiTranslator.Translate(user.FullName)} ({UiTranslator.Translate(user.Role)})";
+            }
+            else
+            {
+                string role = UserSession.CurrentRole;
+                string username = UserSession.CurrentUsername;
+                lblStatusUser.Text = $"{username} ({UiTranslator.Translate(role)})";
+            }
+        }
+
+        private void UpdateClock()
+        {
+            lblClock.Text = $"{DateTime.Now:HH:mm:ss  dd/MM/yyyy}";
+        }
+
+        private void UpdateMenuPermissions()
+        {
+            // Ẩn hẳn chức năng không có quyền (thay vì để xám gây rối mắt)
+            SetMenuVisible(mnuTuyenXe, SystemMenus.Route);
+            SetMenuVisible(mnuPhuongTien, SystemMenus.Vehicle);
+            SetMenuVisible(mnuNhanSu, SystemMenus.Staff);
+            SetMenuVisible(mnuLichTrinh, SystemMenus.Schedule);
+            SetMenuVisible(mnuBangGiaVe, SystemMenus.TicketFare);
+            SetMenuVisible(mnuQuanLyVe, SystemMenus.Ticket);
+            SetMenuVisible(mnuKhuyenMai, SystemMenus.Promotion);
+            SetMenuVisible(mnuCheckInQr, SystemMenus.Ticket);
+            SetMenuVisible(mnuDashboard, SystemMenus.Route);
+            SetMenuVisible(mnuAdoReport, SystemMenus.AuditLog);
+            SetMenuVisible(mnuNhatKy, SystemMenus.AuditLog);
+            SetMenuVisible(mnuPhanQuyen, SystemMenus.Permission);
+
+            tsBtnDashboard.Visible = UserSession.HasPermission(SystemMenus.Route, PermissionAction.View);
+            tsBtnBangGiaVe.Visible = UserSession.HasPermission(SystemMenus.TicketFare, PermissionAction.View);
+            tsBtnDatVe.Visible = UserSession.HasPermission(SystemMenus.Ticket, PermissionAction.View);
+            tsBtnCheckInQr.Visible = UserSession.HasPermission(SystemMenus.Ticket, PermissionAction.View);
+
+            // Nhóm menu cấp 1 chỉ hiện khi còn ít nhất một mục con được phép sử dụng
+            foreach (var topMenu in msMain.Items.OfType<ToolStripMenuItem>())
+            {
+                if (topMenu.DropDownItems.Count == 0)
+                    continue;
+
+                topMenu.Visible = topMenu.DropDownItems
+                    .OfType<ToolStripMenuItem>()
+                    .Any(item => item.Available);
+            }
+        }
+
+        private static void SetMenuVisible(ToolStripMenuItem menuItem, string menuCode)
+            => menuItem.Available = UserSession.HasPermission(menuCode, PermissionAction.View);
+
+        /// <summary>Gán icon FontAwesome thống nhất cho menu, toolbar và nhãn ngôn ngữ.</summary>
+        private void ApplyNavigationIcons()
+        {
+            mnuLamMoi.Image = NavIcon(IconChar.ArrowsRotate);
+            mnuHoSoCaNhan.Image = NavIcon(IconChar.UserPen);
+            mnuDoiMatKhau.Image = NavIcon(IconChar.Key);
+            mnuDangXuat.Image = NavIcon(IconChar.RightFromBracket, ThemeConfig.DangerColor);
+            mnuThoat.Image = NavIcon(IconChar.DoorOpen);
+
+            mnuTuyenXe.Image = NavIcon(IconChar.Route);
+            mnuPhuongTien.Image = NavIcon(IconChar.Bus);
+            mnuNhanSu.Image = NavIcon(IconChar.Users);
+            mnuLichTrinh.Image = NavIcon(IconChar.CalendarDays);
+            mnuBangGiaVe.Image = NavIcon(IconChar.Tags);
+            mnuQuanLyVe.Image = NavIcon(IconChar.Ticket);
+            mnuKhuyenMai.Image = NavIcon(IconChar.Percent);
+            mnuCheckInQr.Image = NavIcon(IconChar.Qrcode);
+
+            mnuDashboard.Image = NavIcon(IconChar.ChartPie);
+            mnuAdoReport.Image = NavIcon(IconChar.FileInvoiceDollar);
+            mnuNhatKy.Image = NavIcon(IconChar.ShieldHalved);
+            mnuPhanQuyen.Image = NavIcon(IconChar.UserShield);
+            mnuThongTin.Image = NavIcon(IconChar.CircleInfo);
+
+            tsBtnDashboard.Image = NavIcon(IconChar.ChartPie);
+            tsBtnBangGiaVe.Image = NavIcon(IconChar.Tags);
+            tsBtnDatVe.Image = NavIcon(IconChar.Ticket);
+            tsBtnCheckInQr.Image = NavIcon(IconChar.Qrcode);
+            tsBtnLamMoi.Image = NavIcon(IconChar.ArrowsRotate);
+            tsLblLanguage.Image = NavIcon(IconChar.Globe);
+            tsBtnDangXuat.Image = NavIcon(IconChar.RightFromBracket, ThemeConfig.DangerColor);
+        }
+
+        private Image NavIcon(IconChar icon, Color? color = null)
+        {
+            var bitmap = FormsIconHelper.ToBitmap(icon, (Color?)color ?? Color.FromArgb(51, 65, 85), 20, 0, FlipOrientation.Normal);
+            _navIcons.Add(bitmap);
+            return bitmap;
+        }
+
+        private void SetupLanguageControls()
+        {
+            tsCboLanguage.ComboBox.DisplayMember = "DisplayName";
+            tsCboLanguage.ComboBox.ValueMember = "Code";
+            tsCboLanguage.ComboBox.DataSource = CultureHelper.SupportedCultures
+>>>>>>> Stashed changes
                 .Select(c => new { Code = c.Code, DisplayName = $"{c.Flag} {c.DisplayName}" })
                 .ToList();
 
@@ -376,7 +475,124 @@ namespace QuanLyVanTai.UI
 
         private void btnNhatKy_Click(object sender, EventArgs e)
         {
+<<<<<<< Updated upstream
             OpenMenu(SystemMenus.AuditLog, "NHẬT KÝ HOẠT ĐỘNG (AUDIT TRAIL)", () => new UcAuditLog());
+=======
+            OpenMenu(SystemMenus.Staff, "Quản lý nhân sự", () => new UcManageStaff(), mnuNhanSu);
+        }
+
+        private void mnuKhuyenMai_Click(object? sender, EventArgs e)
+        {
+            OpenMenu(SystemMenus.Promotion, "Quản lý chương trình khuyến mãi", () => new UcManagePromotion(), mnuKhuyenMai);
+        }
+
+        private void mnuCheckInQr_Click(object? sender, EventArgs e)
+        {
+            using var frm = new Forms.FrmPassengerCheckIn();
+            frm.ShowDialog(this);
+        }
+
+        private void mnuPhanQuyen_Click(object? sender, EventArgs e)
+        {
+            OpenMenu(SystemMenus.Permission, "Quản lý phân quyền hệ thống", () => new UcPermission(), mnuPhanQuyen);
+        }
+
+        private void mnuNhatKy_Click(object? sender, EventArgs e)
+        {
+            OpenMenu(SystemMenus.AuditLog, "Nhật ký hoạt động (Audit Trail)", () => new UcAuditLog(), mnuNhatKy);
+        }
+
+        private void mnuAdoReport_Click(object? sender, EventArgs e)
+        {
+            OpenMenu(SystemMenus.AuditLog, "Báo cáo doanh thu — ADO.NET thuần", () => new UcAdoReport(), mnuAdoReport);
+        }
+
+        private void mnuLamMoi_Click(object? sender, EventArgs e)
+        {
+            if (_currentView is UcManageRoute)
+                mnuTuyenXe_Click(sender, e);
+            else if (_currentView is UcManageSchedule)
+                mnuLichTrinh_Click(sender, e);
+            else if (_currentView is UcManageVehicleAndStation)
+                mnuPhuongTien_Click(sender, e);
+            else if (_currentView is UcManageFare)
+                mnuBangGiaVe_Click(sender, e);
+            else if (_currentView is UcManageTicket)
+                mnuQuanLyVe_Click(sender, e);
+            else if (_currentView is UcManageStaff)
+                mnuNhanSu_Click(sender, e);
+            else if (_currentView is UcManagePromotion)
+                mnuKhuyenMai_Click(sender, e);
+            else if (_currentView is UcPermission)
+                mnuPhanQuyen_Click(sender, e);
+            else if (_currentView is UcAuditLog)
+                mnuNhatKy_Click(sender, e);
+            else
+                mnuDashboard_Click(sender, e);
+        }
+
+        private void mnuHoSoCaNhan_Click(object? sender, EventArgs e)
+        {
+            using var frm = new Forms.FrmUpdateProfile();
+            if (frm.ShowDialog(this) == DialogResult.OK)
+            {
+                UpdateUserInfoDisplay();
+            }
+        }
+
+        private void mnuDoiMatKhau_Click(object? sender, EventArgs e)
+        {
+            using var frm = new Forms.FrmChangePassword();
+            frm.ShowDialog(this);
+        }
+
+        private void mnuDangXuat_Click(object? sender, EventArgs e)
+        {
+            var confirm = MessageBox.Show(
+                "Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?",
+                "Xác Nhận Đăng Xuất",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question
+            );
+
+            if (confirm == DialogResult.Yes)
+            {
+                SessionManager.ClearSession();
+                this.Close();
+            }
+        }
+
+        private void mnuThoat_Click(object? sender, EventArgs e)
+        {
+            var confirm = MessageBox.Show(
+                "Bạn có chắc chắn muốn thoát khỏi ứng dụng?",
+                "Xác Nhận Thoát",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question
+            );
+
+            if (confirm == DialogResult.Yes)
+            {
+                Application.Exit();
+            }
+        }
+
+        private void mnuThongTin_Click(object? sender, EventArgs e)
+        {
+            MessageBox.Show(
+                "HỆ THỐNG QUẢN LÝ VẬN TẢI HÀNH KHÁCH (BTL LTTQ)\n\n" +
+                "• Nền tảng: .NET 10 (C# 13)\n" +
+                "• Kiến trúc: 3 tầng (UI - BLL - DAL)\n" +
+                "• CSDL: SQL Server (EF Core Code-First + ADO.NET)\n" +
+                "• Thiết kế chuẩn Desktop: MenuStrip, ToolStrip, StatusStrip, UserControls\n" +
+                "• Đồ án Lập trình trực quan (LTTQ)\n" +
+                "• Trường Đại học Giao thông Vận tải - Phân hiệu Thành phố Hồ Chí Minh\n\n" +
+                "Phiên bản: 1.0.0",
+                "Thông Tin Phần Mềm",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information
+            );
+>>>>>>> Stashed changes
         }
 
         // ==========================================
