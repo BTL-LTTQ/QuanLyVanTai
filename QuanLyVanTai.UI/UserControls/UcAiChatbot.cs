@@ -62,6 +62,11 @@ namespace QuanLyVanTai.UI.UserControls
             // Mặc định ban đầu ở trạng thái thu gọn (chỉ hiển thị nút FAB)
             UpdateLayoutState(false);
 
+            if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime || this.DesignMode)
+            {
+                return;
+            }
+
             Task.Run(InitServiceAsync);
         }
 
@@ -77,7 +82,7 @@ namespace QuanLyVanTai.UI.UserControls
                 IconChar = IconChar.CommentDots,
                 IconColor = Color.White,
                 IconSize = 28,
-                BackColor = Color.FromArgb(37, 99, 235), // Xanh dương thương hiệu
+                BackColor = ThemeConfig.PrimaryColor, // Xanh dương thương hiệu
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand,
                 Text = string.Empty,
@@ -116,7 +121,7 @@ namespace QuanLyVanTai.UI.UserControls
             {
                 Dock = DockStyle.Top,
                 Height = 56,
-                BackColor = Color.FromArgb(30, 58, 138) // Navy đậm sang trọng
+                BackColor = ThemeConfig.PrimaryColor
             };
 
             var picRobot = new IconPictureBox
@@ -212,8 +217,8 @@ namespace QuanLyVanTai.UI.UserControls
             var pnlBody = new Panel
             {
                 Location = new Point(1, 56),
-                Size = new Size(ChatW - 2, ChatH - 56 - 54),
-                BackColor = Color.FromArgb(248, 250, 252)
+                Size = new Size(ChatW - 2, ChatH - 56 - 56),
+                BackColor = ThemeConfig.BackgroundColor
             };
             pnlBody.Controls.Add(flowMsgs);
             pnlBody.Controls.Add(pnlSuggestions);
@@ -223,7 +228,7 @@ namespace QuanLyVanTai.UI.UserControls
             {
                 Style = ProgressBarStyle.Marquee,
                 MarqueeAnimationSpeed = 25,
-                Location = new Point(1, ChatH - 56),
+                Location = new Point(1, ChatH - 58),
                 Size = new Size(ChatW - 2, 2),
                 Visible = false
             };
@@ -233,7 +238,7 @@ namespace QuanLyVanTai.UI.UserControls
                 Text = string.Empty,
                 Font = new Font("Segoe UI", 8F, FontStyle.Italic),
                 ForeColor = Color.FromArgb(100, 116, 139),
-                Location = new Point(10, ChatH - 54 - 18),
+                Location = new Point(10, ChatH - 56 - 18),
                 Size = new Size(240, 16),
                 Visible = false
             };
@@ -241,8 +246,8 @@ namespace QuanLyVanTai.UI.UserControls
             // --- Khu vực nhập tin nhắn ---
             pnlInput = new Panel
             {
-                Location = new Point(1, ChatH - 54),
-                Size = new Size(ChatW - 2, 53),
+                Location = new Point(1, ChatH - 56),
+                Size = new Size(ChatW - 2, 55),
                 BackColor = Color.White
             };
 
@@ -255,11 +260,11 @@ namespace QuanLyVanTai.UI.UserControls
 
             txtInput = new TextBox
             {
-                Location = new Point(8, 8),
-                Size = new Size(ChatW - 60, 36),
+                Location = new Point(8, 12),
+                Size = new Size(ChatW - 60, 32),
                 Font = new Font("Segoe UI", 9.5F),
                 BorderStyle = BorderStyle.FixedSingle,
-                BackColor = Color.FromArgb(248, 250, 252),
+                BackColor = ThemeConfig.BackgroundColor,
                 PlaceholderText = "Nhập câu hỏi... (Enter gửi)"
             };
             txtInput.KeyDown += (s, e) =>
@@ -273,17 +278,13 @@ namespace QuanLyVanTai.UI.UserControls
 
             btnSend = new IconButton
             {
-                Location = new Point(ChatW - 48, 8),
-                Size = new Size(38, 36),
-                IconChar = IconChar.PaperPlane,
-                IconColor = Color.White,
-                IconSize = 16,
-                BackColor = Color.FromArgb(37, 99, 235),
-                FlatStyle = FlatStyle.Flat,
-                Cursor = Cursors.Hand,
+                Location = new Point(ChatW - 48, 9),
+                Size = new Size(38, ThemeConfig.ButtonHeight),
                 Text = string.Empty
             };
-            btnSend.FlatAppearance.BorderSize = 0;
+            ThemeConfig.StyleButton(btnSend, ButtonRole.Primary, IconChar.PaperPlane);
+            btnSend.ImageAlign = ContentAlignment.MiddleCenter;
+            btnSend.Padding = new Padding(0);
             btnSend.Click += async (s, e) => await SendAsync();
             toolTip.SetToolTip(btnSend, "Gửi tin nhắn");
 
@@ -300,15 +301,15 @@ namespace QuanLyVanTai.UI.UserControls
                 Text = text,
                 AutoSize = true,
                 Height = 26,
-                Font = new Font("Segoe UI", 8F),
+                Font = new Font("Segoe UI", 8F, FontStyle.Bold),
                 BackColor = Color.White,
-                ForeColor = Color.FromArgb(30, 58, 138),
+                ForeColor = ThemeConfig.PrimaryColor,
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand,
                 Margin = new Padding(2, 1, 4, 1)
             };
-            btn.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
-            btn.FlatAppearance.MouseOverBackColor = Color.FromArgb(239, 246, 255);
+            btn.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btn.FlatAppearance.MouseOverBackColor = ThemeConfig.PrimaryLight;
             btn.Click += (s, e) =>
             {
                 txtInput.Text = text.Substring(2).Trim(); // Bỏ icon ở đầu

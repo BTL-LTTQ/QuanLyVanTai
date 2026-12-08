@@ -1,6 +1,7 @@
 using Core.Configs;
 using Core.Helpers;
 using Core.Security;
+using FontAwesome.Sharp;
 using QuanLyVanTai.BLL.Services;
 using QuanLyVanTai.DAL.Models;
 using UserSession = Core.Security.UserSession;
@@ -42,25 +43,13 @@ namespace QuanLyVanTai.UI.UserControls
             comboBox1.DropDownStyle = ComboBoxStyle.DropDownList;
             comboBox1.SelectedIndex = 0;
 
-            btnTimKiem.BackColor = ThemeConfig.PrimaryColor;
-            btnTimKiem.ForeColor = Color.White;
-            btnTimKiem.FlatStyle = FlatStyle.Flat;
-            btnTimKiem.FlatAppearance.BorderSize = 0;
-            btnTimKiem.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-
-            btnXuat.BackColor = ThemeConfig.SuccessColor;
-            btnXuat.ForeColor = Color.White;
-            btnXuat.FlatStyle = FlatStyle.Flat;
-            btnXuat.FlatAppearance.BorderSize = 0;
-            btnXuat.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            ThemeConfig.StyleActionBar(pnlActions);
+            ThemeConfig.StyleButton(btnTimKiem, ButtonRole.Primary, IconChar.Search);
+            ThemeConfig.StyleButton(btnXuat, ButtonRole.Outline, IconChar.FileExport);
         }
 
         private void SetupGiaoDien()
         {
-            // Kích thước co giãn theo vùng nội dung; các thuộc tính hiển thị khác đặt trong Designer.
-            dgvAuditLog.Location = new Point(30, 200);
-            dgvAuditLog.Size = new Size(this.ClientSize.Width - 60, this.ClientSize.Height - 220);
-
             ThemeConfig.StyleDataGridView(dgvAuditLog);
             DataGridViewHighlightHelper.AttachSearchHighlighter(dgvAuditLog, () => comboBox1.SelectedItem?.ToString() == "Tất cả" ? "" : comboBox1.SelectedItem?.ToString() ?? "");
         }

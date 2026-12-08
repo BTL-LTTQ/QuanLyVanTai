@@ -30,9 +30,10 @@ namespace QuanLyVanTai.UI.Forms
             if (LicenseManager.UsageMode == LicenseUsageMode.Designtime || DesignMode)
                 return;
 
-            ThemeConfig.StylePrimaryButton(btnStart, IconChar.Camera);
-            ThemeConfig.StyleSecondaryButton(btnStop, IconChar.Stop);
-            ThemeConfig.StyleSecondaryButton(btnClose, IconChar.Xmark);
+            ThemeConfig.StyleActionBar(flpActions);
+            ThemeConfig.StyleButton(btnStart, ButtonRole.Primary, IconChar.Camera);
+            ThemeConfig.StyleButton(btnStop, ButtonRole.Secondary, IconChar.Stop);
+            ThemeConfig.StyleButton(btnClose, ButtonRole.Secondary, IconChar.Xmark);
             Shown += async (_, _) => await LoadCamerasAsync();
             btnStart.Click += async (_, _) => await (_cameraOperation = StartCameraAsync());
             btnStop.Click += async (_, _) => await (_cameraOperation = StopCameraAsync());

@@ -47,7 +47,12 @@ namespace QuanLyVanTai.UI.UserControls
         private void SetupRuntimeUi()
         {
             this.Font = ThemeConfig.MainFont;
-            this.BackColor = Color.FromArgb(248, 250, 252);
+            this.BackColor = ThemeConfig.BackgroundColor;
+
+            ThemeConfig.StyleButton(btnApplyFilter, ButtonRole.Primary, IconChar.Filter);
+            ThemeConfig.StyleButton(btnRefresh, ButtonRole.Secondary, IconChar.Rotate);
+            ThemeConfig.StyleButton(btnExportPdf, ButtonRole.Outline, IconChar.FilePdf);
+            ThemeConfig.StyleButton(btnToggleMode, ButtonRole.Outline, IconChar.ChartLine);
 
             ThemeConfig.StyleDataGridView(dgvRecentTransactions, rowHeight: 34, headerHeight: 38, headerFontSize: 9F, cellFontSize: 9F);
 
@@ -138,7 +143,7 @@ namespace QuanLyVanTai.UI.UserControls
 
                 btnToggleMode.Text = " Chế độ: GDI+ Canvas (Trực tiếp)";
                 btnToggleMode.IconChar = IconChar.PaintBrush;
-                btnToggleMode.IconColor = Color.FromArgb(59, 130, 246);
+                btnToggleMode.IconColor = ThemeConfig.PrimaryColor;
 
                 pnlTimeChartGdi.Invalidate();
                 pnlRouteChartGdi.Invalidate();
@@ -153,7 +158,7 @@ namespace QuanLyVanTai.UI.UserControls
 
                 btnToggleMode.Text = " Chế độ: LiveCharts2 (Hiện đại)";
                 btnToggleMode.IconChar = IconChar.ChartLine;
-                btnToggleMode.IconColor = Color.FromArgb(16, 185, 129);
+                btnToggleMode.IconColor = ThemeConfig.PrimaryColor;
 
                 RenderLiveChartsTime(_dateRevenueData);
                 RenderLiveChartsRoutes(_routeRevenueData);

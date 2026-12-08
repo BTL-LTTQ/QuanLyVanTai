@@ -24,8 +24,9 @@ namespace QuanLyVanTai.UI.Forms
             picWarning.Image = SystemIcons.Warning.ToBitmap();
             lblItemInfo.Text = $"Đối tượng xóa: {itemName}\n{itemDetails}";
 
-            ThemeConfig.StyleDangerButton(btnConfirm, IconChar.Trash);
-            ThemeConfig.StyleSecondaryButton(btnCancel, IconChar.Xmark);
+            ThemeConfig.StyleActionBar(flpActions);
+            ThemeConfig.StyleButton(btnConfirm, ButtonRole.Danger, IconChar.Trash);
+            ThemeConfig.StyleButton(btnCancel, ButtonRole.Secondary, IconChar.Xmark);
         }
     }
 }

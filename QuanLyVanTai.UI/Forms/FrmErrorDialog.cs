@@ -46,10 +46,11 @@ namespace QuanLyVanTai.UI.Forms
 
             txtDetails.Text = _technicalDetails;
 
-            ThemeConfig.StylePrimaryButton(btnContinue, IconChar.Check);
+            ThemeConfig.StyleActionBar(flpActions);
+            ThemeConfig.StyleButton(btnContinue, ButtonRole.Primary, IconChar.Check);
             btnContinue.Click += (s, e) => this.Close();
 
-            ThemeConfig.StyleSecondaryButton(btnOpenLogs, IconChar.FolderOpen);
+            ThemeConfig.StyleButton(btnOpenLogs, ButtonRole.Outline, IconChar.FolderOpen);
             btnOpenLogs.Click += (s, e) =>
             {
                 try
@@ -74,6 +75,7 @@ namespace QuanLyVanTai.UI.Forms
                 }
             };
 
+            ThemeConfig.StyleButton(btnToggleDetails, ButtonRole.Secondary);
             btnToggleDetails.Click += (s, e) => ToggleDetails();
         }
 

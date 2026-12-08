@@ -70,11 +70,12 @@ namespace QuanLyVanTai.UI.UserControls
             cboDetailStatus.Items.AddRange(["Active", "Suspended"]);
             cboDetailStatus.SelectedIndex = 0;
 
-            ThemeConfig.StyleSecondaryButton(btnRefresh, IconChar.RotateLeft);
-            ThemeConfig.StyleSecondaryButton(btnExport, IconChar.FileExcel);
-            ThemeConfig.StylePrimaryButton(btnEditFare, IconChar.PenToSquare);
-            ThemeConfig.StyleSuccessButton(btnSaveFare, IconChar.FloppyDisk);
-            ThemeConfig.StyleSecondaryButton(btnCancelEdit, IconChar.Xmark);
+            ThemeConfig.StyleActionBar(flpDetailButtons);
+            ThemeConfig.StyleButton(btnRefresh, ButtonRole.Secondary, IconChar.RotateLeft);
+            ThemeConfig.StyleButton(btnExport, ButtonRole.Outline, IconChar.FileExcel);
+            ThemeConfig.StyleButton(btnEditFare, ButtonRole.Warning, IconChar.PenToSquare);
+            ThemeConfig.StyleButton(btnSaveFare, ButtonRole.Primary, IconChar.FloppyDisk);
+            ThemeConfig.StyleButton(btnCancelEdit, ButtonRole.Secondary, IconChar.Xmark);
 
             if (dgvFares.Columns.Count == 0)
             {

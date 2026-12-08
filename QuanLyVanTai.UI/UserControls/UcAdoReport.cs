@@ -1,5 +1,7 @@
+using Core.Configs;
 using Core.DTOs;
 using Core.Helpers;
+using FontAwesome.Sharp;
 using Microsoft.Extensions.Configuration;
 using QuanLyVanTai.BLL.Services;
 using QuanLyVanTai.DAL.Repositories;
@@ -28,6 +30,8 @@ namespace QuanLyVanTai.UI.UserControls
                 System.ComponentModel.LicenseUsageMode.Designtime || DesignMode)
                 return;
 
+            SetupUi();
+
             // Đọc connection string giống Program.cs
             var config = new ConfigurationBuilder()
                 .SetBasePath(AppContext.BaseDirectory)
@@ -46,6 +50,16 @@ namespace QuanLyVanTai.UI.UserControls
             dtpTo.Value   = DateTime.Today;
 
             _ = LoadReportAsync();
+        }
+
+        private void SetupUi()
+        {
+            this.Font = ThemeConfig.MainFont;
+            this.BackColor = ThemeConfig.BackgroundColor;
+
+            ThemeConfig.StyleButton(btnLoad, ButtonRole.Primary, IconChar.Search);
+            ThemeConfig.StyleDataGridView(dgvMonthly, rowHeight: 34, headerHeight: 38);
+            ThemeConfig.StyleDataGridView(dgvRoutes, rowHeight: 34, headerHeight: 38);
         }
 
         protected override void OnLoad(EventArgs e)

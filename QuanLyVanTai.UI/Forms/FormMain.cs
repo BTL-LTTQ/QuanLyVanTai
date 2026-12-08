@@ -558,10 +558,12 @@ namespace QuanLyVanTai.UI
         private void PositionChatbotWidget()
         {
             if (_chatbotWidget == null) return;
-            // Căn lề góc dưới phải của Form với margin 18px (tránh StatusStrip 26px)
-            int margin = 18;
+            // Căn lề góc dưới phải của Form, nằm phía trên StatusStrip + thanh tác vụ đáy để không che nút
+            double scale = this.DeviceDpi > 0 ? this.DeviceDpi / 96.0 : 1.0;
+            int margin = (int)Math.Round(18 * scale);
+            int bottomOffset = (int)Math.Round(96 * scale);
             int x = this.ClientSize.Width - _chatbotWidget.Width - margin;
-            int y = this.ClientSize.Height - _chatbotWidget.Height - margin - 26;
+            int y = this.ClientSize.Height - _chatbotWidget.Height - bottomOffset;
             _chatbotWidget.Location = new Point(Math.Max(10, x), Math.Max(10, y));
             _chatbotWidget.BringToFront();
         }

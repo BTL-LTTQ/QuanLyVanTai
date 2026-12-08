@@ -199,33 +199,49 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // btnExport
             // 
-            btnExport.BackColor = Color.FromArgb(100, 116, 139);
-            btnExport.FlatAppearance.BorderSize = 0;
+            btnExport.BackColor = Color.White;
+            btnExport.Cursor = Cursors.Hand;
+            btnExport.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnExport.FlatAppearance.BorderSize = 1;
             btnExport.FlatStyle = FlatStyle.Flat;
             btnExport.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnExport.ForeColor = Color.White;
-            btnExport.IconSize = 16;
-            btnExport.Margin = new Padding(8, 2, 0, 2);
+            btnExport.ForeColor = Color.FromArgb(37, 99, 235);
+            btnExport.IconChar = FontAwesome.Sharp.IconChar.FileExcel;
+            btnExport.IconColor = Color.FromArgb(37, 99, 235);
+            btnExport.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnExport.IconSize = 18;
+            btnExport.ImageAlign = ContentAlignment.MiddleCenter;
+            btnExport.Margin = new Padding(8, 0, 0, 0);
             btnExport.Name = "btnExport";
-            btnExport.Size = new Size(130, 34);
+            btnExport.Padding = new Padding(8, 0, 10, 0);
+            btnExport.Size = new Size(130, 38);
             btnExport.TabIndex = 0;
             btnExport.Text = " Xuất Excel";
+            btnExport.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnExport.UseVisualStyleBackColor = false;
 
             // 
             // btnRefresh
             // 
-            btnRefresh.BackColor = Color.FromArgb(71, 85, 105);
-            btnRefresh.FlatAppearance.BorderSize = 0;
+            btnRefresh.BackColor = Color.White;
+            btnRefresh.Cursor = Cursors.Hand;
+            btnRefresh.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnRefresh.FlatAppearance.BorderSize = 1;
             btnRefresh.FlatStyle = FlatStyle.Flat;
             btnRefresh.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnRefresh.ForeColor = Color.White;
-            btnRefresh.IconSize = 16;
-            btnRefresh.Margin = new Padding(8, 2, 0, 2);
+            btnRefresh.ForeColor = Color.FromArgb(71, 85, 105);
+            btnRefresh.IconChar = FontAwesome.Sharp.IconChar.RotateLeft;
+            btnRefresh.IconColor = Color.FromArgb(71, 85, 105);
+            btnRefresh.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnRefresh.IconSize = 18;
+            btnRefresh.ImageAlign = ContentAlignment.MiddleCenter;
+            btnRefresh.Margin = new Padding(8, 0, 0, 0);
             btnRefresh.Name = "btnRefresh";
-            btnRefresh.Size = new Size(120, 34);
+            btnRefresh.Padding = new Padding(8, 0, 10, 0);
+            btnRefresh.Size = new Size(120, 38);
             btnRefresh.TabIndex = 1;
             btnRefresh.Text = " Làm mới";
+            btnRefresh.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnRefresh.UseVisualStyleBackColor = false;
 
             // 
@@ -300,7 +316,6 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             pnlDetail.AutoScroll = true;
             pnlDetail.BackColor = Color.White;
-            pnlDetail.Controls.Add(flpDetailButtons);
             pnlDetail.Controls.Add(lblFareNote);
             pnlDetail.Controls.Add(cboDetailStatus);
             pnlDetail.Controls.Add(lblDetailStatus);
@@ -495,63 +510,90 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // flpDetailButtons
             // 
-            flpDetailButtons.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            flpDetailButtons.Controls.Add(btnEditFare);
+            flpDetailButtons.BackColor = Color.White;
             flpDetailButtons.Controls.Add(btnSaveFare);
             flpDetailButtons.Controls.Add(btnCancelEdit);
-            flpDetailButtons.Location = new Point(18, 448);
+            flpDetailButtons.Controls.Add(btnEditFare);
+            flpDetailButtons.Dock = DockStyle.Bottom;
+            flpDetailButtons.FlowDirection = FlowDirection.RightToLeft;
+            flpDetailButtons.Location = new Point(0, 662);
             flpDetailButtons.Name = "flpDetailButtons";
-            flpDetailButtons.Size = new Size(360, 42);
-            flpDetailButtons.TabIndex = 14;
+            flpDetailButtons.Padding = new Padding(12, 10, 12, 8);
+            flpDetailButtons.Size = new Size(1200, 58);
+            flpDetailButtons.TabIndex = 4;
+            flpDetailButtons.WrapContents = true;
 
             // 
             // btnEditFare
             // 
-            btnEditFare.BackColor = Color.FromArgb(37, 99, 235);
+            btnEditFare.BackColor = Color.FromArgb(245, 158, 11);
+            btnEditFare.Cursor = Cursors.Hand;
             btnEditFare.FlatAppearance.BorderSize = 0;
             btnEditFare.FlatStyle = FlatStyle.Flat;
             btnEditFare.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnEditFare.ForeColor = Color.White;
-            btnEditFare.IconSize = 16;
-            btnEditFare.Margin = new Padding(0, 2, 8, 2);
+            btnEditFare.IconChar = FontAwesome.Sharp.IconChar.PenToSquare;
+            btnEditFare.IconColor = Color.White;
+            btnEditFare.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnEditFare.IconSize = 18;
+            btnEditFare.ImageAlign = ContentAlignment.MiddleCenter;
+            btnEditFare.Margin = new Padding(8, 0, 0, 0);
             btnEditFare.Name = "btnEditFare";
-            btnEditFare.Size = new Size(138, 36);
+            btnEditFare.Padding = new Padding(8, 0, 10, 0);
+            btnEditFare.Size = new Size(145, 38);
             btnEditFare.TabIndex = 0;
             btnEditFare.Text = " Chỉnh Sửa Giá";
+            btnEditFare.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnEditFare.UseVisualStyleBackColor = false;
 
             // 
             // btnSaveFare
             // 
-            btnSaveFare.BackColor = Color.FromArgb(16, 185, 129);
+            btnSaveFare.BackColor = Color.FromArgb(37, 99, 235);
+            btnSaveFare.Cursor = Cursors.Hand;
             btnSaveFare.Enabled = false;
             btnSaveFare.FlatAppearance.BorderSize = 0;
             btnSaveFare.FlatStyle = FlatStyle.Flat;
             btnSaveFare.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnSaveFare.ForeColor = Color.White;
-            btnSaveFare.IconSize = 16;
-            btnSaveFare.Margin = new Padding(0, 2, 8, 2);
+            btnSaveFare.IconChar = FontAwesome.Sharp.IconChar.FloppyDisk;
+            btnSaveFare.IconColor = Color.White;
+            btnSaveFare.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnSaveFare.IconSize = 18;
+            btnSaveFare.ImageAlign = ContentAlignment.MiddleCenter;
+            btnSaveFare.Margin = new Padding(8, 0, 0, 0);
             btnSaveFare.Name = "btnSaveFare";
-            btnSaveFare.Size = new Size(110, 36);
+            btnSaveFare.Padding = new Padding(8, 0, 10, 0);
+            btnSaveFare.Size = new Size(115, 38);
             btnSaveFare.TabIndex = 1;
             btnSaveFare.Text = " Lưu Giá";
+            btnSaveFare.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnSaveFare.UseVisualStyleBackColor = false;
 
             // 
             // btnCancelEdit
             // 
-            btnCancelEdit.BackColor = Color.FromArgb(100, 116, 139);
+            btnCancelEdit.BackColor = Color.White;
+            btnCancelEdit.CausesValidation = false;
+            btnCancelEdit.Cursor = Cursors.Hand;
             btnCancelEdit.Enabled = false;
-            btnCancelEdit.FlatAppearance.BorderSize = 0;
+            btnCancelEdit.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnCancelEdit.FlatAppearance.BorderSize = 1;
             btnCancelEdit.FlatStyle = FlatStyle.Flat;
             btnCancelEdit.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnCancelEdit.ForeColor = Color.White;
-            btnCancelEdit.IconSize = 16;
-            btnCancelEdit.Margin = new Padding(0, 2, 0, 2);
+            btnCancelEdit.ForeColor = Color.FromArgb(71, 85, 105);
+            btnCancelEdit.IconChar = FontAwesome.Sharp.IconChar.Xmark;
+            btnCancelEdit.IconColor = Color.FromArgb(71, 85, 105);
+            btnCancelEdit.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnCancelEdit.IconSize = 18;
+            btnCancelEdit.ImageAlign = ContentAlignment.MiddleCenter;
+            btnCancelEdit.Margin = new Padding(8, 0, 0, 0);
             btnCancelEdit.Name = "btnCancelEdit";
-            btnCancelEdit.Size = new Size(92, 36);
+            btnCancelEdit.Padding = new Padding(8, 0, 10, 0);
+            btnCancelEdit.Size = new Size(100, 38);
             btnCancelEdit.TabIndex = 2;
             btnCancelEdit.Text = " Hủy";
+            btnCancelEdit.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnCancelEdit.UseVisualStyleBackColor = false;
 
             // 
@@ -565,8 +607,9 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(241, 245, 249);
+            BackColor = Color.FromArgb(248, 250, 252);
             Controls.Add(splitMain);
+            Controls.Add(flpDetailButtons);
             Controls.Add(pnlToolbar);
             Controls.Add(pnlStats);
             Controls.Add(pnlHeader);

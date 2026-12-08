@@ -21,6 +21,7 @@ namespace QuanLyVanTai.UI.Forms
             lblRouteInfo = new Label();
             lblTitle = new Label();
             pnlFooter = new Panel();
+            flpActions = new FlowLayoutPanel();
             lblSummary = new Label();
             btnClose = new FontAwesome.Sharp.IconButton();
             dgvHistory = new DataGridView();
@@ -32,6 +33,7 @@ namespace QuanLyVanTai.UI.Forms
             colIp = new DataGridViewTextBoxColumn();
             pnlHeader.SuspendLayout();
             pnlFooter.SuspendLayout();
+            flpActions.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvHistory).BeginInit();
             SuspendLayout();
             // 
@@ -73,44 +75,54 @@ namespace QuanLyVanTai.UI.Forms
             // 
             pnlFooter.BackColor = Color.White;
             pnlFooter.Controls.Add(lblSummary);
-            pnlFooter.Controls.Add(btnClose);
+            pnlFooter.Controls.Add(flpActions);
             pnlFooter.Dock = DockStyle.Bottom;
-            pnlFooter.Location = new Point(0, 566);
+            pnlFooter.Location = new Point(0, 562);
             pnlFooter.Name = "pnlFooter";
-            pnlFooter.Padding = new Padding(20, 8, 20, 8);
-            pnlFooter.Size = new Size(1020, 54);
+            pnlFooter.Padding = new Padding(20, 0, 0, 0);
+            pnlFooter.Size = new Size(1020, 58);
             pnlFooter.TabIndex = 2;
+            // 
+            // flpActions
+            // 
+            flpActions.AutoSize = true;
+            flpActions.BackColor = Color.White;
+            flpActions.Controls.Add(btnClose);
+            flpActions.Dock = DockStyle.Right;
+            flpActions.FlowDirection = FlowDirection.RightToLeft;
+            flpActions.Name = "flpActions";
+            flpActions.Padding = new Padding(12, 10, 12, 8);
+            flpActions.TabIndex = 1;
+            flpActions.WrapContents = true;
             // 
             // lblSummary
             // 
-            lblSummary.Dock = DockStyle.Left;
+            lblSummary.Dock = DockStyle.Fill;
             lblSummary.Font = new Font("Segoe UI", 9.5F);
             lblSummary.ForeColor = Color.FromArgb(71, 85, 105);
-            lblSummary.Location = new Point(20, 8);
             lblSummary.Name = "lblSummary";
-            lblSummary.Size = new Size(700, 38);
             lblSummary.TabIndex = 0;
             lblSummary.Text = "Đang tải lịch sử thao tác...";
             lblSummary.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // btnClose
             // 
-            btnClose.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnClose.BackColor = Color.FromArgb(100, 116, 139);
+            btnClose.BackColor = Color.White;
             btnClose.Cursor = Cursors.Hand;
             btnClose.DialogResult = DialogResult.Cancel;
-            btnClose.FlatAppearance.BorderSize = 0;
+            btnClose.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnClose.FlatAppearance.BorderSize = 1;
             btnClose.FlatStyle = FlatStyle.Flat;
-            btnClose.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            btnClose.ForeColor = Color.White;
+            btnClose.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnClose.ForeColor = Color.FromArgb(71, 85, 105);
             btnClose.IconChar = FontAwesome.Sharp.IconChar.Xmark;
-            btnClose.IconColor = Color.White;
+            btnClose.IconColor = Color.FromArgb(71, 85, 105);
             btnClose.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnClose.IconSize = 18;
-            btnClose.Location = new Point(870, 8);
+            btnClose.Margin = new Padding(0);
             btnClose.Name = "btnClose";
-            btnClose.Size = new Size(130, 38);
-            btnClose.TabIndex = 1;
+            btnClose.Size = new Size(120, 38);
+            btnClose.TabIndex = 0;
             btnClose.Text = " Đóng";
             btnClose.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnClose.UseVisualStyleBackColor = false;
@@ -220,6 +232,7 @@ namespace QuanLyVanTai.UI.Forms
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
             pnlFooter.ResumeLayout(false);
+            flpActions.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvHistory).EndInit();
             ResumeLayout(false);
         }
@@ -230,6 +243,7 @@ namespace QuanLyVanTai.UI.Forms
         private System.Windows.Forms.Label lblTitle;
         private System.Windows.Forms.Label lblRouteInfo;
         private System.Windows.Forms.Panel pnlFooter;
+        private System.Windows.Forms.FlowLayoutPanel flpActions;
         private System.Windows.Forms.Label lblSummary;
         private FontAwesome.Sharp.IconButton btnClose;
         private System.Windows.Forms.DataGridView dgvHistory;

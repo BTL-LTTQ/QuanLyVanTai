@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Core.Configs;
 using Core.Helpers;
 using Core.Security;
+using FontAwesome.Sharp;
 using QuanLyVanTai.BLL.DTOs;
 using QuanLyVanTai.BLL.Exceptions;
 using QuanLyVanTai.BLL.Services;
@@ -59,7 +60,7 @@ namespace QuanLyVanTai.UI.UserControls
         public UcManageSchedule()
         {
             InitializeComponent();
-            if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
+            if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime || DesignMode)
                 return;
             SetupRuntimeUI();
             SetupEvents();
@@ -73,6 +74,14 @@ namespace QuanLyVanTai.UI.UserControls
         {
             this.Font = ThemeConfig.MainFont;
             this.BackColor = Color.FromArgb(248, 250, 252);
+
+            ThemeConfig.StyleActionBar(pnlActions);
+            ThemeConfig.StyleButton(btnAdd, ButtonRole.Success, IconChar.PlusCircle);
+            ThemeConfig.StyleButton(btnEdit, ButtonRole.Warning, IconChar.PenToSquare);
+            ThemeConfig.StyleButton(btnDelete, ButtonRole.Danger, IconChar.CalendarXmark);
+            ThemeConfig.StyleButton(btnSave, ButtonRole.Primary, IconChar.FloppyDisk);
+            ThemeConfig.StyleButton(btnCancel, ButtonRole.Secondary, IconChar.Times);
+            ThemeConfig.StyleButton(btnRefresh, ButtonRole.Secondary, IconChar.RotateRight);
 
             ThemeConfig.StyleDataGridView(dgvSchedules);
             DataGridViewHighlightHelper.AttachSearchHighlighter(dgvSchedules, () => txtSearch.Text);

@@ -55,7 +55,8 @@ namespace QuanLyVanTai.UI.Forms
                 return;
 
             lblRouteInfo.Text = $"Mã tuyến: {routeCode}   |   Lộ trình: {routeName}";
-            ThemeConfig.StyleSecondaryButton(btnClose, IconChar.Xmark);
+            ThemeConfig.StyleActionBar(flpActions);
+            ThemeConfig.StyleButton(btnClose, ButtonRole.Secondary, IconChar.Xmark);
             ThemeConfig.StyleDataGridView(dgvHistory);
 
             Shown += async (s, e) => await LoadHistoryAsync();

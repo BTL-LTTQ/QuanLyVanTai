@@ -49,6 +49,7 @@ namespace QuanLyVanTai.UI.Forms
         private System.Windows.Forms.DataGridView dgvCheckedIn;
         private System.Windows.Forms.Timer timerRealtime;
         private System.Windows.Forms.Panel pnlFooter;
+        private System.Windows.Forms.FlowLayoutPanel flpActions;
         private FontAwesome.Sharp.IconButton btnClose;
         private System.Windows.Forms.Label lblFooterStatus;
 
@@ -112,6 +113,7 @@ namespace QuanLyVanTai.UI.Forms
             lblListTitle = new System.Windows.Forms.Label();
             timerRealtime = new System.Windows.Forms.Timer(components);
             pnlFooter = new System.Windows.Forms.Panel();
+            flpActions = new System.Windows.Forms.FlowLayoutPanel();
             btnClose = new FontAwesome.Sharp.IconButton();
             lblFooterStatus = new System.Windows.Forms.Label();
             pnlHeader.SuspendLayout();
@@ -135,6 +137,7 @@ namespace QuanLyVanTai.UI.Forms
             ((System.ComponentModel.ISupportInitialize)dgvCheckedIn).BeginInit();
             pnlListToolbar.SuspendLayout();
             pnlFooter.SuspendLayout();
+            flpActions.SuspendLayout();
             SuspendLayout();
             // 
             // pnlHeader
@@ -513,10 +516,10 @@ namespace QuanLyVanTai.UI.Forms
             btnCheckIn.IconChar = FontAwesome.Sharp.IconChar.Check;
             btnCheckIn.IconColor = System.Drawing.Color.White;
             btnCheckIn.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnCheckIn.IconSize = 16;
+            btnCheckIn.IconSize = 18;
             btnCheckIn.Location = new System.Drawing.Point(3, 3);
             btnCheckIn.Name = "btnCheckIn";
-            btnCheckIn.Size = new System.Drawing.Size(130, 36);
+            btnCheckIn.Size = new System.Drawing.Size(130, 38);
             btnCheckIn.TabIndex = 0;
             btnCheckIn.Text = " Check-in";
             btnCheckIn.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
@@ -524,7 +527,7 @@ namespace QuanLyVanTai.UI.Forms
             //
             // btnScanCamera
             //
-            btnScanCamera.BackColor = System.Drawing.Color.FromArgb(14, 165, 233);
+            btnScanCamera.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);
             btnScanCamera.Cursor = System.Windows.Forms.Cursors.Hand;
             btnScanCamera.FlatAppearance.BorderSize = 0;
             btnScanCamera.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -533,10 +536,10 @@ namespace QuanLyVanTai.UI.Forms
             btnScanCamera.IconChar = FontAwesome.Sharp.IconChar.Camera;
             btnScanCamera.IconColor = System.Drawing.Color.White;
             btnScanCamera.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnScanCamera.IconSize = 16;
+            btnScanCamera.IconSize = 18;
             btnScanCamera.Location = new System.Drawing.Point(139, 3);
             btnScanCamera.Name = "btnScanCamera";
-            btnScanCamera.Size = new System.Drawing.Size(180, 36);
+            btnScanCamera.Size = new System.Drawing.Size(180, 38);
             btnScanCamera.TabIndex = 1;
             btnScanCamera.Text = " Quét bằng camera";
             btnScanCamera.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
@@ -544,19 +547,20 @@ namespace QuanLyVanTai.UI.Forms
             //
             // btnRevert
             //
-            btnRevert.BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
+            btnRevert.BackColor = System.Drawing.Color.White;
             btnRevert.Cursor = System.Windows.Forms.Cursors.Hand;
             btnRevert.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            btnRevert.FlatAppearance.BorderSize = 1;
             btnRevert.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnRevert.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            btnRevert.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             btnRevert.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
             btnRevert.IconChar = FontAwesome.Sharp.IconChar.RotateLeft;
-            btnRevert.IconColor = System.Drawing.Color.FromArgb(100, 116, 139);
+            btnRevert.IconColor = System.Drawing.Color.FromArgb(71, 85, 105);
             btnRevert.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnRevert.IconSize = 15;
-            btnRevert.Location = new System.Drawing.Point(3, 45);
+            btnRevert.IconSize = 18;
+            btnRevert.Location = new System.Drawing.Point(3, 47);
             btnRevert.Name = "btnRevert";
-            btnRevert.Size = new System.Drawing.Size(130, 36);
+            btnRevert.Size = new System.Drawing.Size(130, 38);
             btnRevert.TabIndex = 2;
             btnRevert.Text = " Hoàn tác";
             btnRevert.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
@@ -717,19 +721,20 @@ namespace QuanLyVanTai.UI.Forms
             // btnRefreshList
             // 
             btnRefreshList.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-            btnRefreshList.BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
+            btnRefreshList.BackColor = System.Drawing.Color.White;
             btnRefreshList.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnRefreshList.FlatAppearance.BorderSize = 0;
+            btnRefreshList.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            btnRefreshList.FlatAppearance.BorderSize = 1;
             btnRefreshList.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnRefreshList.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            btnRefreshList.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             btnRefreshList.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
             btnRefreshList.IconChar = FontAwesome.Sharp.IconChar.RotateLeft;
             btnRefreshList.IconColor = System.Drawing.Color.FromArgb(71, 85, 105);
             btnRefreshList.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnRefreshList.IconSize = 14;
-            btnRefreshList.Location = new System.Drawing.Point(588, 8);
+            btnRefreshList.IconSize = 18;
+            btnRefreshList.Location = new System.Drawing.Point(580, 5);
             btnRefreshList.Name = "btnRefreshList";
-            btnRefreshList.Size = new System.Drawing.Size(110, 32);
+            btnRefreshList.Size = new System.Drawing.Size(120, 38);
             btnRefreshList.TabIndex = 2;
             btnRefreshList.Text = " Làm mới";
             btnRefreshList.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
@@ -762,52 +767,64 @@ namespace QuanLyVanTai.UI.Forms
             // pnlFooter
             // 
             pnlFooter.BackColor = System.Drawing.Color.White;
-            pnlFooter.Controls.Add(btnClose);
             pnlFooter.Controls.Add(lblFooterStatus);
+            pnlFooter.Controls.Add(flpActions);
             pnlFooter.Dock = System.Windows.Forms.DockStyle.Bottom;
-            pnlFooter.Location = new System.Drawing.Point(0, 642);
+            pnlFooter.Location = new System.Drawing.Point(0, 692);
             pnlFooter.Name = "pnlFooter";
-            pnlFooter.Padding = new System.Windows.Forms.Padding(16, 8, 16, 8);
-            pnlFooter.Size = new System.Drawing.Size(1080, 52);
+            pnlFooter.Padding = new System.Windows.Forms.Padding(16, 0, 0, 0);
+            pnlFooter.Size = new System.Drawing.Size(1260, 58);
             pnlFooter.TabIndex = 2;
+            // 
+            // flpActions
+            // 
+            flpActions.AutoSize = true;
+            flpActions.BackColor = System.Drawing.Color.White;
+            flpActions.Controls.Add(btnClose);
+            flpActions.Dock = System.Windows.Forms.DockStyle.Right;
+            flpActions.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
+            flpActions.Name = "flpActions";
+            flpActions.Padding = new System.Windows.Forms.Padding(12, 10, 12, 8);
+            flpActions.TabIndex = 1;
+            flpActions.WrapContents = true;
             // 
             // btnClose
             // 
-            btnClose.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-            btnClose.BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
+            btnClose.BackColor = System.Drawing.Color.White;
             btnClose.Cursor = System.Windows.Forms.Cursors.Hand;
+            btnClose.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             btnClose.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            btnClose.FlatAppearance.BorderSize = 1;
             btnClose.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnClose.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnClose.ForeColor = System.Drawing.Color.FromArgb(51, 65, 85);
+            btnClose.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
             btnClose.IconChar = FontAwesome.Sharp.IconChar.Xmark;
-            btnClose.IconColor = System.Drawing.Color.FromArgb(100, 116, 139);
+            btnClose.IconColor = System.Drawing.Color.FromArgb(71, 85, 105);
             btnClose.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnClose.IconSize = 16;
-            btnClose.Location = new System.Drawing.Point(964, 8);
+            btnClose.IconSize = 18;
+            btnClose.Margin = new System.Windows.Forms.Padding(0);
             btnClose.Name = "btnClose";
-            btnClose.Size = new System.Drawing.Size(100, 36);
-            btnClose.TabIndex = 1;
+            btnClose.Size = new System.Drawing.Size(110, 38);
+            btnClose.TabIndex = 0;
             btnClose.Text = " Đóng";
             btnClose.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             btnClose.UseVisualStyleBackColor = false;
             // 
             // lblFooterStatus
             // 
-            lblFooterStatus.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            lblFooterStatus.AutoSize = true;
+            lblFooterStatus.Dock = System.Windows.Forms.DockStyle.Fill;
             lblFooterStatus.Font = new System.Drawing.Font("Segoe UI", 9F);
             lblFooterStatus.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            lblFooterStatus.Location = new System.Drawing.Point(16, 16);
             lblFooterStatus.Name = "lblFooterStatus";
-            lblFooterStatus.Size = new System.Drawing.Size(325, 20);
             lblFooterStatus.TabIndex = 0;
             lblFooterStatus.Text = "Hệ thống sẵn sàng tiếp nhận mã QR hành khách.";
+            lblFooterStatus.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // FrmPassengerCheckIn
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            CancelButton = btnClose;
             ClientSize = new System.Drawing.Size(1260, 750);
             Controls.Add(splitMain);
             Controls.Add(pnlFooter);
@@ -844,6 +861,7 @@ namespace QuanLyVanTai.UI.Forms
             pnlListToolbar.PerformLayout();
             pnlFooter.ResumeLayout(false);
             pnlFooter.PerformLayout();
+            flpActions.ResumeLayout(false);
             ResumeLayout(false);
         }
 

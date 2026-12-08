@@ -1,4 +1,4 @@
-﻿namespace QuanLyVanTai.UI.UserControls
+namespace QuanLyVanTai.UI.UserControls
 {
     partial class UcManagePromotion
     {
@@ -34,6 +34,7 @@
             pnlToolbar = new System.Windows.Forms.Panel();
             txtKeyword = new System.Windows.Forms.TextBox();
             cboTrangThai = new System.Windows.Forms.ComboBox();
+            pnlActions = new System.Windows.Forms.FlowLayoutPanel();
             btnThemKhuyenMai = new FontAwesome.Sharp.IconButton();
             pnlGrid = new System.Windows.Forms.Panel();
             pnlGridCard = new System.Windows.Forms.Panel();
@@ -47,6 +48,7 @@
             ((System.ComponentModel.ISupportInitialize)dgvKhuyenMai).BeginInit();
             pnlHeader.SuspendLayout();
             pnlToolbar.SuspendLayout();
+            pnlActions.SuspendLayout();
             pnlGrid.SuspendLayout();
             pnlGridCard.SuspendLayout();
             SuspendLayout();
@@ -87,7 +89,6 @@
             // pnlToolbar
             // 
             pnlToolbar.BackColor = System.Drawing.Color.White;
-            pnlToolbar.Controls.Add(btnThemKhuyenMai);
             pnlToolbar.Controls.Add(cboTrangThai);
             pnlToolbar.Controls.Add(txtKeyword);
             pnlToolbar.Dock = System.Windows.Forms.DockStyle.Top;
@@ -115,6 +116,19 @@
             cboTrangThai.Size = new System.Drawing.Size(170, 28);
             cboTrangThai.TabIndex = 1;
             // 
+            // pnlActions
+            // 
+            pnlActions.BackColor = System.Drawing.Color.White;
+            pnlActions.Controls.Add(btnThemKhuyenMai);
+            pnlActions.Dock = System.Windows.Forms.DockStyle.Bottom;
+            pnlActions.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
+            pnlActions.Location = new System.Drawing.Point(0, 642);
+            pnlActions.Name = "pnlActions";
+            pnlActions.Padding = new System.Windows.Forms.Padding(12, 10, 12, 8);
+            pnlActions.Size = new System.Drawing.Size(1200, 58);
+            pnlActions.TabIndex = 4;
+            pnlActions.WrapContents = true;
+            // 
             // btnThemKhuyenMai
             // 
             btnThemKhuyenMai.BackColor = System.Drawing.Color.FromArgb(16, 185, 129);
@@ -126,11 +140,14 @@
             btnThemKhuyenMai.IconChar = FontAwesome.Sharp.IconChar.Plus;
             btnThemKhuyenMai.IconColor = System.Drawing.Color.White;
             btnThemKhuyenMai.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnThemKhuyenMai.IconSize = 16;
-            btnThemKhuyenMai.Location = new System.Drawing.Point(475, 10);
+            btnThemKhuyenMai.IconSize = 18;
+            btnThemKhuyenMai.ImageAlign = ContentAlignment.MiddleCenter;
+            btnThemKhuyenMai.Location = new System.Drawing.Point(998, 10);
+            btnThemKhuyenMai.Margin = new System.Windows.Forms.Padding(8, 0, 0, 0);
             btnThemKhuyenMai.Name = "btnThemKhuyenMai";
-            btnThemKhuyenMai.Size = new System.Drawing.Size(190, 32);
-            btnThemKhuyenMai.TabIndex = 2;
+            btnThemKhuyenMai.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            btnThemKhuyenMai.Size = new System.Drawing.Size(190, 38);
+            btnThemKhuyenMai.TabIndex = 0;
             btnThemKhuyenMai.Text = " Thêm khuyến mãi";
             btnThemKhuyenMai.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             btnThemKhuyenMai.UseVisualStyleBackColor = false;
@@ -231,7 +248,9 @@
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
             Controls.Add(pnlGrid);
+            Controls.Add(pnlActions);
             Controls.Add(pnlToolbar);
             Controls.Add(pnlStats);
             Controls.Add(pnlHeader);
@@ -240,6 +259,7 @@
             ((System.ComponentModel.ISupportInitialize)dgvKhuyenMai).EndInit();
             pnlGridCard.ResumeLayout(false);
             pnlGrid.ResumeLayout(false);
+            pnlActions.ResumeLayout(false);
             pnlToolbar.ResumeLayout(false);
             pnlToolbar.PerformLayout();
             pnlHeader.ResumeLayout(false);
@@ -254,6 +274,7 @@
         private System.Windows.Forms.Panel pnlToolbar;
         private System.Windows.Forms.TextBox txtKeyword;
         private System.Windows.Forms.ComboBox cboTrangThai;
+        private System.Windows.Forms.FlowLayoutPanel pnlActions;
         private FontAwesome.Sharp.IconButton btnThemKhuyenMai;
         private System.Windows.Forms.Panel pnlGrid;
         private System.Windows.Forms.Panel pnlGridCard;

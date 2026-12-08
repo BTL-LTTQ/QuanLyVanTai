@@ -1,4 +1,4 @@
-﻿namespace QuanLyVanTai.UI.UserControls
+namespace QuanLyVanTai.UI.UserControls
 {
     partial class UcCustomerRouteMap
     {
@@ -208,15 +208,21 @@
             // 
             // flpLeftActions
             // 
+            flpLeftActions.AutoSize = true;
+            flpLeftActions.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            flpLeftActions.BackColor = Color.White;
             flpLeftActions.Controls.Add(btnDatVeTuyenNay);
-            flpLeftActions.Controls.Add(btnFitBounds);
             flpLeftActions.Controls.Add(btnMoGoogleMaps);
+            flpLeftActions.Controls.Add(btnFitBounds);
             flpLeftActions.Dock = DockStyle.Bottom;
-            flpLeftActions.Location = new Point(12, 728);
+            flpLeftActions.FlowDirection = FlowDirection.RightToLeft;
+            flpLeftActions.Location = new Point(12, 780);
+            flpLeftActions.MinimumSize = new Size(0, 58);
             flpLeftActions.Name = "flpLeftActions";
-            flpLeftActions.Padding = new Padding(0, 10, 0, 0);
-            flpLeftActions.Size = new Size(446, 110);
+            flpLeftActions.Padding = new Padding(12, 10, 12, 8);
+            flpLeftActions.Size = new Size(446, 58);
             flpLeftActions.TabIndex = 3;
+            flpLeftActions.WrapContents = true;
             // 
             // btnDatVeTuyenNay
             // 
@@ -224,69 +230,71 @@
             btnDatVeTuyenNay.Cursor = Cursors.Hand;
             btnDatVeTuyenNay.FlatAppearance.BorderSize = 0;
             btnDatVeTuyenNay.FlatStyle = FlatStyle.Flat;
-            btnDatVeTuyenNay.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            btnDatVeTuyenNay.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnDatVeTuyenNay.ForeColor = Color.White;
             btnDatVeTuyenNay.IconChar = FontAwesome.Sharp.IconChar.Ticket;
             btnDatVeTuyenNay.IconColor = Color.White;
             btnDatVeTuyenNay.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnDatVeTuyenNay.IconSize = 20;
-            btnDatVeTuyenNay.ImageAlign = ContentAlignment.MiddleLeft;
-            btnDatVeTuyenNay.Location = new Point(3, 14);
-            btnDatVeTuyenNay.Margin = new Padding(3, 4, 8, 6);
+            btnDatVeTuyenNay.IconSize = 18;
+            btnDatVeTuyenNay.ImageAlign = ContentAlignment.MiddleCenter;
+            btnDatVeTuyenNay.Location = new Point(268, 12);
+            btnDatVeTuyenNay.Margin = new Padding(4, 2, 4, 2);
             btnDatVeTuyenNay.Name = "btnDatVeTuyenNay";
-            btnDatVeTuyenNay.Padding = new Padding(10, 0, 12, 0);
-            btnDatVeTuyenNay.Size = new Size(293, 42);
+            btnDatVeTuyenNay.Padding = new Padding(8, 0, 10, 0);
+            btnDatVeTuyenNay.Size = new Size(162, 38);
             btnDatVeTuyenNay.TabIndex = 0;
-            btnDatVeTuyenNay.Text = "  Đặt Vé Tuyến Này";
-            btnDatVeTuyenNay.TextAlign = ContentAlignment.MiddleRight;
+            btnDatVeTuyenNay.Text = " Đặt Vé Tuyến Này";
+            btnDatVeTuyenNay.TextAlign = ContentAlignment.MiddleCenter;
             btnDatVeTuyenNay.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnDatVeTuyenNay.UseVisualStyleBackColor = false;
             // 
             // btnFitBounds
             // 
-            btnFitBounds.BackColor = Color.FromArgb(241, 245, 249);
+            btnFitBounds.BackColor = Color.White;
             btnFitBounds.Cursor = Cursors.Hand;
             btnFitBounds.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnFitBounds.FlatAppearance.BorderSize = 1;
             btnFitBounds.FlatStyle = FlatStyle.Flat;
-            btnFitBounds.Font = new Font("Segoe UI", 9F);
-            btnFitBounds.ForeColor = Color.FromArgb(51, 65, 85);
+            btnFitBounds.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnFitBounds.ForeColor = Color.FromArgb(71, 85, 105);
             btnFitBounds.IconChar = FontAwesome.Sharp.IconChar.Expand;
             btnFitBounds.IconColor = Color.FromArgb(71, 85, 105);
             btnFitBounds.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnFitBounds.IconSize = 18;
-            btnFitBounds.ImageAlign = ContentAlignment.MiddleLeft;
-            btnFitBounds.Location = new Point(307, 14);
-            btnFitBounds.Margin = new Padding(3, 4, 8, 6);
+            btnFitBounds.ImageAlign = ContentAlignment.MiddleCenter;
+            btnFitBounds.Location = new Point(12, 54);
+            btnFitBounds.Margin = new Padding(4, 2, 4, 2);
             btnFitBounds.Name = "btnFitBounds";
             btnFitBounds.Padding = new Padding(8, 0, 10, 0);
-            btnFitBounds.Size = new Size(125, 42);
-            btnFitBounds.TabIndex = 1;
-            btnFitBounds.Text = "  Vừa Khung";
-            btnFitBounds.TextAlign = ContentAlignment.MiddleRight;
+            btnFitBounds.Size = new Size(116, 38);
+            btnFitBounds.TabIndex = 2;
+            btnFitBounds.Text = " Vừa Khung";
+            btnFitBounds.TextAlign = ContentAlignment.MiddleCenter;
             btnFitBounds.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnFitBounds.UseVisualStyleBackColor = false;
             // 
             // btnMoGoogleMaps
             // 
-            btnMoGoogleMaps.BackColor = Color.FromArgb(238, 242, 255);
+            btnMoGoogleMaps.BackColor = Color.White;
             btnMoGoogleMaps.Cursor = Cursors.Hand;
-            btnMoGoogleMaps.FlatAppearance.BorderColor = Color.FromArgb(199, 210, 254);
+            btnMoGoogleMaps.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnMoGoogleMaps.FlatAppearance.BorderSize = 1;
             btnMoGoogleMaps.FlatStyle = FlatStyle.Flat;
-            btnMoGoogleMaps.Font = new Font("Segoe UI", 8.5F);
-            btnMoGoogleMaps.ForeColor = Color.FromArgb(67, 56, 202);
+            btnMoGoogleMaps.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnMoGoogleMaps.ForeColor = Color.FromArgb(37, 99, 235);
             btnMoGoogleMaps.IconChar = FontAwesome.Sharp.IconChar.ArrowUpRightFromSquare;
-            btnMoGoogleMaps.IconColor = Color.FromArgb(67, 56, 202);
+            btnMoGoogleMaps.IconColor = Color.FromArgb(37, 99, 235);
             btnMoGoogleMaps.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnMoGoogleMaps.IconSize = 16;
-            btnMoGoogleMaps.ImageAlign = ContentAlignment.MiddleLeft;
-            btnMoGoogleMaps.Location = new Point(3, 66);
-            btnMoGoogleMaps.Margin = new Padding(3, 4, 8, 4);
+            btnMoGoogleMaps.IconSize = 18;
+            btnMoGoogleMaps.ImageAlign = ContentAlignment.MiddleCenter;
+            btnMoGoogleMaps.Location = new Point(110, 12);
+            btnMoGoogleMaps.Margin = new Padding(4, 2, 4, 2);
             btnMoGoogleMaps.Name = "btnMoGoogleMaps";
             btnMoGoogleMaps.Padding = new Padding(8, 0, 10, 0);
-            btnMoGoogleMaps.Size = new Size(430, 36);
-            btnMoGoogleMaps.TabIndex = 2;
-            btnMoGoogleMaps.Text = "  Mở Google Maps";
-            btnMoGoogleMaps.TextAlign = ContentAlignment.MiddleRight;
+            btnMoGoogleMaps.Size = new Size(150, 38);
+            btnMoGoogleMaps.TabIndex = 1;
+            btnMoGoogleMaps.Text = " Mở Google Maps";
+            btnMoGoogleMaps.TextAlign = ContentAlignment.MiddleCenter;
             btnMoGoogleMaps.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnMoGoogleMaps.UseVisualStyleBackColor = false;
             // 
@@ -437,7 +445,7 @@
             grpSelectRoute.Margin = new Padding(3, 4, 3, 8);
             grpSelectRoute.Name = "grpSelectRoute";
             grpSelectRoute.Padding = new Padding(10);
-            grpSelectRoute.Size = new Size(446, 90);
+            grpSelectRoute.Size = new Size(446, 96);
             grpSelectRoute.TabIndex = 0;
             grpSelectRoute.TabStop = false;
             grpSelectRoute.Text = " 1. Chọn Tuyến Xe Cần Xem Bản Đồ ";
@@ -447,7 +455,7 @@
             tlpSelect.ColumnCount = 3;
             tlpSelect.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 80F));
             tlpSelect.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            tlpSelect.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 45F));
+            tlpSelect.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 48F));
             tlpSelect.Controls.Add(lblTuyenXe, 0, 0);
             tlpSelect.Controls.Add(cboTuyenXe, 1, 0);
             tlpSelect.Controls.Add(btnLamMoi, 2, 0);
@@ -456,7 +464,7 @@
             tlpSelect.Name = "tlpSelect";
             tlpSelect.RowCount = 1;
             tlpSelect.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tlpSelect.Size = new Size(426, 48);
+            tlpSelect.Size = new Size(426, 54);
             tlpSelect.TabIndex = 0;
             // 
             // lblTuyenXe
@@ -465,7 +473,7 @@
             lblTuyenXe.AutoSize = true;
             lblTuyenXe.Font = new Font("Segoe UI", 9F);
             lblTuyenXe.ForeColor = Color.FromArgb(71, 85, 105);
-            lblTuyenXe.Location = new Point(3, 14);
+            lblTuyenXe.Location = new Point(3, 17);
             lblTuyenXe.Name = "lblTuyenXe";
             lblTuyenXe.Size = new Size(70, 20);
             lblTuyenXe.TabIndex = 0;
@@ -473,30 +481,35 @@
             // 
             // cboTuyenXe
             // 
-            cboTuyenXe.Dock = DockStyle.Fill;
+            cboTuyenXe.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             cboTuyenXe.DropDownStyle = ComboBoxStyle.DropDownList;
             cboTuyenXe.Font = new Font("Segoe UI", 9F);
             cboTuyenXe.FormattingEnabled = true;
-            cboTuyenXe.Location = new Point(83, 10);
-            cboTuyenXe.Margin = new Padding(3, 10, 3, 3);
+            cboTuyenXe.Location = new Point(83, 13);
+            cboTuyenXe.Margin = new Padding(3, 8, 6, 3);
             cboTuyenXe.Name = "cboTuyenXe";
-            cboTuyenXe.Size = new Size(295, 28);
+            cboTuyenXe.Size = new Size(289, 28);
             cboTuyenXe.TabIndex = 1;
             // 
             // btnLamMoi
             // 
-            btnLamMoi.BackColor = Color.FromArgb(241, 245, 249);
+            btnLamMoi.Anchor = AnchorStyles.None;
+            btnLamMoi.BackColor = Color.White;
             btnLamMoi.Cursor = Cursors.Hand;
             btnLamMoi.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnLamMoi.FlatAppearance.BorderSize = 1;
             btnLamMoi.FlatStyle = FlatStyle.Flat;
-            btnLamMoi.IconChar = FontAwesome.Sharp.IconChar.SyncAlt;
+            btnLamMoi.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnLamMoi.ForeColor = Color.FromArgb(71, 85, 105);
+            btnLamMoi.IconChar = FontAwesome.Sharp.IconChar.Rotate;
             btnLamMoi.IconColor = Color.FromArgb(71, 85, 105);
             btnLamMoi.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnLamMoi.IconSize = 16;
-            btnLamMoi.Location = new Point(384, 8);
-            btnLamMoi.Margin = new Padding(3, 8, 3, 3);
+            btnLamMoi.IconSize = 18;
+            btnLamMoi.ImageAlign = ContentAlignment.MiddleCenter;
+            btnLamMoi.Location = new Point(383, 8);
+            btnLamMoi.Margin = new Padding(3, 5, 3, 5);
             btnLamMoi.Name = "btnLamMoi";
-            btnLamMoi.Size = new Size(39, 32);
+            btnLamMoi.Size = new Size(38, 38);
             btnLamMoi.TabIndex = 2;
             btnLamMoi.UseVisualStyleBackColor = false;
             // 
@@ -588,17 +601,17 @@
             // 
             // btnLayerStreet
             // 
-            btnLayerStreet.BackColor = Color.FromArgb(238, 242, 255);
+            btnLayerStreet.BackColor = Color.FromArgb(219, 234, 254);
             btnLayerStreet.Cursor = Cursors.Hand;
-            btnLayerStreet.FlatAppearance.BorderColor = Color.FromArgb(199, 210, 254);
+            btnLayerStreet.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
             btnLayerStreet.FlatStyle = FlatStyle.Flat;
-            btnLayerStreet.Font = new Font("Segoe UI", 8.5F);
-            btnLayerStreet.ForeColor = Color.FromArgb(67, 56, 202);
+            btnLayerStreet.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnLayerStreet.ForeColor = Color.FromArgb(37, 99, 235);
             btnLayerStreet.IconChar = FontAwesome.Sharp.IconChar.Map;
-            btnLayerStreet.IconColor = Color.FromArgb(67, 56, 202);
+            btnLayerStreet.IconColor = Color.FromArgb(37, 99, 235);
             btnLayerStreet.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnLayerStreet.IconSize = 16;
-            btnLayerStreet.ImageAlign = ContentAlignment.MiddleLeft;
+            btnLayerStreet.ImageAlign = ContentAlignment.MiddleCenter;
             btnLayerStreet.Location = new Point(3, 2);
             btnLayerStreet.Margin = new Padding(3, 2, 6, 2);
             btnLayerStreet.Name = "btnLayerStreet";
@@ -612,17 +625,17 @@
             // 
             // btnLayerSatellite
             // 
-            btnLayerSatellite.BackColor = Color.FromArgb(241, 245, 249);
+            btnLayerSatellite.BackColor = Color.White;
             btnLayerSatellite.Cursor = Cursors.Hand;
             btnLayerSatellite.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
             btnLayerSatellite.FlatStyle = FlatStyle.Flat;
-            btnLayerSatellite.Font = new Font("Segoe UI", 8.5F);
+            btnLayerSatellite.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             btnLayerSatellite.ForeColor = Color.FromArgb(71, 85, 105);
             btnLayerSatellite.IconChar = FontAwesome.Sharp.IconChar.GlobeAmericas;
             btnLayerSatellite.IconColor = Color.FromArgb(71, 85, 105);
             btnLayerSatellite.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnLayerSatellite.IconSize = 16;
-            btnLayerSatellite.ImageAlign = ContentAlignment.MiddleLeft;
+            btnLayerSatellite.ImageAlign = ContentAlignment.MiddleCenter;
             btnLayerSatellite.Location = new Point(141, 2);
             btnLayerSatellite.Margin = new Padding(3, 2, 6, 2);
             btnLayerSatellite.Name = "btnLayerSatellite";
@@ -636,17 +649,17 @@
             // 
             // btnLayerTopo
             // 
-            btnLayerTopo.BackColor = Color.FromArgb(241, 245, 249);
+            btnLayerTopo.BackColor = Color.White;
             btnLayerTopo.Cursor = Cursors.Hand;
             btnLayerTopo.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
             btnLayerTopo.FlatStyle = FlatStyle.Flat;
-            btnLayerTopo.Font = new Font("Segoe UI", 8.5F);
+            btnLayerTopo.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             btnLayerTopo.ForeColor = Color.FromArgb(71, 85, 105);
             btnLayerTopo.IconChar = FontAwesome.Sharp.IconChar.Compass;
             btnLayerTopo.IconColor = Color.FromArgb(71, 85, 105);
             btnLayerTopo.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnLayerTopo.IconSize = 16;
-            btnLayerTopo.ImageAlign = ContentAlignment.MiddleLeft;
+            btnLayerTopo.ImageAlign = ContentAlignment.MiddleCenter;
             btnLayerTopo.Location = new Point(252, 2);
             btnLayerTopo.Margin = new Padding(3, 2, 6, 2);
             btnLayerTopo.Name = "btnLayerTopo";

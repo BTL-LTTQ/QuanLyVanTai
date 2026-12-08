@@ -30,6 +30,7 @@ namespace QuanLyVanTai.UI.UserControls
             this.colVehRoute = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colVehStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.pnlVehDetail = new System.Windows.Forms.Panel();
+            this.pnlVehActions = new System.Windows.Forms.FlowLayoutPanel();
             this.btnVehCancel = new FontAwesome.Sharp.IconButton();
             this.btnVehSave = new FontAwesome.Sharp.IconButton();
             this.btnVehDelete = new FontAwesome.Sharp.IconButton();
@@ -68,6 +69,7 @@ namespace QuanLyVanTai.UI.UserControls
             this.colStRoutes = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colStStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.pnlStDetail = new System.Windows.Forms.Panel();
+            this.pnlStActions = new System.Windows.Forms.FlowLayoutPanel();
             this.btnStCancel = new FontAwesome.Sharp.IconButton();
             this.btnStSave = new FontAwesome.Sharp.IconButton();
             this.btnStDelete = new FontAwesome.Sharp.IconButton();
@@ -105,6 +107,7 @@ namespace QuanLyVanTai.UI.UserControls
             this.splitVehicles.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvVehicles)).BeginInit();
             this.pnlVehDetail.SuspendLayout();
+            this.pnlVehActions.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numVehSeats)).BeginInit();
             this.pnlVehiclesFilter.SuspendLayout();
             this.tabStations.SuspendLayout();
@@ -114,6 +117,7 @@ namespace QuanLyVanTai.UI.UserControls
             this.splitStations.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvStations)).BeginInit();
             this.pnlStDetail.SuspendLayout();
+            this.pnlStActions.SuspendLayout();
             this.pnlStationsFilter.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.errorProviderMain)).BeginInit();
             this.SuspendLayout();
@@ -135,6 +139,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             this.tabVehicles.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
             this.tabVehicles.Controls.Add(this.splitVehicles);
+            this.tabVehicles.Controls.Add(this.pnlVehActions);
             this.tabVehicles.Controls.Add(this.pnlVehiclesFilter);
             this.tabVehicles.Location = new System.Drawing.Point(4, 46);
             this.tabVehicles.Name = "tabVehicles";
@@ -146,7 +151,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             this.splitVehicles.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
             this.splitVehicles.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.splitVehicles.Location = new System.Drawing.Point(0, 85);
+            this.splitVehicles.Location = new System.Drawing.Point(0, 92);
             this.splitVehicles.Name = "splitVehicles";
             // 
             // splitVehicles.Panel1
@@ -158,7 +163,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             this.splitVehicles.Panel2.Controls.Add(this.pnlVehDetail);
             this.splitVehicles.Panel2MinSize = 350;
-            this.splitVehicles.Size = new System.Drawing.Size(1242, 625);
+            this.splitVehicles.Size = new System.Drawing.Size(1242, 560);
             this.splitVehicles.SplitterDistance = 750;
             this.splitVehicles.TabIndex = 1;
             // 
@@ -253,11 +258,6 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             this.pnlVehDetail.AutoScroll = true;
             this.pnlVehDetail.BackColor = System.Drawing.Color.White;
-            this.pnlVehDetail.Controls.Add(this.btnVehCancel);
-            this.pnlVehDetail.Controls.Add(this.btnVehSave);
-            this.pnlVehDetail.Controls.Add(this.btnVehDelete);
-            this.pnlVehDetail.Controls.Add(this.btnVehEdit);
-            this.pnlVehDetail.Controls.Add(this.btnVehAdd);
             this.pnlVehDetail.Controls.Add(this.cboVehRoute);
             this.pnlVehDetail.Controls.Add(this.lblVehRoute);
             this.pnlVehDetail.Controls.Add(this.txtVehManufacturer);
@@ -275,34 +275,55 @@ namespace QuanLyVanTai.UI.UserControls
             this.pnlVehDetail.Location = new System.Drawing.Point(0, 0);
             this.pnlVehDetail.Name = "pnlVehDetail";
             this.pnlVehDetail.Padding = new System.Windows.Forms.Padding(18);
-            this.pnlVehDetail.Size = new System.Drawing.Size(488, 625);
+            this.pnlVehDetail.Size = new System.Drawing.Size(488, 560);
             this.pnlVehDetail.TabIndex = 0;
+            // 
+            // pnlVehActions
+            // 
+            this.pnlVehActions.BackColor = System.Drawing.Color.White;
+            this.pnlVehActions.Controls.Add(this.btnVehSave);
+            this.pnlVehActions.Controls.Add(this.btnVehAdd);
+            this.pnlVehActions.Controls.Add(this.btnVehEdit);
+            this.pnlVehActions.Controls.Add(this.btnVehDelete);
+            this.pnlVehActions.Controls.Add(this.btnVehCancel);
+            this.pnlVehActions.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlVehActions.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
+            this.pnlVehActions.Location = new System.Drawing.Point(0, 652);
+            this.pnlVehActions.Name = "pnlVehActions";
+            this.pnlVehActions.Padding = new System.Windows.Forms.Padding(12, 10, 12, 8);
+            this.pnlVehActions.Size = new System.Drawing.Size(1242, 58);
+            this.pnlVehActions.TabIndex = 2;
+            this.pnlVehActions.WrapContents = true;
             // 
             // btnVehCancel
             // 
-            this.btnVehCancel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.btnVehCancel.BackColor = System.Drawing.Color.White;
             this.btnVehCancel.CausesValidation = false;
+            this.btnVehCancel.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnVehCancel.Enabled = false;
-            this.btnVehCancel.FlatAppearance.BorderSize = 0;
+            this.btnVehCancel.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            this.btnVehCancel.FlatAppearance.BorderSize = 1;
             this.btnVehCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnVehCancel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnVehCancel.ForeColor = System.Drawing.Color.White;
+            this.btnVehCancel.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
             this.btnVehCancel.IconChar = FontAwesome.Sharp.IconChar.Times;
-            this.btnVehCancel.IconColor = System.Drawing.Color.White;
+            this.btnVehCancel.IconColor = System.Drawing.Color.FromArgb(71, 85, 105);
             this.btnVehCancel.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnVehCancel.IconSize = 18;
-            this.btnVehCancel.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnVehCancel.Location = new System.Drawing.Point(364, 385);
+            this.btnVehCancel.ImageAlign = ContentAlignment.MiddleCenter;
+            this.btnVehCancel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.btnVehCancel.Name = "btnVehCancel";
-            this.btnVehCancel.Size = new System.Drawing.Size(82, 36);
-            this.btnVehCancel.TabIndex = 17;
+            this.btnVehCancel.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            this.btnVehCancel.Size = new System.Drawing.Size(96, 38);
+            this.btnVehCancel.TabIndex = 4;
             this.btnVehCancel.Text = " Hủy";
             this.btnVehCancel.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnVehCancel.UseVisualStyleBackColor = false;
             // 
             // btnVehSave
             // 
-            this.btnVehSave.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(59)))), ((int)(((byte)(130)))), ((int)(((byte)(246)))));
+            this.btnVehSave.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            this.btnVehSave.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnVehSave.Enabled = false;
             this.btnVehSave.FlatAppearance.BorderSize = 0;
             this.btnVehSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -312,18 +333,20 @@ namespace QuanLyVanTai.UI.UserControls
             this.btnVehSave.IconColor = System.Drawing.Color.White;
             this.btnVehSave.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnVehSave.IconSize = 18;
-            this.btnVehSave.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnVehSave.Location = new System.Drawing.Point(276, 385);
+            this.btnVehSave.ImageAlign = ContentAlignment.MiddleCenter;
+            this.btnVehSave.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.btnVehSave.Name = "btnVehSave";
-            this.btnVehSave.Size = new System.Drawing.Size(82, 36);
-            this.btnVehSave.TabIndex = 16;
+            this.btnVehSave.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            this.btnVehSave.Size = new System.Drawing.Size(96, 38);
+            this.btnVehSave.TabIndex = 0;
             this.btnVehSave.Text = " Lưu";
             this.btnVehSave.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnVehSave.UseVisualStyleBackColor = false;
             // 
             // btnVehDelete
             // 
-            this.btnVehDelete.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(68)))), ((int)(((byte)(68)))));
+            this.btnVehDelete.BackColor = System.Drawing.Color.FromArgb(239, 68, 68);
+            this.btnVehDelete.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnVehDelete.FlatAppearance.BorderSize = 0;
             this.btnVehDelete.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnVehDelete.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -332,18 +355,20 @@ namespace QuanLyVanTai.UI.UserControls
             this.btnVehDelete.IconColor = System.Drawing.Color.White;
             this.btnVehDelete.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnVehDelete.IconSize = 18;
-            this.btnVehDelete.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnVehDelete.Location = new System.Drawing.Point(188, 385);
+            this.btnVehDelete.ImageAlign = ContentAlignment.MiddleCenter;
+            this.btnVehDelete.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.btnVehDelete.Name = "btnVehDelete";
-            this.btnVehDelete.Size = new System.Drawing.Size(82, 36);
-            this.btnVehDelete.TabIndex = 15;
+            this.btnVehDelete.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            this.btnVehDelete.Size = new System.Drawing.Size(96, 38);
+            this.btnVehDelete.TabIndex = 3;
             this.btnVehDelete.Text = " Xóa";
             this.btnVehDelete.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnVehDelete.UseVisualStyleBackColor = false;
             // 
             // btnVehEdit
             // 
-            this.btnVehEdit.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(59)))), ((int)(((byte)(130)))), ((int)(((byte)(246)))));
+            this.btnVehEdit.BackColor = System.Drawing.Color.FromArgb(245, 158, 11);
+            this.btnVehEdit.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnVehEdit.FlatAppearance.BorderSize = 0;
             this.btnVehEdit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnVehEdit.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -352,18 +377,20 @@ namespace QuanLyVanTai.UI.UserControls
             this.btnVehEdit.IconColor = System.Drawing.Color.White;
             this.btnVehEdit.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnVehEdit.IconSize = 18;
-            this.btnVehEdit.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnVehEdit.Location = new System.Drawing.Point(100, 385);
+            this.btnVehEdit.ImageAlign = ContentAlignment.MiddleCenter;
+            this.btnVehEdit.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.btnVehEdit.Name = "btnVehEdit";
-            this.btnVehEdit.Size = new System.Drawing.Size(82, 36);
-            this.btnVehEdit.TabIndex = 14;
+            this.btnVehEdit.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            this.btnVehEdit.Size = new System.Drawing.Size(96, 38);
+            this.btnVehEdit.TabIndex = 2;
             this.btnVehEdit.Text = " Sửa";
             this.btnVehEdit.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnVehEdit.UseVisualStyleBackColor = false;
             // 
             // btnVehAdd
             // 
-            this.btnVehAdd.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(185)))), ((int)(((byte)(129)))));
+            this.btnVehAdd.BackColor = System.Drawing.Color.FromArgb(16, 185, 129);
+            this.btnVehAdd.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnVehAdd.FlatAppearance.BorderSize = 0;
             this.btnVehAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnVehAdd.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -372,11 +399,12 @@ namespace QuanLyVanTai.UI.UserControls
             this.btnVehAdd.IconColor = System.Drawing.Color.White;
             this.btnVehAdd.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnVehAdd.IconSize = 18;
-            this.btnVehAdd.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnVehAdd.Location = new System.Drawing.Point(12, 385);
+            this.btnVehAdd.ImageAlign = ContentAlignment.MiddleCenter;
+            this.btnVehAdd.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.btnVehAdd.Name = "btnVehAdd";
-            this.btnVehAdd.Size = new System.Drawing.Size(82, 36);
-            this.btnVehAdd.TabIndex = 13;
+            this.btnVehAdd.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            this.btnVehAdd.Size = new System.Drawing.Size(100, 38);
+            this.btnVehAdd.TabIndex = 1;
             this.btnVehAdd.Text = " Thêm";
             this.btnVehAdd.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnVehAdd.UseVisualStyleBackColor = false;
@@ -552,24 +580,27 @@ namespace QuanLyVanTai.UI.UserControls
             this.pnlVehiclesFilter.Location = new System.Drawing.Point(0, 0);
             this.pnlVehiclesFilter.Name = "pnlVehiclesFilter";
             this.pnlVehiclesFilter.Padding = new System.Windows.Forms.Padding(15, 10, 15, 10);
-            this.pnlVehiclesFilter.Size = new System.Drawing.Size(1242, 85);
+            this.pnlVehiclesFilter.Size = new System.Drawing.Size(1242, 92);
             this.pnlVehiclesFilter.TabIndex = 0;
             // 
             // btnVehExport
             // 
-            this.btnVehExport.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(185)))), ((int)(((byte)(129)))));
-            this.btnVehExport.FlatAppearance.BorderSize = 0;
+            this.btnVehExport.BackColor = System.Drawing.Color.White;
+            this.btnVehExport.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnVehExport.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(147, 197, 253);
+            this.btnVehExport.FlatAppearance.BorderSize = 1;
             this.btnVehExport.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnVehExport.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnVehExport.ForeColor = System.Drawing.Color.White;
+            this.btnVehExport.ForeColor = System.Drawing.Color.FromArgb(37, 99, 235);
             this.btnVehExport.IconChar = FontAwesome.Sharp.IconChar.FileExcel;
-            this.btnVehExport.IconColor = System.Drawing.Color.White;
+            this.btnVehExport.IconColor = System.Drawing.Color.FromArgb(37, 99, 235);
             this.btnVehExport.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnVehExport.IconSize = 18;
-            this.btnVehExport.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnVehExport.Location = new System.Drawing.Point(420, 44);
+            this.btnVehExport.ImageAlign = ContentAlignment.MiddleCenter;
+            this.btnVehExport.Location = new System.Drawing.Point(435, 45);
             this.btnVehExport.Name = "btnVehExport";
-            this.btnVehExport.Size = new System.Drawing.Size(110, 34);
+            this.btnVehExport.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            this.btnVehExport.Size = new System.Drawing.Size(115, 38);
             this.btnVehExport.TabIndex = 7;
             this.btnVehExport.Text = " Xuất file";
             this.btnVehExport.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
@@ -577,19 +608,22 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // btnVehReset
             // 
-            this.btnVehReset.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.btnVehReset.FlatAppearance.BorderSize = 0;
+            this.btnVehReset.BackColor = System.Drawing.Color.White;
+            this.btnVehReset.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnVehReset.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            this.btnVehReset.FlatAppearance.BorderSize = 1;
             this.btnVehReset.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnVehReset.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnVehReset.ForeColor = System.Drawing.Color.White;
+            this.btnVehReset.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
             this.btnVehReset.IconChar = FontAwesome.Sharp.IconChar.RotateLeft;
-            this.btnVehReset.IconColor = System.Drawing.Color.White;
+            this.btnVehReset.IconColor = System.Drawing.Color.FromArgb(71, 85, 105);
             this.btnVehReset.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnVehReset.IconSize = 18;
-            this.btnVehReset.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnVehReset.Location = new System.Drawing.Point(310, 44);
+            this.btnVehReset.ImageAlign = ContentAlignment.MiddleCenter;
+            this.btnVehReset.Location = new System.Drawing.Point(320, 45);
             this.btnVehReset.Name = "btnVehReset";
-            this.btnVehReset.Size = new System.Drawing.Size(100, 34);
+            this.btnVehReset.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            this.btnVehReset.Size = new System.Drawing.Size(105, 38);
             this.btnVehReset.TabIndex = 6;
             this.btnVehReset.Text = " Đặt lại";
             this.btnVehReset.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
@@ -681,6 +715,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             this.tabStations.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
             this.tabStations.Controls.Add(this.splitStations);
+            this.tabStations.Controls.Add(this.pnlStActions);
             this.tabStations.Controls.Add(this.pnlStationsFilter);
             this.tabStations.Location = new System.Drawing.Point(4, 46);
             this.tabStations.Name = "tabStations";
@@ -692,7 +727,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             this.splitStations.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
             this.splitStations.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.splitStations.Location = new System.Drawing.Point(0, 85);
+            this.splitStations.Location = new System.Drawing.Point(0, 92);
             this.splitStations.Name = "splitStations";
             // 
             // splitStations.Panel1
@@ -704,7 +739,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             this.splitStations.Panel2.Controls.Add(this.pnlStDetail);
             this.splitStations.Panel2MinSize = 350;
-            this.splitStations.Size = new System.Drawing.Size(1242, 625);
+            this.splitStations.Size = new System.Drawing.Size(1242, 560);
             this.splitStations.SplitterDistance = 750;
             this.splitStations.TabIndex = 1;
             // 
@@ -799,11 +834,6 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             this.pnlStDetail.AutoScroll = true;
             this.pnlStDetail.BackColor = System.Drawing.Color.White;
-            this.pnlStDetail.Controls.Add(this.btnStCancel);
-            this.pnlStDetail.Controls.Add(this.btnStSave);
-            this.pnlStDetail.Controls.Add(this.btnStDelete);
-            this.pnlStDetail.Controls.Add(this.btnStEdit);
-            this.pnlStDetail.Controls.Add(this.btnStAdd);
             this.pnlStDetail.Controls.Add(this.txtStLongitude);
             this.pnlStDetail.Controls.Add(this.lblStLongitude);
             this.pnlStDetail.Controls.Add(this.txtStLatitude);
@@ -823,34 +853,55 @@ namespace QuanLyVanTai.UI.UserControls
             this.pnlStDetail.Location = new System.Drawing.Point(0, 0);
             this.pnlStDetail.Name = "pnlStDetail";
             this.pnlStDetail.Padding = new System.Windows.Forms.Padding(18);
-            this.pnlStDetail.Size = new System.Drawing.Size(488, 625);
+            this.pnlStDetail.Size = new System.Drawing.Size(488, 560);
             this.pnlStDetail.TabIndex = 0;
+            // 
+            // pnlStActions
+            // 
+            this.pnlStActions.BackColor = System.Drawing.Color.White;
+            this.pnlStActions.Controls.Add(this.btnStSave);
+            this.pnlStActions.Controls.Add(this.btnStAdd);
+            this.pnlStActions.Controls.Add(this.btnStEdit);
+            this.pnlStActions.Controls.Add(this.btnStDelete);
+            this.pnlStActions.Controls.Add(this.btnStCancel);
+            this.pnlStActions.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlStActions.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
+            this.pnlStActions.Location = new System.Drawing.Point(0, 652);
+            this.pnlStActions.Name = "pnlStActions";
+            this.pnlStActions.Padding = new System.Windows.Forms.Padding(12, 10, 12, 8);
+            this.pnlStActions.Size = new System.Drawing.Size(1242, 58);
+            this.pnlStActions.TabIndex = 2;
+            this.pnlStActions.WrapContents = true;
             // 
             // btnStCancel
             // 
-            this.btnStCancel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.btnStCancel.BackColor = System.Drawing.Color.White;
             this.btnStCancel.CausesValidation = false;
+            this.btnStCancel.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnStCancel.Enabled = false;
-            this.btnStCancel.FlatAppearance.BorderSize = 0;
+            this.btnStCancel.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            this.btnStCancel.FlatAppearance.BorderSize = 1;
             this.btnStCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnStCancel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnStCancel.ForeColor = System.Drawing.Color.White;
+            this.btnStCancel.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
             this.btnStCancel.IconChar = FontAwesome.Sharp.IconChar.Times;
-            this.btnStCancel.IconColor = System.Drawing.Color.White;
+            this.btnStCancel.IconColor = System.Drawing.Color.FromArgb(71, 85, 105);
             this.btnStCancel.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnStCancel.IconSize = 18;
-            this.btnStCancel.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnStCancel.Location = new System.Drawing.Point(364, 385);
+            this.btnStCancel.ImageAlign = ContentAlignment.MiddleCenter;
+            this.btnStCancel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.btnStCancel.Name = "btnStCancel";
-            this.btnStCancel.Size = new System.Drawing.Size(82, 36);
-            this.btnStCancel.TabIndex = 19;
+            this.btnStCancel.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            this.btnStCancel.Size = new System.Drawing.Size(96, 38);
+            this.btnStCancel.TabIndex = 4;
             this.btnStCancel.Text = " Hủy";
             this.btnStCancel.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnStCancel.UseVisualStyleBackColor = false;
             // 
             // btnStSave
             // 
-            this.btnStSave.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(59)))), ((int)(((byte)(130)))), ((int)(((byte)(246)))));
+            this.btnStSave.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            this.btnStSave.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnStSave.Enabled = false;
             this.btnStSave.FlatAppearance.BorderSize = 0;
             this.btnStSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -860,18 +911,20 @@ namespace QuanLyVanTai.UI.UserControls
             this.btnStSave.IconColor = System.Drawing.Color.White;
             this.btnStSave.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnStSave.IconSize = 18;
-            this.btnStSave.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnStSave.Location = new System.Drawing.Point(276, 385);
+            this.btnStSave.ImageAlign = ContentAlignment.MiddleCenter;
+            this.btnStSave.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.btnStSave.Name = "btnStSave";
-            this.btnStSave.Size = new System.Drawing.Size(82, 36);
-            this.btnStSave.TabIndex = 18;
+            this.btnStSave.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            this.btnStSave.Size = new System.Drawing.Size(96, 38);
+            this.btnStSave.TabIndex = 0;
             this.btnStSave.Text = " Lưu";
             this.btnStSave.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnStSave.UseVisualStyleBackColor = false;
             // 
             // btnStDelete
             // 
-            this.btnStDelete.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(68)))), ((int)(((byte)(68)))));
+            this.btnStDelete.BackColor = System.Drawing.Color.FromArgb(239, 68, 68);
+            this.btnStDelete.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnStDelete.FlatAppearance.BorderSize = 0;
             this.btnStDelete.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnStDelete.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -880,18 +933,20 @@ namespace QuanLyVanTai.UI.UserControls
             this.btnStDelete.IconColor = System.Drawing.Color.White;
             this.btnStDelete.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnStDelete.IconSize = 18;
-            this.btnStDelete.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnStDelete.Location = new System.Drawing.Point(188, 385);
+            this.btnStDelete.ImageAlign = ContentAlignment.MiddleCenter;
+            this.btnStDelete.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.btnStDelete.Name = "btnStDelete";
-            this.btnStDelete.Size = new System.Drawing.Size(82, 36);
-            this.btnStDelete.TabIndex = 17;
+            this.btnStDelete.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            this.btnStDelete.Size = new System.Drawing.Size(96, 38);
+            this.btnStDelete.TabIndex = 3;
             this.btnStDelete.Text = " Xóa";
             this.btnStDelete.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnStDelete.UseVisualStyleBackColor = false;
             // 
             // btnStEdit
             // 
-            this.btnStEdit.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(59)))), ((int)(((byte)(130)))), ((int)(((byte)(246)))));
+            this.btnStEdit.BackColor = System.Drawing.Color.FromArgb(245, 158, 11);
+            this.btnStEdit.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnStEdit.FlatAppearance.BorderSize = 0;
             this.btnStEdit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnStEdit.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -900,18 +955,20 @@ namespace QuanLyVanTai.UI.UserControls
             this.btnStEdit.IconColor = System.Drawing.Color.White;
             this.btnStEdit.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnStEdit.IconSize = 18;
-            this.btnStEdit.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnStEdit.Location = new System.Drawing.Point(100, 385);
+            this.btnStEdit.ImageAlign = ContentAlignment.MiddleCenter;
+            this.btnStEdit.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.btnStEdit.Name = "btnStEdit";
-            this.btnStEdit.Size = new System.Drawing.Size(82, 36);
-            this.btnStEdit.TabIndex = 16;
+            this.btnStEdit.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            this.btnStEdit.Size = new System.Drawing.Size(96, 38);
+            this.btnStEdit.TabIndex = 2;
             this.btnStEdit.Text = " Sửa";
             this.btnStEdit.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnStEdit.UseVisualStyleBackColor = false;
             // 
             // btnStAdd
             // 
-            this.btnStAdd.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(185)))), ((int)(((byte)(129)))));
+            this.btnStAdd.BackColor = System.Drawing.Color.FromArgb(16, 185, 129);
+            this.btnStAdd.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnStAdd.FlatAppearance.BorderSize = 0;
             this.btnStAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnStAdd.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -920,11 +977,12 @@ namespace QuanLyVanTai.UI.UserControls
             this.btnStAdd.IconColor = System.Drawing.Color.White;
             this.btnStAdd.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnStAdd.IconSize = 18;
-            this.btnStAdd.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnStAdd.Location = new System.Drawing.Point(12, 385);
+            this.btnStAdd.ImageAlign = ContentAlignment.MiddleCenter;
+            this.btnStAdd.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.btnStAdd.Name = "btnStAdd";
-            this.btnStAdd.Size = new System.Drawing.Size(82, 36);
-            this.btnStAdd.TabIndex = 15;
+            this.btnStAdd.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            this.btnStAdd.Size = new System.Drawing.Size(100, 38);
+            this.btnStAdd.TabIndex = 1;
             this.btnStAdd.Text = " Thêm";
             this.btnStAdd.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnStAdd.UseVisualStyleBackColor = false;
@@ -1104,24 +1162,27 @@ namespace QuanLyVanTai.UI.UserControls
             this.pnlStationsFilter.Location = new System.Drawing.Point(0, 0);
             this.pnlStationsFilter.Name = "pnlStationsFilter";
             this.pnlStationsFilter.Padding = new System.Windows.Forms.Padding(15, 10, 15, 10);
-            this.pnlStationsFilter.Size = new System.Drawing.Size(1242, 85);
+            this.pnlStationsFilter.Size = new System.Drawing.Size(1242, 92);
             this.pnlStationsFilter.TabIndex = 0;
             // 
             // btnStExport
             // 
-            this.btnStExport.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(185)))), ((int)(((byte)(129)))));
-            this.btnStExport.FlatAppearance.BorderSize = 0;
+            this.btnStExport.BackColor = System.Drawing.Color.White;
+            this.btnStExport.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnStExport.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(147, 197, 253);
+            this.btnStExport.FlatAppearance.BorderSize = 1;
             this.btnStExport.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnStExport.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnStExport.ForeColor = System.Drawing.Color.White;
+            this.btnStExport.ForeColor = System.Drawing.Color.FromArgb(37, 99, 235);
             this.btnStExport.IconChar = FontAwesome.Sharp.IconChar.FileExcel;
-            this.btnStExport.IconColor = System.Drawing.Color.White;
+            this.btnStExport.IconColor = System.Drawing.Color.FromArgb(37, 99, 235);
             this.btnStExport.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnStExport.IconSize = 18;
-            this.btnStExport.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnStExport.Location = new System.Drawing.Point(420, 44);
+            this.btnStExport.ImageAlign = ContentAlignment.MiddleCenter;
+            this.btnStExport.Location = new System.Drawing.Point(435, 45);
             this.btnStExport.Name = "btnStExport";
-            this.btnStExport.Size = new System.Drawing.Size(110, 34);
+            this.btnStExport.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            this.btnStExport.Size = new System.Drawing.Size(115, 38);
             this.btnStExport.TabIndex = 6;
             this.btnStExport.Text = " Xuất file";
             this.btnStExport.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
@@ -1129,19 +1190,22 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // btnStReset
             // 
-            this.btnStReset.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.btnStReset.FlatAppearance.BorderSize = 0;
+            this.btnStReset.BackColor = System.Drawing.Color.White;
+            this.btnStReset.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnStReset.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            this.btnStReset.FlatAppearance.BorderSize = 1;
             this.btnStReset.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnStReset.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnStReset.ForeColor = System.Drawing.Color.White;
+            this.btnStReset.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
             this.btnStReset.IconChar = FontAwesome.Sharp.IconChar.RotateLeft;
-            this.btnStReset.IconColor = System.Drawing.Color.White;
+            this.btnStReset.IconColor = System.Drawing.Color.FromArgb(71, 85, 105);
             this.btnStReset.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnStReset.IconSize = 18;
-            this.btnStReset.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnStReset.Location = new System.Drawing.Point(310, 44);
+            this.btnStReset.ImageAlign = ContentAlignment.MiddleCenter;
+            this.btnStReset.Location = new System.Drawing.Point(320, 45);
             this.btnStReset.Name = "btnStReset";
-            this.btnStReset.Size = new System.Drawing.Size(100, 34);
+            this.btnStReset.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            this.btnStReset.Size = new System.Drawing.Size(105, 38);
             this.btnStReset.TabIndex = 5;
             this.btnStReset.Text = " Đặt lại";
             this.btnStReset.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
@@ -1234,6 +1298,7 @@ namespace QuanLyVanTai.UI.UserControls
             ((System.ComponentModel.ISupportInitialize)(this.dgvVehicles)).EndInit();
             this.pnlVehDetail.ResumeLayout(false);
             this.pnlVehDetail.PerformLayout();
+            this.pnlVehActions.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.numVehSeats)).EndInit();
             this.pnlVehiclesFilter.ResumeLayout(false);
             this.pnlVehiclesFilter.PerformLayout();
@@ -1246,6 +1311,7 @@ namespace QuanLyVanTai.UI.UserControls
             ((System.ComponentModel.ISupportInitialize)(this.dgvStations)).EndInit();
             this.pnlStDetail.ResumeLayout(false);
             this.pnlStDetail.PerformLayout();
+            this.pnlStActions.ResumeLayout(false);
             this.pnlStationsFilter.ResumeLayout(false);
             this.pnlStationsFilter.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.errorProviderMain)).EndInit();
@@ -1267,6 +1333,7 @@ namespace QuanLyVanTai.UI.UserControls
         private System.Windows.Forms.DataGridViewTextBoxColumn colVehRoute;
         private System.Windows.Forms.DataGridViewTextBoxColumn colVehStatus;
         private System.Windows.Forms.Panel pnlVehDetail;
+        private System.Windows.Forms.FlowLayoutPanel pnlVehActions;
         private FontAwesome.Sharp.IconButton btnVehCancel;
         private FontAwesome.Sharp.IconButton btnVehSave;
         private FontAwesome.Sharp.IconButton btnVehDelete;
@@ -1305,6 +1372,7 @@ namespace QuanLyVanTai.UI.UserControls
         private System.Windows.Forms.DataGridViewTextBoxColumn colStRoutes;
         private System.Windows.Forms.DataGridViewTextBoxColumn colStStatus;
         private System.Windows.Forms.Panel pnlStDetail;
+        private System.Windows.Forms.FlowLayoutPanel pnlStActions;
         private FontAwesome.Sharp.IconButton btnStCancel;
         private FontAwesome.Sharp.IconButton btnStSave;
         private FontAwesome.Sharp.IconButton btnStDelete;

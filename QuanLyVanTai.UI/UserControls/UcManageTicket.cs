@@ -86,10 +86,11 @@ namespace QuanLyVanTai.UI.UserControls
             cboPriceRange.Items.AddRange(["Tất cả mức giá", "Dưới 200.000 đ", "200.000 đ - 400.000 đ", "400.000 đ - 700.000 đ", "Trên 700.000 đ"]);
             cboPriceRange.SelectedIndex = 0;
 
-            ThemeConfig.StyleSecondaryButton(btnRefresh, IconChar.RotateLeft);
-            ThemeConfig.StyleSuccessButton(btnAdd, IconChar.Plus);
-            ThemeConfig.StyleSecondaryButton(btnExport, IconChar.FileExcel);
-            ThemeConfig.StylePrimaryButton(btnCheckInQr, IconChar.Qrcode);
+            ThemeConfig.StyleActionBar(pnlActions, alignRight: true);
+            ThemeConfig.StyleButton(btnRefresh, ButtonRole.Secondary, IconChar.RotateLeft);
+            ThemeConfig.StyleButton(btnAdd, ButtonRole.Success, IconChar.Plus);
+            ThemeConfig.StyleButton(btnExport, ButtonRole.Outline, IconChar.FileExcel);
+            ThemeConfig.StyleButton(btnCheckInQr, ButtonRole.Outline, IconChar.Qrcode);
 
             // DataGridView setup
             if (dgvTickets.Columns.Count == 0)
@@ -119,13 +120,13 @@ namespace QuanLyVanTai.UI.UserControls
             cboDetailTicketStatus.Items.AddRange(["Booked", "Boarded", "Completed", "Cancelled"]);
             cboDetailTicketStatus.SelectedIndex = 0;
 
-            ThemeConfig.StylePrimaryButton(btnEdit, IconChar.PenToSquare);
-            ThemeConfig.StylePrimaryButton(btnSave, IconChar.FloppyDisk);
-            ThemeConfig.StyleSecondaryButton(btnCancel, IconChar.Xmark);
-            ThemeConfig.StyleSuccessButton(btnConfirmPay, IconChar.MoneyBillWave);
-            ThemeConfig.StyleSecondaryButton(btnCancelTicket, IconChar.Ban);
-            ThemeConfig.StylePrimaryButton(btnPrintTicket, IconChar.Print);
-            ThemeConfig.StyleDangerButton(btnDelete, IconChar.Trash);
+            ThemeConfig.StyleButton(btnEdit, ButtonRole.Warning, IconChar.PenToSquare);
+            ThemeConfig.StyleButton(btnSave, ButtonRole.Primary, IconChar.FloppyDisk);
+            ThemeConfig.StyleButton(btnCancel, ButtonRole.Secondary, IconChar.Xmark);
+            ThemeConfig.StyleButton(btnConfirmPay, ButtonRole.Success, IconChar.MoneyBillWave);
+            ThemeConfig.StyleButton(btnCancelTicket, ButtonRole.Danger, IconChar.Ban);
+            ThemeConfig.StyleButton(btnPrintTicket, ButtonRole.Outline, IconChar.Print);
+            ThemeConfig.StyleButton(btnDelete, ButtonRole.Danger, IconChar.Trash);
 
             SetDetailMode(false);
         }

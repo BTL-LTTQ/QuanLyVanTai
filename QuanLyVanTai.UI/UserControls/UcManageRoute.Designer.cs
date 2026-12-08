@@ -1,4 +1,4 @@
-﻿namespace QuanLyVanTai.UI.UserControls
+namespace QuanLyVanTai.UI.UserControls
 {
     partial class UcManageRoute
     {
@@ -38,10 +38,12 @@
             barCard1 = new Panel();
             lblPageTitle = new Label();
             pnlToolbar = new Panel();
+            flpToolbarRight = new FlowLayoutPanel();
             txtSearch = new TextBox();
             btnImport = new FontAwesome.Sharp.IconButton();
             btnExport = new FontAwesome.Sharp.IconButton();
             btnHistory = new FontAwesome.Sharp.IconButton();
+            pnlActions = new FlowLayoutPanel();
             btnCancel = new FontAwesome.Sharp.IconButton();
             btnSave = new FontAwesome.Sharp.IconButton();
             btnDelete = new FontAwesome.Sharp.IconButton();
@@ -93,6 +95,8 @@
             cardActiveRoutes.SuspendLayout();
             cardTotalRoutes.SuspendLayout();
             pnlToolbar.SuspendLayout();
+            flpToolbarRight.SuspendLayout();
+            pnlActions.SuspendLayout();
             pnlProgress.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)splitMain).BeginInit();
             splitMain.Panel1.SuspendLayout();
@@ -317,110 +321,149 @@
             // pnlToolbar
             // 
             pnlToolbar.BackColor = Color.White;
+            pnlToolbar.Controls.Add(flpToolbarRight);
             pnlToolbar.Controls.Add(txtSearch);
-            pnlToolbar.Controls.Add(btnImport);
-            pnlToolbar.Controls.Add(btnExport);
-            pnlToolbar.Controls.Add(btnHistory);
-            pnlToolbar.Controls.Add(btnCancel);
-            pnlToolbar.Controls.Add(btnSave);
-            pnlToolbar.Controls.Add(btnDelete);
-            pnlToolbar.Controls.Add(btnEdit);
-            pnlToolbar.Controls.Add(btnAdd);
             pnlToolbar.Dock = DockStyle.Top;
             pnlToolbar.Location = new Point(0, 160);
             pnlToolbar.Name = "pnlToolbar";
-            pnlToolbar.Padding = new Padding(20, 15, 20, 15);
-            pnlToolbar.Size = new Size(1250, 75);
+            pnlToolbar.Padding = new Padding(16, 10, 16, 10);
+            pnlToolbar.Size = new Size(1250, 58);
             pnlToolbar.TabIndex = 1;
+            // 
+            // flpToolbarRight
+            // 
+            flpToolbarRight.AutoSize = true;
+            flpToolbarRight.Controls.Add(btnImport);
+            flpToolbarRight.Controls.Add(btnExport);
+            flpToolbarRight.Controls.Add(btnHistory);
+            flpToolbarRight.Dock = DockStyle.Right;
+            flpToolbarRight.FlowDirection = FlowDirection.RightToLeft;
+            flpToolbarRight.Location = new Point(824, 10);
+            flpToolbarRight.Name = "flpToolbarRight";
+            flpToolbarRight.Size = new Size(410, 38);
+            flpToolbarRight.TabIndex = 1;
+            flpToolbarRight.WrapContents = false;
             // 
             // txtSearch
             // 
-            txtSearch.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             txtSearch.BorderStyle = BorderStyle.FixedSingle;
-            txtSearch.Font = new Font("Segoe UI", 11F);
-            txtSearch.Location = new Point(1056, 20);
+            txtSearch.Font = new Font("Segoe UI", 10F);
+            txtSearch.Location = new Point(16, 13);
             txtSearch.Name = "txtSearch";
             txtSearch.PlaceholderText = "🔍 Tìm kiếm tuyến xe, lộ trình...";
-            txtSearch.Size = new Size(174, 32);
-            txtSearch.TabIndex = 8;
+            txtSearch.Size = new Size(320, 30);
+            txtSearch.TabIndex = 0;
             // 
             // btnImport
             // 
-            btnImport.BackColor = Color.FromArgb(245, 158, 11);
-            btnImport.FlatAppearance.BorderSize = 0;
+            btnImport.BackColor = Color.White;
+            btnImport.Cursor = Cursors.Hand;
+            btnImport.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnImport.FlatAppearance.BorderSize = 1;
             btnImport.FlatStyle = FlatStyle.Flat;
-            btnImport.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            btnImport.ForeColor = Color.White;
-            btnImport.IconChar = FontAwesome.Sharp.IconChar.ArrowRightToFile;
-            btnImport.IconColor = Color.White;
+            btnImport.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnImport.ForeColor = Color.FromArgb(37, 99, 235);
+            btnImport.IconChar = FontAwesome.Sharp.IconChar.FileImport;
+            btnImport.IconColor = Color.FromArgb(37, 99, 235);
             btnImport.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnImport.IconSize = 22;
-            btnImport.ImageAlign = ContentAlignment.MiddleLeft;
-            btnImport.Location = new Point(920, 15);
+            btnImport.IconSize = 18;
+            btnImport.ImageAlign = ContentAlignment.MiddleCenter;
+            btnImport.Location = new Point(280, 0);
+            btnImport.Margin = new Padding(8, 0, 0, 0);
             btnImport.Name = "btnImport";
-            btnImport.Size = new Size(130, 45);
-            btnImport.TabIndex = 7;
+            btnImport.Padding = new Padding(8, 0, 10, 0);
+            btnImport.Size = new Size(130, 38);
+            btnImport.TabIndex = 2;
             btnImport.Text = " Nhập Excel";
             btnImport.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnImport.UseVisualStyleBackColor = false;
             // 
             // btnExport
             // 
-            btnExport.BackColor = Color.FromArgb(16, 185, 129);
-            btnExport.FlatAppearance.BorderSize = 0;
+            btnExport.BackColor = Color.White;
+            btnExport.Cursor = Cursors.Hand;
+            btnExport.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnExport.FlatAppearance.BorderSize = 1;
             btnExport.FlatStyle = FlatStyle.Flat;
-            btnExport.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            btnExport.ForeColor = Color.White;
+            btnExport.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnExport.ForeColor = Color.FromArgb(37, 99, 235);
             btnExport.IconChar = FontAwesome.Sharp.IconChar.FileExcel;
-            btnExport.IconColor = Color.White;
+            btnExport.IconColor = Color.FromArgb(37, 99, 235);
             btnExport.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnExport.IconSize = 22;
-            btnExport.ImageAlign = ContentAlignment.MiddleLeft;
-            btnExport.Location = new Point(780, 15);
+            btnExport.IconSize = 18;
+            btnExport.ImageAlign = ContentAlignment.MiddleCenter;
+            btnExport.Location = new Point(142, 0);
+            btnExport.Margin = new Padding(8, 0, 0, 0);
             btnExport.Name = "btnExport";
-            btnExport.Size = new Size(130, 45);
-            btnExport.TabIndex = 6;
+            btnExport.Padding = new Padding(8, 0, 10, 0);
+            btnExport.Size = new Size(130, 38);
+            btnExport.TabIndex = 1;
             btnExport.Text = " Xuất Excel";
             btnExport.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnExport.UseVisualStyleBackColor = false;
             // 
             // btnHistory
             // 
-            btnHistory.BackColor = Color.FromArgb(100, 116, 139);
-            btnHistory.FlatAppearance.BorderSize = 0;
+            btnHistory.BackColor = Color.White;
+            btnHistory.Cursor = Cursors.Hand;
+            btnHistory.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnHistory.FlatAppearance.BorderSize = 1;
             btnHistory.FlatStyle = FlatStyle.Flat;
-            btnHistory.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            btnHistory.ForeColor = Color.White;
+            btnHistory.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnHistory.ForeColor = Color.FromArgb(37, 99, 235);
             btnHistory.IconChar = FontAwesome.Sharp.IconChar.ClockRotateLeft;
-            btnHistory.IconColor = Color.White;
+            btnHistory.IconColor = Color.FromArgb(37, 99, 235);
             btnHistory.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnHistory.IconSize = 22;
-            btnHistory.ImageAlign = ContentAlignment.MiddleLeft;
-            btnHistory.Location = new Point(650, 15);
+            btnHistory.IconSize = 18;
+            btnHistory.ImageAlign = ContentAlignment.MiddleCenter;
+            btnHistory.Location = new Point(14, 0);
+            btnHistory.Margin = new Padding(8, 0, 0, 0);
             btnHistory.Name = "btnHistory";
-            btnHistory.Size = new Size(120, 45);
-            btnHistory.TabIndex = 5;
+            btnHistory.Padding = new Padding(8, 0, 10, 0);
+            btnHistory.Size = new Size(120, 38);
+            btnHistory.TabIndex = 0;
             btnHistory.Text = " Lịch Sử";
             btnHistory.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnHistory.UseVisualStyleBackColor = false;
             // 
+            // pnlActions
+            // 
+            pnlActions.BackColor = Color.White;
+            pnlActions.Controls.Add(btnSave);
+            pnlActions.Controls.Add(btnCancel);
+            pnlActions.Controls.Add(btnDelete);
+            pnlActions.Controls.Add(btnEdit);
+            pnlActions.Controls.Add(btnAdd);
+            pnlActions.Dock = DockStyle.Bottom;
+            pnlActions.FlowDirection = FlowDirection.RightToLeft;
+            pnlActions.Location = new Point(0, 656);
+            pnlActions.Name = "pnlActions";
+            pnlActions.Padding = new Padding(12, 10, 12, 8);
+            pnlActions.Size = new Size(1250, 58);
+            pnlActions.TabIndex = 4;
+            pnlActions.WrapContents = true;
+            // 
             // btnCancel
             // 
-            btnCancel.BackColor = Color.FromArgb(100, 116, 139);
+            btnCancel.BackColor = Color.White;
             btnCancel.CausesValidation = false;
+            btnCancel.Cursor = Cursors.Hand;
             btnCancel.Enabled = false;
-            btnCancel.FlatAppearance.BorderSize = 0;
+            btnCancel.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnCancel.FlatAppearance.BorderSize = 1;
             btnCancel.FlatStyle = FlatStyle.Flat;
-            btnCancel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            btnCancel.ForeColor = Color.White;
-            btnCancel.IconChar = FontAwesome.Sharp.IconChar.Close;
-            btnCancel.IconColor = Color.White;
+            btnCancel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnCancel.ForeColor = Color.FromArgb(71, 85, 105);
+            btnCancel.IconChar = FontAwesome.Sharp.IconChar.Times;
+            btnCancel.IconColor = Color.FromArgb(71, 85, 105);
             btnCancel.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnCancel.IconSize = 22;
-            btnCancel.ImageAlign = ContentAlignment.MiddleLeft;
-            btnCancel.Location = new Point(540, 15);
+            btnCancel.IconSize = 18;
+            btnCancel.ImageAlign = ContentAlignment.MiddleCenter;
+            btnCancel.Location = new Point(1020, 10);
+            btnCancel.Margin = new Padding(8, 0, 0, 0);
             btnCancel.Name = "btnCancel";
-            btnCancel.Size = new Size(100, 45);
+            btnCancel.Padding = new Padding(8, 0, 10, 0);
+            btnCancel.Size = new Size(100, 38);
             btnCancel.TabIndex = 4;
             btnCancel.Text = " Hủy";
             btnCancel.TextImageRelation = TextImageRelation.ImageBeforeText;
@@ -428,20 +471,23 @@
             // 
             // btnSave
             // 
-            btnSave.BackColor = Color.FromArgb(59, 130, 246);
+            btnSave.BackColor = Color.FromArgb(37, 99, 235);
+            btnSave.Cursor = Cursors.Hand;
             btnSave.Enabled = false;
             btnSave.FlatAppearance.BorderSize = 0;
             btnSave.FlatStyle = FlatStyle.Flat;
-            btnSave.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnSave.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnSave.ForeColor = Color.White;
-            btnSave.IconChar = FontAwesome.Sharp.IconChar.Save;
+            btnSave.IconChar = FontAwesome.Sharp.IconChar.FloppyDisk;
             btnSave.IconColor = Color.White;
             btnSave.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnSave.IconSize = 22;
-            btnSave.ImageAlign = ContentAlignment.MiddleLeft;
-            btnSave.Location = new Point(420, 15);
+            btnSave.IconSize = 18;
+            btnSave.ImageAlign = ContentAlignment.MiddleCenter;
+            btnSave.Location = new Point(1128, 10);
+            btnSave.Margin = new Padding(8, 0, 0, 0);
             btnSave.Name = "btnSave";
-            btnSave.Size = new Size(110, 45);
+            btnSave.Padding = new Padding(8, 0, 10, 0);
+            btnSave.Size = new Size(110, 38);
             btnSave.TabIndex = 3;
             btnSave.Text = " Lưu";
             btnSave.TextImageRelation = TextImageRelation.ImageBeforeText;
@@ -450,18 +496,21 @@
             // btnDelete
             // 
             btnDelete.BackColor = Color.FromArgb(239, 68, 68);
+            btnDelete.Cursor = Cursors.Hand;
             btnDelete.FlatAppearance.BorderSize = 0;
             btnDelete.FlatStyle = FlatStyle.Flat;
-            btnDelete.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnDelete.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnDelete.ForeColor = Color.White;
             btnDelete.IconChar = FontAwesome.Sharp.IconChar.TrashAlt;
             btnDelete.IconColor = Color.White;
             btnDelete.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnDelete.IconSize = 22;
-            btnDelete.ImageAlign = ContentAlignment.MiddleLeft;
-            btnDelete.Location = new Point(300, 15);
+            btnDelete.IconSize = 18;
+            btnDelete.ImageAlign = ContentAlignment.MiddleCenter;
+            btnDelete.Location = new Point(902, 10);
+            btnDelete.Margin = new Padding(8, 0, 0, 0);
             btnDelete.Name = "btnDelete";
-            btnDelete.Size = new Size(110, 45);
+            btnDelete.Padding = new Padding(8, 0, 10, 0);
+            btnDelete.Size = new Size(110, 38);
             btnDelete.TabIndex = 2;
             btnDelete.Text = " Xóa";
             btnDelete.TextImageRelation = TextImageRelation.ImageBeforeText;
@@ -469,19 +518,22 @@
             // 
             // btnEdit
             // 
-            btnEdit.BackColor = Color.FromArgb(59, 130, 246);
+            btnEdit.BackColor = Color.FromArgb(245, 158, 11);
+            btnEdit.Cursor = Cursors.Hand;
             btnEdit.FlatAppearance.BorderSize = 0;
             btnEdit.FlatStyle = FlatStyle.Flat;
-            btnEdit.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnEdit.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnEdit.ForeColor = Color.White;
-            btnEdit.IconChar = FontAwesome.Sharp.IconChar.Edit;
+            btnEdit.IconChar = FontAwesome.Sharp.IconChar.PenToSquare;
             btnEdit.IconColor = Color.White;
             btnEdit.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnEdit.IconSize = 22;
-            btnEdit.ImageAlign = ContentAlignment.MiddleLeft;
-            btnEdit.Location = new Point(160, 15);
+            btnEdit.IconSize = 18;
+            btnEdit.ImageAlign = ContentAlignment.MiddleCenter;
+            btnEdit.Location = new Point(764, 10);
+            btnEdit.Margin = new Padding(8, 0, 0, 0);
             btnEdit.Name = "btnEdit";
-            btnEdit.Size = new Size(130, 45);
+            btnEdit.Padding = new Padding(8, 0, 10, 0);
+            btnEdit.Size = new Size(130, 38);
             btnEdit.TabIndex = 1;
             btnEdit.Text = " Chỉnh Sửa";
             btnEdit.TextImageRelation = TextImageRelation.ImageBeforeText;
@@ -490,18 +542,21 @@
             // btnAdd
             // 
             btnAdd.BackColor = Color.FromArgb(16, 185, 129);
+            btnAdd.Cursor = Cursors.Hand;
             btnAdd.FlatAppearance.BorderSize = 0;
             btnAdd.FlatStyle = FlatStyle.Flat;
-            btnAdd.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnAdd.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnAdd.ForeColor = Color.White;
-            btnAdd.IconChar = FontAwesome.Sharp.IconChar.CirclePlus;
+            btnAdd.IconChar = FontAwesome.Sharp.IconChar.PlusCircle;
             btnAdd.IconColor = Color.White;
             btnAdd.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnAdd.IconSize = 22;
-            btnAdd.ImageAlign = ContentAlignment.MiddleLeft;
-            btnAdd.Location = new Point(20, 15);
+            btnAdd.IconSize = 18;
+            btnAdd.ImageAlign = ContentAlignment.MiddleCenter;
+            btnAdd.Location = new Point(621, 10);
+            btnAdd.Margin = new Padding(8, 0, 0, 0);
             btnAdd.Name = "btnAdd";
-            btnAdd.Size = new Size(130, 45);
+            btnAdd.Padding = new Padding(8, 0, 10, 0);
+            btnAdd.Size = new Size(135, 38);
             btnAdd.TabIndex = 0;
             btnAdd.Text = " Thêm Tuyến";
             btnAdd.TextImageRelation = TextImageRelation.ImageBeforeText;
@@ -909,6 +964,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(248, 250, 252);
             Controls.Add(splitMain);
+            Controls.Add(pnlActions);
             Controls.Add(pnlToolbar);
             Controls.Add(pnlDashboard);
             Controls.Add(pnlProgress);
@@ -927,6 +983,8 @@
             cardTotalRoutes.PerformLayout();
             pnlToolbar.ResumeLayout(false);
             pnlToolbar.PerformLayout();
+            flpToolbarRight.ResumeLayout(false);
+            pnlActions.ResumeLayout(false);
             pnlProgress.ResumeLayout(false);
             splitMain.Panel1.ResumeLayout(false);
             splitMain.Panel2.ResumeLayout(false);
@@ -970,6 +1028,8 @@
         private System.Windows.Forms.Label lblCard4Val;
         private System.Windows.Forms.Panel barCard4;
         private System.Windows.Forms.Panel pnlToolbar;
+        private System.Windows.Forms.FlowLayoutPanel flpToolbarRight;
+        private System.Windows.Forms.FlowLayoutPanel pnlActions;
         private FontAwesome.Sharp.IconButton btnAdd;
         private FontAwesome.Sharp.IconButton btnEdit;
         private FontAwesome.Sharp.IconButton btnDelete;

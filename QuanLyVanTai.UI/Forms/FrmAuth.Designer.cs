@@ -412,10 +412,20 @@ namespace QuanLyVanTai.UI.Forms
             lnkForgotPassword.TextAlign = ContentAlignment.TopRight;
             lnkForgotPassword.Cursor = Cursors.Hand;
 
-            btnSubmitLogin.Location = new Point(20, 295);
-            btnSubmitLogin.Size = new Size(540, 48);
-            btnSubmitLogin.Text = " ĐĂNG NHẬP";
+            btnSubmitLogin.BackColor = Color.FromArgb(37, 99, 235);
+            btnSubmitLogin.Cursor = Cursors.Hand;
+            btnSubmitLogin.FlatAppearance.BorderSize = 0;
+            btnSubmitLogin.FlatStyle = FlatStyle.Flat;
+            btnSubmitLogin.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnSubmitLogin.ForeColor = Color.White;
             btnSubmitLogin.IconChar = FontAwesome.Sharp.IconChar.RightToBracket;
+            btnSubmitLogin.IconColor = Color.White;
+            btnSubmitLogin.IconSize = 18;
+            btnSubmitLogin.Location = new Point(20, 295);
+            btnSubmitLogin.Size = new Size(540, 44);
+            btnSubmitLogin.Text = " ĐĂNG NHẬP";
+            btnSubmitLogin.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnSubmitLogin.UseVisualStyleBackColor = false;
 
             lblLoginLockoutStatus.Location = new Point(20, 355);
             lblLoginLockoutStatus.Size = new Size(540, 45);
@@ -519,10 +529,20 @@ namespace QuanLyVanTai.UI.Forms
             txtRegSecurityAnswer.Location = new Point(20, 358);
             txtRegSecurityAnswer.Size = new Size(540, 30);
 
-            btnSubmitRegister.Location = new Point(20, 410);
-            btnSubmitRegister.Size = new Size(540, 46);
-            btnSubmitRegister.Text = " ĐĂNG KÝ TÀI KHOẢN";
+            btnSubmitRegister.BackColor = Color.FromArgb(16, 185, 129);
+            btnSubmitRegister.Cursor = Cursors.Hand;
+            btnSubmitRegister.FlatAppearance.BorderSize = 0;
+            btnSubmitRegister.FlatStyle = FlatStyle.Flat;
+            btnSubmitRegister.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnSubmitRegister.ForeColor = Color.White;
             btnSubmitRegister.IconChar = FontAwesome.Sharp.IconChar.UserPlus;
+            btnSubmitRegister.IconColor = Color.White;
+            btnSubmitRegister.IconSize = 18;
+            btnSubmitRegister.Location = new Point(20, 410);
+            btnSubmitRegister.Size = new Size(540, 44);
+            btnSubmitRegister.Text = " ĐĂNG KÝ TÀI KHOẢN";
+            btnSubmitRegister.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnSubmitRegister.UseVisualStyleBackColor = false;
 
             lblHaveAccountPrompt.Location = new Point(140, 470);
             lblHaveAccountPrompt.Size = new Size(180, 24);
@@ -589,10 +609,21 @@ namespace QuanLyVanTai.UI.Forms
             pnlMethodEmail.Location = new Point(20, 215);
             pnlMethodEmail.Size = new Size(540, 70);
 
-            btnSendOtp.Location = new Point(0, 15);
-            btnSendOtp.Size = new Size(180, 40);
-            btnSendOtp.Text = " Gửi mã OTP";
+            btnSendOtp.BackColor = Color.White;
+            btnSendOtp.Cursor = Cursors.Hand;
+            btnSendOtp.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnSendOtp.FlatAppearance.BorderSize = 1;
+            btnSendOtp.FlatStyle = FlatStyle.Flat;
+            btnSendOtp.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnSendOtp.ForeColor = Color.FromArgb(37, 99, 235);
             btnSendOtp.IconChar = FontAwesome.Sharp.IconChar.PaperPlane;
+            btnSendOtp.IconColor = Color.FromArgb(37, 99, 235);
+            btnSendOtp.IconSize = 18;
+            btnSendOtp.Location = new Point(0, 15);
+            btnSendOtp.Size = new Size(180, 38);
+            btnSendOtp.Text = " Gửi mã OTP";
+            btnSendOtp.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnSendOtp.UseVisualStyleBackColor = false;
 
             lblOtpPrompt.Location = new Point(200, 0);
             lblOtpPrompt.Size = new Size(340, 20);
@@ -608,10 +639,21 @@ namespace QuanLyVanTai.UI.Forms
             pnlMethodQuestion.Size = new Size(540, 85);
             pnlMethodQuestion.Visible = false;
 
-            btnCheckQuestion.Location = new Point(0, 10);
-            btnCheckQuestion.Size = new Size(180, 36);
-            btnCheckQuestion.Text = " Lấy câu hỏi";
+            btnCheckQuestion.BackColor = Color.White;
+            btnCheckQuestion.Cursor = Cursors.Hand;
+            btnCheckQuestion.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnCheckQuestion.FlatAppearance.BorderSize = 1;
+            btnCheckQuestion.FlatStyle = FlatStyle.Flat;
+            btnCheckQuestion.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnCheckQuestion.ForeColor = Color.FromArgb(37, 99, 235);
             btnCheckQuestion.IconChar = FontAwesome.Sharp.IconChar.Question;
+            btnCheckQuestion.IconColor = Color.FromArgb(37, 99, 235);
+            btnCheckQuestion.IconSize = 18;
+            btnCheckQuestion.Location = new Point(0, 10);
+            btnCheckQuestion.Size = new Size(180, 38);
+            btnCheckQuestion.Text = " Lấy câu hỏi";
+            btnCheckQuestion.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnCheckQuestion.UseVisualStyleBackColor = false;
 
             lblDisplayQuestion.Location = new Point(190, 10);
             lblDisplayQuestion.Size = new Size(350, 36);
@@ -642,10 +684,20 @@ namespace QuanLyVanTai.UI.Forms
             txtForgotConfirmPass.Size = new Size(260, 30);
             txtForgotConfirmPass.UseSystemPasswordChar = true;
 
+            btnSubmitResetPassword.BackColor = Color.FromArgb(37, 99, 235);
+            btnSubmitResetPassword.Cursor = Cursors.Hand;
+            btnSubmitResetPassword.FlatAppearance.BorderSize = 0;
+            btnSubmitResetPassword.FlatStyle = FlatStyle.Flat;
+            btnSubmitResetPassword.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnSubmitResetPassword.ForeColor = Color.White;
+            btnSubmitResetPassword.IconChar = FontAwesome.Sharp.IconChar.Key;
+            btnSubmitResetPassword.IconColor = Color.White;
+            btnSubmitResetPassword.IconSize = 18;
             btnSubmitResetPassword.Location = new Point(0, 72);
             btnSubmitResetPassword.Size = new Size(540, 44);
             btnSubmitResetPassword.Text = " ĐẶT LẠI MẬT KHẨU";
-            btnSubmitResetPassword.IconChar = FontAwesome.Sharp.IconChar.Key;
+            btnSubmitResetPassword.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnSubmitResetPassword.UseVisualStyleBackColor = false;
 
             pnlNewPasswordSection.Controls.AddRange(new Control[] {
                 lblForgotNewPass, txtForgotNewPass,
