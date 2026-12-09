@@ -26,14 +26,6 @@ namespace QuanLyVanTai.UI.Forms
             mnuDangXuat = new ToolStripMenuItem();
             toolStripSeparator1 = new ToolStripSeparator();
             mnuThoat = new ToolStripMenuItem();
-            mnuChucNang = new ToolStripMenuItem();
-            mnuDatVe = new ToolStripMenuItem();
-            mnuBanDoLoTrinh = new ToolStripMenuItem();
-            mnuLichSuDatVe = new ToolStripMenuItem();
-            mnuQuanLyVe = new ToolStripMenuItem();
-            mnuCheckInQr = new ToolStripMenuItem();
-            toolStripSeparator2 = new ToolStripSeparator();
-            mnuLamMoi = new ToolStripMenuItem();
             mnuTroGiup = new ToolStripMenuItem();
             mnuHuongDan = new ToolStripMenuItem();
             mnuThongTin = new ToolStripMenuItem();
@@ -65,7 +57,7 @@ namespace QuanLyVanTai.UI.Forms
             msMain.BackColor = Color.White;
             msMain.Font = new Font("Segoe UI", 9.5F);
             msMain.ImageScalingSize = new Size(20, 20);
-            msMain.Items.AddRange(new ToolStripItem[] { mnuHeThong, mnuChucNang, mnuTroGiup });
+            msMain.Items.AddRange(new ToolStripItem[] { mnuHeThong, mnuTroGiup });
             msMain.Location = new Point(0, 0);
             msMain.Name = "msMain";
             msMain.Padding = new Padding(7, 5, 0, 5);
@@ -116,62 +108,8 @@ namespace QuanLyVanTai.UI.Forms
             mnuThoat.Size = new Size(224, 26);
             mnuThoat.Text = "&Thoát";
             // 
-            // mnuChucNang
-            // 
-            mnuChucNang.DropDownItems.AddRange(new ToolStripItem[] { mnuDatVe, mnuBanDoLoTrinh, mnuLichSuDatVe, mnuQuanLyVe, mnuCheckInQr, toolStripSeparator2, mnuLamMoi });
-            mnuChucNang.Name = "mnuChucNang";
-            mnuChucNang.Size = new Size(95, 25);
-            mnuChucNang.Text = "&Chức năng";
-            // 
-            // mnuDatVe
-            // 
-            mnuDatVe.Name = "mnuDatVe";
-            mnuDatVe.ShortcutKeys = Keys.Control | Keys.B;
-            mnuDatVe.Size = new Size(260, 26);
-            mnuDatVe.Text = "&Đặt vé trực tuyến";
-            // 
-            // mnuBanDoLoTrinh
-            // 
-            mnuBanDoLoTrinh.Name = "mnuBanDoLoTrinh";
-            mnuBanDoLoTrinh.ShortcutKeys = Keys.Control | Keys.M;
-            mnuBanDoLoTrinh.Size = new Size(260, 26);
-            mnuBanDoLoTrinh.Text = "&Bản đồ lộ trình...";
-            // 
-            // mnuLichSuDatVe
-            // 
-            mnuLichSuDatVe.Name = "mnuLichSuDatVe";
-            mnuLichSuDatVe.ShortcutKeys = Keys.Control | Keys.H;
-            mnuLichSuDatVe.Size = new Size(260, 26);
-            mnuLichSuDatVe.Text = "&Vé của tôi (Lịch sử)";
-            // 
-            // mnuQuanLyVe
-            // 
-            mnuQuanLyVe.Name = "mnuQuanLyVe";
-            mnuQuanLyVe.ShortcutKeys = Keys.Control | Keys.T;
-            mnuQuanLyVe.Size = new Size(260, 26);
-            mnuQuanLyVe.Text = "&Quản lý vé (Quầy)";
-            // 
-            // mnuCheckInQr
-            // 
-            mnuCheckInQr.Name = "mnuCheckInQr";
-            mnuCheckInQr.ShortcutKeys = Keys.Control | Keys.Q;
-            mnuCheckInQr.Size = new Size(260, 26);
-            mnuCheckInQr.Text = "&Quét mã QR Check-in...";
-            // 
-            // toolStripSeparator2
-            // 
-            toolStripSeparator2.Name = "toolStripSeparator2";
-            toolStripSeparator2.Size = new Size(257, 6);
-            // 
-            // mnuLamMoi
-            // 
-            mnuLamMoi.Name = "mnuLamMoi";
-            mnuLamMoi.ShortcutKeys = Keys.F5;
-            mnuLamMoi.Size = new Size(260, 26);
-            mnuLamMoi.Text = "&Làm mới dữ liệu";
-            // 
             // mnuTroGiup
-            // 
+            //
             mnuTroGiup.DropDownItems.AddRange(new ToolStripItem[] { mnuHuongDan, mnuThongTin });
             mnuTroGiup.Name = "mnuTroGiup";
             mnuTroGiup.Size = new Size(82, 25);
@@ -394,14 +332,6 @@ namespace QuanLyVanTai.UI.Forms
         private ToolStripMenuItem mnuDangXuat;
         private ToolStripSeparator toolStripSeparator1;
         private ToolStripMenuItem mnuThoat;
-        private ToolStripMenuItem mnuChucNang;
-        private ToolStripMenuItem mnuDatVe;
-        private ToolStripMenuItem mnuBanDoLoTrinh;
-        private ToolStripMenuItem mnuLichSuDatVe;
-        private ToolStripMenuItem mnuQuanLyVe;
-        private ToolStripMenuItem mnuCheckInQr;
-        private ToolStripSeparator toolStripSeparator2;
-        private ToolStripMenuItem mnuLamMoi;
         private ToolStripMenuItem mnuTroGiup;
         private ToolStripMenuItem mnuHuongDan;
         private ToolStripMenuItem mnuThongTin;

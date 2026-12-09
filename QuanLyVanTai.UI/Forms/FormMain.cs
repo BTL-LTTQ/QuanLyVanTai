@@ -113,11 +113,7 @@ namespace QuanLyVanTai.UI
             SetMenuVisible(mnuPhuongTien, SystemMenus.Vehicle);
             SetMenuVisible(mnuNhanSu, SystemMenus.Staff);
             SetMenuVisible(mnuLichTrinh, SystemMenus.Schedule);
-            SetMenuVisible(mnuBangGiaVe, SystemMenus.TicketFare);
-            SetMenuVisible(mnuQuanLyVe, SystemMenus.Ticket);
             SetMenuVisible(mnuKhuyenMai, SystemMenus.Promotion);
-            SetMenuVisible(mnuCheckInQr, SystemMenus.Ticket);
-            SetMenuVisible(mnuDashboard, SystemMenus.Route);
             SetMenuVisible(mnuAdoReport, SystemMenus.AuditLog);
             SetMenuVisible(mnuNhatKy, SystemMenus.AuditLog);
             SetMenuVisible(mnuPhanQuyen, SystemMenus.Permission);
@@ -145,7 +141,6 @@ namespace QuanLyVanTai.UI
         /// <summary>Gán icon FontAwesome thống nhất cho menu, toolbar và nhãn ngôn ngữ.</summary>
         private void ApplyNavigationIcons()
         {
-            mnuLamMoi.Image = NavIcon(IconChar.ArrowsRotate);
             mnuHoSoCaNhan.Image = NavIcon(IconChar.UserPen);
             mnuDoiMatKhau.Image = NavIcon(IconChar.Key);
             mnuDangXuat.Image = NavIcon(IconChar.RightFromBracket, ThemeConfig.DangerColor);
@@ -155,12 +150,8 @@ namespace QuanLyVanTai.UI
             mnuPhuongTien.Image = NavIcon(IconChar.Bus);
             mnuNhanSu.Image = NavIcon(IconChar.Users);
             mnuLichTrinh.Image = NavIcon(IconChar.CalendarDays);
-            mnuBangGiaVe.Image = NavIcon(IconChar.Tags);
-            mnuQuanLyVe.Image = NavIcon(IconChar.Ticket);
             mnuKhuyenMai.Image = NavIcon(IconChar.Percent);
-            mnuCheckInQr.Image = NavIcon(IconChar.Qrcode);
 
-            mnuDashboard.Image = NavIcon(IconChar.ChartPie);
             mnuAdoReport.Image = NavIcon(IconChar.FileInvoiceDollar);
             mnuNhatKy.Image = NavIcon(IconChar.ShieldHalved);
             mnuPhanQuyen.Image = NavIcon(IconChar.UserShield);
@@ -317,6 +308,34 @@ namespace QuanLyVanTai.UI
             }
         }
 
+        // Giữ phím tắt của các mục menu đã gộp vào thanh công cụ.
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            switch (keyData)
+            {
+                case Keys.F2:
+                    if (!UserSession.HasPermission(SystemMenus.Route, PermissionAction.View)) break;
+                    mnuDashboard_Click(this, EventArgs.Empty);
+                    return true;
+                case Keys.F5:
+                    mnuLamMoi_Click(this, EventArgs.Empty);
+                    return true;
+                case Keys.Control | Keys.D5:
+                    if (!UserSession.HasPermission(SystemMenus.TicketFare, PermissionAction.View)) break;
+                    mnuBangGiaVe_Click(this, EventArgs.Empty);
+                    return true;
+                case Keys.Control | Keys.D7:
+                    if (!UserSession.HasPermission(SystemMenus.Ticket, PermissionAction.View)) break;
+                    mnuQuanLyVe_Click(this, EventArgs.Empty);
+                    return true;
+                case Keys.Control | Keys.Q:
+                    if (!UserSession.HasPermission(SystemMenus.Ticket, PermissionAction.View)) break;
+                    mnuCheckInQr_Click(this, EventArgs.Empty);
+                    return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
         private void AnNoiDungCu()
         {
             if (_currentView != null)
@@ -333,7 +352,7 @@ namespace QuanLyVanTai.UI
         // ==========================================
         private void mnuDashboard_Click(object? sender, EventArgs e)
         {
-            OpenMenu(SystemMenus.Route, "Dashboard tổng quan", () => new UcDashboard(), mnuDashboard);
+            OpenMenu(SystemMenus.Route, "Dashboard tổng quan", () => new UcDashboard());
         }
 
         private void mnuTuyenXe_Click(object? sender, EventArgs e)
@@ -353,12 +372,12 @@ namespace QuanLyVanTai.UI
 
         private void mnuBangGiaVe_Click(object? sender, EventArgs e)
         {
-            OpenMenu(SystemMenus.TicketFare, "Bảng giá vé niêm yết theo tuyến", () => new UcManageFare(), mnuBangGiaVe);
+            OpenMenu(SystemMenus.TicketFare, "Bảng giá vé niêm yết theo tuyến", () => new UcManageFare());
         }
 
         private void mnuQuanLyVe_Click(object? sender, EventArgs e)
         {
-            OpenMenu(SystemMenus.Ticket, "Quản lý vé xe", () => new UcManageTicket(), mnuQuanLyVe);
+            OpenMenu(SystemMenus.Ticket, "Quản lý vé xe", () => new UcManageTicket());
         }
 
         private void mnuNhanSu_Click(object? sender, EventArgs e)

@@ -20,8 +20,6 @@
             components = new System.ComponentModel.Container();
             msMain = new MenuStrip();
             mnuHeThong = new ToolStripMenuItem();
-            mnuLamMoi = new ToolStripMenuItem();
-            toolStripSeparator1 = new ToolStripSeparator();
             mnuHoSoCaNhan = new ToolStripMenuItem();
             mnuDoiMatKhau = new ToolStripMenuItem();
             toolStripSeparatorHeThong = new ToolStripSeparator();
@@ -33,12 +31,8 @@
             mnuNghiepVu = new ToolStripMenuItem();
             mnuLichTrinh = new ToolStripMenuItem();
             mnuNhanSu = new ToolStripMenuItem();
-            mnuBangGiaVe = new ToolStripMenuItem();
-            mnuQuanLyVe = new ToolStripMenuItem();
             mnuKhuyenMai = new ToolStripMenuItem();
-            mnuCheckInQr = new ToolStripMenuItem();
             mnuBaoCao = new ToolStripMenuItem();
-            mnuDashboard = new ToolStripMenuItem();
             mnuNhatKy = new ToolStripMenuItem();
             mnuAdoReport = new ToolStripMenuItem();
             mnuQuanTri = new ToolStripMenuItem();
@@ -94,23 +88,10 @@
             // 
             // mnuHeThong
             // 
-            mnuHeThong.DropDownItems.AddRange(new ToolStripItem[] { mnuLamMoi, toolStripSeparator1, mnuHoSoCaNhan, mnuDoiMatKhau, toolStripSeparatorHeThong, mnuDangXuat, mnuThoat });
+            mnuHeThong.DropDownItems.AddRange(new ToolStripItem[] { mnuHoSoCaNhan, mnuDoiMatKhau, toolStripSeparatorHeThong, mnuDangXuat, mnuThoat });
             mnuHeThong.Name = "mnuHeThong";
             mnuHeThong.Size = new Size(88, 25);
             mnuHeThong.Text = "&Hệ thống";
-            // 
-            // mnuLamMoi
-            // 
-            mnuLamMoi.Name = "mnuLamMoi";
-            mnuLamMoi.ShortcutKeys = Keys.F5;
-            mnuLamMoi.Size = new Size(218, 26);
-            mnuLamMoi.Text = "&Làm mới";
-            mnuLamMoi.Click += mnuLamMoi_Click;
-            // 
-            // toolStripSeparator1
-            // 
-            toolStripSeparator1.Name = "toolStripSeparator1";
-            toolStripSeparator1.Size = new Size(215, 6);
             // 
             // mnuHoSoCaNhan
             // 
@@ -174,30 +155,11 @@
             // 
             mnuNghiepVu.DropDownItems.AddRange(new ToolStripItem[] {
                 mnuLichTrinh,
-                mnuBangGiaVe,
-                mnuQuanLyVe,
-                mnuKhuyenMai,
-                mnuCheckInQr
+                mnuKhuyenMai
             });
             mnuNghiepVu.Name = "mnuNghiepVu";
             mnuNghiepVu.Size = new Size(96, 25);
             mnuNghiepVu.Text = "&Nghiệp vụ";
-            // 
-            // mnuBangGiaVe
-            // 
-            mnuBangGiaVe.Name = "mnuBangGiaVe";
-            mnuBangGiaVe.ShortcutKeys = Keys.Control | Keys.D5;
-            mnuBangGiaVe.Size = new Size(328, 26);
-            mnuBangGiaVe.Text = "&Bảng giá vé";
-            mnuBangGiaVe.Click += mnuBangGiaVe_Click;
-            // 
-            // mnuQuanLyVe
-            // 
-            mnuQuanLyVe.Name = "mnuQuanLyVe";
-            mnuQuanLyVe.ShortcutKeys = Keys.Control | Keys.D7;
-            mnuQuanLyVe.Size = new Size(328, 26);
-            mnuQuanLyVe.Text = "&Quản lý Vé xe";
-            mnuQuanLyVe.Click += mnuQuanLyVe_Click;
             // 
             // mnuLichTrinh
             // 
@@ -223,29 +185,12 @@
             mnuKhuyenMai.Text = "&Chương trình Khuyến mãi";
             mnuKhuyenMai.Click += mnuKhuyenMai_Click;
             // 
-            // mnuCheckInQr
-            // 
-            mnuCheckInQr.Name = "mnuCheckInQr";
-            mnuCheckInQr.ShortcutKeys = Keys.Control | Keys.Q;
-            mnuCheckInQr.Size = new Size(280, 26);
-            mnuCheckInQr.Text = "&Check-in Quét mã QR";
-            mnuCheckInQr.Click += mnuCheckInQr_Click;
-
-            // 
             // mnuBaoCao
             // 
-            mnuBaoCao.DropDownItems.AddRange(new ToolStripItem[] { mnuDashboard, mnuAdoReport });
+            mnuBaoCao.DropDownItems.AddRange(new ToolStripItem[] { mnuAdoReport });
             mnuBaoCao.Name = "mnuBaoCao";
             mnuBaoCao.Size = new Size(163, 25);
             mnuBaoCao.Text = "&Báo cáo && Thống kê";
-            // 
-            // mnuDashboard
-            // 
-            mnuDashboard.Name = "mnuDashboard";
-            mnuDashboard.ShortcutKeys = Keys.F2;
-            mnuDashboard.Size = new Size(280, 26);
-            mnuDashboard.Text = "&Dashboard Tổng quan";
-            mnuDashboard.Click += mnuDashboard_Click;
             // 
             // mnuNhatKy
             // 
@@ -591,8 +536,6 @@
         #endregion
         private MenuStrip msMain;
         private ToolStripMenuItem mnuHeThong;
-        private ToolStripMenuItem mnuLamMoi;
-        private ToolStripSeparator toolStripSeparator1;
         private ToolStripMenuItem mnuHoSoCaNhan;
         private ToolStripMenuItem mnuDoiMatKhau;
         private ToolStripSeparator toolStripSeparatorHeThong;
@@ -604,12 +547,8 @@
         private ToolStripMenuItem mnuNghiepVu;
         private ToolStripMenuItem mnuLichTrinh;
         private ToolStripMenuItem mnuNhanSu;
-        private ToolStripMenuItem mnuBangGiaVe;
-        private ToolStripMenuItem mnuQuanLyVe;
         private ToolStripMenuItem mnuKhuyenMai;
-        private ToolStripMenuItem mnuCheckInQr;
         private ToolStripMenuItem mnuBaoCao;
-        private ToolStripMenuItem mnuDashboard;
         private ToolStripMenuItem mnuNhatKy;
         private ToolStripMenuItem mnuAdoReport;
         private ToolStripMenuItem mnuQuanTri;

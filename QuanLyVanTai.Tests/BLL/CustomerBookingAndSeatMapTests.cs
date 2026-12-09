@@ -81,12 +81,37 @@ namespace QuanLyVanTai.Tests.BLL
         public async Task VerifyPromotionAsync_CalculatesCorrectDiscount(
             string code, decimal subTotal, bool expectedValid, decimal expectedDiscount, decimal expectedFinal)
         {
-            var service = new CustomerBookingService();
+            using var db = QuanLyVanTai.Tests.Helpers.TestDbContextFactory.Create();
+            await QuanLyVanTai.Tests.Helpers.SeedData.SeedPromotionsAsync(db);
+
+            var service = new CustomerBookingService(db);
             var result = await service.VerifyPromotionAsync(code, subTotal);
 
             Assert.Equal(expectedValid, result.IsValid);
             Assert.Equal(expectedDiscount, result.DiscountAmount);
             Assert.Equal(expectedFinal, result.FinalTotal);
+        }
+
+        [Theory]
+        [InlineData("Đang áp dụng", -1, false)] // Hết hạn: EndDate = hôm qua
+        [InlineData("Đã kết thúc", 30, false)]  // Còn hạn nhưng trạng thái đã kết thúc
+        [InlineData("Đang áp dụng", 30, true)]  // Còn hạn và đang áp dụng
+        public async Task VerifyPromotionAsync_ChecksStatusAndExpiry(string status, int endDateOffsetDays, bool expectedValid)
+        {
+            using var db = QuanLyVanTai.Tests.Helpers.TestDbContextFactory.Create();
+            db.Promotions.Add(new QuanLyVanTai.DAL.Models.Promotion
+            {
+                Code = "CHECKDATE", Name = "Kiểm tra hạn sử dụng", DiscountType = "Giảm giá %",
+                DiscountValue = "10%", StartDate = DateTime.Today.AddDays(-30),
+                EndDate = DateTime.Today.AddDays(endDateOffsetDays), Status = status
+            });
+            await db.SaveChangesAsync();
+
+            var service = new CustomerBookingService(db);
+            var result = await service.VerifyPromotionAsync("CHECKDATE", 500000);
+
+            Assert.Equal(expectedValid, result.IsValid);
+            Assert.Equal(expectedValid ? 50000m : 0m, result.DiscountAmount);
         }
 
         [Fact]
@@ -180,6 +205,7 @@ namespace QuanLyVanTai.Tests.BLL
         {
             using var db = QuanLyVanTai.Tests.Helpers.TestDbContextFactory.Create();
             await QuanLyVanTai.Tests.Helpers.SeedData.SeedBasicAsync(db);
+            await QuanLyVanTai.Tests.Helpers.SeedData.SeedPromotionsAsync(db);
 
             var service = new CustomerBookingService(db);
             var departureTime = DateTime.UtcNow.Date.AddDays(2).AddHours(8);
