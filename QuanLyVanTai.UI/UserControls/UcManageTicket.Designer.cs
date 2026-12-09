@@ -359,6 +359,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             splitMain.BackColor = System.Drawing.Color.FromArgb(226, 232, 240);
             splitMain.Dock = System.Windows.Forms.DockStyle.Fill;
+            splitMain.FixedPanel = System.Windows.Forms.FixedPanel.Panel2;
             splitMain.Location = new System.Drawing.Point(0, 220);
             splitMain.Name = "splitMain";
             splitMain.Panel1MinSize = 450;

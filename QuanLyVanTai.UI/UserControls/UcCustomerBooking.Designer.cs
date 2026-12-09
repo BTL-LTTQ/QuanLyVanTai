@@ -65,6 +65,22 @@ namespace QuanLyVanTai.UI.UserControls
             btnXemBanDo = new FontAwesome.Sharp.IconButton();
             pnlRight = new Panel();
             seatMapControl = new QuanLyVanTai.UI.Components.SeatMapControl();
+            pnlTripInfo = new Panel();
+            tlpTripInfo = new TableLayoutPanel();
+            lblInfoHeading = new Label();
+            lblInfoTuyenTitle = new Label();
+            lblInfoTuyen = new Label();
+            lblInfoChuyenTitle = new Label();
+            lblInfoChuyen = new Label();
+            lblInfoXeTitle = new Label();
+            lblInfoXe = new Label();
+            lblInfoGiaTitle = new Label();
+            lblInfoGia = new Label();
+            lblInfoGheTitle = new Label();
+            lblInfoGhe = new Label();
+            pnlInfoDivider = new Panel();
+            lblInfoGuideTitle = new Label();
+            lblInfoGuideBody = new Label();
             pnlLegend = new Panel();
             flpLegend = new FlowLayoutPanel();
             pnlLegendAvailColor = new Panel();
@@ -89,6 +105,8 @@ namespace QuanLyVanTai.UI.UserControls
             grpTimChuyen.SuspendLayout();
             tlpTimChuyen.SuspendLayout();
             pnlRight.SuspendLayout();
+            pnlTripInfo.SuspendLayout();
+            tlpTripInfo.SuspendLayout();
             pnlLegend.SuspendLayout();
             flpLegend.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)errorProviderMain).BeginInit();
@@ -767,6 +785,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             pnlRight.BackColor = Color.FromArgb(241, 245, 249);
             pnlRight.Controls.Add(seatMapControl);
+            pnlRight.Controls.Add(pnlTripInfo);
             pnlRight.Controls.Add(pnlLegend);
             pnlRight.Dock = DockStyle.Fill;
             pnlRight.Location = new Point(0, 0);
@@ -786,6 +805,225 @@ namespace QuanLyVanTai.UI.UserControls
             seatMapControl.Name = "seatMapControl";
             seatMapControl.Size = new Size(790, 784);
             seatMapControl.TabIndex = 1;
+            // 
+            // pnlTripInfo
+            // 
+            pnlTripInfo.BackColor = Color.White;
+            pnlTripInfo.BorderStyle = BorderStyle.FixedSingle;
+            pnlTripInfo.Controls.Add(tlpTripInfo);
+            pnlTripInfo.Dock = DockStyle.Right;
+            pnlTripInfo.Location = new Point(802, 54);
+            pnlTripInfo.Name = "pnlTripInfo";
+            pnlTripInfo.Padding = new Padding(18);
+            pnlTripInfo.Size = new Size(320, 784);
+            pnlTripInfo.TabIndex = 2;
+            // 
+            // tlpTripInfo
+            // 
+            tlpTripInfo.ColumnCount = 1;
+            tlpTripInfo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpTripInfo.Controls.Add(lblInfoHeading, 0, 0);
+            tlpTripInfo.Controls.Add(lblInfoTuyenTitle, 0, 1);
+            tlpTripInfo.Controls.Add(lblInfoTuyen, 0, 2);
+            tlpTripInfo.Controls.Add(lblInfoChuyenTitle, 0, 3);
+            tlpTripInfo.Controls.Add(lblInfoChuyen, 0, 4);
+            tlpTripInfo.Controls.Add(lblInfoXeTitle, 0, 5);
+            tlpTripInfo.Controls.Add(lblInfoXe, 0, 6);
+            tlpTripInfo.Controls.Add(lblInfoGiaTitle, 0, 7);
+            tlpTripInfo.Controls.Add(lblInfoGia, 0, 8);
+            tlpTripInfo.Controls.Add(lblInfoGheTitle, 0, 9);
+            tlpTripInfo.Controls.Add(lblInfoGhe, 0, 10);
+            tlpTripInfo.Controls.Add(pnlInfoDivider, 0, 11);
+            tlpTripInfo.Controls.Add(lblInfoGuideTitle, 0, 12);
+            tlpTripInfo.Controls.Add(lblInfoGuideBody, 0, 13);
+            tlpTripInfo.Dock = DockStyle.Fill;
+            tlpTripInfo.Location = new Point(18, 18);
+            tlpTripInfo.Name = "tlpTripInfo";
+            tlpTripInfo.RowCount = 14;
+            tlpTripInfo.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
+            tlpTripInfo.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+            tlpTripInfo.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
+            tlpTripInfo.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+            tlpTripInfo.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
+            tlpTripInfo.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+            tlpTripInfo.RowStyles.Add(new RowStyle(SizeType.Absolute, 50F));
+            tlpTripInfo.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+            tlpTripInfo.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
+            tlpTripInfo.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+            tlpTripInfo.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+            tlpTripInfo.RowStyles.Add(new RowStyle(SizeType.Absolute, 18F));
+            tlpTripInfo.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
+            tlpTripInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpTripInfo.Size = new Size(282, 746);
+            tlpTripInfo.TabIndex = 0;
+            // 
+            // lblInfoHeading
+            // 
+            lblInfoHeading.Dock = DockStyle.Fill;
+            lblInfoHeading.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            lblInfoHeading.ForeColor = Color.FromArgb(15, 23, 42);
+            lblInfoHeading.Location = new Point(3, 0);
+            lblInfoHeading.Name = "lblInfoHeading";
+            lblInfoHeading.Size = new Size(276, 42);
+            lblInfoHeading.TabIndex = 0;
+            lblInfoHeading.Text = "THÔNG TIN CHUYẾN XE";
+            lblInfoHeading.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // lblInfoTuyenTitle
+            // 
+            lblInfoTuyenTitle.Dock = DockStyle.Fill;
+            lblInfoTuyenTitle.Font = new Font("Segoe UI", 8.5F);
+            lblInfoTuyenTitle.ForeColor = Color.FromArgb(100, 116, 139);
+            lblInfoTuyenTitle.Location = new Point(3, 42);
+            lblInfoTuyenTitle.Name = "lblInfoTuyenTitle";
+            lblInfoTuyenTitle.Size = new Size(276, 22);
+            lblInfoTuyenTitle.TabIndex = 1;
+            lblInfoTuyenTitle.Text = "TUYẾN XE";
+            lblInfoTuyenTitle.TextAlign = ContentAlignment.BottomLeft;
+            // 
+            // lblInfoTuyen
+            // 
+            lblInfoTuyen.AutoEllipsis = true;
+            lblInfoTuyen.Dock = DockStyle.Fill;
+            lblInfoTuyen.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            lblInfoTuyen.ForeColor = Color.FromArgb(30, 41, 59);
+            lblInfoTuyen.Location = new Point(3, 64);
+            lblInfoTuyen.Name = "lblInfoTuyen";
+            lblInfoTuyen.Size = new Size(276, 36);
+            lblInfoTuyen.TabIndex = 2;
+            lblInfoTuyen.Text = "Chưa chọn tuyến";
+            lblInfoTuyen.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // lblInfoChuyenTitle
+            // 
+            lblInfoChuyenTitle.Dock = DockStyle.Fill;
+            lblInfoChuyenTitle.Font = new Font("Segoe UI", 8.5F);
+            lblInfoChuyenTitle.ForeColor = Color.FromArgb(100, 116, 139);
+            lblInfoChuyenTitle.Location = new Point(3, 100);
+            lblInfoChuyenTitle.Name = "lblInfoChuyenTitle";
+            lblInfoChuyenTitle.Size = new Size(276, 22);
+            lblInfoChuyenTitle.TabIndex = 3;
+            lblInfoChuyenTitle.Text = "KHỞI HÀNH";
+            lblInfoChuyenTitle.TextAlign = ContentAlignment.BottomLeft;
+            // 
+            // lblInfoChuyen
+            // 
+            lblInfoChuyen.AutoEllipsis = true;
+            lblInfoChuyen.Dock = DockStyle.Fill;
+            lblInfoChuyen.Font = new Font("Segoe UI", 9.5F);
+            lblInfoChuyen.ForeColor = Color.FromArgb(30, 41, 59);
+            lblInfoChuyen.Location = new Point(3, 122);
+            lblInfoChuyen.Name = "lblInfoChuyen";
+            lblInfoChuyen.Size = new Size(276, 34);
+            lblInfoChuyen.TabIndex = 4;
+            lblInfoChuyen.Text = "Chưa chọn chuyến";
+            lblInfoChuyen.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // lblInfoXeTitle
+            // 
+            lblInfoXeTitle.Dock = DockStyle.Fill;
+            lblInfoXeTitle.Font = new Font("Segoe UI", 8.5F);
+            lblInfoXeTitle.ForeColor = Color.FromArgb(100, 116, 139);
+            lblInfoXeTitle.Location = new Point(3, 156);
+            lblInfoXeTitle.Name = "lblInfoXeTitle";
+            lblInfoXeTitle.Size = new Size(276, 22);
+            lblInfoXeTitle.TabIndex = 5;
+            lblInfoXeTitle.Text = "XE PHỤC VỤ";
+            lblInfoXeTitle.TextAlign = ContentAlignment.BottomLeft;
+            // 
+            // lblInfoXe
+            // 
+            lblInfoXe.Dock = DockStyle.Fill;
+            lblInfoXe.Font = new Font("Segoe UI", 9.5F);
+            lblInfoXe.ForeColor = Color.FromArgb(30, 41, 59);
+            lblInfoXe.Location = new Point(3, 178);
+            lblInfoXe.Name = "lblInfoXe";
+            lblInfoXe.Size = new Size(276, 50);
+            lblInfoXe.TabIndex = 6;
+            lblInfoXe.Text = "—";
+            lblInfoXe.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // lblInfoGiaTitle
+            // 
+            lblInfoGiaTitle.Dock = DockStyle.Fill;
+            lblInfoGiaTitle.Font = new Font("Segoe UI", 8.5F);
+            lblInfoGiaTitle.ForeColor = Color.FromArgb(100, 116, 139);
+            lblInfoGiaTitle.Location = new Point(3, 228);
+            lblInfoGiaTitle.Name = "lblInfoGiaTitle";
+            lblInfoGiaTitle.Size = new Size(276, 22);
+            lblInfoGiaTitle.TabIndex = 7;
+            lblInfoGiaTitle.Text = "GIÁ VÉ";
+            lblInfoGiaTitle.TextAlign = ContentAlignment.BottomLeft;
+            // 
+            // lblInfoGia
+            // 
+            lblInfoGia.Dock = DockStyle.Fill;
+            lblInfoGia.Font = new Font("Segoe UI Semibold", 10.5F, FontStyle.Bold);
+            lblInfoGia.ForeColor = Color.FromArgb(16, 185, 129);
+            lblInfoGia.Location = new Point(3, 250);
+            lblInfoGia.Name = "lblInfoGia";
+            lblInfoGia.Size = new Size(276, 34);
+            lblInfoGia.TabIndex = 8;
+            lblInfoGia.Text = "0 VNĐ";
+            lblInfoGia.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // lblInfoGheTitle
+            // 
+            lblInfoGheTitle.Dock = DockStyle.Fill;
+            lblInfoGheTitle.Font = new Font("Segoe UI", 8.5F);
+            lblInfoGheTitle.ForeColor = Color.FromArgb(100, 116, 139);
+            lblInfoGheTitle.Location = new Point(3, 284);
+            lblInfoGheTitle.Name = "lblInfoGheTitle";
+            lblInfoGheTitle.Size = new Size(276, 22);
+            lblInfoGheTitle.TabIndex = 9;
+            lblInfoGheTitle.Text = "GHẾ ĐANG CHỌN";
+            lblInfoGheTitle.TextAlign = ContentAlignment.BottomLeft;
+            // 
+            // lblInfoGhe
+            // 
+            lblInfoGhe.Dock = DockStyle.Fill;
+            lblInfoGhe.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            lblInfoGhe.ForeColor = Color.FromArgb(71, 85, 105);
+            lblInfoGhe.Location = new Point(3, 306);
+            lblInfoGhe.Name = "lblInfoGhe";
+            lblInfoGhe.Size = new Size(276, 40);
+            lblInfoGhe.TabIndex = 10;
+            lblInfoGhe.Text = "Chưa chọn ghế";
+            lblInfoGhe.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // pnlInfoDivider
+            // 
+            pnlInfoDivider.BackColor = Color.FromArgb(226, 232, 240);
+            pnlInfoDivider.Dock = DockStyle.Fill;
+            pnlInfoDivider.Location = new Point(3, 354);
+            pnlInfoDivider.Margin = new Padding(0, 8, 0, 8);
+            pnlInfoDivider.Name = "pnlInfoDivider";
+            pnlInfoDivider.Size = new Size(276, 2);
+            pnlInfoDivider.TabIndex = 11;
+            // 
+            // lblInfoGuideTitle
+            // 
+            lblInfoGuideTitle.Dock = DockStyle.Fill;
+            lblInfoGuideTitle.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            lblInfoGuideTitle.ForeColor = Color.FromArgb(15, 23, 42);
+            lblInfoGuideTitle.Location = new Point(3, 372);
+            lblInfoGuideTitle.Name = "lblInfoGuideTitle";
+            lblInfoGuideTitle.Size = new Size(276, 32);
+            lblInfoGuideTitle.TabIndex = 12;
+            lblInfoGuideTitle.Text = "HƯỚNG DẪN ĐẶT VÉ";
+            lblInfoGuideTitle.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // lblInfoGuideBody
+            // 
+            lblInfoGuideBody.Dock = DockStyle.Fill;
+            lblInfoGuideBody.Font = new Font("Segoe UI", 9F);
+            lblInfoGuideBody.ForeColor = Color.FromArgb(71, 85, 105);
+            lblInfoGuideBody.Location = new Point(3, 404);
+            lblInfoGuideBody.Name = "lblInfoGuideBody";
+            lblInfoGuideBody.Padding = new Padding(0, 6, 0, 0);
+            lblInfoGuideBody.Size = new Size(276, 339);
+            lblInfoGuideBody.TabIndex = 13;
+            lblInfoGuideBody.Text = "1. Chọn ghế trống màu xanh trên sơ đồ.\r\n2. Ghế đã chọn chuyển màu cam.\r\n3. Điền họ tên và số điện thoại.\r\n4. Nhập mã khuyến mãi nếu có.\r\n5. Bấm Xác Nhận & Thanh Toán.";
             // 
             // pnlLegend
             // 
@@ -922,6 +1160,9 @@ namespace QuanLyVanTai.UI.UserControls
             tlpTimChuyen.ResumeLayout(false);
             tlpTimChuyen.PerformLayout();
             pnlRight.ResumeLayout(false);
+            pnlTripInfo.ResumeLayout(false);
+            tlpTripInfo.ResumeLayout(false);
+            tlpTripInfo.PerformLayout();
             pnlLegend.ResumeLayout(false);
             flpLegend.ResumeLayout(false);
             flpLegend.PerformLayout();
@@ -978,6 +1219,22 @@ namespace QuanLyVanTai.UI.UserControls
         private FontAwesome.Sharp.IconButton btnXemLichSu;
         private Panel pnlRight;
         private Components.SeatMapControl seatMapControl;
+        private Panel pnlTripInfo;
+        private TableLayoutPanel tlpTripInfo;
+        private Label lblInfoHeading;
+        private Label lblInfoTuyenTitle;
+        private Label lblInfoTuyen;
+        private Label lblInfoChuyenTitle;
+        private Label lblInfoChuyen;
+        private Label lblInfoXeTitle;
+        private Label lblInfoXe;
+        private Label lblInfoGiaTitle;
+        private Label lblInfoGia;
+        private Label lblInfoGheTitle;
+        private Label lblInfoGhe;
+        private Panel pnlInfoDivider;
+        private Label lblInfoGuideTitle;
+        private Label lblInfoGuideBody;
         private Panel pnlLegend;
         private FlowLayoutPanel flpLegend;
         private Panel pnlLegendAvailColor;

@@ -49,6 +49,37 @@ namespace QuanLyVanTai.Tests.Helpers
             await db.SaveChangesAsync();
         }
 
+        /// <summary>Seed 4 mã khuyến mãi tiêu chuẩn, khoảng ngày rộng để test không phụ thuộc ngày chạy.</summary>
+        public static async Task SeedPromotionsAsync(AppDbContext db)
+        {
+            db.Promotions.AddRange(
+                new Promotion
+                {
+                    Code = "TET2026", Name = "Giảm 20% vé Tết", DiscountType = "Giảm giá %",
+                    DiscountValue = "20%", StartDate = new DateTime(2020, 1, 1), EndDate = new DateTime(2099, 12, 31),
+                    Status = "Đang áp dụng", MaxDiscount = 300000m
+                },
+                new Promotion
+                {
+                    Code = "VIP10", Name = "Khách hàng thân thiết - Giảm 10%", DiscountType = "Giảm giá %",
+                    DiscountValue = "10%", StartDate = new DateTime(2020, 1, 1), EndDate = new DateTime(2099, 12, 31),
+                    Status = "Đang áp dụng"
+                },
+                new Promotion
+                {
+                    Code = "GIAM50K", Name = "Giảm trực tiếp 50.000 VNĐ", DiscountType = "Giảm giá tiền",
+                    DiscountValue = "50.000", StartDate = new DateTime(2020, 1, 1), EndDate = new DateTime(2099, 12, 31),
+                    Status = "Đang áp dụng", MinSubTotal = 150000m
+                },
+                new Promotion
+                {
+                    Code = "CHAOBANMOI", Name = "Chào bạn mới - Giảm 15%", DiscountType = "Giảm giá %",
+                    DiscountValue = "15%", StartDate = new DateTime(2020, 1, 1), EndDate = new DateTime(2099, 12, 31),
+                    Status = "Đang áp dụng"
+                });
+            await db.SaveChangesAsync();
+        }
+
         /// <summary>Seed thêm 1 xe đang chạy (InTransit) để test delete rule.</summary>
         public static async Task SeedInTransitVehicleAsync(AppDbContext db)
         {

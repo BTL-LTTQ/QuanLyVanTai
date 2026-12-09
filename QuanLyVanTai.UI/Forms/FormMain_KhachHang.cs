@@ -45,12 +45,10 @@ namespace QuanLyVanTai.UI.Forms
         {
             bool isStaff = IsStaffRole();
 
-            // Phân quyền chuẩn: Chỉ hiển thị nút và menu Quét QR Check-in và Quản lý vé cho Nhân viên / Lơ xe
+            // Phân quyền chuẩn: Chỉ hiển thị nút Quét QR Check-in và Quản lý vé cho Nhân viên / Lơ xe
             tsBtnCheckInQr.Visible = isStaff;
-            mnuCheckInQr.Visible = isStaff;
             bool canManageTicket = isStaff && UserSession.HasPermission(SystemMenus.Ticket, PermissionAction.View);
             tsBtnManageTickets.Visible = canManageTicket;
-            mnuQuanLyVe.Visible = canManageTicket;
 
             if (SessionManager.IsLoggedIn && SessionManager.CurrentUser != null)
             {
@@ -60,18 +58,14 @@ namespace QuanLyVanTai.UI.Forms
                     this.Text = "Hệ Thống Bán Vé, Quản Lý Vé & Quét QR Check-in (Nhân Viên Bán Vé)";
                     lblCurrentUser.Text = $"{UiTranslator.Translate(user.FullName)} ({UiTranslator.Translate(user.Role)} - {UiTranslator.Translate("Quầy vé")})";
                     tsBtnCheckInQr.ToolTipText = "Chức năng dành riêng cho Nhân viên / Lơ xe: Quét mã QR Check-in hành khách lên xe (Ctrl+Q)";
-                    mnuDatVe.Text = "&Bán / Đặt vé tại quầy";
                     tsBtnBooking.Text = "Bán / Đặt Vé Quầy";
-                    mnuLichSuDatVe.Text = "&Tra cứu vé (Tất cả)";
                     tsBtnHistory.Text = "Tra Cứu Vé";
                 }
                 else
                 {
                     this.Text = "Hệ Thống Đặt Vé Xe Trực Tuyến - Dành Cho Khách Hàng";
                     lblCurrentUser.Text = $"{UiTranslator.Translate(user.FullName)} ({UiTranslator.Translate("Khách hàng")})";
-                    mnuDatVe.Text = "&Đặt vé trực tuyến";
                     tsBtnBooking.Text = "Đặt Vé Xe";
-                    mnuLichSuDatVe.Text = "&Vé của tôi (Lịch sử)";
                     tsBtnHistory.Text = "Vé Của Tôi";
                 }
             }
@@ -132,24 +126,18 @@ namespace QuanLyVanTai.UI.Forms
             };
 
             // Điều hướng chức năng
-            mnuDatVe.Click += (s, e) => ShowBookingView();
             tsBtnBooking.Click += (s, e) => ShowBookingView();
 
-            mnuBanDoLoTrinh.Click += (s, e) => ShowRouteMapView();
             tsBtnRouteMap.Click += (s, e) => ShowRouteMapView();
 
-            mnuLichSuDatVe.Click += (s, e) => ShowHistoryView();
             tsBtnHistory.Click += (s, e) => ShowHistoryView();
 
-            mnuQuanLyVe.Click += (s, e) => ShowManageTicketView();
             tsBtnManageTickets.Click += (s, e) => ShowManageTicketView();
 
             // Quét mã QR Check-in hành khách (Ctrl+Q)
-            mnuCheckInQr.Click += (s, e) => OpenCheckInDialog();
             tsBtnCheckInQr.Click += (s, e) => OpenCheckInDialog();
 
             // Làm mới
-            mnuLamMoi.Click += (s, e) => RefreshCurrentView();
             tsBtnRefresh.Click += (s, e) => RefreshCurrentView();
 
             // Hướng dẫn & Giới thiệu
@@ -163,6 +151,35 @@ namespace QuanLyVanTai.UI.Forms
             mnuDangXuat.Click += (s, e) => PerformLogout();
             tsBtnLogout.Click += (s, e) => PerformLogout();
             mnuThoat.Click += (s, e) => Application.Exit();
+        }
+
+        // Phím tắt điều hướng (trước đây gắn trên menu Chức năng, nay gộp về toolbar)
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            switch (keyData)
+            {
+                case Keys.Control | Keys.B:
+                    ShowBookingView();
+                    return true;
+                case Keys.Control | Keys.M:
+                    ShowRouteMapView();
+                    return true;
+                case Keys.Control | Keys.H:
+                    ShowHistoryView();
+                    return true;
+                case Keys.Control | Keys.T:
+                    if (!IsStaffRole() || !UserSession.HasPermission(SystemMenus.Ticket, PermissionAction.View)) break;
+                    ShowManageTicketView();
+                    return true;
+                case Keys.Control | Keys.Q:
+                    if (!IsStaffRole()) break;
+                    OpenCheckInDialog();
+                    return true;
+                case Keys.F5:
+                    RefreshCurrentView();
+                    return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
         }
 
         #region Cơ Chế Điều Hướng (View Injection)
@@ -282,11 +299,6 @@ namespace QuanLyVanTai.UI.Forms
             tsBtnRouteMap.Checked = isRouteMap;
             tsBtnHistory.Checked = isHistory;
             tsBtnManageTickets.Checked = isManageTickets;
-
-            mnuDatVe.Checked = isBooking;
-            mnuBanDoLoTrinh.Checked = isRouteMap;
-            mnuLichSuDatVe.Checked = isHistory;
-            mnuQuanLyVe.Checked = isManageTickets;
         }
 
         /// <summary>Gán icon FontAwesome thống nhất cho menu và toolbar.</summary>
@@ -296,13 +308,6 @@ namespace QuanLyVanTai.UI.Forms
             mnuDoiMatKhau.Image = NavIcon(IconChar.Key);
             mnuDangXuat.Image = NavIcon(IconChar.RightFromBracket, ThemeConfig.DangerColor);
             mnuThoat.Image = NavIcon(IconChar.DoorOpen);
-
-            mnuDatVe.Image = NavIcon(IconChar.Ticket);
-            mnuBanDoLoTrinh.Image = NavIcon(IconChar.MapLocationDot);
-            mnuLichSuDatVe.Image = NavIcon(IconChar.ClockRotateLeft);
-            mnuQuanLyVe.Image = NavIcon(IconChar.Tags);
-            mnuCheckInQr.Image = NavIcon(IconChar.Qrcode);
-            mnuLamMoi.Image = NavIcon(IconChar.ArrowsRotate);
 
             mnuHuongDan.Image = NavIcon(IconChar.CircleQuestion);
             mnuThongTin.Image = NavIcon(IconChar.CircleInfo);
@@ -385,7 +390,7 @@ namespace QuanLyVanTai.UI.Forms
                            "   - Ghế màu Cam: Đang chọn (Click lần nữa để hủy chọn).\n" +
                            "   - Ghế màu Xám: Đã bán (Không thể chọn).\n" +
                            "4. Điền họ tên và SĐT (10 số, bắt đầu bằng 0).\n" +
-                           "5. Nhập mã khuyến mãi (VD: TET2026, VIP10, GIAM50K) nếu có.\n" +
+                           "5. Nhập mã khuyến mãi nếu có (các mã đang áp dụng do nhà xe cung cấp, VD: TET2026, VIP10, GIAM50K, CHAOBANMOI).\n" +
                            "6. Nhấn XÁC NHẬN ĐẶT VÉ -> Vào tab 'Vé Của Tôi' (Ctrl+H) để In vé hoặc Hủy vé (trước 1 giờ xuất bến).\n\n" +
                            "Chúc quý khách có chuyến đi thượng lộ bình an!";
 

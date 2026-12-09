@@ -126,6 +126,10 @@ namespace QuanLyVanTai.UI.UserControls
             seatMapControl.SelectionChanged += (s, selectedSeats) => OnSeatSelectionChanged(selectedSeats);
             btnHuyChon.Click += (s, e) => seatMapControl.ClearSelection();
 
+            // Ẩn thẻ thông tin chuyến khi cửa sổ hẹp để sơ đồ ghế không bị bóp
+            pnlRight.Resize += (s, e) => UpdateTripInfoVisibility();
+            UpdateTripInfoVisibility();
+
             // Mã khuyến mãi
             btnApDungKhuyenMai.Click += async (s, e) => await ApplyPromotionCodeAsync();
             txtMaKhuyenMai.KeyDown += async (s, e) =>
@@ -237,9 +241,26 @@ namespace QuanLyVanTai.UI.UserControls
             {
                 cboChuyenXe.DataSource = null;
                 seatMapControl.LoadSeatMap(new VehicleSeatMapDto());
+                ResetTripInfoPanel();
                 lblDonGia.Text = UiTranslator.Translate("0 VNĐ");
                 SetStatus("Không tìm thấy tuyến xe nào phù hợp với từ khóa.", false);
             }
+        }
+
+        private void ResetTripInfoPanel()
+        {
+            lblInfoTuyen.Text = cboTuyenXe.Items.Count > 0 ? cboTuyenXe.Text : UiTranslator.Translate("Chưa chọn tuyến");
+            lblInfoChuyen.Text = UiTranslator.Translate("Chưa chọn chuyến");
+            lblInfoXe.Text = "—";
+            lblInfoGia.Text = UiTranslator.Translate("0 VNĐ");
+            lblInfoGhe.Text = UiTranslator.Translate("Chưa chọn ghế");
+            lblInfoGhe.ForeColor = Color.FromArgb(71, 85, 105);
+        }
+
+        private void UpdateTripInfoVisibility()
+        {
+            if (pnlTripInfo == null) return;
+            pnlTripInfo.Visible = pnlRight.ClientSize.Width >= 1120;
         }
 
         private async Task OpenSearchTripsModalAsync()
@@ -324,6 +345,7 @@ namespace QuanLyVanTai.UI.UserControls
                 else
                 {
                     seatMapControl.LoadSeatMap(new VehicleSeatMapDto());
+                    ResetTripInfoPanel();
                     lblDonGia.Text = UiTranslator.Translate("0 VNĐ");
                     SetStatus("Tuyến này chưa có chuyến xe nào được điều độ trong ngày đã chọn.", false);
                 }
@@ -352,6 +374,11 @@ namespace QuanLyVanTai.UI.UserControls
                 _currentSeatMap = await _seatMapService.GetVehicleSeatMapAsync(trip.VehicleId, trip.DepartureTime, basePrice);
                 seatMapControl.LoadSeatMap(_currentSeatMap);
 
+                lblInfoTuyen.Text = cboTuyenXe.Text;
+                lblInfoChuyen.Text = trip.DepartureTime.ToString("HH:mm · dd/MM/yyyy");
+                lblInfoXe.Text = $"{trip.LicensePlate}{Environment.NewLine}{trip.VehicleType}";
+                lblInfoGia.Text = string.Format(UiTranslator.Translate("{0:N0} VNĐ / vé"), _currentSeatMap.BasePrice);
+
                 lblDonGia.Text = string.Format(UiTranslator.Translate("{0:N0} VNĐ / vé"), _currentSeatMap.BasePrice);
                 OnSeatSelectionChanged(new List<SeatVisualItem>());
                 SetStatus($"Đã tải sơ đồ xe {trip.LicensePlate} ({trip.VehicleType}). Vui lòng chọn ghế!", false);
@@ -376,6 +403,8 @@ namespace QuanLyVanTai.UI.UserControls
             {
                 lblDanhSachGhe.Text = UiTranslator.Translate("Chưa chọn ghế");
                 lblDanhSachGhe.ForeColor = Color.FromArgb(71, 85, 105);
+                lblInfoGhe.Text = UiTranslator.Translate("Chưa chọn ghế");
+                lblInfoGhe.ForeColor = Color.FromArgb(71, 85, 105);
                 lblTongTien.Text = UiTranslator.Translate("0 VNĐ");
                 lblTienGiam.Text = UiTranslator.Translate("-0 VNĐ");
                 _currentPromotion = null;
@@ -385,6 +414,8 @@ namespace QuanLyVanTai.UI.UserControls
             var seatCodes = selectedSeats.Select(s => s.SeatCode).ToList();
             lblDanhSachGhe.Text = string.Format(UiTranslator.Translate("{0} ({1} chỗ)"), string.Join(", ", seatCodes), selectedSeats.Count);
             lblDanhSachGhe.ForeColor = Color.FromArgb(37, 99, 235);
+            lblInfoGhe.Text = string.Format(UiTranslator.Translate("{0} ({1} chỗ)"), string.Join(", ", seatCodes), selectedSeats.Count);
+            lblInfoGhe.ForeColor = Color.FromArgb(37, 99, 235);
 
             decimal subTotal = selectedSeats.Sum(s => s.FinalPrice);
 

@@ -17,6 +17,8 @@ namespace QuanLyVanTai.UI.Components
         private readonly List<SeatVisualItem> _seats = new();
         private readonly Dictionary<SeatVisualItem, RectangleF> _seatBounds = new();
         private SeatVisualItem? _hoveredSeat;
+        private float _layoutStartX = 25f;
+        private float _layoutStartY = 20f;
 
         // Sự kiện thông báo khi danh sách ghế được chọn thay đổi
         public event EventHandler<List<SeatVisualItem>>? SelectionChanged;
@@ -121,10 +123,24 @@ namespace QuanLyVanTai.UI.Components
             float startX = 25f;
             float startY = 20f;
 
+            int requiredWidth = (int)(startX + totalFloors * (floorWidth + 40f) + 30f);
+            int requiredHeight = (int)(startY + floorHeight + 50f);
+
+            // Căn giữa sơ đồ khi khung chứa rộng hơn nội dung, tránh dồn về mép trái.
+            int viewportWidth = ClientSize.Width;
+            int viewportHeight = ClientSize.Height;
+            if (requiredHeight > viewportHeight)
+                viewportWidth -= SystemInformation.VerticalScrollBarWidth;
+            if (requiredWidth > viewportWidth)
+                viewportHeight -= SystemInformation.HorizontalScrollBarHeight;
+
+            _layoutStartX = startX + (requiredWidth < viewportWidth ? (viewportWidth - requiredWidth) / 2f : 0f);
+            _layoutStartY = startY + (requiredHeight < viewportHeight ? (viewportHeight - requiredHeight) / 2f : 0f);
+
             for (int f = 1; f <= totalFloors; f++)
             {
-                float floorOffsetX = startX + (f - 1) * (floorWidth + 40f);
-                float floorOffsetY = startY;
+                float floorOffsetX = _layoutStartX + (f - 1) * (floorWidth + 40f);
+                float floorOffsetY = _layoutStartY;
 
                 var floorSeats = _seats.Where(s => s.Floor == f).ToList();
                 foreach (var seat in floorSeats)
@@ -136,8 +152,6 @@ namespace QuanLyVanTai.UI.Components
                 }
             }
 
-            int requiredWidth = (int)(startX + totalFloors * (floorWidth + 40f) + 30f);
-            int requiredHeight = (int)(startY + floorHeight + 50f);
             this.AutoScrollMinSize = new Size(requiredWidth, requiredHeight);
         }
 
@@ -174,8 +188,8 @@ namespace QuanLyVanTai.UI.Components
             float floorWidth = (maxCol * (seatWidth + gapX)) + 40f;
             float floorHeight = (maxRow * (seatHeight + gapY)) + 90f;
 
-            float startX = 25f;
-            float startY = 20f;
+            float startX = _layoutStartX;
+            float startY = _layoutStartY;
 
             // 1. Vẽ khung thân xe cho từng tầng
             for (int f = 1; f <= totalFloors; f++)

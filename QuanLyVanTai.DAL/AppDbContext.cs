@@ -63,6 +63,7 @@ namespace QuanLyVanTai.DAL
         public virtual DbSet<AuditLog> AuditLogs { get; set; } = null!;
         public virtual DbSet<RolePermission> RolePermissions { get; set; } = null!;
         public virtual DbSet<PaymentTransaction> PaymentTransactions { get; set; } = null!;
+        public virtual DbSet<Promotion> Promotions { get; set; } = null!;
 
         // ── Scheduling & Driver Assignment ────────────────────────────────────
         public virtual DbSet<Driver> Drivers { get; set; } = null!;
@@ -266,6 +267,17 @@ namespace QuanLyVanTai.DAL
                       .WithMany()
                       .HasForeignKey(p => p.TicketId)
                       .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // ==========================================
+            // 5c. Cấu hình bảng Promotion
+            // ==========================================
+            modelBuilder.Entity<Promotion>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.Code).IsUnique().HasFilter("[Code] IS NOT NULL");
+                entity.Property(e => e.CreatedAt).HasDefaultValueSql("GETDATE()");
+                entity.HasQueryFilter(e => !e.IsDeleted);
             });
 
             // ==========================================
