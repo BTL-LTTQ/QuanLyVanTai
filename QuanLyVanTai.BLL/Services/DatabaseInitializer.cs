@@ -182,6 +182,59 @@ namespace QuanLyVanTai.BLL.Services
                     await context.SaveChangesAsync();
                 }
             }
+
+            // 6. Khởi tạo / nâng cấp chương trình khuyến mãi mẫu (mã dùng khi đặt vé).
+            //    Chạy theo từng mã để DB đã seed ở phiên bản cũ (chưa có Code, sai ngày)
+            //    cũng được cập nhật, không chỉ DB mới tạo.
+            var promotions = await context.Promotions.ToListAsync();
+
+            if (promotions.Count == 0)
+            {
+                context.Promotions.Add(new Promotion
+                {
+                    Name = "Mừng ngày 30/4",
+                    DiscountType = "Giảm giá %",
+                    DiscountValue = "15%",
+                    StartDate = new DateTime(2026, 4, 25),
+                    EndDate = new DateTime(2026, 5, 5),
+                    Status = "Đã kết thúc",
+                    CreatedBy = "System"
+                });
+            }
+
+            void EnsurePromotion(string code, string name, string discountType, string discountValue,
+                DateTime startDate, DateTime endDate, decimal? maxDiscount = null, decimal? minSubTotal = null)
+            {
+                if (promotions.Any(p => p.Code == code))
+                    return; // Đã có mã: giữ nguyên dữ liệu người dùng đã chỉnh sửa
+
+                // Bản ghi mẫu cũ chưa có mã -> gán mã và sửa lại ngày/trạng thái cho đúng
+                var existing = promotions.FirstOrDefault(p => p.Code == null && p.Name == name);
+                var promotion = existing ?? new Promotion { CreatedBy = "System" };
+                if (existing == null)
+                    context.Promotions.Add(promotion);
+
+                promotion.Code = code;
+                promotion.Name = name;
+                promotion.DiscountType = discountType;
+                promotion.DiscountValue = discountValue;
+                promotion.StartDate = startDate;
+                promotion.EndDate = endDate;
+                promotion.Status = "Đang áp dụng";
+                promotion.MaxDiscount = maxDiscount;
+                promotion.MinSubTotal = minSubTotal;
+            }
+
+            EnsurePromotion("TET2026", "Giảm 20% vé Tết", "Giảm giá %", "20%",
+                new DateTime(2026, 12, 1), new DateTime(2027, 2, 28), maxDiscount: 300000m);
+            EnsurePromotion("VIP10", "Khách hàng thân thiết - Giảm 10%", "Giảm giá %", "10%",
+                new DateTime(2026, 1, 1), new DateTime(2027, 12, 31));
+            EnsurePromotion("GIAM50K", "Giảm trực tiếp 50.000 VNĐ", "Giảm giá tiền", "50.000",
+                new DateTime(2026, 1, 1), new DateTime(2027, 12, 31), minSubTotal: 150000m);
+            EnsurePromotion("CHAOBANMOI", "Chào bạn mới - Giảm 15%", "Giảm giá %", "15%",
+                new DateTime(2026, 1, 1), new DateTime(2027, 12, 31));
+
+            await context.SaveChangesAsync();
         }
     }
 }

@@ -23,12 +23,10 @@ namespace QuanLyVanTai.BLL.Services
         private bool ShouldDisposeContext => _injectedContext == null;
 
         /// <summary>
-        /// Xác thực và tính toán giá trị chiết khấu của mã khuyến mãi
+        /// Xác thực và tính toán giá trị chiết khấu của mã khuyến mãi (đọc từ bảng Promotions)
         /// </summary>
         public async Task<PromotionVerifyResultDto> VerifyPromotionAsync(string? code, decimal subTotal)
         {
-            await Task.Yield(); // Cho phép chạy bất đồng bộ trơn tru
-
             if (string.IsNullOrWhiteSpace(code))
             {
                 return new PromotionVerifyResultDto
@@ -42,81 +40,18 @@ namespace QuanLyVanTai.BLL.Services
 
             string cleanCode = code.Trim().ToUpperInvariant();
 
-            // Danh sách khuyến mãi tiêu chuẩn
-            switch (cleanCode)
+            var db = CreateContext();
+            try
             {
-                case "TET2026":
-                    {
-                        decimal discount = Math.Round(subTotal * 0.20m, 0);
-                        if (discount > 300000m) discount = 300000m; // Tối đa 300,000 VNĐ
-                        return new PromotionVerifyResultDto
-                        {
-                            IsValid = true,
-                            PromotionCode = cleanCode,
-                            Description = "Khuyến mãi Tết 2026 - Giảm 20% (Tối đa 300k)",
-                            DiscountPercent = 20,
-                            DiscountAmount = discount,
-                            FinalTotal = Math.Max(0, subTotal - discount),
-                            Message = "Áp dụng thành công mã Tết 2026 (-20%)!"
-                        };
-                    }
+                var promotion = await db.Promotions.AsNoTracking()
+                    .FirstOrDefaultAsync(p => p.Code != null && p.Code.ToUpper() == cleanCode);
 
-                case "VIP10":
-                    {
-                        decimal discount = Math.Round(subTotal * 0.10m, 0);
-                        return new PromotionVerifyResultDto
-                        {
-                            IsValid = true,
-                            PromotionCode = cleanCode,
-                            Description = "Khách hàng thân thiết - Giảm 10%",
-                            DiscountPercent = 10,
-                            DiscountAmount = discount,
-                            FinalTotal = Math.Max(0, subTotal - discount),
-                            Message = "Áp dụng thành công mã VIP10 (-10%)!"
-                        };
-                    }
-
-                case "GIAM50K":
-                    {
-                        decimal discount = (subTotal >= 150000m) ? 50000m : 0m;
-                        if (discount == 0)
-                        {
-                            return new PromotionVerifyResultDto
-                            {
-                                IsValid = false,
-                                PromotionCode = cleanCode,
-                                Message = "Mã GIAM50K chỉ áp dụng cho đơn từ 150.000 VNĐ trở lên!",
-                                FinalTotal = subTotal
-                            };
-                        }
-                        return new PromotionVerifyResultDto
-                        {
-                            IsValid = true,
-                            PromotionCode = cleanCode,
-                            Description = "Giảm trực tiếp 50.000 VNĐ",
-                            DiscountPercent = 0,
-                            DiscountAmount = discount,
-                            FinalTotal = Math.Max(0, subTotal - discount),
-                            Message = "Đã giảm 50.000 VNĐ vào tổng tiền!"
-                        };
-                    }
-
-                case "CHAOBANMOI":
-                    {
-                        decimal discount = Math.Round(subTotal * 0.15m, 0);
-                        return new PromotionVerifyResultDto
-                        {
-                            IsValid = true,
-                            PromotionCode = cleanCode,
-                            Description = "Chào bạn mới - Giảm 15%",
-                            DiscountPercent = 15,
-                            DiscountAmount = discount,
-                            FinalTotal = Math.Max(0, subTotal - discount),
-                            Message = "Áp dụng thành công mã Chào Bạn Mới (-15%)!"
-                        };
-                    }
-
-                default:
+                DateTime today = DateTime.Today;
+                if (promotion == null ||
+                    promotion.Status != "Đang áp dụng" ||
+                    today < promotion.StartDate.Date ||
+                    today > promotion.EndDate.Date)
+                {
                     return new PromotionVerifyResultDto
                     {
                         IsValid = false,
@@ -125,7 +60,84 @@ namespace QuanLyVanTai.BLL.Services
                         DiscountAmount = 0,
                         FinalTotal = subTotal
                     };
+                }
+
+                if (promotion.MinSubTotal.HasValue && subTotal < promotion.MinSubTotal.Value)
+                {
+                    return new PromotionVerifyResultDto
+                    {
+                        IsValid = false,
+                        PromotionCode = cleanCode,
+                        Message = $"Mã {cleanCode} chỉ áp dụng cho đơn từ {promotion.MinSubTotal.Value:N0} VNĐ trở lên!",
+                        DiscountAmount = 0,
+                        FinalTotal = subTotal
+                    };
+                }
+
+                bool isPercent = promotion.DiscountType == "Giảm giá %";
+                decimal value = ParseDiscountValue(promotion.DiscountValue, isPercent);
+                if (value <= 0)
+                {
+                    return new PromotionVerifyResultDto
+                    {
+                        IsValid = false,
+                        PromotionCode = cleanCode,
+                        Message = $"Mã khuyến mãi '{cleanCode}' có cấu hình giá trị không hợp lệ!",
+                        DiscountAmount = 0,
+                        FinalTotal = subTotal
+                    };
+                }
+
+                int percent = isPercent ? (int)Math.Round(value) : 0;
+                decimal discount = isPercent
+                    ? Math.Round(subTotal * value / 100m, 0)
+                    : value;
+
+                if (isPercent && promotion.MaxDiscount.HasValue && discount > promotion.MaxDiscount.Value)
+                    discount = promotion.MaxDiscount.Value;
+
+                discount = Math.Min(discount, subTotal);
+
+                return new PromotionVerifyResultDto
+                {
+                    IsValid = true,
+                    PromotionCode = cleanCode,
+                    Description = promotion.Name,
+                    DiscountPercent = percent,
+                    DiscountAmount = discount,
+                    FinalTotal = Math.Max(0, subTotal - discount),
+                    Message = isPercent
+                        ? $"Áp dụng thành công mã {cleanCode} (-{percent}%)!"
+                        : $"Đã giảm {discount:N0} VNĐ vào tổng tiền!"
+                };
             }
+            finally
+            {
+                if (ShouldDisposeContext)
+                {
+                    await db.DisposeAsync();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Đọc giá trị khuyến mãi dạng chuỗi: "20%" theo dấu chấm thập phân kiểu quốc tế,
+        /// "50.000" theo dấu chấm ngăn cách hàng nghìn kiểu Việt Nam.
+        /// </summary>
+        private static decimal ParseDiscountValue(string raw, bool isPercent)
+        {
+            string cleaned = raw.Replace("%", "")
+                                .Replace("VNĐ", "", StringComparison.OrdinalIgnoreCase)
+                                .Replace("đ", "")
+                                .Replace(" ", "")
+                                .Trim();
+
+            var culture = isPercent
+                ? System.Globalization.CultureInfo.InvariantCulture
+                : new System.Globalization.CultureInfo("vi-VN");
+
+            decimal.TryParse(cleaned, System.Globalization.NumberStyles.Number, culture, out decimal value);
+            return value;
         }
 
         /// <summary>

@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Text;
+using System.Globalization;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using Core.Configs;
 using Core.Security;
 using FontAwesome.Sharp;
 using QuanLyVanTai.BLL.Services;
+using QuanLyVanTai.DAL.Models;
 using UserSession = Core.Security.UserSession;
 
 namespace QuanLyVanTai.UI.UserControls
@@ -17,8 +17,13 @@ namespace QuanLyVanTai.UI.UserControls
     public partial class UcManagePromotion : UserControl
     {
         private readonly AuditLogService _auditLogService = new();
+        private readonly PromotionService _promotionService = new();
+        private bool _canAddPromotion;
         private bool _canEditPromotion;
         private bool _canDeletePromotion;
+        private bool _isAdding;
+        private bool _isEditing;
+        private int? _selectedPromotionId;
 
         public UcManagePromotion()
         {
@@ -32,41 +37,35 @@ namespace QuanLyVanTai.UI.UserControls
             if (!AuthorizationGuard.GuardFormAccess(this, SystemMenus.Promotion))
                 return;
 
-            dgvKhuyenMai.Visible = true;
             ThemeConfig.StyleDataGridView(dgvKhuyenMai, rowHeight: 42, headerHeight: 46);
-            ThemeConfig.StyleActionBar(pnlActions);
-            ThemeConfig.StyleButton(btnThemKhuyenMai, ButtonRole.Success, IconChar.Plus);
+            ThemeConfig.StyleSuccessButton(btnThemKhuyenMai, IconChar.Plus);
             BuildStatCards();
-            WirePromotionSecurityAndAudit();
+            WireEvents();
+            ApplyPromotionRoleUi();
             this.Load += UcManagePromotion_Load;
 
             cboTrangThai.SelectedIndex = 0;
-            txtKeyword.TextChanged += (_, _) => ApplyPromotionFilter();
-            cboTrangThai.SelectedIndexChanged += (_, _) => ApplyPromotionFilter();
-
-            // Dữ liệu mẫu
-            dgvKhuyenMai.Rows.Add(
-                "Giảm 20% vé Tết",
-                "Giảm giá %",
-                "20%",
-                "01/10/2026 - 31/10/2026",
-                "Đang áp dụng"
-            );
-
-            dgvKhuyenMai.Rows.Add(
-                "Mừng ngày 30/4",
-                "Giảm giá %",
-                "15%",
-                "25/04/2026 - 05/05/2026",
-                "Đã kết thúc"
-            );
 
             UpdatePromotionStats();
+            SetDetailMode(false);
         }
 
         private Label lblStatTotal = null!;
         private Label lblStatActive = null!;
         private Label lblStatEnded = null!;
+
+        private void WireEvents()
+        {
+            btnThemKhuyenMai.Click += BtnThemKhuyenMai_Click;
+            btnSua.Click += BtnSua_Click;
+            btnLuu.Click += BtnLuu_Click;
+            btnHuy.Click += BtnHuy_Click;
+            btnXoa.Click += BtnXoa_Click;
+
+            txtKeyword.TextChanged += (_, _) => ApplyPromotionFilter();
+            cboTrangThai.SelectedIndexChanged += (_, _) => ApplyPromotionFilter();
+            dgvKhuyenMai.SelectionChanged += DgvKhuyenMai_SelectionChanged;
+        }
 
         private void BuildStatCards()
         {
@@ -125,7 +124,7 @@ namespace QuanLyVanTai.UI.UserControls
             int active = 0;
             foreach (DataGridViewRow row in dgvKhuyenMai.Rows)
             {
-                if (row.Cells[4].Value?.ToString() == "Đang áp dụng")
+                if (row.Cells[ColTrangThai.Name].Value?.ToString() == "Đang áp dụng")
                     active++;
             }
 
@@ -141,176 +140,166 @@ namespace QuanLyVanTai.UI.UserControls
 
             foreach (DataGridViewRow row in dgvKhuyenMai.Rows)
             {
-                string ten = row.Cells[0].Value?.ToString() ?? "";
-                string trangThai = row.Cells[4].Value?.ToString() ?? "";
+                string ten = row.Cells[colTen.Name].Value?.ToString() ?? "";
+                string ma = row.Cells[colMa.Name].Value?.ToString() ?? "";
+                string trangThai = row.Cells[ColTrangThai.Name].Value?.ToString() ?? "";
 
                 bool matchKeyword = keyword.Length == 0 ||
-                    ten.Contains(keyword, StringComparison.CurrentCultureIgnoreCase);
+                    ten.Contains(keyword, StringComparison.CurrentCultureIgnoreCase) ||
+                    ma.Contains(keyword, StringComparison.CurrentCultureIgnoreCase);
                 bool matchStatus = status == "Tất cả trạng thái" || trangThai == status;
 
                 row.Visible = matchKeyword && matchStatus;
             }
         }
-        private void dgvKhuyenMai_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
-        {
-            if (e.RowIndex < 0)
-                return;
 
-            if (e.ColumnIndex != 5 || e.Graphics == null)
-                return;
-
-            if (!_canEditPromotion && !_canDeletePromotion)
-            {
-                e.PaintBackground(e.CellBounds, true);
-                e.Handled = true;
-                return;
-            }
-
-            e.PaintBackground(e.CellBounds, true);
-
-            int buttonWidth = 38;
-            int buttonHeight = 30;
-            int spacing = 10;
-
-            int totalWidth =
-                buttonWidth * 2 + spacing;
-
-            int startX =
-                e.CellBounds.X +
-                (e.CellBounds.Width - totalWidth) / 2;
-
-            int startY =
-                e.CellBounds.Y +
-                (e.CellBounds.Height - buttonHeight) / 2;
-
-            Rectangle rectSua = new Rectangle(
-                startX,
-                startY,
-                buttonWidth,
-                buttonHeight);
-
-            Rectangle rectXoa = new Rectangle(
-                startX + buttonWidth + spacing,
-                startY,
-                buttonWidth,
-                buttonHeight);
-
-            // Nút Sửa
-            using (GraphicsPath pathSua =
-                CreateRoundedRectangle(rectSua, 6))
-            using (Brush brushSua =
-                new SolidBrush(ThemeConfig.WarningColor))
-            {
-                e.Graphics.FillPath(
-                    brushSua,
-                    pathSua);
-            }
-
-            // Nút Xóa
-            using (GraphicsPath pathXoa =
-                CreateRoundedRectangle(rectXoa, 6))
-            using (Brush brushXoa =
-                new SolidBrush(ThemeConfig.DangerColor))
-            {
-                e.Graphics.FillPath(
-                    brushXoa,
-                    pathXoa);
-            }
-
-            // Icon Sửa
-            using (Font fontSua =
-                new Font("Segoe UI Symbol", 15))
-            {
-                TextRenderer.DrawText(
-                    e.Graphics,
-                    "✎",
-                    fontSua,
-                    rectSua,
-                    Color.White,
-                    TextFormatFlags.HorizontalCenter |
-                    TextFormatFlags.VerticalCenter);
-            }
-
-            // Icon Xóa
-            using (Font fontXoa =
-                new Font(
-                    "Segoe UI",
-                    15,
-                    FontStyle.Bold))
-            {
-                TextRenderer.DrawText(
-                    e.Graphics,
-                    "×",
-                    fontXoa,
-                    rectXoa,
-                    Color.White,
-                    TextFormatFlags.HorizontalCenter |
-                    TextFormatFlags.VerticalCenter);
-            }
-
-            e.Handled = true;
-        }
-
-        private void dgvKhuyenMai_CellMouseClick(object? sender, DataGridViewCellMouseEventArgs e)
-        {
-            if (e.RowIndex < 0)
-                return;
-
-            if (e.ColumnIndex != 5)
-                return;
-
-            int buttonSize = 38;
-            int spacing = 10;
-
-            int totalWidth =
-                buttonSize * 2 + spacing;
-
-            int startX =
-                (dgvKhuyenMai.Columns[e.ColumnIndex].Width -
-                 totalWidth) / 2;
-
-            // Sửa
-            if (_canEditPromotion &&
-                e.X >= startX &&
-                e.X <= startX + buttonSize)
-            {
-                SuaKhuyenMai(e.RowIndex);
-                return;
-            }
-
-            // Xóa
-            int xoaStart =
-                startX + buttonSize + spacing;
-
-            if (_canDeletePromotion &&
-                e.X >= xoaStart &&
-                e.X <= xoaStart + buttonSize)
-            {
-                XoaKhuyenMai(e.RowIndex);
-            }
-        }
-        private void UcManagePromotion_Load(object? sender, EventArgs e)
+        // ==========================================
+        // TẢI DỮ LIỆU TỪ DATABASE
+        // ==========================================
+        private async void UcManagePromotion_Load(object? sender, EventArgs e)
         {
             if (!AuthorizationGuard.GuardFormAccess(this, SystemMenus.Promotion))
                 return;
             ApplyPromotionRoleUi();
+
+            try
+            {
+                await LoadPromotionsAsync();
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show($"Không tải được danh sách khuyến mãi: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
-        private void WirePromotionSecurityAndAudit()
+        private async Task LoadPromotionsAsync()
         {
-            btnThemKhuyenMai.Click += BtnThemKhuyenMai_Click;
-            ApplyPromotionRoleUi();
+            var promotions = await _promotionService.GetPromotionListAsync();
+
+            if (dgvKhuyenMai.IsDisposed || dgvKhuyenMai.Columns.Count == 0)
+                return;
+
+            dgvKhuyenMai.Rows.Clear();
+            foreach (var p in promotions)
+            {
+                int idx = dgvKhuyenMai.Rows.Add(
+                    p.Code ?? "",
+                    p.Name,
+                    p.DiscountType,
+                    p.DiscountValue,
+                    $"{p.StartDate:dd/MM/yyyy} - {p.EndDate:dd/MM/yyyy}",
+                    p.Status);
+                dgvKhuyenMai.Rows[idx].Tag = p.Id;
+            }
+
+            UpdatePromotionStats();
+            ApplyPromotionFilter();
         }
 
         private void ApplyPromotionRoleUi()
         {
+            _canAddPromotion = UserSession.HasPermission(SystemMenus.Promotion, PermissionAction.Add);
             _canEditPromotion = UserSession.HasPermission(SystemMenus.Promotion, PermissionAction.Edit);
             _canDeletePromotion = UserSession.HasPermission(SystemMenus.Promotion, PermissionAction.Delete);
             AuthorizationGuard.ApplyControlSecurity(
                 SystemMenus.Promotion,
                 btnThemKhuyenMai,
                 hideWhenDenied: true);
-            dgvKhuyenMai.Invalidate();
+            SetDetailMode(_isAdding || _isEditing);
+        }
+
+        // ==========================================
+        // DETAIL PANEL (giống màn Quản lý vé)
+        // ==========================================
+        private void DgvKhuyenMai_SelectionChanged(object? sender, EventArgs e)
+        {
+            if (_isAdding || _isEditing)
+                return;
+
+            if (dgvKhuyenMai.SelectedRows.Count == 0)
+            {
+                _selectedPromotionId = null;
+                ClearDetailInputs();
+                SetDetailMode(false);
+                return;
+            }
+
+            var row = dgvKhuyenMai.SelectedRows[0];
+            _selectedPromotionId = row.Tag is int id ? id : null;
+            FillDetailFromRow(row);
+            SetDetailMode(false);
+        }
+
+        private void FillDetailFromRow(DataGridViewRow row)
+        {
+            txtDetailMa.Text = row.Cells[colMa.Name].Value?.ToString() ?? "";
+            txtDetailTen.Text = row.Cells[colTen.Name].Value?.ToString() ?? "";
+            SetComboValue(cboDetailLoai, row.Cells[colLoai.Name].Value?.ToString(), "Giảm giá %");
+            txtDetailGiaTri.Text = row.Cells[colGiaTri.Name].Value?.ToString() ?? "";
+            ParsePeriod(row.Cells[colThoiGian.Name].Value?.ToString(), out DateTime tuNgay, out DateTime denNgay);
+            dtpDetailTuNgay.Value = tuNgay;
+            dtpDetailDenNgay.Value = denNgay;
+            SetComboValue(cboDetailTrangThai, row.Cells[ColTrangThai.Name].Value?.ToString(), "Đang áp dụng");
+        }
+
+        private static void SetComboValue(ComboBox combo, string? value, string fallback)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                combo.SelectedItem = fallback;
+                return;
+            }
+
+            if (!combo.Items.Contains(value))
+                combo.Items.Add(value);
+            combo.SelectedItem = value;
+        }
+
+        private static void ParsePeriod(string? text, out DateTime tuNgay, out DateTime denNgay)
+        {
+            tuNgay = DateTime.Today;
+            denNgay = DateTime.Today;
+            if (string.IsNullOrWhiteSpace(text))
+                return;
+
+            var parts = text.Split(" - ", StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length > 0 && DateTime.TryParseExact(parts[0], "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedTu))
+                tuNgay = parsedTu;
+
+            if (parts.Length > 1 && DateTime.TryParseExact(parts[1], "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDen))
+                denNgay = parsedDen;
+        }
+
+        private void SetDetailMode(bool editing)
+        {
+            bool fieldsEnabled = editing;
+
+            txtDetailMa.ReadOnly = !fieldsEnabled;
+            txtDetailTen.ReadOnly = !fieldsEnabled;
+            cboDetailLoai.Enabled = fieldsEnabled;
+            txtDetailGiaTri.ReadOnly = !fieldsEnabled;
+            dtpDetailTuNgay.Enabled = fieldsEnabled;
+            dtpDetailDenNgay.Enabled = fieldsEnabled;
+            cboDetailTrangThai.Enabled = fieldsEnabled;
+
+            btnThemKhuyenMai.Enabled = !fieldsEnabled && _canAddPromotion;
+            btnSua.Enabled = !fieldsEnabled && _selectedPromotionId.HasValue && _canEditPromotion;
+            btnLuu.Enabled = fieldsEnabled;
+            btnHuy.Enabled = fieldsEnabled;
+            btnXoa.Enabled = !fieldsEnabled && _selectedPromotionId.HasValue && _canDeletePromotion;
+            dgvKhuyenMai.Enabled = !fieldsEnabled;
+        }
+
+        private void ClearDetailInputs()
+        {
+            txtDetailMa.Text = "";
+            txtDetailTen.Text = "";
+            cboDetailLoai.SelectedIndex = 0;
+            txtDetailGiaTri.Text = "";
+            dtpDetailTuNgay.Value = DateTime.Today;
+            dtpDetailDenNgay.Value = DateTime.Today.AddDays(30);
+            cboDetailTrangThai.SelectedIndex = 0;
         }
 
         private void BtnThemKhuyenMai_Click(object? sender, EventArgs e)
@@ -318,63 +307,206 @@ namespace QuanLyVanTai.UI.UserControls
             if (!AuthorizationGuard.CheckAccess(SystemMenus.Promotion, PermissionAction.Add))
                 return;
 
-            dgvKhuyenMai.Rows.Add("Chương trình mới", "Giảm giá %", "10%", DateTime.Now.ToString("dd/MM/yyyy"), "Đang áp dụng");
-            int rowIndex = dgvKhuyenMai.Rows.Count - 1;
-            UpdatePromotionStats();
-            ApplyPromotionFilter();
-            _ = WriteAuditTrailAsync("Thêm", rowIndex.ToString(), "Thêm chương trình khuyến mãi");
-            MessageBox.Show("Đã thêm chương trình khuyến mãi mẫu.", "Thêm khuyến mãi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            _isAdding = true;
+            _isEditing = false;
+            _selectedPromotionId = null;
+            dgvKhuyenMai.ClearSelection();
+
+            lblDetailTitle.Text = "THÊM KHUYẾN MÃI MỚI";
+            ClearDetailInputs();
+            SetDetailMode(true);
+            txtDetailTen.Focus();
         }
 
-        private void SuaKhuyenMai(int rowIndex)
+        private void BtnSua_Click(object? sender, EventArgs e)
         {
             if (!AuthorizationGuard.CheckAccess(SystemMenus.Promotion, PermissionAction.Edit))
                 return;
 
-            string ten =
-                dgvKhuyenMai.Rows[rowIndex]
-                .Cells[0].Value?.ToString() ?? "";
+            if (!_selectedPromotionId.HasValue)
+                return;
 
-            string loai =
-                dgvKhuyenMai.Rows[rowIndex]
-                .Cells[1].Value?.ToString() ?? "";
-
-            string giaTri =
-                dgvKhuyenMai.Rows[rowIndex]
-                .Cells[2].Value?.ToString() ?? "";
-
-            _ = WriteAuditTrailAsync("Sửa", rowIndex.ToString(), $"Sửa khuyến mãi [{ten}] loại [{loai}] giá trị [{giaTri}]");
-            MessageBox.Show(
-                $"Tên: {ten}\n" +
-                $"Loại: {loai}\n" +
-                $"Giá trị: {giaTri}\n\n" +
-                "Đã ghi nhật ký chỉnh sửa.",
-                "Sửa khuyến mãi",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            _isAdding = false;
+            _isEditing = true;
+            lblDetailTitle.Text = "SỬA KHUYẾN MÃI";
+            SetDetailMode(true);
+            txtDetailTen.Focus();
         }
 
-        // =========================
-        // XÓA KHUYẾN MÃI
-        // =========================
-        private void XoaKhuyenMai(int rowIndex)
+        private async void BtnLuu_Click(object? sender, EventArgs e)
+        {
+            if (!_isAdding && !_isEditing)
+                return;
+
+            if (_isAdding && !AuthorizationGuard.CheckAccess(SystemMenus.Promotion, PermissionAction.Add))
+                return;
+            if (_isEditing && !AuthorizationGuard.CheckAccess(SystemMenus.Promotion, PermissionAction.Edit))
+                return;
+
+            string ma = txtDetailMa.Text.Trim().ToUpperInvariant();
+            string ten = txtDetailTen.Text.Trim();
+            string giaTri = txtDetailGiaTri.Text.Trim();
+
+            if (!System.Text.RegularExpressions.Regex.IsMatch(ma, "^[A-Z0-9]+$"))
+            {
+                MessageBox.Show("Mã khuyến mãi chỉ gồm chữ cái không dấu và số (VD: TET2026).", "Sai mã khuyến mãi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtDetailMa.Focus();
+                return;
+            }
+
+            if (ten.Length == 0)
+            {
+                MessageBox.Show("Vui lòng nhập tên chương trình khuyến mãi.", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtDetailTen.Focus();
+                return;
+            }
+
+            if (giaTri.Length == 0)
+            {
+                MessageBox.Show("Vui lòng nhập giá trị khuyến mãi.", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtDetailGiaTri.Focus();
+                return;
+            }
+
+            if (dtpDetailDenNgay.Value.Date < dtpDetailTuNgay.Value.Date)
+            {
+                MessageBox.Show("Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.", "Sai khoảng thời gian", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                dtpDetailDenNgay.Focus();
+                return;
+            }
+
+            var promotion = new Promotion
+            {
+                Id = _selectedPromotionId ?? 0,
+                Code = ma,
+                Name = ten,
+                DiscountType = cboDetailLoai.SelectedItem?.ToString() ?? "Giảm giá %",
+                DiscountValue = giaTri,
+                StartDate = dtpDetailTuNgay.Value.Date,
+                EndDate = dtpDetailDenNgay.Value.Date,
+                Status = cboDetailTrangThai.SelectedItem?.ToString() ?? "Đang áp dụng"
+            };
+
+            try
+            {
+                if (_isAdding)
+                {
+                    var (ok, msg, created) = await _promotionService.CreatePromotionAsync(promotion);
+                    if (!ok)
+                    {
+                        MessageBox.Show(msg, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+
+                    _selectedPromotionId = created!.Id;
+                    _ = WriteAuditTrailAsync("Thêm", created.Id.ToString(), $"Thêm khuyến mãi [{ten}] loại [{promotion.DiscountType}] giá trị [{giaTri}]");
+                    MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                else
+                {
+                    var (ok, msg) = await _promotionService.UpdatePromotionAsync(promotion);
+                    if (!ok)
+                    {
+                        MessageBox.Show(msg, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+
+                    _ = WriteAuditTrailAsync("Sửa", promotion.Id.ToString(), $"Sửa khuyến mãi [{ten}] loại [{promotion.DiscountType}] giá trị [{giaTri}]");
+                    MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+
+                lblDetailTitle.Text = "CHI TIẾT KHUYẾN MÃI";
+
+                // Giữ cờ editing trong lúc tải lại lưới để SelectionChanged không xóa panel chi tiết.
+                await LoadPromotionsAsync();
+                SelectPromotionRowById(_selectedPromotionId.Value);
+
+                _isAdding = false;
+                _isEditing = false;
+                SetDetailMode(false);
+            }
+            catch (Exception ex)
+            {
+                _isAdding = false;
+                _isEditing = false;
+                SetDetailMode(false);
+                MessageBox.Show($"Không lưu được khuyến mãi: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void SelectPromotionRowById(int promotionId)
+        {
+            dgvKhuyenMai.ClearSelection();
+            foreach (DataGridViewRow row in dgvKhuyenMai.Rows)
+            {
+                if (row.Tag is int id && id == promotionId)
+                {
+                    row.Selected = true;
+                    _selectedPromotionId = promotionId;
+                    FillDetailFromRow(row);
+                    break;
+                }
+            }
+        }
+
+        private void BtnHuy_Click(object? sender, EventArgs e)
+        {
+            _isAdding = false;
+            _isEditing = false;
+            lblDetailTitle.Text = "CHI TIẾT KHUYẾN MÃI";
+
+            if (_selectedPromotionId.HasValue)
+            {
+                SelectPromotionRowById(_selectedPromotionId.Value);
+            }
+            else
+            {
+                ClearDetailInputs();
+            }
+
+            SetDetailMode(false);
+        }
+
+        private async void BtnXoa_Click(object? sender, EventArgs e)
         {
             if (!AuthorizationGuard.CheckAccess(SystemMenus.Promotion, PermissionAction.Delete))
                 return;
 
-            string ten = dgvKhuyenMai.Rows[rowIndex].Cells[0].Value?.ToString() ?? "";
+            if (!_selectedPromotionId.HasValue)
+                return;
+
+            var row = dgvKhuyenMai.SelectedRows.Count > 0 ? dgvKhuyenMai.SelectedRows[0] : null;
+            string ten = row?.Cells[colTen.Name].Value?.ToString() ?? "";
+
             DialogResult result = MessageBox.Show(
                 "Bạn có chắc muốn xóa chương trình khuyến mãi này?",
                 "Xác nhận xóa",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning);
 
-            if (result == DialogResult.Yes)
+            if (result != DialogResult.Yes)
+                return;
+
+            try
             {
-                dgvKhuyenMai.Rows.RemoveAt(rowIndex);
-                UpdatePromotionStats();
-                ApplyPromotionFilter();
-                _ = WriteAuditTrailAsync("Xóa", rowIndex.ToString(), $"Xóa khuyến mãi [{ten}]");
+                var (ok, msg) = await _promotionService.DeletePromotionAsync(_selectedPromotionId.Value);
+                if (!ok)
+                {
+                    MessageBox.Show(msg, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                _ = WriteAuditTrailAsync("Xóa", _selectedPromotionId.Value.ToString(), $"Xóa khuyến mãi [{ten}]");
+                MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                _selectedPromotionId = null;
+                ClearDetailInputs();
+                await LoadPromotionsAsync();
+                SetDetailMode(false);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Không xóa được khuyến mãi: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -385,55 +517,6 @@ namespace QuanLyVanTai.UI.UserControls
                 "Khuyến mãi",
                 recordId,
                 $"{details} | Người thực hiện: {UserSession.CurrentUsername} | Thời điểm: {DateTime.Now:dd/MM/yyyy HH:mm:ss}");
-        }
-
-        // =========================
-        // BO GÓC
-        // =========================
-        private GraphicsPath CreateRoundedRectangle(
-            Rectangle rect,
-            int radius)
-        {
-            GraphicsPath path =
-                new GraphicsPath();
-
-            int diameter = radius * 2;
-
-            path.AddArc(
-                rect.X,
-                rect.Y,
-                diameter,
-                diameter,
-                180,
-                90);
-
-            path.AddArc(
-                rect.Right - diameter,
-                rect.Y,
-                diameter,
-                diameter,
-                270,
-                90);
-
-            path.AddArc(
-                rect.Right - diameter,
-                rect.Bottom - diameter,
-                diameter,
-                diameter,
-                0,
-                90);
-
-            path.AddArc(
-                rect.X,
-                rect.Bottom - diameter,
-                diameter,
-                diameter,
-                90,
-                90);
-
-            path.CloseFigure();
-
-            return path;
         }
     }
 }
