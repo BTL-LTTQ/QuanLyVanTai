@@ -76,10 +76,11 @@ namespace QuanLyVanTai.UI.UserControls
             cboStatus.Items.AddRange(["Tất cả", "Active", "Locked"]);
             cboStatus.SelectedIndex = 0;
 
-            ThemeConfig.StyleSecondaryButton(btnRefresh, IconChar.RotateLeft);
-            ThemeConfig.StyleSuccessButton(btnAdd, IconChar.UserPlus);
-            ThemeConfig.StylePrimaryButton(btnEdit, IconChar.PenToSquare);
-            ThemeConfig.StyleSecondaryButton(btnExport, IconChar.FileExcel);
+            ThemeConfig.StyleActionBar(pnlActions, alignRight: true);
+            ThemeConfig.StyleButton(btnRefresh, ButtonRole.Secondary, IconChar.RotateLeft);
+            ThemeConfig.StyleButton(btnExport, ButtonRole.Outline, IconChar.FileExcel);
+            ThemeConfig.StyleButton(btnAdd, ButtonRole.Success, IconChar.UserPlus);
+            ThemeConfig.StyleButton(btnEdit, ButtonRole.Warning, IconChar.PenToSquare);
 
             // DataGridView setup
             if (dgvStaff.Columns.Count == 0)
@@ -107,10 +108,10 @@ namespace QuanLyVanTai.UI.UserControls
             foreach (var r in Roles) cboRole2.Items.Add(r);
             cboRole2.SelectedIndex = Roles.Length > 0 ? Roles.Length - 1 : 0;
 
-            ThemeConfig.StylePrimaryButton(btnSave, IconChar.FloppyDisk);
-            ThemeConfig.StyleSecondaryButton(btnCancel, IconChar.Xmark);
-            ThemeConfig.StyleDangerButton(btnDelete, IconChar.Trash);
-            ThemeConfig.StyleSecondaryButton(btnResetPwd, IconChar.Key);
+            ThemeConfig.StyleButton(btnSave, ButtonRole.Primary, IconChar.FloppyDisk);
+            ThemeConfig.StyleButton(btnCancel, ButtonRole.Secondary, IconChar.Xmark);
+            ThemeConfig.StyleButton(btnDelete, ButtonRole.Danger, IconChar.Trash);
+            ThemeConfig.StyleButton(btnResetPwd, ButtonRole.Outline, IconChar.Key);
 
             SetDetailMode(false);
         }

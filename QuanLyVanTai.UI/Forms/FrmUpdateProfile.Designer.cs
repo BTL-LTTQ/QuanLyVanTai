@@ -244,35 +244,37 @@ namespace QuanLyVanTai.UI.Forms
             // 
             // flpButtons
             // 
-            flpButtons.BackColor = Color.FromArgb(248, 250, 252);
-            flpButtons.Controls.Add(btnCancel);
+            flpButtons.BackColor = Color.White;
             flpButtons.Controls.Add(btnSave);
+            flpButtons.Controls.Add(btnCancel);
             flpButtons.Dock = DockStyle.Bottom;
             flpButtons.FlowDirection = FlowDirection.RightToLeft;
-            flpButtons.Location = new Point(0, 360);
+            flpButtons.Location = new Point(0, 362);
             flpButtons.Name = "flpButtons";
-            flpButtons.Padding = new Padding(24, 10, 24, 10);
-            flpButtons.Size = new Size(484, 60);
+            flpButtons.Padding = new Padding(12, 10, 12, 8);
+            flpButtons.Size = new Size(484, 58);
             flpButtons.TabIndex = 2;
+            flpButtons.WrapContents = true;
             // 
             // btnCancel
             // 
-            btnCancel.BackColor = Color.FromArgb(100, 116, 139);
+            btnCancel.BackColor = Color.White;
             btnCancel.CausesValidation = false;
             btnCancel.Cursor = Cursors.Hand;
             btnCancel.DialogResult = DialogResult.Cancel;
-            btnCancel.FlatAppearance.BorderSize = 0;
+            btnCancel.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnCancel.FlatAppearance.BorderSize = 1;
             btnCancel.FlatStyle = FlatStyle.Flat;
-            btnCancel.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            btnCancel.ForeColor = Color.White;
+            btnCancel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnCancel.ForeColor = Color.FromArgb(71, 85, 105);
             btnCancel.IconChar = FontAwesome.Sharp.IconChar.Xmark;
-            btnCancel.IconColor = Color.White;
+            btnCancel.IconColor = Color.FromArgb(71, 85, 105);
             btnCancel.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnCancel.IconSize = 18;
-            btnCancel.Location = new Point(350, 10);
-            btnCancel.Margin = new Padding(10, 0, 0, 0);
+            btnCancel.Location = new Point(209, 10);
+            btnCancel.Margin = new Padding(0, 0, 8, 0);
             btnCancel.Name = "btnCancel";
-            btnCancel.Size = new Size(110, 40);
+            btnCancel.Size = new Size(110, 38);
             btnCancel.TabIndex = 1;
             btnCancel.Text = " Hủy";
             btnCancel.TextImageRelation = TextImageRelation.ImageBeforeText;
@@ -284,16 +286,16 @@ namespace QuanLyVanTai.UI.Forms
             btnSave.Cursor = Cursors.Hand;
             btnSave.FlatAppearance.BorderSize = 0;
             btnSave.FlatStyle = FlatStyle.Flat;
-            btnSave.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnSave.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnSave.ForeColor = Color.White;
             btnSave.IconChar = FontAwesome.Sharp.IconChar.FloppyDisk;
             btnSave.IconColor = Color.White;
             btnSave.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnSave.IconSize = 18;
-            btnSave.Location = new Point(195, 10);
+            btnSave.Location = new Point(327, 10);
             btnSave.Margin = new Padding(0);
             btnSave.Name = "btnSave";
-            btnSave.Size = new Size(145, 40);
+            btnSave.Size = new Size(145, 38);
             btnSave.TabIndex = 0;
             btnSave.Text = " Lưu thay đổi";
             btnSave.TextImageRelation = TextImageRelation.ImageBeforeText;

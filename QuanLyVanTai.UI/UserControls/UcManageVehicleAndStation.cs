@@ -36,7 +36,7 @@ namespace QuanLyVanTai.UI.UserControls
         public UcManageVehicleAndStation()
         {
             InitializeComponent();
-            if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
+            if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime || this.DesignMode)
                 return;
             SetupRuntimeUI();
             WireEvents();
@@ -55,26 +55,27 @@ namespace QuanLyVanTai.UI.UserControls
             DataGridViewHighlightHelper.AttachSearchHighlighter(dgvVehicles, () => txtVehKeyword.Text);
             DataGridViewHighlightHelper.AttachSearchHighlighter(dgvStations, () => txtStKeyword.Text);
 
-            // Style buttons
-            ThemeConfig.StyleSecondaryButton(btnVehReset, IconChar.RotateLeft);
-            ThemeConfig.StyleSecondaryButton(btnVehExport, IconChar.FileExcel);
-            btnVehExport.BackColor = Color.FromArgb(16, 185, 129);
+            // Style action bars and buttons
+            ThemeConfig.StyleActionBar(pnlVehActions, alignRight: true);
+            ThemeConfig.StyleActionBar(pnlStActions, alignRight: true);
 
-            ThemeConfig.StyleSuccessButton(btnVehAdd, IconChar.Plus);
-            ThemeConfig.StylePrimaryButton(btnVehEdit, IconChar.Pen);
-            ThemeConfig.StyleDangerButton(btnVehDelete, IconChar.Trash);
-            ThemeConfig.StylePrimaryButton(btnVehSave, IconChar.FloppyDisk);
-            ThemeConfig.StyleSecondaryButton(btnVehCancel, IconChar.Times);
+            ThemeConfig.StyleButton(btnVehReset, ButtonRole.Secondary, IconChar.RotateLeft);
+            ThemeConfig.StyleButton(btnVehExport, ButtonRole.Outline, IconChar.FileExcel);
 
-            ThemeConfig.StyleSecondaryButton(btnStReset, IconChar.RotateLeft);
-            ThemeConfig.StyleSecondaryButton(btnStExport, IconChar.FileExcel);
-            btnStExport.BackColor = Color.FromArgb(16, 185, 129);
+            ThemeConfig.StyleButton(btnVehAdd, ButtonRole.Success, IconChar.Plus);
+            ThemeConfig.StyleButton(btnVehEdit, ButtonRole.Warning, IconChar.Pen);
+            ThemeConfig.StyleButton(btnVehDelete, ButtonRole.Danger, IconChar.Trash);
+            ThemeConfig.StyleButton(btnVehSave, ButtonRole.Primary, IconChar.FloppyDisk);
+            ThemeConfig.StyleButton(btnVehCancel, ButtonRole.Secondary, IconChar.Times);
 
-            ThemeConfig.StyleSuccessButton(btnStAdd, IconChar.Plus);
-            ThemeConfig.StylePrimaryButton(btnStEdit, IconChar.Pen);
-            ThemeConfig.StyleDangerButton(btnStDelete, IconChar.Trash);
-            ThemeConfig.StylePrimaryButton(btnStSave, IconChar.FloppyDisk);
-            ThemeConfig.StyleSecondaryButton(btnStCancel, IconChar.Times);
+            ThemeConfig.StyleButton(btnStReset, ButtonRole.Secondary, IconChar.RotateLeft);
+            ThemeConfig.StyleButton(btnStExport, ButtonRole.Outline, IconChar.FileExcel);
+
+            ThemeConfig.StyleButton(btnStAdd, ButtonRole.Success, IconChar.Plus);
+            ThemeConfig.StyleButton(btnStEdit, ButtonRole.Warning, IconChar.Pen);
+            ThemeConfig.StyleButton(btnStDelete, ButtonRole.Danger, IconChar.Trash);
+            ThemeConfig.StyleButton(btnStSave, ButtonRole.Primary, IconChar.FloppyDisk);
+            ThemeConfig.StyleButton(btnStCancel, ButtonRole.Secondary, IconChar.Times);
         }
 
         private bool _isVehRefreshing = false;

@@ -17,14 +17,16 @@ namespace QuanLyVanTai.UI.UserControls
 
         private void InitializeComponent()
         {
+            pnlFilter = new Panel();
+            flpFilter = new FlowLayoutPanel();
             label1 = new Label();
-            label2 = new Label();
-            label3 = new Label();
             dateTimePicker1 = new DateTimePicker();
+            label2 = new Label();
             dateTimePicker2 = new DateTimePicker();
+            label3 = new Label();
             comboBox1 = new ComboBox();
-            btnTimKiem = new Button();
-            btnXuat = new Button();
+            btnTimKiem = new FontAwesome.Sharp.IconButton();
+            pnlGridHost = new Panel();
             dgvAuditLog = new DataGridView();
             colThoiGian = new DataGridViewTextBoxColumn();
             colNguoiDung = new DataGridViewTextBoxColumn();
@@ -32,152 +34,296 @@ namespace QuanLyVanTai.UI.UserControls
             colHanhDong = new DataGridViewTextBoxColumn();
             colDoiTuong = new DataGridViewTextBoxColumn();
             colDiaChiIP = new DataGridViewTextBoxColumn();
+            pnlActions = new FlowLayoutPanel();
+            btnXuat = new FontAwesome.Sharp.IconButton();
+            pnlFilter.SuspendLayout();
+            flpFilter.SuspendLayout();
+            pnlGridHost.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvAuditLog).BeginInit();
+            pnlActions.SuspendLayout();
             SuspendLayout();
+            // 
+            // pnlFilter
+            // 
+            pnlFilter.BackColor = Color.White;
+            pnlFilter.Controls.Add(flpFilter);
+            pnlFilter.Dock = DockStyle.Top;
+            pnlFilter.Location = new Point(0, 0);
+            pnlFilter.Name = "pnlFilter";
+            pnlFilter.Padding = new Padding(16, 12, 16, 12);
+            pnlFilter.Size = new Size(960, 68);
+            pnlFilter.TabIndex = 0;
+            // 
+            // flpFilter
+            // 
+            flpFilter.BackColor = Color.White;
+            flpFilter.Controls.Add(label1);
+            flpFilter.Controls.Add(dateTimePicker1);
+            flpFilter.Controls.Add(label2);
+            flpFilter.Controls.Add(dateTimePicker2);
+            flpFilter.Controls.Add(label3);
+            flpFilter.Controls.Add(comboBox1);
+            flpFilter.Controls.Add(btnTimKiem);
+            flpFilter.Dock = DockStyle.Fill;
+            flpFilter.Location = new Point(16, 12);
+            flpFilter.Name = "flpFilter";
+            flpFilter.Size = new Size(928, 44);
+            flpFilter.TabIndex = 0;
+            flpFilter.WrapContents = true;
+            // 
             // label1
+            // 
             label1.AutoSize = true;
-            label1.Location = new Point(33, 33);
+            label1.Font = new Font("Segoe UI", 9F);
+            label1.ForeColor = Color.FromArgb(71, 85, 105);
+            label1.Location = new Point(0, 12);
+            label1.Margin = new Padding(0, 12, 6, 3);
             label1.Name = "label1";
             label1.Size = new Size(62, 20);
             label1.TabIndex = 0;
-            label1.Text = "Từ ngày";
+            label1.Text = "Từ ngày:";
+            // 
+            // dateTimePicker1
+            // 
+            dateTimePicker1.CustomFormat = "dd/MM/yyyy";
+            dateTimePicker1.Font = new Font("Segoe UI", 9.5F);
+            dateTimePicker1.Format = DateTimePickerFormat.Custom;
+            dateTimePicker1.Location = new Point(68, 8);
+            dateTimePicker1.Margin = new Padding(0, 8, 16, 3);
+            dateTimePicker1.Name = "dateTimePicker1";
+            dateTimePicker1.Size = new Size(140, 29);
+            dateTimePicker1.TabIndex = 1;
+            // 
             // label2
+            // 
             label2.AutoSize = true;
-            label2.Location = new Point(295, 33);
+            label2.Font = new Font("Segoe UI", 9F);
+            label2.ForeColor = Color.FromArgb(71, 85, 105);
+            label2.Location = new Point(224, 12);
+            label2.Margin = new Padding(0, 12, 6, 3);
             label2.Name = "label2";
             label2.Size = new Size(72, 20);
-            label2.TabIndex = 1;
-            label2.Text = "Đến ngày";
+            label2.TabIndex = 2;
+            label2.Text = "Đến ngày:";
+            // 
+            // dateTimePicker2
+            // 
+            dateTimePicker2.CustomFormat = "dd/MM/yyyy";
+            dateTimePicker2.Font = new Font("Segoe UI", 9.5F);
+            dateTimePicker2.Format = DateTimePickerFormat.Custom;
+            dateTimePicker2.Location = new Point(302, 8);
+            dateTimePicker2.Margin = new Padding(0, 8, 16, 3);
+            dateTimePicker2.Name = "dateTimePicker2";
+            dateTimePicker2.Size = new Size(140, 29);
+            dateTimePicker2.TabIndex = 3;
+            // 
             // label3
+            // 
             label3.AutoSize = true;
-            label3.Location = new Point(556, 33);
+            label3.Font = new Font("Segoe UI", 9F);
+            label3.ForeColor = Color.FromArgb(71, 85, 105);
+            label3.Location = new Point(458, 12);
+            label3.Margin = new Padding(0, 12, 6, 3);
             label3.Name = "label3";
             label3.Size = new Size(89, 20);
-            label3.TabIndex = 2;
-            label3.Text = "Người dùng";
+            label3.TabIndex = 4;
+            label3.Text = "Người dùng:";
             label3.Click += label3_Click;
-            // dateTimePicker1
-            dateTimePicker1.Location = new Point(34, 82);
-            dateTimePicker1.Name = "dateTimePicker1";
-            dateTimePicker1.Size = new Size(250, 27);
-            dateTimePicker1.TabIndex = 3;
-            // dateTimePicker2
-            dateTimePicker2.Location = new Point(295, 82);
-            dateTimePicker2.Name = "dateTimePicker2";
-            dateTimePicker2.Size = new Size(250, 27);
-            dateTimePicker2.TabIndex = 4;
+            // 
             // comboBox1
+            // 
+            comboBox1.DropDownStyle = ComboBoxStyle.DropDownList;
+            comboBox1.Font = new Font("Segoe UI", 9.5F);
             comboBox1.FormattingEnabled = true;
-            comboBox1.Location = new Point(556, 81);
+            comboBox1.Location = new Point(553, 8);
+            comboBox1.Margin = new Padding(0, 8, 16, 3);
             comboBox1.Name = "comboBox1";
-            comboBox1.Size = new Size(151, 28);
+            comboBox1.Size = new Size(160, 29);
             comboBox1.TabIndex = 5;
+            // 
             // btnTimKiem
-            btnTimKiem.Location = new Point(717, 83);
+            // 
+            btnTimKiem.BackColor = Color.FromArgb(37, 99, 235);
+            btnTimKiem.Cursor = Cursors.Hand;
+            btnTimKiem.FlatAppearance.BorderSize = 0;
+            btnTimKiem.FlatStyle = FlatStyle.Flat;
+            btnTimKiem.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnTimKiem.ForeColor = Color.White;
+            btnTimKiem.IconChar = FontAwesome.Sharp.IconChar.Search;
+            btnTimKiem.IconColor = Color.White;
+            btnTimKiem.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnTimKiem.IconSize = 18;
+            btnTimKiem.ImageAlign = ContentAlignment.MiddleCenter;
+            btnTimKiem.Location = new Point(729, 3);
+            btnTimKiem.Margin = new Padding(0, 3, 6, 3);
             btnTimKiem.Name = "btnTimKiem";
-            btnTimKiem.Size = new Size(94, 29);
+            btnTimKiem.Padding = new Padding(8, 0, 10, 0);
+            btnTimKiem.Size = new Size(124, 38);
             btnTimKiem.TabIndex = 6;
-            btnTimKiem.Text = "Tìm kiếm";
-            btnTimKiem.UseVisualStyleBackColor = true;
-            // btnXuat
-            btnXuat.Location = new Point(821, 83);
-            btnXuat.Name = "btnXuat";
-            btnXuat.Size = new Size(94, 29);
-            btnXuat.TabIndex = 7;
-            btnXuat.Text = "Xuất";
-            btnXuat.UseVisualStyleBackColor = true;
+            btnTimKiem.Text = " Tìm kiếm";
+            btnTimKiem.TextAlign = ContentAlignment.MiddleCenter;
+            btnTimKiem.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnTimKiem.UseVisualStyleBackColor = false;
+            // 
+            // pnlGridHost
+            // 
+            pnlGridHost.BackColor = Color.FromArgb(248, 250, 252);
+            pnlGridHost.Controls.Add(dgvAuditLog);
+            pnlGridHost.Dock = DockStyle.Fill;
+            pnlGridHost.Location = new Point(0, 68);
+            pnlGridHost.Name = "pnlGridHost";
+            pnlGridHost.Padding = new Padding(16, 12, 16, 12);
+            pnlGridHost.Size = new Size(960, 561);
+            pnlGridHost.TabIndex = 1;
+            // 
             // dgvAuditLog
+            // 
             dgvAuditLog.AllowUserToAddRows = false;
             dgvAuditLog.AllowUserToDeleteRows = false;
             dgvAuditLog.AllowUserToResizeColumns = false;
             dgvAuditLog.AllowUserToResizeRows = false;
-            dgvAuditLog.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 249, 250);
-            dgvAuditLog.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            dgvAuditLog.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 252);
             dgvAuditLog.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvAuditLog.BorderStyle = BorderStyle.FixedSingle;
+            dgvAuditLog.BackgroundColor = Color.White;
+            dgvAuditLog.BorderStyle = BorderStyle.None;
             dgvAuditLog.CellBorderStyle = DataGridViewCellBorderStyle.Single;
             dgvAuditLog.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
-            dgvAuditLog.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dgvAuditLog.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(241, 245, 249);
+            dgvAuditLog.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dgvAuditLog.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 252);
             dgvAuditLog.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            dgvAuditLog.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(15, 23, 42);
-            dgvAuditLog.ColumnHeadersHeight = 44;
+            dgvAuditLog.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(30, 41, 59);
+            dgvAuditLog.ColumnHeadersHeight = 46;
             dgvAuditLog.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgvAuditLog.Columns.AddRange(new DataGridViewColumn[] { colThoiGian, colNguoiDung, colVaiTro, colHanhDong, colDoiTuong, colDiaChiIP });
             dgvAuditLog.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
-            dgvAuditLog.DefaultCellStyle.SelectionBackColor = Color.FromArgb(225, 235, 255);
-            dgvAuditLog.DefaultCellStyle.SelectionForeColor = Color.Black;
+            dgvAuditLog.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
+            dgvAuditLog.DefaultCellStyle.SelectionForeColor = Color.FromArgb(15, 23, 42);
+            dgvAuditLog.Dock = DockStyle.Fill;
             dgvAuditLog.EnableHeadersVisualStyles = false;
             dgvAuditLog.GridColor = Color.FromArgb(226, 232, 240);
-            dgvAuditLog.Location = new Point(34, 215);
+            dgvAuditLog.Location = new Point(16, 12);
             dgvAuditLog.MultiSelect = false;
             dgvAuditLog.Name = "dgvAuditLog";
             dgvAuditLog.ReadOnly = true;
             dgvAuditLog.RowHeadersVisible = false;
             dgvAuditLog.RowHeadersWidth = 51;
-            dgvAuditLog.RowTemplate.Height = 40;
+            dgvAuditLog.RowTemplate.Height = 36;
             dgvAuditLog.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvAuditLog.Size = new Size(875, 429);
-            dgvAuditLog.TabIndex = 8;
+            dgvAuditLog.Size = new Size(928, 537);
+            dgvAuditLog.TabIndex = 0;
+            // 
             // colThoiGian
+            // 
+            colThoiGian.FillWeight = 16F;
             colThoiGian.HeaderText = "Thời Gian";
-            colThoiGian.MinimumWidth = 6;
+            colThoiGian.MinimumWidth = 110;
             colThoiGian.Name = "colThoiGian";
-            colThoiGian.Width = 125;
+            // 
             // colNguoiDung
+            // 
+            colNguoiDung.FillWeight = 14F;
             colNguoiDung.HeaderText = "Người Dùng";
-            colNguoiDung.MinimumWidth = 6;
+            colNguoiDung.MinimumWidth = 95;
             colNguoiDung.Name = "colNguoiDung";
-            colNguoiDung.Width = 125;
+            // 
             // colVaiTro
+            // 
+            colVaiTro.FillWeight = 12F;
             colVaiTro.HeaderText = "Vai Trò";
-            colVaiTro.MinimumWidth = 6;
+            colVaiTro.MinimumWidth = 85;
             colVaiTro.Name = "colVaiTro";
-            colVaiTro.Width = 125;
+            // 
             // colHanhDong
+            // 
+            colHanhDong.FillWeight = 15F;
             colHanhDong.HeaderText = "Hành Động";
-            colHanhDong.MinimumWidth = 6;
+            colHanhDong.MinimumWidth = 100;
             colHanhDong.Name = "colHanhDong";
-            colHanhDong.Width = 125;
+            // 
             // colDoiTuong
+            // 
+            colDoiTuong.FillWeight = 31F;
             colDoiTuong.HeaderText = "Đối Tượng";
-            colDoiTuong.MinimumWidth = 6;
+            colDoiTuong.MinimumWidth = 160;
             colDoiTuong.Name = "colDoiTuong";
-            colDoiTuong.Width = 125;
+            // 
             // colDiaChiIP
+            // 
+            colDiaChiIP.FillWeight = 12F;
             colDiaChiIP.HeaderText = "IP";
-            colDiaChiIP.MinimumWidth = 6;
+            colDiaChiIP.MinimumWidth = 85;
             colDiaChiIP.Name = "colDiaChiIP";
-            colDiaChiIP.Width = 125;
+            // 
+            // pnlActions
+            // 
+            pnlActions.BackColor = Color.White;
+            pnlActions.Controls.Add(btnXuat);
+            pnlActions.Dock = DockStyle.Bottom;
+            pnlActions.FlowDirection = FlowDirection.RightToLeft;
+            pnlActions.Location = new Point(0, 629);
+            pnlActions.Name = "pnlActions";
+            pnlActions.Padding = new Padding(12, 10, 12, 8);
+            pnlActions.Size = new Size(960, 58);
+            pnlActions.TabIndex = 2;
+            pnlActions.WrapContents = true;
+            // 
+            // btnXuat
+            // 
+            btnXuat.BackColor = Color.White;
+            btnXuat.Cursor = Cursors.Hand;
+            btnXuat.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnXuat.FlatAppearance.BorderSize = 1;
+            btnXuat.FlatStyle = FlatStyle.Flat;
+            btnXuat.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnXuat.ForeColor = Color.FromArgb(37, 99, 235);
+            btnXuat.IconChar = FontAwesome.Sharp.IconChar.FileExport;
+            btnXuat.IconColor = Color.FromArgb(37, 99, 235);
+            btnXuat.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnXuat.IconSize = 18;
+            btnXuat.ImageAlign = ContentAlignment.MiddleCenter;
+            btnXuat.Location = new Point(812, 10);
+            btnXuat.Margin = new Padding(4, 0, 4, 0);
+            btnXuat.Name = "btnXuat";
+            btnXuat.Padding = new Padding(8, 0, 10, 0);
+            btnXuat.Size = new Size(132, 38);
+            btnXuat.TabIndex = 0;
+            btnXuat.Text = " Xuất Excel";
+            btnXuat.TextAlign = ContentAlignment.MiddleCenter;
+            btnXuat.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnXuat.UseVisualStyleBackColor = false;
+            // 
             // UcAuditLog
+            // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            Controls.Add(dgvAuditLog);
-            Controls.Add(btnXuat);
-            Controls.Add(btnTimKiem);
-            Controls.Add(comboBox1);
-            Controls.Add(dateTimePicker2);
-            Controls.Add(dateTimePicker1);
-            Controls.Add(label3);
-            Controls.Add(label2);
-            Controls.Add(label1);
+            BackColor = Color.FromArgb(248, 250, 252);
+            Controls.Add(pnlGridHost);
+            Controls.Add(pnlActions);
+            Controls.Add(pnlFilter);
+            Font = new Font("Segoe UI", 9F);
             Name = "UcAuditLog";
-            Size = new Size(935, 687);
+            Size = new Size(960, 687);
+            pnlFilter.ResumeLayout(false);
+            flpFilter.ResumeLayout(false);
+            flpFilter.PerformLayout();
+            pnlGridHost.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvAuditLog).EndInit();
+            pnlActions.ResumeLayout(false);
             ResumeLayout(false);
-            PerformLayout();
         }
 
         #endregion
 
+        private Panel pnlFilter;
+        private FlowLayoutPanel flpFilter;
         private Label label1;
         private Label label2;
         private Label label3;
         private DateTimePicker dateTimePicker1;
         private DateTimePicker dateTimePicker2;
         private ComboBox comboBox1;
-        private Button btnTimKiem;
-        private Button btnXuat;
+        private FontAwesome.Sharp.IconButton btnTimKiem;
+        private Panel pnlGridHost;
         private DataGridView dgvAuditLog;
         private DataGridViewTextBoxColumn colThoiGian;
         private DataGridViewTextBoxColumn colNguoiDung;
@@ -185,5 +331,7 @@ namespace QuanLyVanTai.UI.UserControls
         private DataGridViewTextBoxColumn colHanhDong;
         private DataGridViewTextBoxColumn colDoiTuong;
         private DataGridViewTextBoxColumn colDiaChiIP;
+        private FlowLayoutPanel pnlActions;
+        private FontAwesome.Sharp.IconButton btnXuat;
     }
 }

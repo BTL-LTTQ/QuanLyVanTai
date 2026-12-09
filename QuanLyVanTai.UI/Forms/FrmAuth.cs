@@ -78,21 +78,21 @@ namespace QuanLyVanTai.UI.Forms
             lblForgotSubheading.Font = ThemeConfig.MainFont;
             lblForgotSubheading.ForeColor = ThemeConfig.SecondaryColor;
 
-            // Buttons styling theo ThemeConfig
-            ThemeConfig.StylePrimaryButton(btnSubmitLogin, FontAwesome.Sharp.IconChar.RightToBracket);
-            btnSubmitLogin.Size = new Size(540, 48);
+            // Buttons styling theo ThemeConfig (ButtonRole chuẩn)
+            ThemeConfig.StyleButton(btnSubmitLogin, ButtonRole.Primary, FontAwesome.Sharp.IconChar.RightToBracket);
+            btnSubmitLogin.Size = new Size(540, 44);
 
-            ThemeConfig.StyleSuccessButton(btnSubmitRegister, FontAwesome.Sharp.IconChar.UserPlus);
-            btnSubmitRegister.Size = new Size(540, 46);
+            ThemeConfig.StyleButton(btnSubmitRegister, ButtonRole.Success, FontAwesome.Sharp.IconChar.UserPlus);
+            btnSubmitRegister.Size = new Size(540, 44);
 
-            ThemeConfig.StylePrimaryButton(btnSubmitResetPassword, FontAwesome.Sharp.IconChar.Key);
+            ThemeConfig.StyleButton(btnSubmitResetPassword, ButtonRole.Primary, FontAwesome.Sharp.IconChar.Key);
             btnSubmitResetPassword.Size = new Size(540, 44);
 
-            ThemeConfig.StyleSecondaryButton(btnSendOtp, FontAwesome.Sharp.IconChar.PaperPlane);
-            btnSendOtp.Size = new Size(180, 40);
+            ThemeConfig.StyleButton(btnSendOtp, ButtonRole.Outline, FontAwesome.Sharp.IconChar.PaperPlane);
+            btnSendOtp.Size = new Size(180, ThemeConfig.ButtonHeight);
 
-            ThemeConfig.StyleSecondaryButton(btnCheckQuestion, FontAwesome.Sharp.IconChar.Question);
-            btnCheckQuestion.Size = new Size(180, 36);
+            ThemeConfig.StyleButton(btnCheckQuestion, ButtonRole.Outline, FontAwesome.Sharp.IconChar.Question);
+            btnCheckQuestion.Size = new Size(180, ThemeConfig.ButtonHeight);
 
             // Wire Tab clicks
             btnNavLogin.Click += (s, e) => ShowView(AuthView.Login);

@@ -557,44 +557,46 @@ namespace QuanLyVanTai.UI.Forms
             pnlActions.BackColor = Color.White;
             pnlActions.Controls.Add(flpButtons);
             pnlActions.Dock = DockStyle.Bottom;
-            pnlActions.Location = new Point(0, 550);
+            pnlActions.Location = new Point(0, 552);
             pnlActions.Name = "pnlActions";
-            pnlActions.Padding = new Padding(16, 10, 16, 10);
-            pnlActions.Size = new Size(680, 60);
+            pnlActions.Padding = new Padding(0);
+            pnlActions.Size = new Size(680, 58);
             pnlActions.TabIndex = 2;
             // 
             // flpButtons
             // 
+            flpButtons.BackColor = Color.White;
             flpButtons.Controls.Add(btnInVe);
             flpButtons.Controls.Add(btnHuyVe);
             flpButtons.Controls.Add(btnDong);
-            flpButtons.Dock = DockStyle.Right;
-            flpButtons.Location = new Point(245, 10);
+            flpButtons.Dock = DockStyle.Fill;
+            flpButtons.FlowDirection = FlowDirection.RightToLeft;
+            flpButtons.Location = new Point(0, 0);
             flpButtons.Name = "flpButtons";
-            flpButtons.Size = new Size(419, 40);
+            flpButtons.Padding = new Padding(12, 10, 12, 8);
+            flpButtons.Size = new Size(680, 58);
             flpButtons.TabIndex = 0;
-            flpButtons.WrapContents = false;
+            flpButtons.WrapContents = true;
             // 
             // btnInVe
             // 
-            btnInVe.BackColor = Color.FromArgb(16, 185, 129);
+            btnInVe.BackColor = Color.White;
             btnInVe.Cursor = Cursors.Hand;
-            btnInVe.FlatAppearance.BorderSize = 0;
+            btnInVe.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnInVe.FlatAppearance.BorderSize = 1;
             btnInVe.FlatStyle = FlatStyle.Flat;
-            btnInVe.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
-            btnInVe.ForeColor = Color.White;
+            btnInVe.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnInVe.ForeColor = Color.FromArgb(37, 99, 235);
             btnInVe.IconChar = FontAwesome.Sharp.IconChar.Print;
-            btnInVe.IconColor = Color.White;
+            btnInVe.IconColor = Color.FromArgb(37, 99, 235);
             btnInVe.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnInVe.IconSize = 18;
-            btnInVe.ImageAlign = ContentAlignment.MiddleLeft;
-            btnInVe.Location = new Point(3, 2);
-            btnInVe.Margin = new Padding(3, 2, 6, 2);
+            btnInVe.Margin = new Padding(0);
             btnInVe.Name = "btnInVe";
-            btnInVe.Size = new Size(140, 36);
+            btnInVe.Size = new Size(155, 38);
             btnInVe.TabIndex = 0;
             btnInVe.Text = " In Thẻ Lên Xe";
-            btnInVe.TextAlign = ContentAlignment.MiddleRight;
+            btnInVe.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnInVe.UseVisualStyleBackColor = false;
             // 
             // btnHuyVe
@@ -603,42 +605,40 @@ namespace QuanLyVanTai.UI.Forms
             btnHuyVe.Cursor = Cursors.Hand;
             btnHuyVe.FlatAppearance.BorderSize = 0;
             btnHuyVe.FlatStyle = FlatStyle.Flat;
-            btnHuyVe.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
+            btnHuyVe.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnHuyVe.ForeColor = Color.White;
             btnHuyVe.IconChar = FontAwesome.Sharp.IconChar.TimesCircle;
             btnHuyVe.IconColor = Color.White;
             btnHuyVe.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnHuyVe.IconSize = 18;
-            btnHuyVe.ImageAlign = ContentAlignment.MiddleLeft;
-            btnHuyVe.Location = new Point(152, 2);
-            btnHuyVe.Margin = new Padding(3, 2, 6, 2);
+            btnHuyVe.Margin = new Padding(0, 0, 8, 0);
             btnHuyVe.Name = "btnHuyVe";
-            btnHuyVe.Size = new Size(135, 36);
+            btnHuyVe.Size = new Size(140, 38);
             btnHuyVe.TabIndex = 1;
             btnHuyVe.Text = " Hủy Vé Xe";
-            btnHuyVe.TextAlign = ContentAlignment.MiddleRight;
+            btnHuyVe.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnHuyVe.UseVisualStyleBackColor = false;
             // 
             // btnDong
             // 
-            btnDong.BackColor = Color.FromArgb(100, 116, 139);
+            btnDong.BackColor = Color.White;
             btnDong.Cursor = Cursors.Hand;
-            btnDong.FlatAppearance.BorderSize = 0;
+            btnDong.DialogResult = DialogResult.Cancel;
+            btnDong.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnDong.FlatAppearance.BorderSize = 1;
             btnDong.FlatStyle = FlatStyle.Flat;
-            btnDong.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
-            btnDong.ForeColor = Color.White;
+            btnDong.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnDong.ForeColor = Color.FromArgb(71, 85, 105);
             btnDong.IconChar = FontAwesome.Sharp.IconChar.Xmark;
-            btnDong.IconColor = Color.White;
+            btnDong.IconColor = Color.FromArgb(71, 85, 105);
             btnDong.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnDong.IconSize = 18;
-            btnDong.ImageAlign = ContentAlignment.MiddleLeft;
-            btnDong.Location = new Point(296, 2);
-            btnDong.Margin = new Padding(3, 2, 3, 2);
+            btnDong.Margin = new Padding(0, 0, 8, 0);
             btnDong.Name = "btnDong";
-            btnDong.Size = new Size(110, 36);
+            btnDong.Size = new Size(110, 38);
             btnDong.TabIndex = 2;
             btnDong.Text = " Đóng";
-            btnDong.TextAlign = ContentAlignment.MiddleRight;
+            btnDong.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnDong.UseVisualStyleBackColor = false;
             // 
             // FrmTicketDetail
@@ -646,6 +646,7 @@ namespace QuanLyVanTai.UI.Forms
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(248, 250, 252);
+            CancelButton = btnDong;
             ClientSize = new Size(680, 610);
             Controls.Add(pnlContent);
             Controls.Add(pnlActions);

@@ -98,10 +98,11 @@ namespace QuanLyVanTai.UI.Forms
                 cboChonCong.SelectedIndex = 0;
             }
 
-            ThemeConfig.StylePrimaryButton(btnMoTrinhDuyet, FontAwesome.Sharp.IconChar.Globe);
-            ThemeConfig.StyleSuccessButton(btnGiaLapThanhCong, FontAwesome.Sharp.IconChar.CheckCircle);
-            ThemeConfig.StyleDangerButton(btnGiaLapThatBai, FontAwesome.Sharp.IconChar.TriangleExclamation);
-            ThemeConfig.StyleSecondaryButton(btnHuyGiaoDich, FontAwesome.Sharp.IconChar.Xmark);
+            ThemeConfig.StyleActionBar(flpActions);
+            ThemeConfig.StyleButton(btnMoTrinhDuyet, ButtonRole.Primary, FontAwesome.Sharp.IconChar.Globe);
+            ThemeConfig.StyleButton(btnGiaLapThanhCong, ButtonRole.Success, FontAwesome.Sharp.IconChar.CheckCircle);
+            ThemeConfig.StyleButton(btnGiaLapThatBai, ButtonRole.Danger, FontAwesome.Sharp.IconChar.TriangleExclamation);
+            ThemeConfig.StyleButton(btnHuyGiaoDich, ButtonRole.Secondary, FontAwesome.Sharp.IconChar.Xmark);
         }
 
         private void WireEvents()

@@ -55,19 +55,16 @@ namespace QuanLyVanTai.UI.UserControls
 
             SetupRouteDataBinding();
 
-            // Style Buttons with icons & colors
-            ThemeConfig.StyleSuccessButton(btnAdd, IconChar.PlusCircle);
-            ThemeConfig.StylePrimaryButton(btnEdit, IconChar.PenToSquare);
-            ThemeConfig.StyleDangerButton(btnDelete, IconChar.TrashAlt);
-            ThemeConfig.StylePrimaryButton(btnSave, IconChar.FloppyDisk);
-            ThemeConfig.StyleSecondaryButton(btnCancel, IconChar.Times);
-            ThemeConfig.StyleSecondaryButton(btnHistory, IconChar.History);
-            ThemeConfig.StyleSecondaryButton(btnExport, IconChar.FileExcel);
-            ThemeConfig.StyleSecondaryButton(btnImport, IconChar.FileImport);
-
-            btnHistory.BackColor = Color.FromArgb(100, 116, 139);
-            btnExport.BackColor = Color.FromArgb(16, 185, 129);
-            btnImport.BackColor = Color.FromArgb(245, 158, 11);
+            // Style bottom action bar & buttons with unified semantic roles
+            ThemeConfig.StyleActionBar(pnlActions);
+            ThemeConfig.StyleButton(btnAdd, ButtonRole.Success, IconChar.PlusCircle);
+            ThemeConfig.StyleButton(btnEdit, ButtonRole.Warning, IconChar.PenToSquare);
+            ThemeConfig.StyleButton(btnDelete, ButtonRole.Danger, IconChar.TrashAlt);
+            ThemeConfig.StyleButton(btnSave, ButtonRole.Primary, IconChar.FloppyDisk);
+            ThemeConfig.StyleButton(btnCancel, ButtonRole.Secondary, IconChar.Times);
+            ThemeConfig.StyleButton(btnHistory, ButtonRole.Outline, IconChar.ClockRotateLeft);
+            ThemeConfig.StyleButton(btnExport, ButtonRole.Outline, IconChar.FileExcel);
+            ThemeConfig.StyleButton(btnImport, ButtonRole.Outline, IconChar.FileImport);
 
             // Attach Real-time Highlight Helper
             ThemeConfig.StyleDataGridView(dgvRoutes);

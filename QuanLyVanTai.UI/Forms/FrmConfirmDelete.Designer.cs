@@ -3,12 +3,14 @@ namespace QuanLyVanTai.UI.Forms
     partial class FrmConfirmDelete
     {
         private System.ComponentModel.IContainer components = null;
+        private System.Windows.Forms.Panel pnlContent;
         private System.Windows.Forms.PictureBox picWarning;
         private System.Windows.Forms.Label lblPrompt;
         private System.Windows.Forms.Label lblItemInfo;
         private System.Windows.Forms.Panel pnlOptions;
         private System.Windows.Forms.RadioButton radSoftDelete;
         private System.Windows.Forms.RadioButton radHardDelete;
+        private System.Windows.Forms.FlowLayoutPanel flpActions;
         private FontAwesome.Sharp.IconButton btnConfirm;
         private FontAwesome.Sharp.IconButton btnCancel;
 
@@ -25,17 +27,34 @@ namespace QuanLyVanTai.UI.Forms
 
         private void InitializeComponent()
         {
+            pnlContent = new System.Windows.Forms.Panel();
             picWarning = new System.Windows.Forms.PictureBox();
             lblPrompt = new System.Windows.Forms.Label();
             lblItemInfo = new System.Windows.Forms.Label();
             pnlOptions = new System.Windows.Forms.Panel();
             radSoftDelete = new System.Windows.Forms.RadioButton();
             radHardDelete = new System.Windows.Forms.RadioButton();
+            flpActions = new System.Windows.Forms.FlowLayoutPanel();
             btnConfirm = new FontAwesome.Sharp.IconButton();
             btnCancel = new FontAwesome.Sharp.IconButton();
+            pnlContent.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picWarning).BeginInit();
             pnlOptions.SuspendLayout();
+            flpActions.SuspendLayout();
             SuspendLayout();
+            // 
+            // pnlContent
+            // 
+            pnlContent.BackColor = System.Drawing.Color.White;
+            pnlContent.Controls.Add(pnlOptions);
+            pnlContent.Controls.Add(lblItemInfo);
+            pnlContent.Controls.Add(lblPrompt);
+            pnlContent.Controls.Add(picWarning);
+            pnlContent.Dock = System.Windows.Forms.DockStyle.Fill;
+            pnlContent.Location = new System.Drawing.Point(0, 0);
+            pnlContent.Name = "pnlContent";
+            pnlContent.Size = new System.Drawing.Size(540, 262);
+            pnlContent.TabIndex = 0;
             // 
             // picWarning
             // 
@@ -102,6 +121,20 @@ namespace QuanLyVanTai.UI.Forms
             radHardDelete.Text = " Xóa vĩnh viễn (Cascade Transaction)\n   Xóa triệt để khỏi CSDL. Sẽ tự động Rollback nếu xảy ra lỗi.";
             radHardDelete.UseVisualStyleBackColor = true;
             // 
+            // flpActions
+            // 
+            flpActions.BackColor = System.Drawing.Color.White;
+            flpActions.Controls.Add(btnConfirm);
+            flpActions.Controls.Add(btnCancel);
+            flpActions.Dock = System.Windows.Forms.DockStyle.Bottom;
+            flpActions.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
+            flpActions.Location = new System.Drawing.Point(0, 262);
+            flpActions.Name = "flpActions";
+            flpActions.Padding = new System.Windows.Forms.Padding(12, 10, 12, 8);
+            flpActions.Size = new System.Drawing.Size(540, 58);
+            flpActions.TabIndex = 1;
+            flpActions.WrapContents = true;
+            // 
             // btnConfirm
             // 
             btnConfirm.BackColor = System.Drawing.Color.FromArgb(239, 68, 68);
@@ -109,37 +142,40 @@ namespace QuanLyVanTai.UI.Forms
             btnConfirm.DialogResult = System.Windows.Forms.DialogResult.OK;
             btnConfirm.FlatAppearance.BorderSize = 0;
             btnConfirm.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnConfirm.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            btnConfirm.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             btnConfirm.ForeColor = System.Drawing.Color.White;
             btnConfirm.IconChar = FontAwesome.Sharp.IconChar.Trash;
             btnConfirm.IconColor = System.Drawing.Color.White;
             btnConfirm.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnConfirm.IconSize = 18;
-            btnConfirm.Location = new System.Drawing.Point(205, 255);
+            btnConfirm.Location = new System.Drawing.Point(378, 10);
+            btnConfirm.Margin = new System.Windows.Forms.Padding(0);
             btnConfirm.Name = "btnConfirm";
-            btnConfirm.Size = new System.Drawing.Size(150, 40);
-            btnConfirm.TabIndex = 4;
+            btnConfirm.Size = new System.Drawing.Size(150, 38);
+            btnConfirm.TabIndex = 0;
             btnConfirm.Text = " Xác nhận xóa";
             btnConfirm.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             btnConfirm.UseVisualStyleBackColor = false;
             // 
             // btnCancel
             // 
-            btnCancel.BackColor = System.Drawing.Color.FromArgb(100, 116, 139);
+            btnCancel.BackColor = System.Drawing.Color.White;
             btnCancel.Cursor = System.Windows.Forms.Cursors.Hand;
             btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            btnCancel.FlatAppearance.BorderSize = 0;
+            btnCancel.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            btnCancel.FlatAppearance.BorderSize = 1;
             btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnCancel.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            btnCancel.ForeColor = System.Drawing.Color.White;
+            btnCancel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            btnCancel.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
             btnCancel.IconChar = FontAwesome.Sharp.IconChar.Xmark;
-            btnCancel.IconColor = System.Drawing.Color.White;
+            btnCancel.IconColor = System.Drawing.Color.FromArgb(71, 85, 105);
             btnCancel.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnCancel.IconSize = 18;
-            btnCancel.Location = new System.Drawing.Point(365, 255);
+            btnCancel.Location = new System.Drawing.Point(260, 10);
+            btnCancel.Margin = new System.Windows.Forms.Padding(0, 0, 8, 0);
             btnCancel.Name = "btnCancel";
-            btnCancel.Size = new System.Drawing.Size(110, 40);
-            btnCancel.TabIndex = 5;
+            btnCancel.Size = new System.Drawing.Size(110, 38);
+            btnCancel.TabIndex = 1;
             btnCancel.Text = " Hủy bỏ";
             btnCancel.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             btnCancel.UseVisualStyleBackColor = false;
@@ -152,12 +188,8 @@ namespace QuanLyVanTai.UI.Forms
             BackColor = System.Drawing.Color.White;
             CancelButton = btnCancel;
             ClientSize = new System.Drawing.Size(540, 320);
-            Controls.Add(btnCancel);
-            Controls.Add(btnConfirm);
-            Controls.Add(pnlOptions);
-            Controls.Add(lblItemInfo);
-            Controls.Add(lblPrompt);
-            Controls.Add(picWarning);
+            Controls.Add(pnlContent);
+            Controls.Add(flpActions);
             Font = new System.Drawing.Font("Segoe UI", 9F);
             FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -166,10 +198,12 @@ namespace QuanLyVanTai.UI.Forms
             Name = "FrmConfirmDelete";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             Text = "Xác nhận xóa an toàn dữ liệu";
+            pnlContent.ResumeLayout(false);
+            pnlContent.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)picWarning).EndInit();
             pnlOptions.ResumeLayout(false);
+            flpActions.ResumeLayout(false);
             ResumeLayout(false);
-            PerformLayout();
         }
 
         #endregion

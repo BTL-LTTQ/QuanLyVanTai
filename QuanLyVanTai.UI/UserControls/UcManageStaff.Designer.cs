@@ -41,6 +41,7 @@ namespace QuanLyVanTai.UI.UserControls
         private FontAwesome.Sharp.IconButton btnCancel;
         private FontAwesome.Sharp.IconButton btnDelete;
         private FontAwesome.Sharp.IconButton btnResetPwd;
+        private System.Windows.Forms.FlowLayoutPanel pnlActions;
         private System.Windows.Forms.ErrorProvider errorProviderMain;
 
         protected override void Dispose(bool disposing)
@@ -91,6 +92,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnCancel = new FontAwesome.Sharp.IconButton();
             btnDelete = new FontAwesome.Sharp.IconButton();
             btnResetPwd = new FontAwesome.Sharp.IconButton();
+            pnlActions = new System.Windows.Forms.FlowLayoutPanel();
             errorProviderMain = new System.Windows.Forms.ErrorProvider(components);
             pnlHeader.SuspendLayout();
             pnlToolbar.SuspendLayout();
@@ -100,6 +102,7 @@ namespace QuanLyVanTai.UI.UserControls
             splitMain.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvStaff).BeginInit();
             pnlDetail.SuspendLayout();
+            pnlActions.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)errorProviderMain).BeginInit();
             SuspendLayout();
             // 
@@ -140,8 +143,6 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             pnlToolbar.BackColor = System.Drawing.Color.White;
             pnlToolbar.Controls.Add(btnExport);
-            pnlToolbar.Controls.Add(btnEdit);
-            pnlToolbar.Controls.Add(btnAdd);
             pnlToolbar.Controls.Add(btnRefresh);
             pnlToolbar.Controls.Add(cboStatus);
             pnlToolbar.Controls.Add(cboRole);
@@ -149,13 +150,13 @@ namespace QuanLyVanTai.UI.UserControls
             pnlToolbar.Dock = System.Windows.Forms.DockStyle.Top;
             pnlToolbar.Location = new System.Drawing.Point(0, 130);
             pnlToolbar.Name = "pnlToolbar";
-            pnlToolbar.Padding = new System.Windows.Forms.Padding(15, 12, 15, 12);
+            pnlToolbar.Padding = new System.Windows.Forms.Padding(15, 10, 15, 10);
             pnlToolbar.Size = new System.Drawing.Size(1200, 58);
             pnlToolbar.TabIndex = 2;
             // 
             // txtKeyword
             // 
-            txtKeyword.Location = new System.Drawing.Point(15, 13);
+            txtKeyword.Location = new System.Drawing.Point(15, 15);
             txtKeyword.Name = "txtKeyword";
             txtKeyword.PlaceholderText = "🔍 Tên đăng nhập, họ tên, email...";
             txtKeyword.Size = new System.Drawing.Size(220, 27);
@@ -165,7 +166,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             cboRole.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             cboRole.FormattingEnabled = true;
-            cboRole.Location = new System.Drawing.Point(245, 13);
+            cboRole.Location = new System.Drawing.Point(245, 15);
             cboRole.Name = "cboRole";
             cboRole.Size = new System.Drawing.Size(160, 28);
             cboRole.TabIndex = 1;
@@ -174,87 +175,53 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             cboStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             cboStatus.FormattingEnabled = true;
-            cboStatus.Location = new System.Drawing.Point(415, 13);
+            cboStatus.Location = new System.Drawing.Point(415, 15);
             cboStatus.Name = "cboStatus";
             cboStatus.Size = new System.Drawing.Size(110, 28);
             cboStatus.TabIndex = 2;
             // 
             // btnRefresh
             // 
-            btnRefresh.BackColor = System.Drawing.Color.FromArgb(100, 116, 139);
+            btnRefresh.BackColor = System.Drawing.Color.White;
             btnRefresh.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnRefresh.FlatAppearance.BorderSize = 0;
+            btnRefresh.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            btnRefresh.FlatAppearance.BorderSize = 1;
             btnRefresh.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnRefresh.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnRefresh.ForeColor = System.Drawing.Color.White;
+            btnRefresh.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
             btnRefresh.IconChar = FontAwesome.Sharp.IconChar.RotateLeft;
-            btnRefresh.IconColor = System.Drawing.Color.White;
+            btnRefresh.IconColor = System.Drawing.Color.FromArgb(71, 85, 105);
             btnRefresh.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnRefresh.IconSize = 16;
-            btnRefresh.Location = new System.Drawing.Point(535, 13);
+            btnRefresh.IconSize = 18;
+            btnRefresh.ImageAlign = ContentAlignment.MiddleCenter;
+            btnRefresh.Location = new System.Drawing.Point(535, 10);
             btnRefresh.Name = "btnRefresh";
-            btnRefresh.Size = new System.Drawing.Size(105, 30);
+            btnRefresh.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            btnRefresh.Size = new System.Drawing.Size(115, 38);
             btnRefresh.TabIndex = 3;
             btnRefresh.Text = " Làm mới";
             btnRefresh.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             btnRefresh.UseVisualStyleBackColor = false;
             // 
-            // btnAdd
-            // 
-            btnAdd.BackColor = System.Drawing.Color.FromArgb(16, 185, 129);
-            btnAdd.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnAdd.FlatAppearance.BorderSize = 0;
-            btnAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnAdd.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnAdd.ForeColor = System.Drawing.Color.White;
-            btnAdd.IconChar = FontAwesome.Sharp.IconChar.UserPlus;
-            btnAdd.IconColor = System.Drawing.Color.White;
-            btnAdd.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnAdd.IconSize = 16;
-            btnAdd.Location = new System.Drawing.Point(648, 13);
-            btnAdd.Name = "btnAdd";
-            btnAdd.Size = new System.Drawing.Size(95, 30);
-            btnAdd.TabIndex = 4;
-            btnAdd.Text = " Thêm";
-            btnAdd.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            btnAdd.UseVisualStyleBackColor = false;
-            // 
-            // btnEdit
-            // 
-            btnEdit.BackColor = System.Drawing.Color.FromArgb(59, 130, 246);
-            btnEdit.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnEdit.FlatAppearance.BorderSize = 0;
-            btnEdit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnEdit.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnEdit.ForeColor = System.Drawing.Color.White;
-            btnEdit.IconChar = FontAwesome.Sharp.IconChar.PenToSquare;
-            btnEdit.IconColor = System.Drawing.Color.White;
-            btnEdit.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnEdit.IconSize = 16;
-            btnEdit.Location = new System.Drawing.Point(751, 13);
-            btnEdit.Name = "btnEdit";
-            btnEdit.Size = new System.Drawing.Size(95, 30);
-            btnEdit.TabIndex = 5;
-            btnEdit.Text = " Sửa";
-            btnEdit.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            btnEdit.UseVisualStyleBackColor = false;
-            // 
             // btnExport
             // 
-            btnExport.BackColor = System.Drawing.Color.FromArgb(16, 185, 129);
+            btnExport.BackColor = System.Drawing.Color.White;
             btnExport.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnExport.FlatAppearance.BorderSize = 0;
+            btnExport.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(147, 197, 253);
+            btnExport.FlatAppearance.BorderSize = 1;
             btnExport.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnExport.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnExport.ForeColor = System.Drawing.Color.White;
+            btnExport.ForeColor = System.Drawing.Color.FromArgb(37, 99, 235);
             btnExport.IconChar = FontAwesome.Sharp.IconChar.FileExcel;
-            btnExport.IconColor = System.Drawing.Color.White;
+            btnExport.IconColor = System.Drawing.Color.FromArgb(37, 99, 235);
             btnExport.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnExport.IconSize = 16;
-            btnExport.Location = new System.Drawing.Point(854, 13);
+            btnExport.IconSize = 18;
+            btnExport.ImageAlign = ContentAlignment.MiddleCenter;
+            btnExport.Location = new System.Drawing.Point(658, 10);
             btnExport.Name = "btnExport";
-            btnExport.Size = new System.Drawing.Size(110, 30);
-            btnExport.TabIndex = 6;
+            btnExport.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            btnExport.Size = new System.Drawing.Size(115, 38);
+            btnExport.TabIndex = 4;
             btnExport.Text = " Xuất file";
             btnExport.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             btnExport.UseVisualStyleBackColor = false;
@@ -275,7 +242,7 @@ namespace QuanLyVanTai.UI.UserControls
             // splitMain.Panel2
             // 
             splitMain.Panel2.Controls.Add(pnlDetail);
-            splitMain.Size = new System.Drawing.Size(1200, 562);
+            splitMain.Size = new System.Drawing.Size(1200, 504);
             splitMain.SplitterDistance = 750;
             splitMain.SplitterWidth = 6;
             splitMain.TabIndex = 3;
@@ -304,10 +271,6 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             pnlDetail.AutoScroll = true;
             pnlDetail.BackColor = System.Drawing.Color.White;
-            pnlDetail.Controls.Add(btnResetPwd);
-            pnlDetail.Controls.Add(btnDelete);
-            pnlDetail.Controls.Add(btnCancel);
-            pnlDetail.Controls.Add(btnSave);
             pnlDetail.Controls.Add(lblPasswordHint);
             pnlDetail.Controls.Add(txtNewPassword);
             pnlDetail.Controls.Add(lblNewPassword);
@@ -328,7 +291,7 @@ namespace QuanLyVanTai.UI.UserControls
             pnlDetail.Location = new System.Drawing.Point(0, 0);
             pnlDetail.Name = "pnlDetail";
             pnlDetail.Padding = new System.Windows.Forms.Padding(18);
-            pnlDetail.Size = new System.Drawing.Size(444, 562);
+            pnlDetail.Size = new System.Drawing.Size(444, 504);
             pnlDetail.TabIndex = 0;
             // 
             // lblDetailTitle
@@ -484,6 +447,24 @@ namespace QuanLyVanTai.UI.UserControls
             lblPasswordHint.TabIndex = 15;
             lblPasswordHint.Text = "Để trống nếu không muốn đổi mật khẩu";
             // 
+            // pnlActions
+            // 
+            pnlActions.BackColor = System.Drawing.Color.White;
+            pnlActions.Controls.Add(btnSave);
+            pnlActions.Controls.Add(btnAdd);
+            pnlActions.Controls.Add(btnEdit);
+            pnlActions.Controls.Add(btnResetPwd);
+            pnlActions.Controls.Add(btnDelete);
+            pnlActions.Controls.Add(btnCancel);
+            pnlActions.Dock = System.Windows.Forms.DockStyle.Bottom;
+            pnlActions.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
+            pnlActions.Location = new System.Drawing.Point(0, 692);
+            pnlActions.Name = "pnlActions";
+            pnlActions.Padding = new System.Windows.Forms.Padding(12, 10, 12, 8);
+            pnlActions.Size = new System.Drawing.Size(1200, 58);
+            pnlActions.TabIndex = 4;
+            pnlActions.WrapContents = true;
+            // 
             // btnSave
             // 
             btnSave.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);
@@ -495,35 +476,83 @@ namespace QuanLyVanTai.UI.UserControls
             btnSave.IconChar = FontAwesome.Sharp.IconChar.FloppyDisk;
             btnSave.IconColor = System.Drawing.Color.White;
             btnSave.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnSave.IconSize = 16;
-            btnSave.Location = new System.Drawing.Point(18, 492);
+            btnSave.IconSize = 18;
+            btnSave.ImageAlign = ContentAlignment.MiddleCenter;
+            btnSave.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             btnSave.Name = "btnSave";
-            btnSave.Size = new System.Drawing.Size(85, 36);
-            btnSave.TabIndex = 16;
+            btnSave.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            btnSave.Size = new System.Drawing.Size(100, 38);
+            btnSave.TabIndex = 0;
             btnSave.Text = " Lưu";
             btnSave.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             btnSave.UseVisualStyleBackColor = false;
             // 
-            // btnCancel
+            // btnAdd
             // 
-            btnCancel.BackColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            btnCancel.CausesValidation = false;
-            btnCancel.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnCancel.FlatAppearance.BorderSize = 0;
-            btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnCancel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnCancel.ForeColor = System.Drawing.Color.White;
-            btnCancel.IconChar = FontAwesome.Sharp.IconChar.Xmark;
-            btnCancel.IconColor = System.Drawing.Color.White;
-            btnCancel.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnCancel.IconSize = 16;
-            btnCancel.Location = new System.Drawing.Point(109, 492);
-            btnCancel.Name = "btnCancel";
-            btnCancel.Size = new System.Drawing.Size(85, 36);
-            btnCancel.TabIndex = 17;
-            btnCancel.Text = " Hủy";
-            btnCancel.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            btnCancel.UseVisualStyleBackColor = false;
+            btnAdd.BackColor = System.Drawing.Color.FromArgb(16, 185, 129);
+            btnAdd.Cursor = System.Windows.Forms.Cursors.Hand;
+            btnAdd.FlatAppearance.BorderSize = 0;
+            btnAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            btnAdd.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            btnAdd.ForeColor = System.Drawing.Color.White;
+            btnAdd.IconChar = FontAwesome.Sharp.IconChar.UserPlus;
+            btnAdd.IconColor = System.Drawing.Color.White;
+            btnAdd.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnAdd.IconSize = 18;
+            btnAdd.ImageAlign = ContentAlignment.MiddleCenter;
+            btnAdd.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            btnAdd.Name = "btnAdd";
+            btnAdd.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            btnAdd.Size = new System.Drawing.Size(105, 38);
+            btnAdd.TabIndex = 1;
+            btnAdd.Text = " Thêm";
+            btnAdd.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            btnAdd.UseVisualStyleBackColor = false;
+            // 
+            // btnEdit
+            // 
+            btnEdit.BackColor = System.Drawing.Color.FromArgb(245, 158, 11);
+            btnEdit.Cursor = System.Windows.Forms.Cursors.Hand;
+            btnEdit.FlatAppearance.BorderSize = 0;
+            btnEdit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            btnEdit.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            btnEdit.ForeColor = System.Drawing.Color.White;
+            btnEdit.IconChar = FontAwesome.Sharp.IconChar.PenToSquare;
+            btnEdit.IconColor = System.Drawing.Color.White;
+            btnEdit.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnEdit.IconSize = 18;
+            btnEdit.ImageAlign = ContentAlignment.MiddleCenter;
+            btnEdit.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            btnEdit.Name = "btnEdit";
+            btnEdit.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            btnEdit.Size = new System.Drawing.Size(100, 38);
+            btnEdit.TabIndex = 2;
+            btnEdit.Text = " Sửa";
+            btnEdit.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            btnEdit.UseVisualStyleBackColor = false;
+            // 
+            // btnResetPwd
+            // 
+            btnResetPwd.BackColor = System.Drawing.Color.White;
+            btnResetPwd.Cursor = System.Windows.Forms.Cursors.Hand;
+            btnResetPwd.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(147, 197, 253);
+            btnResetPwd.FlatAppearance.BorderSize = 1;
+            btnResetPwd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            btnResetPwd.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            btnResetPwd.ForeColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            btnResetPwd.IconChar = FontAwesome.Sharp.IconChar.Key;
+            btnResetPwd.IconColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            btnResetPwd.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnResetPwd.IconSize = 18;
+            btnResetPwd.ImageAlign = ContentAlignment.MiddleCenter;
+            btnResetPwd.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            btnResetPwd.Name = "btnResetPwd";
+            btnResetPwd.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            btnResetPwd.Size = new System.Drawing.Size(125, 38);
+            btnResetPwd.TabIndex = 3;
+            btnResetPwd.Text = " Đặt lại MK";
+            btnResetPwd.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            btnResetPwd.UseVisualStyleBackColor = false;
             // 
             // btnDelete
             // 
@@ -536,34 +565,40 @@ namespace QuanLyVanTai.UI.UserControls
             btnDelete.IconChar = FontAwesome.Sharp.IconChar.Trash;
             btnDelete.IconColor = System.Drawing.Color.White;
             btnDelete.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnDelete.IconSize = 16;
-            btnDelete.Location = new System.Drawing.Point(200, 492);
+            btnDelete.IconSize = 18;
+            btnDelete.ImageAlign = ContentAlignment.MiddleCenter;
+            btnDelete.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             btnDelete.Name = "btnDelete";
-            btnDelete.Size = new System.Drawing.Size(85, 36);
-            btnDelete.TabIndex = 18;
+            btnDelete.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            btnDelete.Size = new System.Drawing.Size(100, 38);
+            btnDelete.TabIndex = 4;
             btnDelete.Text = " Xóa";
             btnDelete.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             btnDelete.UseVisualStyleBackColor = false;
             // 
-            // btnResetPwd
+            // btnCancel
             // 
-            btnResetPwd.BackColor = System.Drawing.Color.FromArgb(245, 158, 11);
-            btnResetPwd.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnResetPwd.FlatAppearance.BorderSize = 0;
-            btnResetPwd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnResetPwd.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnResetPwd.ForeColor = System.Drawing.Color.White;
-            btnResetPwd.IconChar = FontAwesome.Sharp.IconChar.Key;
-            btnResetPwd.IconColor = System.Drawing.Color.White;
-            btnResetPwd.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnResetPwd.IconSize = 16;
-            btnResetPwd.Location = new System.Drawing.Point(291, 492);
-            btnResetPwd.Name = "btnResetPwd";
-            btnResetPwd.Size = new System.Drawing.Size(110, 36);
-            btnResetPwd.TabIndex = 19;
-            btnResetPwd.Text = " Đặt lại MK";
-            btnResetPwd.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            btnResetPwd.UseVisualStyleBackColor = false;
+            btnCancel.BackColor = System.Drawing.Color.White;
+            btnCancel.CausesValidation = false;
+            btnCancel.Cursor = System.Windows.Forms.Cursors.Hand;
+            btnCancel.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            btnCancel.FlatAppearance.BorderSize = 1;
+            btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            btnCancel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            btnCancel.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
+            btnCancel.IconChar = FontAwesome.Sharp.IconChar.Xmark;
+            btnCancel.IconColor = System.Drawing.Color.FromArgb(71, 85, 105);
+            btnCancel.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnCancel.IconSize = 18;
+            btnCancel.ImageAlign = ContentAlignment.MiddleCenter;
+            btnCancel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            btnCancel.Name = "btnCancel";
+            btnCancel.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            btnCancel.Size = new System.Drawing.Size(100, 38);
+            btnCancel.TabIndex = 5;
+            btnCancel.Text = " Hủy";
+            btnCancel.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            btnCancel.UseVisualStyleBackColor = false;
             // 
             // errorProviderMain
             // 
@@ -576,6 +611,7 @@ namespace QuanLyVanTai.UI.UserControls
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
             Controls.Add(splitMain);
+            Controls.Add(pnlActions);
             Controls.Add(pnlToolbar);
             Controls.Add(pnlStats);
             Controls.Add(pnlHeader);
@@ -593,6 +629,7 @@ namespace QuanLyVanTai.UI.UserControls
             ((System.ComponentModel.ISupportInitialize)dgvStaff).EndInit();
             pnlDetail.ResumeLayout(false);
             pnlDetail.PerformLayout();
+            pnlActions.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)errorProviderMain).EndInit();
             ResumeLayout(false);
         }

@@ -245,7 +245,7 @@ namespace QuanLyVanTai.UI.UserControls
             tlpRoot.Name = "tlpRoot";
             tlpRoot.RowCount = 5;
             tlpRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 68F));
-            tlpRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 46F));
+            tlpRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 56F));
             tlpRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 106F));
             tlpRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             tlpRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 34F));
@@ -308,8 +308,8 @@ namespace QuanLyVanTai.UI.UserControls
             pnlFilterBar.Location = new System.Drawing.Point(0, 68);
             pnlFilterBar.Margin = new System.Windows.Forms.Padding(0);
             pnlFilterBar.Name = "pnlFilterBar";
-            pnlFilterBar.Padding = new System.Windows.Forms.Padding(20, 6, 20, 6);
-            pnlFilterBar.Size = new System.Drawing.Size(1260, 46);
+            pnlFilterBar.Padding = new System.Windows.Forms.Padding(20, 8, 20, 8);
+            pnlFilterBar.Size = new System.Drawing.Size(1260, 56);
             pnlFilterBar.TabIndex = 1;
 
             // 
@@ -318,7 +318,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblFilterRange.AutoSize = true;
             lblFilterRange.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             lblFilterRange.ForeColor = System.Drawing.Color.FromArgb(51, 65, 85);
-            lblFilterRange.Location = new System.Drawing.Point(18, 12);
+            lblFilterRange.Location = new System.Drawing.Point(18, 18);
             lblFilterRange.Name = "lblFilterRange";
             lblFilterRange.Size = new System.Drawing.Size(130, 20);
             lblFilterRange.TabIndex = 0;
@@ -336,7 +336,7 @@ namespace QuanLyVanTai.UI.UserControls
                 "Tháng này",
                 "Tùy chọn ngày"
             });
-            cboDateFilter.Location = new System.Drawing.Point(152, 9);
+            cboDateFilter.Location = new System.Drawing.Point(152, 14);
             cboDateFilter.Name = "cboDateFilter";
             cboDateFilter.Size = new System.Drawing.Size(145, 28);
             cboDateFilter.TabIndex = 1;
@@ -347,7 +347,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblFromDate.AutoSize = true;
             lblFromDate.Font = new System.Drawing.Font("Segoe UI", 9F);
             lblFromDate.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            lblFromDate.Location = new System.Drawing.Point(310, 13);
+            lblFromDate.Location = new System.Drawing.Point(310, 18);
             lblFromDate.Name = "lblFromDate";
             lblFromDate.Size = new System.Drawing.Size(29, 20);
             lblFromDate.TabIndex = 2;
@@ -359,7 +359,7 @@ namespace QuanLyVanTai.UI.UserControls
             dtpFromDate.CustomFormat = "dd/MM/yyyy";
             dtpFromDate.Font = new System.Drawing.Font("Segoe UI", 9F);
             dtpFromDate.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            dtpFromDate.Location = new System.Drawing.Point(344, 9);
+            dtpFromDate.Location = new System.Drawing.Point(344, 14);
             dtpFromDate.Name = "dtpFromDate";
             dtpFromDate.Size = new System.Drawing.Size(120, 27);
             dtpFromDate.TabIndex = 3;
@@ -370,7 +370,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblToDate.AutoSize = true;
             lblToDate.Font = new System.Drawing.Font("Segoe UI", 9F);
             lblToDate.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            lblToDate.Location = new System.Drawing.Point(474, 13);
+            lblToDate.Location = new System.Drawing.Point(474, 18);
             lblToDate.Name = "lblToDate";
             lblToDate.Size = new System.Drawing.Size(39, 20);
             lblToDate.TabIndex = 4;
@@ -382,7 +382,7 @@ namespace QuanLyVanTai.UI.UserControls
             dtpToDate.CustomFormat = "dd/MM/yyyy";
             dtpToDate.Font = new System.Drawing.Font("Segoe UI", 9F);
             dtpToDate.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            dtpToDate.Location = new System.Drawing.Point(516, 9);
+            dtpToDate.Location = new System.Drawing.Point(516, 14);
             dtpToDate.Name = "dtpToDate";
             dtpToDate.Size = new System.Drawing.Size(120, 27);
             dtpToDate.TabIndex = 5;
@@ -390,7 +390,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // btnApplyFilter
             // 
-            btnApplyFilter.BackColor = System.Drawing.Color.FromArgb(16, 185, 129);
+            btnApplyFilter.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);
             btnApplyFilter.Cursor = System.Windows.Forms.Cursors.Hand;
             btnApplyFilter.FlatAppearance.BorderSize = 0;
             btnApplyFilter.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -399,39 +399,40 @@ namespace QuanLyVanTai.UI.UserControls
             btnApplyFilter.IconChar = FontAwesome.Sharp.IconChar.Filter;
             btnApplyFilter.IconColor = System.Drawing.Color.White;
             btnApplyFilter.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnApplyFilter.IconSize = 16;
-            btnApplyFilter.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            btnApplyFilter.Location = new System.Drawing.Point(648, 8);
+            btnApplyFilter.IconSize = 18;
+            btnApplyFilter.ImageAlign = ContentAlignment.MiddleCenter;
+            btnApplyFilter.Location = new System.Drawing.Point(648, 9);
             btnApplyFilter.Name = "btnApplyFilter";
-            btnApplyFilter.Padding = new System.Windows.Forms.Padding(8, 0, 8, 0);
-            btnApplyFilter.Size = new System.Drawing.Size(100, 29);
+            btnApplyFilter.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            btnApplyFilter.Size = new System.Drawing.Size(96, 38);
             btnApplyFilter.TabIndex = 6;
-            btnApplyFilter.Text = "  Lọc";
-            btnApplyFilter.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            btnApplyFilter.Text = " Lọc";
+            btnApplyFilter.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             btnApplyFilter.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             btnApplyFilter.UseVisualStyleBackColor = false;
 
             // 
             // btnRefresh
             // 
-            btnRefresh.BackColor = System.Drawing.Color.FromArgb(59, 130, 246);
+            btnRefresh.BackColor = System.Drawing.Color.White;
             btnRefresh.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnRefresh.FlatAppearance.BorderSize = 0;
+            btnRefresh.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            btnRefresh.FlatAppearance.BorderSize = 1;
             btnRefresh.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnRefresh.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnRefresh.ForeColor = System.Drawing.Color.White;
+            btnRefresh.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
             btnRefresh.IconChar = FontAwesome.Sharp.IconChar.Rotate;
-            btnRefresh.IconColor = System.Drawing.Color.White;
+            btnRefresh.IconColor = System.Drawing.Color.FromArgb(71, 85, 105);
             btnRefresh.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnRefresh.IconSize = 16;
-            btnRefresh.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            btnRefresh.Location = new System.Drawing.Point(756, 8);
+            btnRefresh.IconSize = 18;
+            btnRefresh.ImageAlign = ContentAlignment.MiddleCenter;
+            btnRefresh.Location = new System.Drawing.Point(752, 9);
             btnRefresh.Name = "btnRefresh";
-            btnRefresh.Padding = new System.Windows.Forms.Padding(8, 0, 8, 0);
-            btnRefresh.Size = new System.Drawing.Size(115, 29);
+            btnRefresh.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            btnRefresh.Size = new System.Drawing.Size(115, 38);
             btnRefresh.TabIndex = 7;
-            btnRefresh.Text = "  Làm mới";
-            btnRefresh.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            btnRefresh.Text = " Làm mới";
+            btnRefresh.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             btnRefresh.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             btnRefresh.UseVisualStyleBackColor = false;
 
@@ -439,24 +440,25 @@ namespace QuanLyVanTai.UI.UserControls
             // btnExportPdf
             // 
             btnExportPdf.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-            btnExportPdf.BackColor = System.Drawing.Color.FromArgb(220, 38, 38);
+            btnExportPdf.BackColor = System.Drawing.Color.White;
             btnExportPdf.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnExportPdf.FlatAppearance.BorderSize = 0;
+            btnExportPdf.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(147, 197, 253);
+            btnExportPdf.FlatAppearance.BorderSize = 1;
             btnExportPdf.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnExportPdf.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnExportPdf.ForeColor = System.Drawing.Color.White;
+            btnExportPdf.ForeColor = System.Drawing.Color.FromArgb(37, 99, 235);
             btnExportPdf.IconChar = FontAwesome.Sharp.IconChar.FilePdf;
-            btnExportPdf.IconColor = System.Drawing.Color.White;
+            btnExportPdf.IconColor = System.Drawing.Color.FromArgb(37, 99, 235);
             btnExportPdf.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnExportPdf.IconSize = 16;
-            btnExportPdf.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            btnExportPdf.Location = new System.Drawing.Point(876, 8);
+            btnExportPdf.IconSize = 18;
+            btnExportPdf.ImageAlign = ContentAlignment.MiddleCenter;
+            btnExportPdf.Location = new System.Drawing.Point(876, 9);
             btnExportPdf.Name = "btnExportPdf";
-            btnExportPdf.Padding = new System.Windows.Forms.Padding(8, 0, 8, 0);
-            btnExportPdf.Size = new System.Drawing.Size(90, 29);
+            btnExportPdf.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            btnExportPdf.Size = new System.Drawing.Size(90, 38);
             btnExportPdf.TabIndex = 9;
-            btnExportPdf.Text = "  PDF";
-            btnExportPdf.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            btnExportPdf.Text = " PDF";
+            btnExportPdf.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             btnExportPdf.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             btnExportPdf.UseVisualStyleBackColor = false;
 
@@ -464,24 +466,25 @@ namespace QuanLyVanTai.UI.UserControls
             // btnToggleMode
             // 
             btnToggleMode.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-            btnToggleMode.BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
+            btnToggleMode.BackColor = System.Drawing.Color.White;
             btnToggleMode.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnToggleMode.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            btnToggleMode.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(147, 197, 253);
+            btnToggleMode.FlatAppearance.BorderSize = 1;
             btnToggleMode.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnToggleMode.Font = new System.Drawing.Font("Segoe UI", 8.8F, System.Drawing.FontStyle.Bold);
-            btnToggleMode.ForeColor = System.Drawing.Color.FromArgb(30, 41, 59);
+            btnToggleMode.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            btnToggleMode.ForeColor = System.Drawing.Color.FromArgb(37, 99, 235);
             btnToggleMode.IconChar = FontAwesome.Sharp.IconChar.ChartLine;
-            btnToggleMode.IconColor = System.Drawing.Color.FromArgb(16, 185, 129);
+            btnToggleMode.IconColor = System.Drawing.Color.FromArgb(37, 99, 235);
             btnToggleMode.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnToggleMode.IconSize = 18;
-            btnToggleMode.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            btnToggleMode.Location = new System.Drawing.Point(970, 7);
+            btnToggleMode.ImageAlign = ContentAlignment.MiddleCenter;
+            btnToggleMode.Location = new System.Drawing.Point(974, 9);
             btnToggleMode.Name = "btnToggleMode";
-            btnToggleMode.Padding = new System.Windows.Forms.Padding(10, 0, 10, 0);
-            btnToggleMode.Size = new System.Drawing.Size(270, 31);
+            btnToggleMode.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            btnToggleMode.Size = new System.Drawing.Size(266, 38);
             btnToggleMode.TabIndex = 8;
             btnToggleMode.Text = " Chế độ: LiveCharts2 (Hiện đại)";
-            btnToggleMode.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            btnToggleMode.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             btnToggleMode.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             btnToggleMode.UseVisualStyleBackColor = false;
 

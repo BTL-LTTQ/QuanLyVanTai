@@ -51,16 +51,14 @@ namespace QuanLyVanTai.UI.Forms
             tlpMain.Controls.Add(tlpCamera, 0, 0);
             tlpMain.Controls.Add(picPreview, 0, 1);
             tlpMain.Controls.Add(lblStatus, 0, 2);
-            tlpMain.Controls.Add(flpActions, 0, 3);
             tlpMain.Dock = System.Windows.Forms.DockStyle.Fill;
             tlpMain.Name = "tlpMain";
             tlpMain.Padding = new System.Windows.Forms.Padding(12);
-            tlpMain.RowCount = 4;
+            tlpMain.RowCount = 3;
             tlpMain.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 52F));
             tlpMain.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             tlpMain.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 80F));
-            tlpMain.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 48F));
-            tlpMain.Size = new System.Drawing.Size(820, 640);
+            tlpMain.Size = new System.Drawing.Size(820, 582);
             tlpMain.TabIndex = 0;
 
             tlpCamera.ColumnCount = 4;
@@ -93,24 +91,41 @@ namespace QuanLyVanTai.UI.Forms
             cboCamera.TabIndex = 1;
 
             btnStart.Anchor = System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            btnStart.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            btnStart.Cursor = System.Windows.Forms.Cursors.Hand;
             btnStart.Enabled = false;
+            btnStart.FlatAppearance.BorderSize = 0;
+            btnStart.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            btnStart.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            btnStart.ForeColor = System.Drawing.Color.White;
             btnStart.IconChar = FontAwesome.Sharp.IconChar.Camera;
+            btnStart.IconColor = System.Drawing.Color.White;
             btnStart.IconSize = 18;
             btnStart.Name = "btnStart";
-            btnStart.Size = new System.Drawing.Size(144, 36);
+            btnStart.Size = new System.Drawing.Size(144, 38);
             btnStart.TabIndex = 2;
             btnStart.Text = " Bật camera";
             btnStart.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            btnStart.UseVisualStyleBackColor = false;
 
             btnStop.Anchor = System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            btnStop.BackColor = System.Drawing.Color.White;
+            btnStop.Cursor = System.Windows.Forms.Cursors.Hand;
             btnStop.Enabled = false;
+            btnStop.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            btnStop.FlatAppearance.BorderSize = 1;
+            btnStop.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            btnStop.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            btnStop.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
             btnStop.IconChar = FontAwesome.Sharp.IconChar.Stop;
+            btnStop.IconColor = System.Drawing.Color.FromArgb(71, 85, 105);
             btnStop.IconSize = 18;
             btnStop.Name = "btnStop";
-            btnStop.Size = new System.Drawing.Size(104, 36);
+            btnStop.Size = new System.Drawing.Size(104, 38);
             btnStop.TabIndex = 3;
             btnStop.Text = " Dừng";
             btnStop.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            btnStop.UseVisualStyleBackColor = false;
 
             picPreview.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
             picPreview.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -127,22 +142,34 @@ namespace QuanLyVanTai.UI.Forms
             lblStatus.TabIndex = 2;
             lblStatus.Text = "Chọn camera rồi bấm Bật camera. Đưa mã QR trên điện thoại hoặc vé giấy trước camera.\r\nĐọc được mã sẽ tự đóng cửa sổ và xử lý check-in một lần.";
 
+            flpActions.BackColor = System.Drawing.Color.White;
             flpActions.Controls.Add(btnClose);
-            flpActions.Dock = System.Windows.Forms.DockStyle.Fill;
+            flpActions.Dock = System.Windows.Forms.DockStyle.Bottom;
             flpActions.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
+            flpActions.Height = 58;
             flpActions.Margin = new System.Windows.Forms.Padding(0);
             flpActions.Name = "flpActions";
-            flpActions.TabIndex = 3;
+            flpActions.Padding = new System.Windows.Forms.Padding(12, 10, 12, 8);
+            flpActions.TabIndex = 1;
             flpActions.WrapContents = true;
 
+            btnClose.BackColor = System.Drawing.Color.White;
+            btnClose.Cursor = System.Windows.Forms.Cursors.Hand;
             btnClose.DialogResult = System.Windows.Forms.DialogResult.Cancel;
+            btnClose.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            btnClose.FlatAppearance.BorderSize = 1;
+            btnClose.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            btnClose.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            btnClose.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
             btnClose.IconChar = FontAwesome.Sharp.IconChar.Xmark;
+            btnClose.IconColor = System.Drawing.Color.FromArgb(71, 85, 105);
             btnClose.IconSize = 18;
             btnClose.Name = "btnClose";
-            btnClose.Size = new System.Drawing.Size(110, 36);
+            btnClose.Size = new System.Drawing.Size(110, 38);
             btnClose.TabIndex = 0;
             btnClose.Text = " Đóng";
             btnClose.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            btnClose.UseVisualStyleBackColor = false;
 
             previewTimer.Interval = 100;
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
@@ -151,6 +178,7 @@ namespace QuanLyVanTai.UI.Forms
             CancelButton = btnClose;
             ClientSize = new System.Drawing.Size(820, 640);
             Controls.Add(tlpMain);
+            Controls.Add(flpActions);
             Font = new System.Drawing.Font("Segoe UI", 9F);
             MinimumSize = new System.Drawing.Size(720, 540);
             Name = "FrmCameraScanner";

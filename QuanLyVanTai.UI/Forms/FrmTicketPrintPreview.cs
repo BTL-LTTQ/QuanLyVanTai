@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using System.Drawing.Printing;
+using Core.Configs;
+using FontAwesome.Sharp;
 using QuanLyVanTai.BLL.DTOs;
 using QuanLyVanTai.BLL.Services;
 
@@ -20,6 +22,16 @@ namespace QuanLyVanTai.UI.Forms
             {
                 return;
             }
+
+            SetupUi();
+        }
+
+        private void SetupUi()
+        {
+            ThemeConfig.StyleActionBar(flpActions);
+            ThemeConfig.StyleButton(btnPrint, ButtonRole.Outline, IconChar.Print);
+            ThemeConfig.StyleButton(btnExportPdf, ButtonRole.Outline, IconChar.FilePdf);
+            ThemeConfig.StyleButton(btnClose, ButtonRole.Secondary, IconChar.Xmark);
         }
 
         public FrmTicketPrintPreview(List<TicketReceiptDto> tickets) : this()

@@ -34,7 +34,8 @@ namespace QuanLyVanTai.UI.UserControls
 
             dgvKhuyenMai.Visible = true;
             ThemeConfig.StyleDataGridView(dgvKhuyenMai, rowHeight: 42, headerHeight: 46);
-            ThemeConfig.StyleSuccessButton(btnThemKhuyenMai, IconChar.Plus);
+            ThemeConfig.StyleActionBar(pnlActions);
+            ThemeConfig.StyleButton(btnThemKhuyenMai, ButtonRole.Success, IconChar.Plus);
             BuildStatCards();
             WirePromotionSecurityAndAudit();
             this.Load += UcManagePromotion_Load;
@@ -198,8 +199,7 @@ namespace QuanLyVanTai.UI.UserControls
             using (GraphicsPath pathSua =
                 CreateRoundedRectangle(rectSua, 6))
             using (Brush brushSua =
-                new SolidBrush(
-                    Color.FromArgb(33, 150, 243)))
+                new SolidBrush(ThemeConfig.WarningColor))
             {
                 e.Graphics.FillPath(
                     brushSua,
@@ -210,8 +210,7 @@ namespace QuanLyVanTai.UI.UserControls
             using (GraphicsPath pathXoa =
                 CreateRoundedRectangle(rectXoa, 6))
             using (Brush brushXoa =
-                new SolidBrush(
-                    Color.FromArgb(239, 83, 80)))
+                new SolidBrush(ThemeConfig.DangerColor))
             {
                 e.Graphics.FillPath(
                     brushXoa,

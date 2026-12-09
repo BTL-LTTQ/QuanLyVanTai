@@ -1,5 +1,6 @@
 using Core.Configs;
 using Core.Security;
+using FontAwesome.Sharp;
 using QuanLyVanTai.BLL.Services;
 using QuanLyVanTai.DAL.Models;
 
@@ -36,10 +37,8 @@ namespace QuanLyVanTai.UI.UserControls
             this.Font = ThemeConfig.MainFont;
             this.BackColor = ThemeConfig.BackgroundColor;
 
-            dgvPhanQuyen.Dock = DockStyle.None;
-            dgvPhanQuyen.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
-            dgvPhanQuyen.Location = new Point(35, 195);
-            dgvPhanQuyen.Size = new Size(this.ClientSize.Width - 70, this.ClientSize.Height - 215);
+            ThemeConfig.StyleActionBar(pnlActions, alignRight: true);
+            ThemeConfig.StyleButton(btnLuu, ButtonRole.Primary, IconChar.FloppyDisk);
 
             dgvPhanQuyen.AllowUserToAddRows = false;
             ThemeConfig.StyleDataGridView(dgvPhanQuyen, rowHeight: 40, headerHeight: 44, preserveHeaderAlignment: true, preserveCellAlignment: true);

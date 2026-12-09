@@ -129,27 +129,28 @@ namespace QuanLyVanTai.UI.Forms
             // pnlLeftContent
             // 
             pnlLeftContent.AutoScroll = true;
-            pnlLeftContent.Controls.Add(flpActions);
             pnlLeftContent.Controls.Add(grpDonHang);
             pnlLeftContent.Dock = DockStyle.Fill;
             pnlLeftContent.Location = new Point(16, 16);
             pnlLeftContent.Name = "pnlLeftContent";
-            pnlLeftContent.Size = new Size(440, 503);
+            pnlLeftContent.Size = new Size(440, 445);
             pnlLeftContent.TabIndex = 0;
             // 
             // flpActions
             // 
+            flpActions.BackColor = Color.White;
             flpActions.Controls.Add(btnMoTrinhDuyet);
             flpActions.Controls.Add(btnGiaLapThanhCong);
             flpActions.Controls.Add(btnGiaLapThatBai);
             flpActions.Controls.Add(btnHuyGiaoDich);
-            flpActions.Dock = DockStyle.Top;
-            flpActions.FlowDirection = FlowDirection.TopDown;
-            flpActions.Location = new Point(0, 282);
+            flpActions.Dock = DockStyle.Bottom;
+            flpActions.FlowDirection = FlowDirection.RightToLeft;
+            flpActions.Location = new Point(0, 553);
             flpActions.Name = "flpActions";
-            flpActions.Padding = new Padding(0, 10, 0, 0);
-            flpActions.Size = new Size(440, 210);
-            flpActions.TabIndex = 1;
+            flpActions.Padding = new Padding(12, 10, 12, 8);
+            flpActions.Size = new Size(884, 58);
+            flpActions.TabIndex = 2;
+            flpActions.WrapContents = true;
             // 
             // btnMoTrinhDuyet
             // 
@@ -157,21 +158,17 @@ namespace QuanLyVanTai.UI.Forms
             btnMoTrinhDuyet.Cursor = Cursors.Hand;
             btnMoTrinhDuyet.FlatAppearance.BorderSize = 0;
             btnMoTrinhDuyet.FlatStyle = FlatStyle.Flat;
-            btnMoTrinhDuyet.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            btnMoTrinhDuyet.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnMoTrinhDuyet.ForeColor = Color.White;
             btnMoTrinhDuyet.IconChar = FontAwesome.Sharp.IconChar.Globe;
             btnMoTrinhDuyet.IconColor = Color.White;
             btnMoTrinhDuyet.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnMoTrinhDuyet.IconSize = 20;
-            btnMoTrinhDuyet.ImageAlign = ContentAlignment.MiddleLeft;
-            btnMoTrinhDuyet.Location = new Point(3, 14);
-            btnMoTrinhDuyet.Margin = new Padding(3, 4, 3, 8);
+            btnMoTrinhDuyet.IconSize = 18;
+            btnMoTrinhDuyet.Margin = new Padding(0);
             btnMoTrinhDuyet.Name = "btnMoTrinhDuyet";
-            btnMoTrinhDuyet.Padding = new Padding(12, 0, 0, 0);
-            btnMoTrinhDuyet.Size = new Size(436, 42);
+            btnMoTrinhDuyet.Size = new Size(190, 38);
             btnMoTrinhDuyet.TabIndex = 0;
-            btnMoTrinhDuyet.Text = "  Mở Cổng Thanh Toán Trong Trình Duyệt";
-            btnMoTrinhDuyet.TextAlign = ContentAlignment.MiddleLeft;
+            btnMoTrinhDuyet.Text = " Mở cổng thanh toán";
             btnMoTrinhDuyet.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnMoTrinhDuyet.UseVisualStyleBackColor = false;
             // 
@@ -181,69 +178,58 @@ namespace QuanLyVanTai.UI.Forms
             btnGiaLapThanhCong.Cursor = Cursors.Hand;
             btnGiaLapThanhCong.FlatAppearance.BorderSize = 0;
             btnGiaLapThanhCong.FlatStyle = FlatStyle.Flat;
-            btnGiaLapThanhCong.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
+            btnGiaLapThanhCong.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnGiaLapThanhCong.ForeColor = Color.White;
             btnGiaLapThanhCong.IconChar = FontAwesome.Sharp.IconChar.CheckCircle;
             btnGiaLapThanhCong.IconColor = Color.White;
             btnGiaLapThanhCong.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnGiaLapThanhCong.IconSize = 18;
-            btnGiaLapThanhCong.ImageAlign = ContentAlignment.MiddleLeft;
-            btnGiaLapThanhCong.Location = new Point(3, 68);
-            btnGiaLapThanhCong.Margin = new Padding(3, 4, 3, 6);
+            btnGiaLapThanhCong.Margin = new Padding(0, 0, 8, 0);
             btnGiaLapThanhCong.Name = "btnGiaLapThanhCong";
-            btnGiaLapThanhCong.Padding = new Padding(12, 0, 0, 0);
-            btnGiaLapThanhCong.Size = new Size(436, 38);
+            btnGiaLapThanhCong.Size = new Size(195, 38);
             btnGiaLapThanhCong.TabIndex = 1;
-            btnGiaLapThanhCong.Text = "  ⚡ Giả Lập Quét Mã / Thanh Toán Thành Công (Mã 00)";
-            btnGiaLapThanhCong.TextAlign = ContentAlignment.MiddleLeft;
+            btnGiaLapThanhCong.Text = " Giả lập thành công";
             btnGiaLapThanhCong.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnGiaLapThanhCong.UseVisualStyleBackColor = false;
             // 
             // btnGiaLapThatBai
             // 
-            btnGiaLapThatBai.BackColor = Color.FromArgb(245, 158, 11);
+            btnGiaLapThatBai.BackColor = Color.FromArgb(239, 68, 68);
             btnGiaLapThatBai.Cursor = Cursors.Hand;
             btnGiaLapThatBai.FlatAppearance.BorderSize = 0;
             btnGiaLapThatBai.FlatStyle = FlatStyle.Flat;
-            btnGiaLapThatBai.Font = new Font("Segoe UI", 9F);
+            btnGiaLapThatBai.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnGiaLapThatBai.ForeColor = Color.White;
-            btnGiaLapThatBai.IconChar = FontAwesome.Sharp.IconChar.Warning;
+            btnGiaLapThatBai.IconChar = FontAwesome.Sharp.IconChar.TriangleExclamation;
             btnGiaLapThatBai.IconColor = Color.White;
             btnGiaLapThatBai.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnGiaLapThatBai.IconSize = 18;
-            btnGiaLapThatBai.ImageAlign = ContentAlignment.MiddleLeft;
-            btnGiaLapThatBai.Location = new Point(3, 116);
-            btnGiaLapThatBai.Margin = new Padding(3, 4, 3, 6);
+            btnGiaLapThatBai.Margin = new Padding(0, 0, 8, 0);
             btnGiaLapThatBai.Name = "btnGiaLapThatBai";
-            btnGiaLapThatBai.Padding = new Padding(12, 0, 0, 0);
-            btnGiaLapThatBai.Size = new Size(436, 36);
+            btnGiaLapThatBai.Size = new Size(170, 38);
             btnGiaLapThatBai.TabIndex = 2;
-            btnGiaLapThatBai.Text = "  ⚠️ Giả Lập Khách Hủy / Thanh Toán Thất Bại";
-            btnGiaLapThatBai.TextAlign = ContentAlignment.MiddleLeft;
+            btnGiaLapThatBai.Text = " Giả lập thất bại";
             btnGiaLapThatBai.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnGiaLapThatBai.UseVisualStyleBackColor = false;
             // 
             // btnHuyGiaoDich
             // 
-            btnHuyGiaoDich.BackColor = Color.FromArgb(241, 245, 249);
+            btnHuyGiaoDich.BackColor = Color.White;
             btnHuyGiaoDich.Cursor = Cursors.Hand;
             btnHuyGiaoDich.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnHuyGiaoDich.FlatAppearance.BorderSize = 1;
             btnHuyGiaoDich.FlatStyle = FlatStyle.Flat;
-            btnHuyGiaoDich.Font = new Font("Segoe UI", 9F);
+            btnHuyGiaoDich.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnHuyGiaoDich.ForeColor = Color.FromArgb(71, 85, 105);
-            btnHuyGiaoDich.IconChar = FontAwesome.Sharp.IconChar.Close;
+            btnHuyGiaoDich.IconChar = FontAwesome.Sharp.IconChar.Xmark;
             btnHuyGiaoDich.IconColor = Color.FromArgb(71, 85, 105);
             btnHuyGiaoDich.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnHuyGiaoDich.IconSize = 16;
-            btnHuyGiaoDich.ImageAlign = ContentAlignment.MiddleLeft;
-            btnHuyGiaoDich.Location = new Point(3, 162);
-            btnHuyGiaoDich.Margin = new Padding(3, 4, 3, 4);
+            btnHuyGiaoDich.IconSize = 18;
+            btnHuyGiaoDich.Margin = new Padding(0, 0, 8, 0);
             btnHuyGiaoDich.Name = "btnHuyGiaoDich";
-            btnHuyGiaoDich.Padding = new Padding(12, 0, 0, 0);
-            btnHuyGiaoDich.Size = new Size(440, 36);
+            btnHuyGiaoDich.Size = new Size(155, 38);
             btnHuyGiaoDich.TabIndex = 3;
-            btnHuyGiaoDich.Text = "  Hủy Bỏ / Quay Lại Sơ Đồ Đặt Vé";
-            btnHuyGiaoDich.TextAlign = ContentAlignment.MiddleLeft;
+            btnHuyGiaoDich.Text = " Hủy giao dịch";
             btnHuyGiaoDich.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnHuyGiaoDich.UseVisualStyleBackColor = false;
             // 
@@ -251,7 +237,7 @@ namespace QuanLyVanTai.UI.Forms
             // 
             grpDonHang.BackColor = Color.White;
             grpDonHang.Controls.Add(tlpDonHang);
-            grpDonHang.Dock = DockStyle.Top;
+            grpDonHang.Dock = DockStyle.Fill;
             grpDonHang.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
             grpDonHang.ForeColor = Color.FromArgb(15, 23, 42);
             grpDonHang.Location = new Point(0, 0);
@@ -551,8 +537,10 @@ namespace QuanLyVanTai.UI.Forms
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
+            CancelButton = btnHuyGiaoDich;
             ClientSize = new Size(884, 611);
             Controls.Add(splitBody);
+            Controls.Add(flpActions);
             Controls.Add(pnlHeader);
             Font = new Font("Segoe UI", 9F);
             FormBorderStyle = FormBorderStyle.FixedDialog;

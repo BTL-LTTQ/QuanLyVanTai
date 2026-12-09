@@ -48,11 +48,15 @@ namespace QuanLyVanTai.UI.UserControls
             this.Font = ThemeConfig.MainFont;
             this.BackColor = ThemeConfig.BackgroundColor;
 
-            // Nút bấm theo chuẩn ThemeConfig
-            ThemeConfig.StyleSuccessButton(btnDatVeTuyenNay, FontAwesome.Sharp.IconChar.Ticket);
-            ThemeConfig.StyleSecondaryButton(btnFitBounds, FontAwesome.Sharp.IconChar.Expand);
-            ThemeConfig.StyleSecondaryButton(btnMoGoogleMaps, FontAwesome.Sharp.IconChar.ArrowUpRightFromSquare);
-            ThemeConfig.StyleSecondaryButton(btnLamMoi, FontAwesome.Sharp.IconChar.Rotate);
+            // Thanh tác vụ đáy + nút bấm theo chuẩn ThemeConfig (ButtonRole)
+            ThemeConfig.StyleActionBar(flpLeftActions);
+            ThemeConfig.StyleButton(btnDatVeTuyenNay, ButtonRole.Success, FontAwesome.Sharp.IconChar.Ticket);
+            ThemeConfig.StyleButton(btnMoGoogleMaps, ButtonRole.Outline, FontAwesome.Sharp.IconChar.ArrowUpRightFromSquare);
+            ThemeConfig.StyleButton(btnFitBounds, ButtonRole.Secondary, FontAwesome.Sharp.IconChar.Expand);
+
+            ThemeConfig.StyleButton(btnLamMoi, ButtonRole.Secondary, FontAwesome.Sharp.IconChar.Rotate);
+            btnLamMoi.ImageAlign = ContentAlignment.MiddleCenter;
+            btnLamMoi.Padding = new Padding(0);
 
             StyleLayerButton(btnLayerStreet, true);
             StyleLayerButton(btnLayerSatellite, false);
@@ -65,17 +69,17 @@ namespace QuanLyVanTai.UI.UserControls
         {
             if (isActive)
             {
-                btn.BackColor = Color.FromArgb(238, 242, 255);
-                btn.ForeColor = Color.FromArgb(67, 56, 202);
-                btn.FlatAppearance.BorderColor = Color.FromArgb(199, 210, 254);
-                btn.IconColor = Color.FromArgb(67, 56, 202);
+                btn.BackColor = ThemeConfig.PrimaryLight;
+                btn.ForeColor = ThemeConfig.PrimaryColor;
+                btn.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+                btn.IconColor = ThemeConfig.PrimaryColor;
             }
             else
             {
-                btn.BackColor = Color.FromArgb(241, 245, 249);
-                btn.ForeColor = Color.FromArgb(71, 85, 105);
-                btn.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
-                btn.IconColor = Color.FromArgb(71, 85, 105);
+                btn.BackColor = Color.White;
+                btn.ForeColor = ThemeConfig.TextMuted;
+                btn.FlatAppearance.BorderColor = ThemeConfig.BorderColor;
+                btn.IconColor = ThemeConfig.TextMuted;
             }
         }
 

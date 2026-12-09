@@ -60,14 +60,15 @@ namespace QuanLyVanTai.UI.UserControls
             this.Font = ThemeConfig.MainFont;
             this.BackColor = ThemeConfig.BackgroundColor;
 
-            // Áp dụng theme button theo chuẩn ThemeConfig
-            ThemeConfig.StylePrimaryButton(btnChiTiet, IconChar.CircleInfo);
-            ThemeConfig.StylePrimaryButton(btnTimKiem, IconChar.Search);
-            ThemeConfig.StyleSecondaryButton(btnLamMoi, IconChar.RotateLeft);
-            ThemeConfig.StyleSuccessButton(btnInVe, IconChar.Print);
-            ThemeConfig.StylePrimaryButton(btnGuiEmail, IconChar.Envelope);
-            ThemeConfig.StyleDangerButton(btnHuyVe, IconChar.Trash);
-            ThemeConfig.StyleSecondaryButton(btnQuayLai, IconChar.ArrowLeft);
+            // Áp dụng theme button & thanh tác vụ đáy theo chuẩn ThemeConfig (ButtonRole)
+            ThemeConfig.StyleActionBar(flpButtons);
+            ThemeConfig.StyleButton(btnChiTiet, ButtonRole.Primary, IconChar.CircleInfo);
+            ThemeConfig.StyleButton(btnTimKiem, ButtonRole.Primary, IconChar.Search);
+            ThemeConfig.StyleButton(btnLamMoi, ButtonRole.Secondary, IconChar.RotateLeft);
+            ThemeConfig.StyleButton(btnInVe, ButtonRole.Outline, IconChar.Print);
+            ThemeConfig.StyleButton(btnGuiEmail, ButtonRole.Outline, IconChar.Envelope);
+            ThemeConfig.StyleButton(btnHuyVe, ButtonRole.Danger, IconChar.Trash);
+            ThemeConfig.StyleButton(btnQuayLai, ButtonRole.Secondary, IconChar.ArrowLeft);
 
             cboTrangThai.Items.Clear();
             cboTrangThai.Items.AddRange(new object[] { "Tất cả", "Booked", "Cancelled", "Completed" });
@@ -344,19 +345,34 @@ namespace QuanLyVanTai.UI.UserControls
             var btnConfirm = new Button
             {
                 Text = "Gửi Ngay",
-                Left = 210,
-                Width = 90,
+                Left = 300,
+                Width = 100,
+                Height = ThemeConfig.ButtonHeight,
                 Top = 82,
+                BackColor = ThemeConfig.PrimaryColor,
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = ThemeConfig.ButtonFont,
+                Cursor = Cursors.Hand,
                 DialogResult = DialogResult.OK
             };
+            btnConfirm.FlatAppearance.BorderSize = 0;
             var btnCancel = new Button
             {
                 Text = "Hủy",
-                Left = 310,
+                Left = 200,
                 Width = 90,
+                Height = ThemeConfig.ButtonHeight,
                 Top = 82,
+                BackColor = Color.White,
+                ForeColor = ThemeConfig.TextMuted,
+                FlatStyle = FlatStyle.Flat,
+                Font = ThemeConfig.ButtonFont,
+                Cursor = Cursors.Hand,
                 DialogResult = DialogResult.Cancel
             };
+            btnCancel.FlatAppearance.BorderColor = ThemeConfig.BorderColor;
+            btnCancel.FlatAppearance.BorderSize = 1;
 
             promptForm.Controls.AddRange(new Control[] { lblPrompt, txtInput, btnConfirm, btnCancel });
             promptForm.AcceptButton = btnConfirm;

@@ -48,9 +48,10 @@ namespace QuanLyVanTai.UI.Forms
             this.Font = ThemeConfig.MainFont;
             this.BackColor = ThemeConfig.BackgroundColor;
 
-            ThemeConfig.StyleSuccessButton(btnSelect, IconChar.Check);
-            ThemeConfig.StyleSecondaryButton(btnReset, IconChar.RotateLeft);
-            ThemeConfig.StyleSecondaryButton(btnClose, IconChar.Xmark);
+            ThemeConfig.StyleActionBar(flpActions);
+            ThemeConfig.StyleButton(btnSelect, ButtonRole.Primary, IconChar.Check);
+            ThemeConfig.StyleButton(btnReset, ButtonRole.Secondary, IconChar.RotateLeft);
+            ThemeConfig.StyleButton(btnClose, ButtonRole.Secondary, IconChar.Xmark);
 
             cboPrice.Items.Clear();
             cboPrice.Items.AddRange(new object[]

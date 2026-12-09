@@ -186,30 +186,33 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // pnlBottomActions
             // 
-            pnlBottomActions.BackColor = Color.Transparent;
+            pnlBottomActions.BackColor = Color.White;
             pnlBottomActions.Controls.Add(flpButtons);
             pnlBottomActions.Controls.Add(lblLuuYQuyDinh);
             pnlBottomActions.Dock = DockStyle.Bottom;
-            pnlBottomActions.Location = new Point(15, 675);
+            pnlBottomActions.Location = new Point(15, 677);
             pnlBottomActions.Name = "pnlBottomActions";
-            pnlBottomActions.Padding = new Padding(0, 10, 0, 0);
-            pnlBottomActions.Size = new Size(1170, 60);
+            pnlBottomActions.Padding = new Padding(12, 0, 12, 0);
+            pnlBottomActions.Size = new Size(1170, 58);
             pnlBottomActions.TabIndex = 2;
             // 
             // flpButtons
             // 
             flpButtons.AutoSize = true;
+            flpButtons.BackColor = Color.White;
             flpButtons.Controls.Add(btnChiTiet);
             flpButtons.Controls.Add(btnInVe);
             flpButtons.Controls.Add(btnGuiEmail);
             flpButtons.Controls.Add(btnHuyVe);
             flpButtons.Controls.Add(btnQuayLai);
             flpButtons.Dock = DockStyle.Right;
-            flpButtons.Location = new Point(340, 10);
+            flpButtons.FlowDirection = FlowDirection.RightToLeft;
+            flpButtons.Location = new Point(340, 0);
             flpButtons.Name = "flpButtons";
-            flpButtons.Size = new Size(830, 50);
+            flpButtons.Padding = new Padding(12, 10, 12, 8);
+            flpButtons.Size = new Size(818, 58);
             flpButtons.TabIndex = 1;
-            flpButtons.WrapContents = false;
+            flpButtons.WrapContents = true;
             // 
             // btnChiTiet
             // 
@@ -217,64 +220,72 @@ namespace QuanLyVanTai.UI.UserControls
             btnChiTiet.Cursor = Cursors.Hand;
             btnChiTiet.FlatAppearance.BorderSize = 0;
             btnChiTiet.FlatStyle = FlatStyle.Flat;
-            btnChiTiet.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            btnChiTiet.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnChiTiet.ForeColor = Color.White;
             btnChiTiet.IconChar = FontAwesome.Sharp.IconChar.CircleInfo;
             btnChiTiet.IconColor = Color.White;
             btnChiTiet.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnChiTiet.IconSize = 20;
-            btnChiTiet.ImageAlign = ContentAlignment.MiddleLeft;
-            btnChiTiet.Location = new Point(3, 4);
-            btnChiTiet.Margin = new Padding(3, 4, 8, 4);
+            btnChiTiet.IconSize = 18;
+            btnChiTiet.ImageAlign = ContentAlignment.MiddleCenter;
+            btnChiTiet.Location = new Point(662, 10);
+            btnChiTiet.Margin = new Padding(4, 0, 4, 0);
             btnChiTiet.Name = "btnChiTiet";
-            btnChiTiet.Size = new Size(140, 42);
+            btnChiTiet.Padding = new Padding(8, 0, 10, 0);
+            btnChiTiet.Size = new Size(140, 38);
             btnChiTiet.TabIndex = 0;
             btnChiTiet.Text = " Xem Chi Tiết";
-            btnChiTiet.TextAlign = ContentAlignment.MiddleRight;
+            btnChiTiet.TextAlign = ContentAlignment.MiddleCenter;
+            btnChiTiet.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnChiTiet.UseVisualStyleBackColor = false;
             // 
             // btnInVe
             // 
-            btnInVe.BackColor = Color.FromArgb(16, 185, 129);
+            btnInVe.BackColor = Color.White;
             btnInVe.Cursor = Cursors.Hand;
-            btnInVe.FlatAppearance.BorderSize = 0;
+            btnInVe.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnInVe.FlatAppearance.BorderSize = 1;
             btnInVe.FlatStyle = FlatStyle.Flat;
-            btnInVe.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-            btnInVe.ForeColor = Color.White;
+            btnInVe.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnInVe.ForeColor = Color.FromArgb(37, 99, 235);
             btnInVe.IconChar = FontAwesome.Sharp.IconChar.Print;
-            btnInVe.IconColor = Color.White;
+            btnInVe.IconColor = Color.FromArgb(37, 99, 235);
             btnInVe.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnInVe.IconSize = 20;
-            btnInVe.ImageAlign = ContentAlignment.MiddleLeft;
-            btnInVe.Location = new Point(154, 4);
-            btnInVe.Margin = new Padding(3, 4, 8, 4);
+            btnInVe.IconSize = 18;
+            btnInVe.ImageAlign = ContentAlignment.MiddleCenter;
+            btnInVe.Location = new Point(504, 10);
+            btnInVe.Margin = new Padding(4, 0, 4, 0);
             btnInVe.Name = "btnInVe";
-            btnInVe.Size = new Size(150, 42);
+            btnInVe.Padding = new Padding(8, 0, 10, 0);
+            btnInVe.Size = new Size(150, 38);
             btnInVe.TabIndex = 1;
             btnInVe.Text = " In Thẻ Lên Xe";
-            btnInVe.TextAlign = ContentAlignment.MiddleRight;
+            btnInVe.TextAlign = ContentAlignment.MiddleCenter;
+            btnInVe.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnInVe.UseVisualStyleBackColor = false;
             // 
             // btnGuiEmail
             // 
-            btnGuiEmail.BackColor = Color.FromArgb(14, 165, 233);
+            btnGuiEmail.BackColor = Color.White;
             btnGuiEmail.Cursor = Cursors.Hand;
-            btnGuiEmail.FlatAppearance.BorderSize = 0;
+            btnGuiEmail.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnGuiEmail.FlatAppearance.BorderSize = 1;
             btnGuiEmail.FlatStyle = FlatStyle.Flat;
-            btnGuiEmail.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-            btnGuiEmail.ForeColor = Color.White;
+            btnGuiEmail.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnGuiEmail.ForeColor = Color.FromArgb(37, 99, 235);
             btnGuiEmail.IconChar = FontAwesome.Sharp.IconChar.Envelope;
-            btnGuiEmail.IconColor = Color.White;
+            btnGuiEmail.IconColor = Color.FromArgb(37, 99, 235);
             btnGuiEmail.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnGuiEmail.IconSize = 20;
-            btnGuiEmail.ImageAlign = ContentAlignment.MiddleLeft;
-            btnGuiEmail.Location = new Point(315, 4);
-            btnGuiEmail.Margin = new Padding(3, 4, 8, 4);
+            btnGuiEmail.IconSize = 18;
+            btnGuiEmail.ImageAlign = ContentAlignment.MiddleCenter;
+            btnGuiEmail.Location = new Point(331, 10);
+            btnGuiEmail.Margin = new Padding(4, 0, 4, 0);
             btnGuiEmail.Name = "btnGuiEmail";
-            btnGuiEmail.Size = new Size(165, 42);
+            btnGuiEmail.Padding = new Padding(8, 0, 10, 0);
+            btnGuiEmail.Size = new Size(165, 38);
             btnGuiEmail.TabIndex = 2;
             btnGuiEmail.Text = " Gửi Vé Qua Email";
-            btnGuiEmail.TextAlign = ContentAlignment.MiddleRight;
+            btnGuiEmail.TextAlign = ContentAlignment.MiddleCenter;
+            btnGuiEmail.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnGuiEmail.UseVisualStyleBackColor = false;
             // 
             // btnHuyVe
@@ -283,42 +294,47 @@ namespace QuanLyVanTai.UI.UserControls
             btnHuyVe.Cursor = Cursors.Hand;
             btnHuyVe.FlatAppearance.BorderSize = 0;
             btnHuyVe.FlatStyle = FlatStyle.Flat;
-            btnHuyVe.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            btnHuyVe.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnHuyVe.ForeColor = Color.White;
-            btnHuyVe.IconChar = FontAwesome.Sharp.IconChar.TimesCircle;
+            btnHuyVe.IconChar = FontAwesome.Sharp.IconChar.Trash;
             btnHuyVe.IconColor = Color.White;
             btnHuyVe.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnHuyVe.IconSize = 20;
-            btnHuyVe.ImageAlign = ContentAlignment.MiddleLeft;
-            btnHuyVe.Location = new Point(315, 4);
-            btnHuyVe.Margin = new Padding(3, 4, 8, 4);
+            btnHuyVe.IconSize = 18;
+            btnHuyVe.ImageAlign = ContentAlignment.MiddleCenter;
+            btnHuyVe.Location = new Point(193, 10);
+            btnHuyVe.Margin = new Padding(4, 0, 4, 0);
             btnHuyVe.Name = "btnHuyVe";
-            btnHuyVe.Size = new Size(130, 42);
-            btnHuyVe.TabIndex = 2;
+            btnHuyVe.Padding = new Padding(8, 0, 10, 0);
+            btnHuyVe.Size = new Size(130, 38);
+            btnHuyVe.TabIndex = 3;
             btnHuyVe.Text = " Hủy Vé Xe";
-            btnHuyVe.TextAlign = ContentAlignment.MiddleRight;
+            btnHuyVe.TextAlign = ContentAlignment.MiddleCenter;
+            btnHuyVe.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnHuyVe.UseVisualStyleBackColor = false;
             // 
             // btnQuayLai
             // 
-            btnQuayLai.BackColor = Color.FromArgb(100, 116, 139);
+            btnQuayLai.BackColor = Color.White;
             btnQuayLai.Cursor = Cursors.Hand;
-            btnQuayLai.FlatAppearance.BorderSize = 0;
+            btnQuayLai.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnQuayLai.FlatAppearance.BorderSize = 1;
             btnQuayLai.FlatStyle = FlatStyle.Flat;
-            btnQuayLai.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-            btnQuayLai.ForeColor = Color.White;
+            btnQuayLai.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnQuayLai.ForeColor = Color.FromArgb(71, 85, 105);
             btnQuayLai.IconChar = FontAwesome.Sharp.IconChar.ArrowLeft;
-            btnQuayLai.IconColor = Color.White;
+            btnQuayLai.IconColor = Color.FromArgb(71, 85, 105);
             btnQuayLai.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnQuayLai.IconSize = 20;
-            btnQuayLai.ImageAlign = ContentAlignment.MiddleLeft;
-            btnQuayLai.Location = new Point(456, 4);
-            btnQuayLai.Margin = new Padding(3, 4, 3, 4);
+            btnQuayLai.IconSize = 18;
+            btnQuayLai.ImageAlign = ContentAlignment.MiddleCenter;
+            btnQuayLai.Location = new Point(12, 10);
+            btnQuayLai.Margin = new Padding(4, 0, 4, 0);
             btnQuayLai.Name = "btnQuayLai";
-            btnQuayLai.Size = new Size(180, 42);
-            btnQuayLai.TabIndex = 3;
+            btnQuayLai.Padding = new Padding(8, 0, 10, 0);
+            btnQuayLai.Size = new Size(173, 38);
+            btnQuayLai.TabIndex = 4;
             btnQuayLai.Text = " Quay Lại Đặt Vé";
-            btnQuayLai.TextAlign = ContentAlignment.MiddleRight;
+            btnQuayLai.TextAlign = ContentAlignment.MiddleCenter;
+            btnQuayLai.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnQuayLai.UseVisualStyleBackColor = false;
             // 
             // lblLuuYQuyDinh
@@ -326,7 +342,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblLuuYQuyDinh.AutoSize = true;
             lblLuuYQuyDinh.Font = new Font("Segoe UI", 9F, FontStyle.Italic);
             lblLuuYQuyDinh.ForeColor = Color.FromArgb(220, 38, 38);
-            lblLuuYQuyDinh.Location = new Point(0, 18);
+            lblLuuYQuyDinh.Location = new Point(12, 19);
             lblLuuYQuyDinh.Name = "lblLuuYQuyDinh";
             lblLuuYQuyDinh.Size = new Size(504, 20);
             lblLuuYQuyDinh.TabIndex = 0;
@@ -342,7 +358,7 @@ namespace QuanLyVanTai.UI.UserControls
             grpTimKiem.Location = new Point(15, 15);
             grpTimKiem.Name = "grpTimKiem";
             grpTimKiem.Padding = new Padding(12);
-            grpTimKiem.Size = new Size(1170, 92);
+            grpTimKiem.Size = new Size(1170, 98);
             grpTimKiem.TabIndex = 0;
             grpTimKiem.TabStop = false;
             grpTimKiem.Text = " Tra Cứu - Lọc Vé ";
@@ -422,41 +438,46 @@ namespace QuanLyVanTai.UI.UserControls
             btnTimKiem.Cursor = Cursors.Hand;
             btnTimKiem.FlatAppearance.BorderSize = 0;
             btnTimKiem.FlatStyle = FlatStyle.Flat;
-            btnTimKiem.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
+            btnTimKiem.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnTimKiem.ForeColor = Color.White;
             btnTimKiem.IconChar = FontAwesome.Sharp.IconChar.Search;
             btnTimKiem.IconColor = Color.White;
             btnTimKiem.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnTimKiem.IconSize = 18;
-            btnTimKiem.ImageAlign = ContentAlignment.MiddleLeft;
+            btnTimKiem.ImageAlign = ContentAlignment.MiddleCenter;
             btnTimKiem.Location = new Point(819, 4);
             btnTimKiem.Name = "btnTimKiem";
-            btnTimKiem.Size = new Size(120, 36);
+            btnTimKiem.Padding = new Padding(8, 0, 10, 0);
+            btnTimKiem.Size = new Size(122, 38);
             btnTimKiem.TabIndex = 4;
             btnTimKiem.Text = " Tìm Kiếm";
-            btnTimKiem.TextAlign = ContentAlignment.MiddleRight;
+            btnTimKiem.TextAlign = ContentAlignment.MiddleCenter;
+            btnTimKiem.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnTimKiem.UseVisualStyleBackColor = false;
             // 
             // btnLamMoi
             // 
             btnLamMoi.Anchor = AnchorStyles.None;
-            btnLamMoi.BackColor = Color.FromArgb(241, 245, 249);
+            btnLamMoi.BackColor = Color.White;
             btnLamMoi.Cursor = Cursors.Hand;
-            btnLamMoi.FlatAppearance.BorderSize = 0;
+            btnLamMoi.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnLamMoi.FlatAppearance.BorderSize = 1;
             btnLamMoi.FlatStyle = FlatStyle.Flat;
-            btnLamMoi.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
-            btnLamMoi.ForeColor = Color.FromArgb(51, 65, 85);
-            btnLamMoi.IconChar = FontAwesome.Sharp.IconChar.Rotate;
-            btnLamMoi.IconColor = Color.FromArgb(51, 65, 85);
+            btnLamMoi.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnLamMoi.ForeColor = Color.FromArgb(71, 85, 105);
+            btnLamMoi.IconChar = FontAwesome.Sharp.IconChar.RotateLeft;
+            btnLamMoi.IconColor = Color.FromArgb(71, 85, 105);
             btnLamMoi.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnLamMoi.IconSize = 18;
-            btnLamMoi.ImageAlign = ContentAlignment.MiddleLeft;
+            btnLamMoi.ImageAlign = ContentAlignment.MiddleCenter;
             btnLamMoi.Location = new Point(947, 4);
             btnLamMoi.Name = "btnLamMoi";
-            btnLamMoi.Size = new Size(118, 36);
+            btnLamMoi.Padding = new Padding(8, 0, 10, 0);
+            btnLamMoi.Size = new Size(118, 38);
             btnLamMoi.TabIndex = 5;
             btnLamMoi.Text = " Làm Mới";
-            btnLamMoi.TextAlign = ContentAlignment.MiddleRight;
+            btnLamMoi.TextAlign = ContentAlignment.MiddleCenter;
+            btnLamMoi.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnLamMoi.UseVisualStyleBackColor = false;
             // 
             // UcCustomerTicketHistory

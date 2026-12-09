@@ -40,15 +40,11 @@ namespace QuanLyVanTai.UI.Forms
             this.Font = ThemeConfig.MainFont;
             this.BackColor = ThemeConfig.BackgroundColor;
 
-            // Styling buttons theo chuẩn ThemeConfig
-            ThemeConfig.StyleSuccessButton(btnInVe, IconChar.Print);
-            btnInVe.Size = new Size(160, 42);
-
-            ThemeConfig.StyleDangerButton(btnHuyVe, IconChar.TimesCircle);
-            btnHuyVe.Size = new Size(140, 42);
-
-            ThemeConfig.StyleSecondaryButton(btnDong, IconChar.Xmark);
-            btnDong.Size = new Size(110, 42);
+            // Styling buttons theo chuẩn ThemeConfig (ButtonRole)
+            ThemeConfig.StyleActionBar(flpButtons);
+            ThemeConfig.StyleButton(btnInVe, ButtonRole.Outline, IconChar.Print);
+            ThemeConfig.StyleButton(btnHuyVe, ButtonRole.Danger, IconChar.TimesCircle);
+            ThemeConfig.StyleButton(btnDong, ButtonRole.Secondary, IconChar.Xmark);
         }
 
         private void WireEvents()

@@ -26,8 +26,9 @@ namespace QuanLyVanTai.UI.Forms
 
         private void SetupUi()
         {
-            ThemeConfig.StylePrimaryButton(btnSave, IconChar.FloppyDisk);
-            ThemeConfig.StyleSecondaryButton(btnCancel, IconChar.Xmark);
+            ThemeConfig.StyleActionBar(flpButtons);
+            ThemeConfig.StyleButton(btnSave, ButtonRole.Primary, IconChar.FloppyDisk);
+            ThemeConfig.StyleButton(btnCancel, ButtonRole.Secondary, IconChar.Xmark);
 
             txtFullName.Validating += (_, _) => ValidateFullName();
             txtPhone.Validating += (_, _) => ValidatePhone();

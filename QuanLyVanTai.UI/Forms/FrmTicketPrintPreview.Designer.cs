@@ -18,9 +18,6 @@ namespace QuanLyVanTai.UI.Forms
         private void InitializeComponent()
         {
             tsTool = new ToolStrip();
-            btnPrint = new ToolStripButton();
-            btnExportPdf = new ToolStripButton();
-            toolStripSeparator1 = new ToolStripSeparator();
             btnZoomIn = new ToolStripButton();
             btnZoomOut = new ToolStripButton();
             btnFit = new ToolStripButton();
@@ -28,13 +25,16 @@ namespace QuanLyVanTai.UI.Forms
             btnPrevPage = new ToolStripButton();
             lblPageInfo = new ToolStripLabel();
             btnNextPage = new ToolStripButton();
-            toolStripSeparator3 = new ToolStripSeparator();
-            btnClose = new ToolStripButton();
+            flpActions = new FlowLayoutPanel();
+            btnPrint = new FontAwesome.Sharp.IconButton();
+            btnExportPdf = new FontAwesome.Sharp.IconButton();
+            btnClose = new FontAwesome.Sharp.IconButton();
             ssStatus = new StatusStrip();
             lblTicketSummary = new ToolStripStatusLabel();
             lblPrinterName = new ToolStripStatusLabel();
             printPreviewControl = new PrintPreviewControl();
             tsTool.SuspendLayout();
+            flpActions.SuspendLayout();
             ssStatus.SuspendLayout();
             SuspendLayout();
             // 
@@ -44,36 +44,13 @@ namespace QuanLyVanTai.UI.Forms
             tsTool.Font = new Font("Segoe UI", 9.5F);
             tsTool.GripStyle = ToolStripGripStyle.Hidden;
             tsTool.ImageScalingSize = new Size(20, 20);
-            tsTool.Items.AddRange(new ToolStripItem[] { btnPrint, btnExportPdf, toolStripSeparator1, btnZoomIn, btnZoomOut, btnFit, toolStripSeparator2, btnPrevPage, lblPageInfo, btnNextPage, toolStripSeparator3, btnClose });
+            tsTool.Items.AddRange(new ToolStripItem[] { btnZoomIn, btnZoomOut, btnFit, toolStripSeparator2, btnPrevPage, lblPageInfo, btnNextPage });
             tsTool.Location = new Point(0, 0);
             tsTool.Name = "tsTool";
             tsTool.Padding = new Padding(9, 5, 9, 5);
             tsTool.Size = new Size(1120, 38);
             tsTool.TabIndex = 0;
             tsTool.Text = "tsTool";
-            // 
-            // btnPrint
-            // 
-            btnPrint.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-            btnPrint.ForeColor = Color.FromArgb(37, 99, 235);
-            btnPrint.ImageTransparentColor = Color.Magenta;
-            btnPrint.Name = "btnPrint";
-            btnPrint.Size = new Size(115, 25);
-            btnPrint.Text = "🖨 In vé ngay";
-            // 
-            // btnExportPdf
-            // 
-            btnExportPdf.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-            btnExportPdf.ForeColor = Color.FromArgb(220, 38, 38);
-            btnExportPdf.ImageTransparentColor = Color.Magenta;
-            btnExportPdf.Name = "btnExportPdf";
-            btnExportPdf.Size = new Size(124, 25);
-            btnExportPdf.Text = "📄 Xuất ra PDF";
-            // 
-            // toolStripSeparator1
-            // 
-            toolStripSeparator1.Name = "toolStripSeparator1";
-            toolStripSeparator1.Size = new Size(6, 28);
             // 
             // btnZoomIn
             // 
@@ -123,19 +100,84 @@ namespace QuanLyVanTai.UI.Forms
             btnNextPage.Size = new Size(61, 25);
             btnNextPage.Text = "Tiếp ▶";
             // 
-            // toolStripSeparator3
+            // flpActions
             // 
-            toolStripSeparator3.Name = "toolStripSeparator3";
-            toolStripSeparator3.Size = new Size(6, 28);
+            flpActions.BackColor = Color.White;
+            flpActions.Controls.Add(btnPrint);
+            flpActions.Controls.Add(btnExportPdf);
+            flpActions.Controls.Add(btnClose);
+            flpActions.Dock = DockStyle.Bottom;
+            flpActions.FlowDirection = FlowDirection.RightToLeft;
+            flpActions.Location = new Point(0, 792);
+            flpActions.Name = "flpActions";
+            flpActions.Padding = new Padding(12, 10, 12, 8);
+            flpActions.Size = new Size(1120, 58);
+            flpActions.TabIndex = 2;
+            flpActions.WrapContents = true;
+            // 
+            // btnPrint
+            // 
+            btnPrint.BackColor = Color.White;
+            btnPrint.Cursor = Cursors.Hand;
+            btnPrint.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnPrint.FlatAppearance.BorderSize = 1;
+            btnPrint.FlatStyle = FlatStyle.Flat;
+            btnPrint.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnPrint.ForeColor = Color.FromArgb(37, 99, 235);
+            btnPrint.IconChar = FontAwesome.Sharp.IconChar.Print;
+            btnPrint.IconColor = Color.FromArgb(37, 99, 235);
+            btnPrint.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnPrint.IconSize = 18;
+            btnPrint.Margin = new Padding(0);
+            btnPrint.Name = "btnPrint";
+            btnPrint.Size = new Size(140, 38);
+            btnPrint.TabIndex = 0;
+            btnPrint.Text = " In vé ngay";
+            btnPrint.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnPrint.UseVisualStyleBackColor = false;
+            // 
+            // btnExportPdf
+            // 
+            btnExportPdf.BackColor = Color.White;
+            btnExportPdf.Cursor = Cursors.Hand;
+            btnExportPdf.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnExportPdf.FlatAppearance.BorderSize = 1;
+            btnExportPdf.FlatStyle = FlatStyle.Flat;
+            btnExportPdf.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnExportPdf.ForeColor = Color.FromArgb(37, 99, 235);
+            btnExportPdf.IconChar = FontAwesome.Sharp.IconChar.FilePdf;
+            btnExportPdf.IconColor = Color.FromArgb(37, 99, 235);
+            btnExportPdf.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnExportPdf.IconSize = 18;
+            btnExportPdf.Margin = new Padding(0, 0, 8, 0);
+            btnExportPdf.Name = "btnExportPdf";
+            btnExportPdf.Size = new Size(150, 38);
+            btnExportPdf.TabIndex = 1;
+            btnExportPdf.Text = " Xuất ra PDF";
+            btnExportPdf.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnExportPdf.UseVisualStyleBackColor = false;
             // 
             // btnClose
             // 
-            btnClose.Alignment = ToolStripItemAlignment.Right;
-            btnClose.DisplayStyle = ToolStripItemDisplayStyle.Text;
-            btnClose.ForeColor = Color.FromArgb(100, 116, 139);
+            btnClose.BackColor = Color.White;
+            btnClose.Cursor = Cursors.Hand;
+            btnClose.DialogResult = DialogResult.Cancel;
+            btnClose.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnClose.FlatAppearance.BorderSize = 1;
+            btnClose.FlatStyle = FlatStyle.Flat;
+            btnClose.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnClose.ForeColor = Color.FromArgb(71, 85, 105);
+            btnClose.IconChar = FontAwesome.Sharp.IconChar.Xmark;
+            btnClose.IconColor = Color.FromArgb(71, 85, 105);
+            btnClose.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnClose.IconSize = 18;
+            btnClose.Margin = new Padding(0, 0, 8, 0);
             btnClose.Name = "btnClose";
-            btnClose.Size = new Size(78, 25);
-            btnClose.Text = "✖ Đóng";
+            btnClose.Size = new Size(110, 38);
+            btnClose.TabIndex = 2;
+            btnClose.Text = " Đóng";
+            btnClose.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnClose.UseVisualStyleBackColor = false;
             // 
             // ssStatus
             // 
@@ -186,8 +228,10 @@ namespace QuanLyVanTai.UI.Forms
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(248, 250, 252);
+            CancelButton = btnClose;
             ClientSize = new Size(1120, 880);
             Controls.Add(printPreviewControl);
+            Controls.Add(flpActions);
             Controls.Add(ssStatus);
             Controls.Add(tsTool);
             Font = new Font("Segoe UI", 9F);
@@ -199,6 +243,7 @@ namespace QuanLyVanTai.UI.Forms
             Text = "Xem Trước & In Vé Xe Điện Tử Có Mã QR - Boarding Pass Preview";
             tsTool.ResumeLayout(false);
             tsTool.PerformLayout();
+            flpActions.ResumeLayout(false);
             ssStatus.ResumeLayout(false);
             ssStatus.PerformLayout();
             ResumeLayout(false);
@@ -208,9 +253,6 @@ namespace QuanLyVanTai.UI.Forms
         #endregion
 
         private ToolStrip tsTool;
-        private ToolStripButton btnPrint;
-        private ToolStripButton btnExportPdf;
-        private ToolStripSeparator toolStripSeparator1;
         private ToolStripButton btnZoomIn;
         private ToolStripButton btnZoomOut;
         private ToolStripButton btnFit;
@@ -218,8 +260,10 @@ namespace QuanLyVanTai.UI.Forms
         private ToolStripButton btnPrevPage;
         private ToolStripLabel lblPageInfo;
         private ToolStripButton btnNextPage;
-        private ToolStripSeparator toolStripSeparator3;
-        private ToolStripButton btnClose;
+        private FlowLayoutPanel flpActions;
+        private FontAwesome.Sharp.IconButton btnPrint;
+        private FontAwesome.Sharp.IconButton btnExportPdf;
+        private FontAwesome.Sharp.IconButton btnClose;
         private StatusStrip ssStatus;
         private ToolStripStatusLabel lblTicketSummary;
         private ToolStripStatusLabel lblPrinterName;

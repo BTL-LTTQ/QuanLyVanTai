@@ -39,12 +39,13 @@ namespace QuanLyVanTai.UI.Forms
             this.Font = ThemeConfig.MainFont;
             this.BackColor = ThemeConfig.BackgroundColor;
 
-            // Nút bấm
-            ThemeConfig.StyleSuccessButton(btnCheckIn, IconChar.Check);
-            ThemeConfig.StylePrimaryButton(btnScanCamera, IconChar.Camera);
-            ThemeConfig.StyleSecondaryButton(btnRevert, IconChar.RotateLeft);
-            ThemeConfig.StyleSecondaryButton(btnRefreshList, IconChar.RotateLeft);
-            ThemeConfig.StyleSecondaryButton(btnClose, IconChar.Xmark);
+            // Nút bấm theo ButtonRole chuẩn
+            ThemeConfig.StyleActionBar(flpActions);
+            ThemeConfig.StyleButton(btnCheckIn, ButtonRole.Success, IconChar.Check);
+            ThemeConfig.StyleButton(btnScanCamera, ButtonRole.Primary, IconChar.Camera);
+            ThemeConfig.StyleButton(btnRevert, ButtonRole.Secondary, IconChar.RotateLeft);
+            ThemeConfig.StyleButton(btnRefreshList, ButtonRole.Secondary, IconChar.RotateLeft);
+            ThemeConfig.StyleButton(btnClose, ButtonRole.Secondary, IconChar.Xmark);
 
             // Bảng danh sách & bảng thống kê chuyến hôm nay
             SetupTripStatsGridView();
