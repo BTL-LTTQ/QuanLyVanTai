@@ -23,11 +23,6 @@ namespace QuanLyVanTai.UI.Forms
             lblHeaderTitle = new Label();
             splitBody = new SplitContainer();
             pnlLeftContent = new Panel();
-            flpActions = new FlowLayoutPanel();
-            btnMoTrinhDuyet = new FontAwesome.Sharp.IconButton();
-            btnGiaLapThanhCong = new FontAwesome.Sharp.IconButton();
-            btnGiaLapThatBai = new FontAwesome.Sharp.IconButton();
-            btnHuyGiaoDich = new FontAwesome.Sharp.IconButton();
             grpDonHang = new GroupBox();
             tlpDonHang = new TableLayoutPanel();
             lblMaDonTitle = new Label();
@@ -48,23 +43,28 @@ namespace QuanLyVanTai.UI.Forms
             grpQrCode = new GroupBox();
             pnlQrWrapper = new Panel();
             picQrCode = new PictureBox();
-            lblHuongDanQuet = new Label();
             lblTrangThai = new Label();
             prgTienTrinh = new ProgressBar();
+            flpActions = new FlowLayoutPanel();
+            btnMoTrinhDuyet = new FontAwesome.Sharp.IconButton();
+            btnGiaLapThanhCong = new FontAwesome.Sharp.IconButton();
+            btnGiaLapThatBai = new FontAwesome.Sharp.IconButton();
+            btnHuyGiaoDich = new FontAwesome.Sharp.IconButton();
             timerCountdown = new System.Windows.Forms.Timer(components);
+            lblHuongDanQuet = new Label();
             pnlHeader.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)splitBody).BeginInit();
             splitBody.Panel1.SuspendLayout();
             splitBody.Panel2.SuspendLayout();
             splitBody.SuspendLayout();
             pnlLeftContent.SuspendLayout();
-            flpActions.SuspendLayout();
             grpDonHang.SuspendLayout();
             tlpDonHang.SuspendLayout();
             pnlRightContent.SuspendLayout();
             grpQrCode.SuspendLayout();
             pnlQrWrapper.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picQrCode).BeginInit();
+            flpActions.SuspendLayout();
             SuspendLayout();
             // 
             // pnlHeader
@@ -121,8 +121,8 @@ namespace QuanLyVanTai.UI.Forms
             splitBody.Panel2.Controls.Add(pnlRightContent);
             splitBody.Panel2.Padding = new Padding(16);
             splitBody.Panel2MinSize = 360;
-            splitBody.Size = new Size(884, 535);
-            splitBody.SplitterDistance = 472;
+            splitBody.Size = new Size(884, 477);
+            splitBody.SplitterDistance = 470;
             splitBody.SplitterWidth = 6;
             splitBody.TabIndex = 1;
             // 
@@ -133,105 +133,8 @@ namespace QuanLyVanTai.UI.Forms
             pnlLeftContent.Dock = DockStyle.Fill;
             pnlLeftContent.Location = new Point(16, 16);
             pnlLeftContent.Name = "pnlLeftContent";
-            pnlLeftContent.Size = new Size(440, 445);
+            pnlLeftContent.Size = new Size(438, 445);
             pnlLeftContent.TabIndex = 0;
-            // 
-            // flpActions
-            // 
-            flpActions.BackColor = Color.White;
-            flpActions.Controls.Add(btnMoTrinhDuyet);
-            flpActions.Controls.Add(btnGiaLapThanhCong);
-            flpActions.Controls.Add(btnGiaLapThatBai);
-            flpActions.Controls.Add(btnHuyGiaoDich);
-            flpActions.Dock = DockStyle.Bottom;
-            flpActions.FlowDirection = FlowDirection.RightToLeft;
-            flpActions.Location = new Point(0, 553);
-            flpActions.Name = "flpActions";
-            flpActions.Padding = new Padding(12, 10, 12, 8);
-            flpActions.Size = new Size(884, 58);
-            flpActions.TabIndex = 2;
-            flpActions.WrapContents = true;
-            // 
-            // btnMoTrinhDuyet
-            // 
-            btnMoTrinhDuyet.BackColor = Color.FromArgb(37, 99, 235);
-            btnMoTrinhDuyet.Cursor = Cursors.Hand;
-            btnMoTrinhDuyet.FlatAppearance.BorderSize = 0;
-            btnMoTrinhDuyet.FlatStyle = FlatStyle.Flat;
-            btnMoTrinhDuyet.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnMoTrinhDuyet.ForeColor = Color.White;
-            btnMoTrinhDuyet.IconChar = FontAwesome.Sharp.IconChar.Globe;
-            btnMoTrinhDuyet.IconColor = Color.White;
-            btnMoTrinhDuyet.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnMoTrinhDuyet.IconSize = 18;
-            btnMoTrinhDuyet.Margin = new Padding(0);
-            btnMoTrinhDuyet.Name = "btnMoTrinhDuyet";
-            btnMoTrinhDuyet.Size = new Size(190, 38);
-            btnMoTrinhDuyet.TabIndex = 0;
-            btnMoTrinhDuyet.Text = " Mở cổng thanh toán";
-            btnMoTrinhDuyet.TextImageRelation = TextImageRelation.ImageBeforeText;
-            btnMoTrinhDuyet.UseVisualStyleBackColor = false;
-            // 
-            // btnGiaLapThanhCong
-            // 
-            btnGiaLapThanhCong.BackColor = Color.FromArgb(16, 185, 129);
-            btnGiaLapThanhCong.Cursor = Cursors.Hand;
-            btnGiaLapThanhCong.FlatAppearance.BorderSize = 0;
-            btnGiaLapThanhCong.FlatStyle = FlatStyle.Flat;
-            btnGiaLapThanhCong.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnGiaLapThanhCong.ForeColor = Color.White;
-            btnGiaLapThanhCong.IconChar = FontAwesome.Sharp.IconChar.CheckCircle;
-            btnGiaLapThanhCong.IconColor = Color.White;
-            btnGiaLapThanhCong.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnGiaLapThanhCong.IconSize = 18;
-            btnGiaLapThanhCong.Margin = new Padding(0, 0, 8, 0);
-            btnGiaLapThanhCong.Name = "btnGiaLapThanhCong";
-            btnGiaLapThanhCong.Size = new Size(195, 38);
-            btnGiaLapThanhCong.TabIndex = 1;
-            btnGiaLapThanhCong.Text = " Giả lập thành công";
-            btnGiaLapThanhCong.TextImageRelation = TextImageRelation.ImageBeforeText;
-            btnGiaLapThanhCong.UseVisualStyleBackColor = false;
-            // 
-            // btnGiaLapThatBai
-            // 
-            btnGiaLapThatBai.BackColor = Color.FromArgb(239, 68, 68);
-            btnGiaLapThatBai.Cursor = Cursors.Hand;
-            btnGiaLapThatBai.FlatAppearance.BorderSize = 0;
-            btnGiaLapThatBai.FlatStyle = FlatStyle.Flat;
-            btnGiaLapThatBai.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnGiaLapThatBai.ForeColor = Color.White;
-            btnGiaLapThatBai.IconChar = FontAwesome.Sharp.IconChar.TriangleExclamation;
-            btnGiaLapThatBai.IconColor = Color.White;
-            btnGiaLapThatBai.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnGiaLapThatBai.IconSize = 18;
-            btnGiaLapThatBai.Margin = new Padding(0, 0, 8, 0);
-            btnGiaLapThatBai.Name = "btnGiaLapThatBai";
-            btnGiaLapThatBai.Size = new Size(170, 38);
-            btnGiaLapThatBai.TabIndex = 2;
-            btnGiaLapThatBai.Text = " Giả lập thất bại";
-            btnGiaLapThatBai.TextImageRelation = TextImageRelation.ImageBeforeText;
-            btnGiaLapThatBai.UseVisualStyleBackColor = false;
-            // 
-            // btnHuyGiaoDich
-            // 
-            btnHuyGiaoDich.BackColor = Color.White;
-            btnHuyGiaoDich.Cursor = Cursors.Hand;
-            btnHuyGiaoDich.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
-            btnHuyGiaoDich.FlatAppearance.BorderSize = 1;
-            btnHuyGiaoDich.FlatStyle = FlatStyle.Flat;
-            btnHuyGiaoDich.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnHuyGiaoDich.ForeColor = Color.FromArgb(71, 85, 105);
-            btnHuyGiaoDich.IconChar = FontAwesome.Sharp.IconChar.Xmark;
-            btnHuyGiaoDich.IconColor = Color.FromArgb(71, 85, 105);
-            btnHuyGiaoDich.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnHuyGiaoDich.IconSize = 18;
-            btnHuyGiaoDich.Margin = new Padding(0, 0, 8, 0);
-            btnHuyGiaoDich.Name = "btnHuyGiaoDich";
-            btnHuyGiaoDich.Size = new Size(155, 38);
-            btnHuyGiaoDich.TabIndex = 3;
-            btnHuyGiaoDich.Text = " Hủy giao dịch";
-            btnHuyGiaoDich.TextImageRelation = TextImageRelation.ImageBeforeText;
-            btnHuyGiaoDich.UseVisualStyleBackColor = false;
             // 
             // grpDonHang
             // 
@@ -243,7 +146,7 @@ namespace QuanLyVanTai.UI.Forms
             grpDonHang.Location = new Point(0, 0);
             grpDonHang.Name = "grpDonHang";
             grpDonHang.Padding = new Padding(12);
-            grpDonHang.Size = new Size(440, 282);
+            grpDonHang.Size = new Size(438, 445);
             grpDonHang.TabIndex = 0;
             grpDonHang.TabStop = false;
             grpDonHang.Text = " Thông Tin Đơn Đặt Vé ";
@@ -278,7 +181,7 @@ namespace QuanLyVanTai.UI.Forms
             tlpDonHang.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
             tlpDonHang.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
             tlpDonHang.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
-            tlpDonHang.Size = new Size(416, 236);
+            tlpDonHang.Size = new Size(414, 399);
             tlpDonHang.TabIndex = 0;
             // 
             // lblMaDonTitle
@@ -301,7 +204,7 @@ namespace QuanLyVanTai.UI.Forms
             lblMaDon.ForeColor = Color.FromArgb(15, 23, 42);
             lblMaDon.Location = new Point(133, 5);
             lblMaDon.Name = "lblMaDon";
-            lblMaDon.Size = new Size(119, 21);
+            lblMaDon.Size = new Size(71, 21);
             lblMaDon.TabIndex = 1;
             lblMaDon.Text = "K7M9P2";
             // 
@@ -397,7 +300,7 @@ namespace QuanLyVanTai.UI.Forms
             cboChonCong.FormattingEnabled = true;
             cboChonCong.Location = new Point(133, 131);
             cboChonCong.Name = "cboChonCong";
-            cboChonCong.Size = new Size(280, 28);
+            cboChonCong.Size = new Size(278, 28);
             cboChonCong.TabIndex = 9;
             // 
             // lblTongTienTitle
@@ -430,7 +333,7 @@ namespace QuanLyVanTai.UI.Forms
             lblDemNguocTitle.AutoSize = true;
             lblDemNguocTitle.Font = new Font("Segoe UI", 9F);
             lblDemNguocTitle.ForeColor = Color.FromArgb(71, 85, 105);
-            lblDemNguocTitle.Location = new Point(3, 209);
+            lblDemNguocTitle.Location = new Point(3, 290);
             lblDemNguocTitle.Name = "lblDemNguocTitle";
             lblDemNguocTitle.Size = new Size(119, 20);
             lblDemNguocTitle.TabIndex = 12;
@@ -442,7 +345,7 @@ namespace QuanLyVanTai.UI.Forms
             lblDemNguoc.AutoSize = true;
             lblDemNguoc.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
             lblDemNguoc.ForeColor = Color.FromArgb(220, 38, 38);
-            lblDemNguoc.Location = new Point(133, 207);
+            lblDemNguoc.Location = new Point(133, 289);
             lblDemNguoc.Name = "lblDemNguoc";
             lblDemNguoc.Size = new Size(48, 23);
             lblDemNguoc.TabIndex = 13;
@@ -454,7 +357,7 @@ namespace QuanLyVanTai.UI.Forms
             pnlRightContent.Dock = DockStyle.Fill;
             pnlRightContent.Location = new Point(16, 16);
             pnlRightContent.Name = "pnlRightContent";
-            pnlRightContent.Size = new Size(374, 503);
+            pnlRightContent.Size = new Size(376, 445);
             pnlRightContent.TabIndex = 0;
             // 
             // grpQrCode
@@ -470,7 +373,7 @@ namespace QuanLyVanTai.UI.Forms
             grpQrCode.Location = new Point(0, 0);
             grpQrCode.Name = "grpQrCode";
             grpQrCode.Padding = new Padding(14);
-            grpQrCode.Size = new Size(374, 503);
+            grpQrCode.Size = new Size(376, 445);
             grpQrCode.TabIndex = 0;
             grpQrCode.TabStop = false;
             grpQrCode.Text = " Mã QR Thanh Toán Trực Tuyến ";
@@ -481,7 +384,7 @@ namespace QuanLyVanTai.UI.Forms
             pnlQrWrapper.BackColor = Color.FromArgb(248, 250, 252);
             pnlQrWrapper.BorderStyle = BorderStyle.FixedSingle;
             pnlQrWrapper.Controls.Add(picQrCode);
-            pnlQrWrapper.Location = new Point(72, 34);
+            pnlQrWrapper.Location = new Point(73, 34);
             pnlQrWrapper.Name = "pnlQrWrapper";
             pnlQrWrapper.Padding = new Padding(8);
             pnlQrWrapper.Size = new Size(230, 230);
@@ -498,26 +401,14 @@ namespace QuanLyVanTai.UI.Forms
             picQrCode.TabIndex = 0;
             picQrCode.TabStop = false;
             // 
-            // lblHuongDanQuet
-            // 
-            lblHuongDanQuet.Dock = DockStyle.Bottom;
-            lblHuongDanQuet.Font = new Font("Segoe UI", 9F);
-            lblHuongDanQuet.ForeColor = Color.FromArgb(71, 85, 105);
-            lblHuongDanQuet.Location = new Point(14, 275);
-            lblHuongDanQuet.Name = "lblHuongDanQuet";
-            lblHuongDanQuet.Size = new Size(346, 92);
-            lblHuongDanQuet.TabIndex = 1;
-            lblHuongDanQuet.Text = "Quét mã QR bằng App Ngân hàng (VNPAY-QR) hoặc Ví MoMo để tiến hành thanh toán.\r\n\r\nSau khi thanh toán thành công, hệ thống sẽ tự động cập nhật ngay lập tức.";
-            lblHuongDanQuet.TextAlign = ContentAlignment.MiddleCenter;
-            // 
             // lblTrangThai
             // 
             lblTrangThai.Dock = DockStyle.Bottom;
             lblTrangThai.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
             lblTrangThai.ForeColor = Color.FromArgb(37, 99, 235);
-            lblTrangThai.Location = new Point(14, 367);
+            lblTrangThai.Location = new Point(14, 371);
             lblTrangThai.Name = "lblTrangThai";
-            lblTrangThai.Size = new Size(346, 96);
+            lblTrangThai.Size = new Size(348, 34);
             lblTrangThai.TabIndex = 2;
             lblTrangThai.Text = "⏳ Đang kết nối cổng và chờ giao dịch...";
             lblTrangThai.TextAlign = ContentAlignment.MiddleCenter;
@@ -525,12 +416,123 @@ namespace QuanLyVanTai.UI.Forms
             // prgTienTrinh
             // 
             prgTienTrinh.Dock = DockStyle.Bottom;
-            prgTienTrinh.Location = new Point(14, 463);
+            prgTienTrinh.Location = new Point(14, 405);
             prgTienTrinh.MarqueeAnimationSpeed = 30;
             prgTienTrinh.Name = "prgTienTrinh";
-            prgTienTrinh.Size = new Size(346, 26);
+            prgTienTrinh.Size = new Size(348, 26);
             prgTienTrinh.Style = ProgressBarStyle.Marquee;
             prgTienTrinh.TabIndex = 3;
+            // 
+            // flpActions
+            // 
+            flpActions.BackColor = Color.White;
+            flpActions.Controls.Add(btnMoTrinhDuyet);
+            flpActions.Controls.Add(btnGiaLapThanhCong);
+            flpActions.Controls.Add(btnGiaLapThatBai);
+            flpActions.Controls.Add(btnHuyGiaoDich);
+            flpActions.Dock = DockStyle.Bottom;
+            flpActions.FlowDirection = FlowDirection.RightToLeft;
+            flpActions.Location = new Point(0, 553);
+            flpActions.Name = "flpActions";
+            flpActions.Padding = new Padding(12, 10, 12, 8);
+            flpActions.Size = new Size(884, 58);
+            flpActions.TabIndex = 2;
+            // 
+            // btnMoTrinhDuyet
+            // 
+            btnMoTrinhDuyet.BackColor = Color.FromArgb(37, 99, 235);
+            btnMoTrinhDuyet.Cursor = Cursors.Hand;
+            btnMoTrinhDuyet.FlatAppearance.BorderSize = 0;
+            btnMoTrinhDuyet.FlatStyle = FlatStyle.Flat;
+            btnMoTrinhDuyet.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnMoTrinhDuyet.ForeColor = Color.White;
+            btnMoTrinhDuyet.IconChar = FontAwesome.Sharp.IconChar.Globe;
+            btnMoTrinhDuyet.IconColor = Color.White;
+            btnMoTrinhDuyet.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnMoTrinhDuyet.IconSize = 18;
+            btnMoTrinhDuyet.Location = new Point(670, 10);
+            btnMoTrinhDuyet.Margin = new Padding(0);
+            btnMoTrinhDuyet.Name = "btnMoTrinhDuyet";
+            btnMoTrinhDuyet.Size = new Size(190, 38);
+            btnMoTrinhDuyet.TabIndex = 0;
+            btnMoTrinhDuyet.Text = " Mở cổng thanh toán";
+            btnMoTrinhDuyet.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnMoTrinhDuyet.UseVisualStyleBackColor = false;
+            // 
+            // btnGiaLapThanhCong
+            // 
+            btnGiaLapThanhCong.BackColor = Color.FromArgb(16, 185, 129);
+            btnGiaLapThanhCong.Cursor = Cursors.Hand;
+            btnGiaLapThanhCong.FlatAppearance.BorderSize = 0;
+            btnGiaLapThanhCong.FlatStyle = FlatStyle.Flat;
+            btnGiaLapThanhCong.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnGiaLapThanhCong.ForeColor = Color.White;
+            btnGiaLapThanhCong.IconChar = FontAwesome.Sharp.IconChar.CheckCircle;
+            btnGiaLapThanhCong.IconColor = Color.White;
+            btnGiaLapThanhCong.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnGiaLapThanhCong.IconSize = 18;
+            btnGiaLapThanhCong.Location = new Point(467, 10);
+            btnGiaLapThanhCong.Margin = new Padding(0, 0, 8, 0);
+            btnGiaLapThanhCong.Name = "btnGiaLapThanhCong";
+            btnGiaLapThanhCong.Size = new Size(195, 38);
+            btnGiaLapThanhCong.TabIndex = 1;
+            btnGiaLapThanhCong.Text = " Giả lập thành công";
+            btnGiaLapThanhCong.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnGiaLapThanhCong.UseVisualStyleBackColor = false;
+            // 
+            // btnGiaLapThatBai
+            // 
+            btnGiaLapThatBai.BackColor = Color.FromArgb(239, 68, 68);
+            btnGiaLapThatBai.Cursor = Cursors.Hand;
+            btnGiaLapThatBai.FlatAppearance.BorderSize = 0;
+            btnGiaLapThatBai.FlatStyle = FlatStyle.Flat;
+            btnGiaLapThatBai.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnGiaLapThatBai.ForeColor = Color.White;
+            btnGiaLapThatBai.IconChar = FontAwesome.Sharp.IconChar.Warning;
+            btnGiaLapThatBai.IconColor = Color.White;
+            btnGiaLapThatBai.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnGiaLapThatBai.IconSize = 18;
+            btnGiaLapThatBai.Location = new Point(289, 10);
+            btnGiaLapThatBai.Margin = new Padding(0, 0, 8, 0);
+            btnGiaLapThatBai.Name = "btnGiaLapThatBai";
+            btnGiaLapThatBai.Size = new Size(170, 38);
+            btnGiaLapThatBai.TabIndex = 2;
+            btnGiaLapThatBai.Text = " Giả lập thất bại";
+            btnGiaLapThatBai.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnGiaLapThatBai.UseVisualStyleBackColor = false;
+            // 
+            // btnHuyGiaoDich
+            // 
+            btnHuyGiaoDich.BackColor = Color.White;
+            btnHuyGiaoDich.Cursor = Cursors.Hand;
+            btnHuyGiaoDich.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnHuyGiaoDich.FlatStyle = FlatStyle.Flat;
+            btnHuyGiaoDich.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnHuyGiaoDich.ForeColor = Color.FromArgb(71, 85, 105);
+            btnHuyGiaoDich.IconChar = FontAwesome.Sharp.IconChar.Close;
+            btnHuyGiaoDich.IconColor = Color.FromArgb(71, 85, 105);
+            btnHuyGiaoDich.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnHuyGiaoDich.IconSize = 18;
+            btnHuyGiaoDich.Location = new Point(126, 10);
+            btnHuyGiaoDich.Margin = new Padding(0, 0, 8, 0);
+            btnHuyGiaoDich.Name = "btnHuyGiaoDich";
+            btnHuyGiaoDich.Size = new Size(155, 38);
+            btnHuyGiaoDich.TabIndex = 3;
+            btnHuyGiaoDich.Text = " Hủy giao dịch";
+            btnHuyGiaoDich.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnHuyGiaoDich.UseVisualStyleBackColor = false;
+            // 
+            // lblHuongDanQuet
+            // 
+            lblHuongDanQuet.Dock = DockStyle.Bottom;
+            lblHuongDanQuet.Font = new Font("Segoe UI", 9F);
+            lblHuongDanQuet.ForeColor = Color.FromArgb(71, 85, 105);
+            lblHuongDanQuet.Location = new Point(14, 279);
+            lblHuongDanQuet.Name = "lblHuongDanQuet";
+            lblHuongDanQuet.Size = new Size(348, 92);
+            lblHuongDanQuet.TabIndex = 1;
+            lblHuongDanQuet.Text = "Quét mã QR bằng App Ngân hàng (VNPAY-QR) hoặc Ví MoMo để tiến hành thanh toán.\r\n";
+            lblHuongDanQuet.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // FrmPaymentCheckout
             // 
@@ -557,7 +559,6 @@ namespace QuanLyVanTai.UI.Forms
             ((System.ComponentModel.ISupportInitialize)splitBody).EndInit();
             splitBody.ResumeLayout(false);
             pnlLeftContent.ResumeLayout(false);
-            flpActions.ResumeLayout(false);
             grpDonHang.ResumeLayout(false);
             tlpDonHang.ResumeLayout(false);
             tlpDonHang.PerformLayout();
@@ -565,6 +566,7 @@ namespace QuanLyVanTai.UI.Forms
             grpQrCode.ResumeLayout(false);
             pnlQrWrapper.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)picQrCode).EndInit();
+            flpActions.ResumeLayout(false);
             ResumeLayout(false);
         }
 
@@ -600,9 +602,9 @@ namespace QuanLyVanTai.UI.Forms
         private GroupBox grpQrCode;
         private Panel pnlQrWrapper;
         private PictureBox picQrCode;
-        private Label lblHuongDanQuet;
         private Label lblTrangThai;
         private ProgressBar prgTienTrinh;
         private System.Windows.Forms.Timer timerCountdown;
+        private Label lblHuongDanQuet;
     }
 }

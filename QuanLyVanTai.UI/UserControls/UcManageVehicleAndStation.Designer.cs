@@ -52,6 +52,9 @@ namespace QuanLyVanTai.UI.UserControls
             this.pnlVehiclesFilter = new System.Windows.Forms.Panel();
             this.btnVehExport = new FontAwesome.Sharp.IconButton();
             this.btnVehReset = new FontAwesome.Sharp.IconButton();
+            this.lblVehFilterType = new System.Windows.Forms.Label();
+            this.lblVehFilterStatus = new System.Windows.Forms.Label();
+            this.lblVehFilterManufacturer = new System.Windows.Forms.Label();
             this.radVehOr = new System.Windows.Forms.RadioButton();
             this.radVehAnd = new System.Windows.Forms.RadioButton();
             this.cboVehManufacturer = new System.Windows.Forms.ComboBox();
@@ -93,6 +96,8 @@ namespace QuanLyVanTai.UI.UserControls
             this.pnlStationsFilter = new System.Windows.Forms.Panel();
             this.btnStExport = new FontAwesome.Sharp.IconButton();
             this.btnStReset = new FontAwesome.Sharp.IconButton();
+            this.lblStFilterCity = new System.Windows.Forms.Label();
+            this.lblStFilterStatus = new System.Windows.Forms.Label();
             this.radStOr = new System.Windows.Forms.RadioButton();
             this.radStAnd = new System.Windows.Forms.RadioButton();
             this.cboStStatus = new System.Windows.Forms.ComboBox();
@@ -209,7 +214,8 @@ namespace QuanLyVanTai.UI.UserControls
             // colVehPlate
             // 
             this.colVehPlate.HeaderText = "Biển Số Xe";
-            this.colVehPlate.MinimumWidth = 6;
+            this.colVehPlate.FillWeight = 120F;
+            this.colVehPlate.MinimumWidth = 80;
             this.colVehPlate.Name = "colVehPlate";
             this.colVehPlate.ReadOnly = true;
             this.colVehPlate.Width = 120;
@@ -217,7 +223,8 @@ namespace QuanLyVanTai.UI.UserControls
             // colVehType
             // 
             this.colVehType.HeaderText = "Loại Phương Tiện";
-            this.colVehType.MinimumWidth = 6;
+            this.colVehType.FillWeight = 170F;
+            this.colVehType.MinimumWidth = 110;
             this.colVehType.Name = "colVehType";
             this.colVehType.ReadOnly = true;
             this.colVehType.Width = 170;
@@ -225,7 +232,8 @@ namespace QuanLyVanTai.UI.UserControls
             // colVehSeats
             // 
             this.colVehSeats.HeaderText = "Số Ghế";
-            this.colVehSeats.MinimumWidth = 6;
+            this.colVehSeats.FillWeight = 85F;
+            this.colVehSeats.MinimumWidth = 60;
             this.colVehSeats.Name = "colVehSeats";
             this.colVehSeats.ReadOnly = true;
             this.colVehSeats.Width = 85;
@@ -233,7 +241,8 @@ namespace QuanLyVanTai.UI.UserControls
             // colVehMfr
             // 
             this.colVehMfr.HeaderText = "Hãng Sản Xuất";
-            this.colVehMfr.MinimumWidth = 6;
+            this.colVehMfr.FillWeight = 150F;
+            this.colVehMfr.MinimumWidth = 100;
             this.colVehMfr.Name = "colVehMfr";
             this.colVehMfr.ReadOnly = true;
             this.colVehMfr.Width = 150;
@@ -241,7 +250,8 @@ namespace QuanLyVanTai.UI.UserControls
             // colVehRoute
             // 
             this.colVehRoute.HeaderText = "Tuyến Phụ Trách";
-            this.colVehRoute.MinimumWidth = 6;
+            this.colVehRoute.FillWeight = 180F;
+            this.colVehRoute.MinimumWidth = 120;
             this.colVehRoute.Name = "colVehRoute";
             this.colVehRoute.ReadOnly = true;
             this.colVehRoute.Width = 180;
@@ -249,7 +259,8 @@ namespace QuanLyVanTai.UI.UserControls
             // colVehStatus
             // 
             this.colVehStatus.HeaderText = "Trạng Thái";
-            this.colVehStatus.MinimumWidth = 6;
+            this.colVehStatus.FillWeight = 120F;
+            this.colVehStatus.MinimumWidth = 90;
             this.colVehStatus.Name = "colVehStatus";
             this.colVehStatus.ReadOnly = true;
             this.colVehStatus.Width = 120;
@@ -565,6 +576,39 @@ namespace QuanLyVanTai.UI.UserControls
             this.lblVehTitle.TabIndex = 0;
             this.lblVehTitle.Text = "CHI TIẾT PHƯƠNG TIỆN";
             // 
+            // lblVehFilterType
+            // 
+            this.lblVehFilterType.AutoSize = true;
+            this.lblVehFilterType.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblVehFilterType.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
+            this.lblVehFilterType.Location = new System.Drawing.Point(205, 41);
+            this.lblVehFilterType.Name = "lblVehFilterType";
+            this.lblVehFilterType.Size = new System.Drawing.Size(57, 20);
+            this.lblVehFilterType.TabIndex = 8;
+            this.lblVehFilterType.Text = "Loại xe:";
+            // 
+            // lblVehFilterStatus
+            // 
+            this.lblVehFilterStatus.AutoSize = true;
+            this.lblVehFilterStatus.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblVehFilterStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
+            this.lblVehFilterStatus.Location = new System.Drawing.Point(355, 41);
+            this.lblVehFilterStatus.Name = "lblVehFilterStatus";
+            this.lblVehFilterStatus.Size = new System.Drawing.Size(82, 20);
+            this.lblVehFilterStatus.TabIndex = 9;
+            this.lblVehFilterStatus.Text = "Trạng thái:";
+            // 
+            // lblVehFilterManufacturer
+            // 
+            this.lblVehFilterManufacturer.AutoSize = true;
+            this.lblVehFilterManufacturer.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblVehFilterManufacturer.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
+            this.lblVehFilterManufacturer.Location = new System.Drawing.Point(495, 41);
+            this.lblVehFilterManufacturer.Name = "lblVehFilterManufacturer";
+            this.lblVehFilterManufacturer.Size = new System.Drawing.Size(71, 20);
+            this.lblVehFilterManufacturer.TabIndex = 10;
+            this.lblVehFilterManufacturer.Text = "Hãng xe:";
+            // 
             // pnlVehiclesFilter
             // 
             this.pnlVehiclesFilter.BackColor = System.Drawing.Color.White;
@@ -572,6 +616,9 @@ namespace QuanLyVanTai.UI.UserControls
             this.pnlVehiclesFilter.Controls.Add(this.btnVehReset);
             this.pnlVehiclesFilter.Controls.Add(this.radVehOr);
             this.pnlVehiclesFilter.Controls.Add(this.radVehAnd);
+            this.pnlVehiclesFilter.Controls.Add(this.lblVehFilterManufacturer);
+            this.pnlVehiclesFilter.Controls.Add(this.lblVehFilterStatus);
+            this.pnlVehiclesFilter.Controls.Add(this.lblVehFilterType);
             this.pnlVehiclesFilter.Controls.Add(this.cboVehManufacturer);
             this.pnlVehiclesFilter.Controls.Add(this.cboVehStatus);
             this.pnlVehiclesFilter.Controls.Add(this.cboVehType);
@@ -633,7 +680,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             this.radVehOr.AutoSize = true;
             this.radVehOr.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.radVehOr.Location = new System.Drawing.Point(160, 48);
+            this.radVehOr.Location = new System.Drawing.Point(172, 48);
             this.radVehOr.Name = "radVehOr";
             this.radVehOr.Size = new System.Drawing.Size(155, 24);
             this.radVehOr.TabIndex = 5;
@@ -647,10 +694,10 @@ namespace QuanLyVanTai.UI.UserControls
             this.radVehAnd.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.radVehAnd.Location = new System.Drawing.Point(15, 48);
             this.radVehAnd.Name = "radVehAnd";
-            this.radVehAnd.Size = new System.Drawing.Size(155, 24);
+            this.radVehAnd.Size = new System.Drawing.Size(157, 24);
             this.radVehAnd.TabIndex = 4;
             this.radVehAnd.TabStop = true;
-            this.radVehAnd.Text = "AND (Khớp tất cả)";
+            this.radVehAnd.Text = "AND (Tất cả khớp)";
             this.radVehAnd.UseVisualStyleBackColor = true;
             // 
             // cboVehManufacturer
@@ -785,7 +832,8 @@ namespace QuanLyVanTai.UI.UserControls
             // colStCode
             // 
             this.colStCode.HeaderText = "Mã Trạm";
-            this.colStCode.MinimumWidth = 6;
+            this.colStCode.FillWeight = 130F;
+            this.colStCode.MinimumWidth = 90;
             this.colStCode.Name = "colStCode";
             this.colStCode.ReadOnly = true;
             this.colStCode.Width = 130;
@@ -793,7 +841,8 @@ namespace QuanLyVanTai.UI.UserControls
             // colStName
             // 
             this.colStName.HeaderText = "Tên Bến Xe / Trạm";
-            this.colStName.MinimumWidth = 6;
+            this.colStName.FillWeight = 200F;
+            this.colStName.MinimumWidth = 120;
             this.colStName.Name = "colStName";
             this.colStName.ReadOnly = true;
             this.colStName.Width = 200;
@@ -801,7 +850,8 @@ namespace QuanLyVanTai.UI.UserControls
             // colStAddress
             // 
             this.colStAddress.HeaderText = "Địa Chỉ";
-            this.colStAddress.MinimumWidth = 6;
+            this.colStAddress.FillWeight = 230F;
+            this.colStAddress.MinimumWidth = 140;
             this.colStAddress.Name = "colStAddress";
             this.colStAddress.ReadOnly = true;
             this.colStAddress.Width = 230;
@@ -809,7 +859,8 @@ namespace QuanLyVanTai.UI.UserControls
             // colStCity
             // 
             this.colStCity.HeaderText = "Tỉnh / TP";
-            this.colStCity.MinimumWidth = 6;
+            this.colStCity.FillWeight = 130F;
+            this.colStCity.MinimumWidth = 90;
             this.colStCity.Name = "colStCity";
             this.colStCity.ReadOnly = true;
             this.colStCity.Width = 130;
@@ -817,7 +868,8 @@ namespace QuanLyVanTai.UI.UserControls
             // colStRoutes
             // 
             this.colStRoutes.HeaderText = "Số Tuyến";
-            this.colStRoutes.MinimumWidth = 6;
+            this.colStRoutes.FillWeight = 85F;
+            this.colStRoutes.MinimumWidth = 70;
             this.colStRoutes.Name = "colStRoutes";
             this.colStRoutes.ReadOnly = true;
             this.colStRoutes.Width = 85;
@@ -825,7 +877,8 @@ namespace QuanLyVanTai.UI.UserControls
             // colStStatus
             // 
             this.colStStatus.HeaderText = "Trạng Thái";
-            this.colStStatus.MinimumWidth = 6;
+            this.colStStatus.FillWeight = 110F;
+            this.colStStatus.MinimumWidth = 80;
             this.colStStatus.Name = "colStStatus";
             this.colStStatus.ReadOnly = true;
             this.colStStatus.Width = 110;
@@ -1148,6 +1201,28 @@ namespace QuanLyVanTai.UI.UserControls
             this.lblStTitle.TabIndex = 0;
             this.lblStTitle.Text = "CHI TIẾT TRẠM DỪNG";
             // 
+            // lblStFilterCity
+            // 
+            this.lblStFilterCity.AutoSize = true;
+            this.lblStFilterCity.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblStFilterCity.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
+            this.lblStFilterCity.Location = new System.Drawing.Point(245, 41);
+            this.lblStFilterCity.Name = "lblStFilterCity";
+            this.lblStFilterCity.Size = new System.Drawing.Size(63, 20);
+            this.lblStFilterCity.TabIndex = 7;
+            this.lblStFilterCity.Text = "Tỉnh / TP:";
+            // 
+            // lblStFilterStatus
+            // 
+            this.lblStFilterStatus.AutoSize = true;
+            this.lblStFilterStatus.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblStFilterStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
+            this.lblStFilterStatus.Location = new System.Drawing.Point(415, 41);
+            this.lblStFilterStatus.Name = "lblStFilterStatus";
+            this.lblStFilterStatus.Size = new System.Drawing.Size(82, 20);
+            this.lblStFilterStatus.TabIndex = 8;
+            this.lblStFilterStatus.Text = "Trạng thái:";
+            // 
             // pnlStationsFilter
             // 
             this.pnlStationsFilter.BackColor = System.Drawing.Color.White;
@@ -1155,6 +1230,8 @@ namespace QuanLyVanTai.UI.UserControls
             this.pnlStationsFilter.Controls.Add(this.btnStReset);
             this.pnlStationsFilter.Controls.Add(this.radStOr);
             this.pnlStationsFilter.Controls.Add(this.radStAnd);
+            this.pnlStationsFilter.Controls.Add(this.lblStFilterStatus);
+            this.pnlStationsFilter.Controls.Add(this.lblStFilterCity);
             this.pnlStationsFilter.Controls.Add(this.cboStStatus);
             this.pnlStationsFilter.Controls.Add(this.cboStCity);
             this.pnlStationsFilter.Controls.Add(this.txtStKeyword);
@@ -1215,7 +1292,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             this.radStOr.AutoSize = true;
             this.radStOr.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.radStOr.Location = new System.Drawing.Point(160, 48);
+            this.radStOr.Location = new System.Drawing.Point(172, 48);
             this.radStOr.Name = "radStOr";
             this.radStOr.Size = new System.Drawing.Size(155, 24);
             this.radStOr.TabIndex = 4;
@@ -1229,10 +1306,10 @@ namespace QuanLyVanTai.UI.UserControls
             this.radStAnd.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.radStAnd.Location = new System.Drawing.Point(15, 48);
             this.radStAnd.Name = "radStAnd";
-            this.radStAnd.Size = new System.Drawing.Size(155, 24);
+            this.radStAnd.Size = new System.Drawing.Size(157, 24);
             this.radStAnd.TabIndex = 3;
             this.radStAnd.TabStop = true;
-            this.radStAnd.Text = "AND (Khớp tất cả)";
+            this.radStAnd.Text = "AND (Tất cả khớp)";
             this.radStAnd.UseVisualStyleBackColor = true;
             // 
             // cboStStatus
@@ -1355,6 +1432,9 @@ namespace QuanLyVanTai.UI.UserControls
         private System.Windows.Forms.Panel pnlVehiclesFilter;
         private FontAwesome.Sharp.IconButton btnVehExport;
         private FontAwesome.Sharp.IconButton btnVehReset;
+        private System.Windows.Forms.Label lblVehFilterType;
+        private System.Windows.Forms.Label lblVehFilterStatus;
+        private System.Windows.Forms.Label lblVehFilterManufacturer;
         private System.Windows.Forms.RadioButton radVehOr;
         private System.Windows.Forms.RadioButton radVehAnd;
         private System.Windows.Forms.ComboBox cboVehManufacturer;
@@ -1396,6 +1476,8 @@ namespace QuanLyVanTai.UI.UserControls
         private System.Windows.Forms.Panel pnlStationsFilter;
         private FontAwesome.Sharp.IconButton btnStExport;
         private FontAwesome.Sharp.IconButton btnStReset;
+        private System.Windows.Forms.Label lblStFilterCity;
+        private System.Windows.Forms.Label lblStFilterStatus;
         private System.Windows.Forms.RadioButton radStOr;
         private System.Windows.Forms.RadioButton radStAnd;
         private System.Windows.Forms.ComboBox cboStStatus;

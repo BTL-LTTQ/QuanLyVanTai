@@ -18,12 +18,8 @@ namespace QuanLyVanTai.UI.UserControls
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            DataGridViewCellStyle cellStyleTime = new DataGridViewCellStyle();
-            DataGridViewCellStyle cellStyleCenter = new DataGridViewCellStyle();
-            DataGridViewCellStyle cellStylePrice = new DataGridViewCellStyle();
             pnlTopSearch = new Panel();
             tlpSearch = new TableLayoutPanel();
-            lblStep1Badge = new Label();
             lblNoiDi = new Label();
             cboNoiDi = new ComboBox();
             btnDoiChieu = new FontAwesome.Sharp.IconButton();
@@ -35,6 +31,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnNgaySau = new FontAwesome.Sharp.IconButton();
             btnNgayTruoc = new FontAwesome.Sharp.IconButton();
             btnTimChuyen = new FontAwesome.Sharp.IconButton();
+            lblStep1Badge = new Label();
             pnlBottom = new Panel();
             lblTomTat = new Label();
             flpActions = new FlowLayoutPanel();
@@ -47,12 +44,6 @@ namespace QuanLyVanTai.UI.UserControls
             splitLeft = new SplitContainer();
             grpChonChuyen = new GroupBox();
             dgvChuyenXe = new DataGridView();
-            colGioDi = new DataGridViewTextBoxColumn();
-            colGioDen = new DataGridViewTextBoxColumn();
-            colBienSo = new DataGridViewTextBoxColumn();
-            colLoaiXe = new DataGridViewTextBoxColumn();
-            colChoTrong = new DataGridViewTextBoxColumn();
-            colGiaVe = new DataGridViewTextBoxColumn();
             lblSoChuyen = new Label();
             grpChonCho = new GroupBox();
             seatMapControl = new QuanLyVanTai.UI.Components.SeatMapControl();
@@ -164,11 +155,13 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // lblNoiDi
             // 
-            lblNoiDi.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
+            lblNoiDi.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             lblNoiDi.AutoSize = true;
             lblNoiDi.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblNoiDi.ForeColor = Color.FromArgb(37, 99, 235);
+            lblNoiDi.Location = new Point(3, 2);
             lblNoiDi.Name = "lblNoiDi";
+            lblNoiDi.Size = new Size(76, 20);
             lblNoiDi.TabIndex = 0;
             lblNoiDi.Text = "① NƠI ĐI";
             // 
@@ -178,8 +171,9 @@ namespace QuanLyVanTai.UI.UserControls
             cboNoiDi.DropDownStyle = ComboBoxStyle.DropDownList;
             cboNoiDi.Font = new Font("Segoe UI", 10F);
             cboNoiDi.FormattingEnabled = true;
-            cboNoiDi.Margin = new Padding(3, 3, 3, 3);
+            cboNoiDi.Location = new Point(3, 28);
             cboNoiDi.Name = "cboNoiDi";
+            cboNoiDi.Size = new Size(287, 31);
             cboNoiDi.TabIndex = 1;
             // 
             // btnDoiChieu
@@ -190,23 +184,26 @@ namespace QuanLyVanTai.UI.UserControls
             btnDoiChieu.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
             btnDoiChieu.FlatStyle = FlatStyle.Flat;
             btnDoiChieu.ForeColor = Color.FromArgb(37, 99, 235);
-            btnDoiChieu.IconChar = FontAwesome.Sharp.IconChar.RightLeft;
+            btnDoiChieu.IconChar = FontAwesome.Sharp.IconChar.ExchangeAlt;
             btnDoiChieu.IconColor = Color.FromArgb(37, 99, 235);
             btnDoiChieu.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnDoiChieu.IconSize = 16;
+            btnDoiChieu.Location = new Point(299, 25);
             btnDoiChieu.Name = "btnDoiChieu";
-            btnDoiChieu.Size = new Size(36, 36);
+            btnDoiChieu.Size = new Size(36, 34);
             btnDoiChieu.TabIndex = 2;
             toolTipMain.SetToolTip(btnDoiChieu, "Đổi chiều nơi đi / nơi đến");
             btnDoiChieu.UseVisualStyleBackColor = false;
             // 
             // lblNoiDen
             // 
-            lblNoiDen.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
+            lblNoiDen.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             lblNoiDen.AutoSize = true;
             lblNoiDen.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblNoiDen.ForeColor = Color.FromArgb(37, 99, 235);
+            lblNoiDen.Location = new Point(344, 2);
             lblNoiDen.Name = "lblNoiDen";
+            lblNoiDen.Size = new Size(73, 20);
             lblNoiDen.TabIndex = 3;
             lblNoiDen.Text = "NƠI ĐẾN";
             // 
@@ -216,17 +213,21 @@ namespace QuanLyVanTai.UI.UserControls
             cboNoiDen.DropDownStyle = ComboBoxStyle.DropDownList;
             cboNoiDen.Font = new Font("Segoe UI", 10F);
             cboNoiDen.FormattingEnabled = true;
+            cboNoiDen.Location = new Point(344, 28);
             cboNoiDen.Margin = new Padding(3, 3, 8, 3);
             cboNoiDen.Name = "cboNoiDen";
+            cboNoiDen.Size = new Size(282, 31);
             cboNoiDen.TabIndex = 4;
             // 
             // lblNgayDi
             // 
-            lblNgayDi.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
+            lblNgayDi.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             lblNgayDi.AutoSize = true;
             lblNgayDi.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblNgayDi.ForeColor = Color.FromArgb(71, 85, 105);
+            lblNgayDi.Location = new Point(637, 2);
             lblNgayDi.Name = "lblNgayDi";
+            lblNgayDi.Size = new Size(142, 20);
             lblNgayDi.TabIndex = 5;
             lblNgayDi.Text = "NGÀY KHỞI HÀNH";
             // 
@@ -236,9 +237,10 @@ namespace QuanLyVanTai.UI.UserControls
             pnlDatePick.Controls.Add(dtpNgayDi);
             pnlDatePick.Controls.Add(btnNgaySau);
             pnlDatePick.Controls.Add(btnNgayTruoc);
-            pnlDatePick.Height = 36;
+            pnlDatePick.Location = new Point(637, 24);
             pnlDatePick.Margin = new Padding(3, 2, 8, 2);
             pnlDatePick.Name = "pnlDatePick";
+            pnlDatePick.Size = new Size(261, 36);
             pnlDatePick.TabIndex = 6;
             // 
             // dtpNgayDi
@@ -247,8 +249,10 @@ namespace QuanLyVanTai.UI.UserControls
             dtpNgayDi.Dock = DockStyle.Fill;
             dtpNgayDi.Font = new Font("Segoe UI", 10F);
             dtpNgayDi.Format = DateTimePickerFormat.Custom;
+            dtpNgayDi.Location = new Point(34, 0);
             dtpNgayDi.MinDate = new DateTime(2025, 1, 1, 0, 0, 0, 0);
             dtpNgayDi.Name = "dtpNgayDi";
+            dtpNgayDi.Size = new Size(193, 30);
             dtpNgayDi.TabIndex = 1;
             // 
             // btnNgaySau
@@ -262,6 +266,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnNgaySau.IconColor = Color.FromArgb(71, 85, 105);
             btnNgaySau.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnNgaySau.IconSize = 14;
+            btnNgaySau.Location = new Point(227, 0);
             btnNgaySau.Name = "btnNgaySau";
             btnNgaySau.Size = new Size(34, 36);
             btnNgaySau.TabIndex = 2;
@@ -279,6 +284,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnNgayTruoc.IconColor = Color.FromArgb(71, 85, 105);
             btnNgayTruoc.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnNgayTruoc.IconSize = 14;
+            btnNgayTruoc.Location = new Point(0, 0);
             btnNgayTruoc.Name = "btnNgayTruoc";
             btnNgayTruoc.Size = new Size(34, 36);
             btnNgayTruoc.TabIndex = 0;
@@ -298,11 +304,11 @@ namespace QuanLyVanTai.UI.UserControls
             btnTimChuyen.IconColor = Color.FromArgb(37, 99, 235);
             btnTimChuyen.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnTimChuyen.IconSize = 16;
-            btnTimChuyen.ImageAlign = ContentAlignment.MiddleCenter;
+            btnTimChuyen.Location = new Point(909, 23);
             btnTimChuyen.Margin = new Padding(3, 1, 6, 1);
             btnTimChuyen.Name = "btnTimChuyen";
             btnTimChuyen.Padding = new Padding(6, 0, 6, 0);
-            btnTimChuyen.Size = new Size(131, 38);
+            btnTimChuyen.Size = new Size(166, 38);
             btnTimChuyen.TabIndex = 7;
             btnTimChuyen.Text = "Bảng chuyến";
             btnTimChuyen.TextImageRelation = TextImageRelation.ImageBeforeText;
@@ -314,7 +320,9 @@ namespace QuanLyVanTai.UI.UserControls
             lblStep1Badge.Dock = DockStyle.Fill;
             lblStep1Badge.Font = new Font("Segoe UI", 8.5F, FontStyle.Italic);
             lblStep1Badge.ForeColor = Color.FromArgb(6, 95, 70);
+            lblStep1Badge.Location = new Point(1084, 22);
             lblStep1Badge.Name = "lblStep1Badge";
+            lblStep1Badge.Size = new Size(185, 40);
             lblStep1Badge.TabIndex = 8;
             lblStep1Badge.Text = "Chọn tuyến để xem chuyến";
             lblStep1Badge.TextAlign = ContentAlignment.MiddleLeft;
@@ -338,8 +346,10 @@ namespace QuanLyVanTai.UI.UserControls
             lblTomTat.Dock = DockStyle.Fill;
             lblTomTat.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
             lblTomTat.ForeColor = Color.FromArgb(30, 41, 59);
+            lblTomTat.Location = new Point(353, 8);
             lblTomTat.Name = "lblTomTat";
             lblTomTat.Padding = new Padding(12, 0, 12, 0);
+            lblTomTat.Size = new Size(511, 44);
             lblTomTat.TabIndex = 1;
             lblTomTat.Text = "Chọn chuyến xe và vị trí ghế để đặt vé.";
             lblTomTat.TextAlign = ContentAlignment.MiddleLeft;
@@ -351,8 +361,10 @@ namespace QuanLyVanTai.UI.UserControls
             flpActions.Controls.Add(btnHuyChon);
             flpActions.Dock = DockStyle.Right;
             flpActions.FlowDirection = FlowDirection.RightToLeft;
+            flpActions.Location = new Point(864, 8);
             flpActions.Name = "flpActions";
             flpActions.Padding = new Padding(0, 3, 0, 0);
+            flpActions.Size = new Size(424, 44);
             flpActions.TabIndex = 2;
             flpActions.WrapContents = false;
             // 
@@ -364,11 +376,11 @@ namespace QuanLyVanTai.UI.UserControls
             btnDatVe.FlatStyle = FlatStyle.Flat;
             btnDatVe.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnDatVe.ForeColor = Color.White;
-            btnDatVe.IconChar = FontAwesome.Sharp.IconChar.CircleCheck;
+            btnDatVe.IconChar = FontAwesome.Sharp.IconChar.CheckCircle;
             btnDatVe.IconColor = Color.White;
             btnDatVe.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnDatVe.IconSize = 18;
-            btnDatVe.ImageAlign = ContentAlignment.MiddleCenter;
+            btnDatVe.Location = new Point(199, 5);
             btnDatVe.Margin = new Padding(6, 2, 0, 2);
             btnDatVe.Name = "btnDatVe";
             btnDatVe.Padding = new Padding(10, 0, 12, 0);
@@ -386,15 +398,15 @@ namespace QuanLyVanTai.UI.UserControls
             btnHuyChon.FlatStyle = FlatStyle.Flat;
             btnHuyChon.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnHuyChon.ForeColor = Color.FromArgb(71, 85, 105);
-            btnHuyChon.IconChar = FontAwesome.Sharp.IconChar.RotateLeft;
+            btnHuyChon.IconChar = FontAwesome.Sharp.IconChar.RotateBack;
             btnHuyChon.IconColor = Color.FromArgb(71, 85, 105);
             btnHuyChon.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnHuyChon.IconSize = 18;
-            btnHuyChon.ImageAlign = ContentAlignment.MiddleCenter;
+            btnHuyChon.Location = new Point(6, 5);
             btnHuyChon.Margin = new Padding(6, 2, 0, 2);
             btnHuyChon.Name = "btnHuyChon";
             btnHuyChon.Padding = new Padding(8, 0, 10, 0);
-            btnHuyChon.Size = new Size(140, 38);
+            btnHuyChon.Size = new Size(187, 38);
             btnHuyChon.TabIndex = 1;
             btnHuyChon.Text = "Bỏ chọn ghế";
             btnHuyChon.TextImageRelation = TextImageRelation.ImageBeforeText;
@@ -406,8 +418,10 @@ namespace QuanLyVanTai.UI.UserControls
             flpActionsLeft.Controls.Add(btnXemLichSu);
             flpActionsLeft.Controls.Add(btnXemBanDo);
             flpActionsLeft.Dock = DockStyle.Left;
+            flpActionsLeft.Location = new Point(12, 8);
             flpActionsLeft.Name = "flpActionsLeft";
             flpActionsLeft.Padding = new Padding(0, 3, 0, 0);
+            flpActionsLeft.Size = new Size(341, 44);
             flpActionsLeft.TabIndex = 0;
             flpActionsLeft.WrapContents = false;
             // 
@@ -423,11 +437,11 @@ namespace QuanLyVanTai.UI.UserControls
             btnXemLichSu.IconColor = Color.FromArgb(37, 99, 235);
             btnXemLichSu.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnXemLichSu.IconSize = 18;
-            btnXemLichSu.ImageAlign = ContentAlignment.MiddleCenter;
+            btnXemLichSu.Location = new Point(0, 5);
             btnXemLichSu.Margin = new Padding(0, 2, 6, 2);
             btnXemLichSu.Name = "btnXemLichSu";
             btnXemLichSu.Padding = new Padding(8, 0, 10, 0);
-            btnXemLichSu.Size = new Size(165, 38);
+            btnXemLichSu.Size = new Size(177, 38);
             btnXemLichSu.TabIndex = 0;
             btnXemLichSu.Text = "Lịch sử vé của tôi";
             btnXemLichSu.TextImageRelation = TextImageRelation.ImageBeforeText;
@@ -445,11 +459,11 @@ namespace QuanLyVanTai.UI.UserControls
             btnXemBanDo.IconColor = Color.FromArgb(37, 99, 235);
             btnXemBanDo.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnXemBanDo.IconSize = 18;
-            btnXemBanDo.ImageAlign = ContentAlignment.MiddleCenter;
+            btnXemBanDo.Location = new Point(183, 5);
             btnXemBanDo.Margin = new Padding(0, 2, 6, 2);
             btnXemBanDo.Name = "btnXemBanDo";
             btnXemBanDo.Padding = new Padding(8, 0, 10, 0);
-            btnXemBanDo.Size = new Size(135, 38);
+            btnXemBanDo.Size = new Size(152, 38);
             btnXemBanDo.TabIndex = 1;
             btnXemBanDo.Text = "Xem bản đồ";
             btnXemBanDo.TextImageRelation = TextImageRelation.ImageBeforeText;
@@ -477,7 +491,7 @@ namespace QuanLyVanTai.UI.UserControls
             splitMain.Panel2.Padding = new Padding(4, 10, 10, 10);
             splitMain.Panel2MinSize = 380;
             splitMain.Size = new Size(1300, 708);
-            splitMain.SplitterDistance = 880;
+            splitMain.SplitterDistance = 878;
             splitMain.SplitterWidth = 6;
             splitMain.TabIndex = 1;
             // 
@@ -487,7 +501,6 @@ namespace QuanLyVanTai.UI.UserControls
             splitLeft.Dock = DockStyle.Fill;
             splitLeft.Location = new Point(10, 10);
             splitLeft.Name = "splitLeft";
-            splitLeft.Orientation = Orientation.Vertical;
             // 
             // splitLeft.Panel1
             // 
@@ -500,8 +513,8 @@ namespace QuanLyVanTai.UI.UserControls
             splitLeft.Panel2.BackColor = Color.FromArgb(248, 250, 252);
             splitLeft.Panel2.Controls.Add(grpChonCho);
             splitLeft.Panel2MinSize = 290;
-            splitLeft.Size = new Size(866, 688);
-            splitLeft.SplitterDistance = 440;
+            splitLeft.Size = new Size(864, 688);
+            splitLeft.SplitterDistance = 438;
             splitLeft.SplitterWidth = 6;
             splitLeft.TabIndex = 0;
             // 
@@ -513,8 +526,10 @@ namespace QuanLyVanTai.UI.UserControls
             grpChonChuyen.Dock = DockStyle.Fill;
             grpChonChuyen.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
             grpChonChuyen.ForeColor = Color.FromArgb(15, 23, 42);
+            grpChonChuyen.Location = new Point(0, 0);
             grpChonChuyen.Name = "grpChonChuyen";
             grpChonChuyen.Padding = new Padding(10, 6, 10, 8);
+            grpChonChuyen.Size = new Size(438, 688);
             grpChonChuyen.TabIndex = 0;
             grpChonChuyen.TabStop = false;
             grpChonChuyen.Text = " ② Chọn Chuyến Xe ";
@@ -524,92 +539,29 @@ namespace QuanLyVanTai.UI.UserControls
             dgvChuyenXe.AllowUserToAddRows = false;
             dgvChuyenXe.AllowUserToDeleteRows = false;
             dgvChuyenXe.AllowUserToResizeRows = false;
-            dgvChuyenXe.AutoGenerateColumns = false;
             dgvChuyenXe.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvChuyenXe.BackgroundColor = Color.White;
             dgvChuyenXe.BorderStyle = BorderStyle.None;
-            dgvChuyenXe.Columns.AddRange(new DataGridViewColumn[] { colGioDi, colGioDen, colBienSo, colLoaiXe, colChoTrong, colGiaVe });
+            dgvChuyenXe.ColumnHeadersHeight = 29;
             dgvChuyenXe.Dock = DockStyle.Fill;
+            dgvChuyenXe.Location = new Point(10, 52);
             dgvChuyenXe.MultiSelect = false;
             dgvChuyenXe.Name = "dgvChuyenXe";
             dgvChuyenXe.ReadOnly = true;
             dgvChuyenXe.RowHeadersVisible = false;
+            dgvChuyenXe.RowHeadersWidth = 51;
             dgvChuyenXe.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvChuyenXe.Size = new Size(418, 628);
             dgvChuyenXe.TabIndex = 1;
-            // 
-            // colGioDi
-            // 
-            colGioDi.DataPropertyName = "DepartureTime";
-            cellStyleTime.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            cellStyleTime.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            cellStyleTime.Format = "HH:mm";
-            colGioDi.DefaultCellStyle = cellStyleTime;
-            colGioDi.FillWeight = 13F;
-            colGioDi.HeaderText = "Giờ đi";
-            colGioDi.MinimumWidth = 56;
-            colGioDi.Name = "colGioDi";
-            colGioDi.ReadOnly = true;
-            // 
-            // colGioDen
-            // 
-            colGioDen.DataPropertyName = "ArrivalTime";
-            cellStyleCenter.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            cellStyleCenter.Format = "HH:mm dd/MM";
-            colGioDen.DefaultCellStyle = cellStyleCenter;
-            colGioDen.FillWeight = 18F;
-            colGioDen.HeaderText = "Đến dự kiến";
-            colGioDen.MinimumWidth = 76;
-            colGioDen.Name = "colGioDen";
-            colGioDen.ReadOnly = true;
-            // 
-            // colBienSo
-            // 
-            colBienSo.DataPropertyName = "LicensePlate";
-            colBienSo.FillWeight = 17F;
-            colBienSo.HeaderText = "Biển số";
-            colBienSo.MinimumWidth = 76;
-            colBienSo.Name = "colBienSo";
-            colBienSo.ReadOnly = true;
-            // 
-            // colLoaiXe
-            // 
-            colLoaiXe.DataPropertyName = "VehicleType";
-            colLoaiXe.FillWeight = 20F;
-            colLoaiXe.HeaderText = "Loại xe";
-            colLoaiXe.MinimumWidth = 78;
-            colLoaiXe.Name = "colLoaiXe";
-            colLoaiXe.ReadOnly = true;
-            // 
-            // colChoTrong
-            // 
-            colChoTrong.DataPropertyName = "SeatsText";
-            colChoTrong.FillWeight = 15F;
-            colChoTrong.HeaderText = "Trống";
-            colChoTrong.MinimumWidth = 62;
-            colChoTrong.Name = "colChoTrong";
-            colChoTrong.ReadOnly = true;
-            // 
-            // colGiaVe
-            // 
-            colGiaVe.DataPropertyName = "BasePrice";
-            cellStylePrice.Alignment = DataGridViewContentAlignment.MiddleRight;
-            cellStylePrice.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            cellStylePrice.ForeColor = Color.FromArgb(16, 185, 129);
-            cellStylePrice.Format = "N0";
-            colGiaVe.DefaultCellStyle = cellStylePrice;
-            colGiaVe.FillWeight = 17F;
-            colGiaVe.HeaderText = "Giá vé";
-            colGiaVe.MinimumWidth = 72;
-            colGiaVe.Name = "colGiaVe";
-            colGiaVe.ReadOnly = true;
             // 
             // lblSoChuyen
             // 
             lblSoChuyen.Dock = DockStyle.Top;
             lblSoChuyen.Font = new Font("Segoe UI", 8.5F);
             lblSoChuyen.ForeColor = Color.FromArgb(100, 116, 139);
-            lblSoChuyen.Height = 24;
+            lblSoChuyen.Location = new Point(10, 28);
             lblSoChuyen.Name = "lblSoChuyen";
+            lblSoChuyen.Size = new Size(418, 24);
             lblSoChuyen.TabIndex = 0;
             lblSoChuyen.Text = "Nhấp chọn một chuyến bên dưới để mở sơ đồ chỗ ngồi.";
             lblSoChuyen.TextAlign = ContentAlignment.MiddleLeft;
@@ -622,8 +574,10 @@ namespace QuanLyVanTai.UI.UserControls
             grpChonCho.Dock = DockStyle.Fill;
             grpChonCho.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
             grpChonCho.ForeColor = Color.FromArgb(15, 23, 42);
+            grpChonCho.Location = new Point(0, 0);
             grpChonCho.Name = "grpChonCho";
             grpChonCho.Padding = new Padding(10, 6, 10, 8);
+            grpChonCho.Size = new Size(420, 688);
             grpChonCho.TabIndex = 0;
             grpChonCho.TabStop = false;
             grpChonCho.Text = " ③ Chọn Chỗ Ngồi ";
@@ -633,7 +587,9 @@ namespace QuanLyVanTai.UI.UserControls
             seatMapControl.AutoScroll = true;
             seatMapControl.BackColor = Color.FromArgb(248, 250, 252);
             seatMapControl.Dock = DockStyle.Fill;
+            seatMapControl.Location = new Point(10, 62);
             seatMapControl.Name = "seatMapControl";
+            seatMapControl.Size = new Size(400, 618);
             seatMapControl.TabIndex = 1;
             // 
             // pnlLegend
@@ -641,9 +597,10 @@ namespace QuanLyVanTai.UI.UserControls
             pnlLegend.BackColor = Color.White;
             pnlLegend.Controls.Add(flpLegend);
             pnlLegend.Dock = DockStyle.Top;
+            pnlLegend.Location = new Point(10, 28);
             pnlLegend.Name = "pnlLegend";
             pnlLegend.Padding = new Padding(4, 2, 4, 4);
-            pnlLegend.Size = new Size(786, 34);
+            pnlLegend.Size = new Size(400, 34);
             pnlLegend.TabIndex = 0;
             // 
             // flpLegend
@@ -657,13 +614,16 @@ namespace QuanLyVanTai.UI.UserControls
             flpLegend.Controls.Add(lblLegendSteering);
             flpLegend.Dock = DockStyle.Fill;
             flpLegend.Font = new Font("Segoe UI", 8.5F);
+            flpLegend.Location = new Point(4, 2);
             flpLegend.Name = "flpLegend";
+            flpLegend.Size = new Size(392, 28);
             flpLegend.TabIndex = 0;
             // 
             // pnlLegendAvailColor
             // 
             pnlLegendAvailColor.BackColor = Color.FromArgb(224, 242, 254);
             pnlLegendAvailColor.BorderStyle = BorderStyle.FixedSingle;
+            pnlLegendAvailColor.Location = new Point(3, 4);
             pnlLegendAvailColor.Margin = new Padding(3, 4, 3, 2);
             pnlLegendAvailColor.Name = "pnlLegendAvailColor";
             pnlLegendAvailColor.Size = new Size(18, 18);
@@ -673,8 +633,10 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             lblLegendAvail.AutoSize = true;
             lblLegendAvail.ForeColor = Color.FromArgb(51, 65, 85);
+            lblLegendAvail.Location = new Point(26, 4);
             lblLegendAvail.Margin = new Padding(2, 4, 16, 0);
             lblLegendAvail.Name = "lblLegendAvail";
+            lblLegendAvail.Size = new Size(75, 20);
             lblLegendAvail.TabIndex = 1;
             lblLegendAvail.Text = "Ghế trống";
             // 
@@ -682,6 +644,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             pnlLegendSelColor.BackColor = Color.FromArgb(249, 115, 22);
             pnlLegendSelColor.BorderStyle = BorderStyle.FixedSingle;
+            pnlLegendSelColor.Location = new Point(120, 4);
             pnlLegendSelColor.Margin = new Padding(3, 4, 3, 2);
             pnlLegendSelColor.Name = "pnlLegendSelColor";
             pnlLegendSelColor.Size = new Size(18, 18);
@@ -691,8 +654,10 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             lblLegendSel.AutoSize = true;
             lblLegendSel.ForeColor = Color.FromArgb(51, 65, 85);
+            lblLegendSel.Location = new Point(143, 4);
             lblLegendSel.Margin = new Padding(2, 4, 16, 0);
             lblLegendSel.Name = "lblLegendSel";
+            lblLegendSel.Size = new Size(81, 20);
             lblLegendSel.TabIndex = 3;
             lblLegendSel.Text = "Đang chọn";
             // 
@@ -700,6 +665,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             pnlLegendBookedColor.BackColor = Color.FromArgb(148, 163, 184);
             pnlLegendBookedColor.BorderStyle = BorderStyle.FixedSingle;
+            pnlLegendBookedColor.Location = new Point(243, 4);
             pnlLegendBookedColor.Margin = new Padding(3, 4, 3, 2);
             pnlLegendBookedColor.Name = "pnlLegendBookedColor";
             pnlLegendBookedColor.Size = new Size(18, 18);
@@ -709,8 +675,10 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             lblLegendBooked.AutoSize = true;
             lblLegendBooked.ForeColor = Color.FromArgb(51, 65, 85);
+            lblLegendBooked.Location = new Point(266, 4);
             lblLegendBooked.Margin = new Padding(2, 4, 16, 0);
             lblLegendBooked.Name = "lblLegendBooked";
+            lblLegendBooked.Size = new Size(57, 20);
             lblLegendBooked.TabIndex = 5;
             lblLegendBooked.Text = "Đã bán";
             // 
@@ -718,8 +686,10 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             lblLegendSteering.AutoSize = true;
             lblLegendSteering.ForeColor = Color.FromArgb(100, 116, 139);
+            lblLegendSteering.Location = new Point(2, 28);
             lblLegendSteering.Margin = new Padding(2, 4, 3, 0);
             lblLegendSteering.Name = "lblLegendSteering";
+            lblLegendSteering.Size = new Size(80, 20);
             lblLegendSteering.TabIndex = 6;
             lblLegendSteering.Text = "\U0001f6de Đầu xe";
             // 
@@ -729,123 +699,10 @@ namespace QuanLyVanTai.UI.UserControls
             pnlRightScroll.Controls.Add(grpThanhToan);
             pnlRightScroll.Controls.Add(grpThongTinKhach);
             pnlRightScroll.Dock = DockStyle.Fill;
+            pnlRightScroll.Location = new Point(4, 10);
             pnlRightScroll.Name = "pnlRightScroll";
+            pnlRightScroll.Size = new Size(402, 688);
             pnlRightScroll.TabIndex = 0;
-            // 
-            // grpThongTinKhach
-            // 
-            grpThongTinKhach.BackColor = Color.White;
-            grpThongTinKhach.Controls.Add(tlpKhachHang);
-            grpThongTinKhach.Dock = DockStyle.Top;
-            grpThongTinKhach.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-            grpThongTinKhach.ForeColor = Color.FromArgb(15, 23, 42);
-            grpThongTinKhach.Name = "grpThongTinKhach";
-            grpThongTinKhach.Padding = new Padding(12, 8, 12, 10);
-            grpThongTinKhach.Size = new Size(460, 260);
-            grpThongTinKhach.TabIndex = 0;
-            grpThongTinKhach.TabStop = false;
-            grpThongTinKhach.Text = " ④ Thông Tin Hành Khách ";
-            // 
-            // tlpKhachHang
-            // 
-            tlpKhachHang.ColumnCount = 2;
-            tlpKhachHang.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130F));
-            tlpKhachHang.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            tlpKhachHang.Controls.Add(lblTenKhachHang, 0, 0);
-            tlpKhachHang.Controls.Add(txtTenKhachHang, 1, 0);
-            tlpKhachHang.Controls.Add(lblSoDienThoai, 0, 1);
-            tlpKhachHang.Controls.Add(txtSoDienThoai, 1, 1);
-            tlpKhachHang.Controls.Add(lblEmail, 0, 2);
-            tlpKhachHang.Controls.Add(txtEmail, 1, 2);
-            tlpKhachHang.Controls.Add(lblGhiChu, 0, 3);
-            tlpKhachHang.Controls.Add(txtGhiChu, 1, 3);
-            tlpKhachHang.Dock = DockStyle.Fill;
-            tlpKhachHang.Name = "tlpKhachHang";
-            tlpKhachHang.RowCount = 4;
-            tlpKhachHang.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
-            tlpKhachHang.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
-            tlpKhachHang.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
-            tlpKhachHang.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tlpKhachHang.TabIndex = 0;
-            // 
-            // lblTenKhachHang
-            // 
-            lblTenKhachHang.Anchor = AnchorStyles.Left;
-            lblTenKhachHang.AutoSize = true;
-            lblTenKhachHang.Font = new Font("Segoe UI", 9F);
-            lblTenKhachHang.ForeColor = Color.FromArgb(71, 85, 105);
-            lblTenKhachHang.Name = "lblTenKhachHang";
-            lblTenKhachHang.TabIndex = 0;
-            lblTenKhachHang.Text = "Họ và tên: *";
-            // 
-            // txtTenKhachHang
-            // 
-            txtTenKhachHang.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            txtTenKhachHang.Font = new Font("Segoe UI", 9.5F);
-            txtTenKhachHang.Margin = new Padding(3, 4, 22, 4);
-            txtTenKhachHang.Name = "txtTenKhachHang";
-            txtTenKhachHang.PlaceholderText = "Nhập họ tên hành khách...";
-            txtTenKhachHang.TabIndex = 1;
-            // 
-            // lblSoDienThoai
-            // 
-            lblSoDienThoai.Anchor = AnchorStyles.Left;
-            lblSoDienThoai.AutoSize = true;
-            lblSoDienThoai.Font = new Font("Segoe UI", 9F);
-            lblSoDienThoai.ForeColor = Color.FromArgb(71, 85, 105);
-            lblSoDienThoai.Name = "lblSoDienThoai";
-            lblSoDienThoai.TabIndex = 2;
-            lblSoDienThoai.Text = "Số điện thoại: *";
-            // 
-            // txtSoDienThoai
-            // 
-            txtSoDienThoai.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            txtSoDienThoai.Font = new Font("Segoe UI", 9.5F);
-            txtSoDienThoai.Margin = new Padding(3, 4, 22, 4);
-            txtSoDienThoai.MaxLength = 10;
-            txtSoDienThoai.Name = "txtSoDienThoai";
-            txtSoDienThoai.PlaceholderText = "09xxxxxxxx (10 chữ số)";
-            txtSoDienThoai.TabIndex = 3;
-            // 
-            // lblEmail
-            // 
-            lblEmail.Anchor = AnchorStyles.Left;
-            lblEmail.AutoSize = true;
-            lblEmail.Font = new Font("Segoe UI", 9F);
-            lblEmail.ForeColor = Color.FromArgb(71, 85, 105);
-            lblEmail.Name = "lblEmail";
-            lblEmail.TabIndex = 4;
-            lblEmail.Text = "Email nhận vé:";
-            // 
-            // txtEmail
-            // 
-            txtEmail.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            txtEmail.Font = new Font("Segoe UI", 9.5F);
-            txtEmail.Margin = new Padding(3, 4, 22, 4);
-            txtEmail.Name = "txtEmail";
-            txtEmail.PlaceholderText = "khachhang@gmail.com...";
-            txtEmail.TabIndex = 5;
-            // 
-            // lblGhiChu
-            // 
-            lblGhiChu.Anchor = AnchorStyles.Left | AnchorStyles.Top;
-            lblGhiChu.AutoSize = true;
-            lblGhiChu.Font = new Font("Segoe UI", 9F);
-            lblGhiChu.ForeColor = Color.FromArgb(71, 85, 105);
-            lblGhiChu.Margin = new Padding(3, 8, 3, 0);
-            lblGhiChu.Name = "lblGhiChu";
-            lblGhiChu.TabIndex = 6;
-            lblGhiChu.Text = "Ghi chú:";
-            // 
-            // txtGhiChu
-            // 
-            txtGhiChu.Dock = DockStyle.Fill;
-            txtGhiChu.Font = new Font("Segoe UI", 9.5F);
-            txtGhiChu.Margin = new Padding(3, 5, 22, 4);
-            txtGhiChu.Multiline = true;
-            txtGhiChu.Name = "txtGhiChu";
-            txtGhiChu.PlaceholderText = "Điểm đón, yêu cầu đặc biệt...";
-            txtGhiChu.TabIndex = 7;
             // 
             // grpThanhToan
             // 
@@ -854,9 +711,10 @@ namespace QuanLyVanTai.UI.UserControls
             grpThanhToan.Dock = DockStyle.Top;
             grpThanhToan.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
             grpThanhToan.ForeColor = Color.FromArgb(15, 23, 42);
+            grpThanhToan.Location = new Point(0, 260);
             grpThanhToan.Name = "grpThanhToan";
             grpThanhToan.Padding = new Padding(12, 8, 12, 10);
-            grpThanhToan.Size = new Size(460, 356);
+            grpThanhToan.Size = new Size(402, 356);
             grpThanhToan.TabIndex = 1;
             grpThanhToan.TabStop = false;
             grpThanhToan.Text = " Thanh Toán ";
@@ -881,6 +739,7 @@ namespace QuanLyVanTai.UI.UserControls
             tlpThanhToan.Controls.Add(lblPhuongThucTitle, 0, 6);
             tlpThanhToan.Controls.Add(cboPhuongThucThanhToan, 1, 6);
             tlpThanhToan.Dock = DockStyle.Fill;
+            tlpThanhToan.Location = new Point(12, 30);
             tlpThanhToan.Name = "tlpThanhToan";
             tlpThanhToan.RowCount = 7;
             tlpThanhToan.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
@@ -890,6 +749,7 @@ namespace QuanLyVanTai.UI.UserControls
             tlpThanhToan.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
             tlpThanhToan.RowStyles.Add(new RowStyle(SizeType.Absolute, 46F));
             tlpThanhToan.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpThanhToan.Size = new Size(378, 316);
             tlpThanhToan.TabIndex = 0;
             // 
             // lblTTChuyenTitle
@@ -898,7 +758,9 @@ namespace QuanLyVanTai.UI.UserControls
             lblTTChuyenTitle.AutoSize = true;
             lblTTChuyenTitle.Font = new Font("Segoe UI", 9F);
             lblTTChuyenTitle.ForeColor = Color.FromArgb(71, 85, 105);
+            lblTTChuyenTitle.Location = new Point(3, 14);
             lblTTChuyenTitle.Name = "lblTTChuyenTitle";
+            lblTTChuyenTitle.Size = new Size(79, 20);
             lblTTChuyenTitle.TabIndex = 0;
             lblTTChuyenTitle.Text = "Chuyến xe:";
             // 
@@ -908,7 +770,9 @@ namespace QuanLyVanTai.UI.UserControls
             lblTTChuyen.Dock = DockStyle.Fill;
             lblTTChuyen.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblTTChuyen.ForeColor = Color.FromArgb(15, 23, 42);
+            lblTTChuyen.Location = new Point(133, 0);
             lblTTChuyen.Name = "lblTTChuyen";
+            lblTTChuyen.Size = new Size(242, 48);
             lblTTChuyen.TabIndex = 1;
             lblTTChuyen.Text = "Chưa chọn chuyến";
             lblTTChuyen.TextAlign = ContentAlignment.MiddleLeft;
@@ -919,7 +783,9 @@ namespace QuanLyVanTai.UI.UserControls
             lblTTGheTitle.AutoSize = true;
             lblTTGheTitle.Font = new Font("Segoe UI", 9F);
             lblTTGheTitle.ForeColor = Color.FromArgb(71, 85, 105);
+            lblTTGheTitle.Location = new Point(3, 56);
             lblTTGheTitle.Name = "lblTTGheTitle";
+            lblTTGheTitle.Size = new Size(74, 20);
             lblTTGheTitle.TabIndex = 2;
             lblTTGheTitle.Text = "Ghế chọn:";
             // 
@@ -929,7 +795,9 @@ namespace QuanLyVanTai.UI.UserControls
             lblTTGhe.Dock = DockStyle.Fill;
             lblTTGhe.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
             lblTTGhe.ForeColor = Color.FromArgb(71, 85, 105);
+            lblTTGhe.Location = new Point(133, 48);
             lblTTGhe.Name = "lblTTGhe";
+            lblTTGhe.Size = new Size(242, 36);
             lblTTGhe.TabIndex = 3;
             lblTTGhe.Text = "Chưa chọn ghế";
             lblTTGhe.TextAlign = ContentAlignment.MiddleLeft;
@@ -940,7 +808,9 @@ namespace QuanLyVanTai.UI.UserControls
             lblDonGiaTitle.AutoSize = true;
             lblDonGiaTitle.Font = new Font("Segoe UI", 9F);
             lblDonGiaTitle.ForeColor = Color.FromArgb(71, 85, 105);
+            lblDonGiaTitle.Location = new Point(3, 91);
             lblDonGiaTitle.Name = "lblDonGiaTitle";
+            lblDonGiaTitle.Size = new Size(65, 20);
             lblDonGiaTitle.TabIndex = 4;
             lblDonGiaTitle.Text = "Đơn giá:";
             // 
@@ -949,7 +819,9 @@ namespace QuanLyVanTai.UI.UserControls
             lblDonGia.Dock = DockStyle.Fill;
             lblDonGia.Font = new Font("Segoe UI", 9.5F);
             lblDonGia.ForeColor = Color.FromArgb(30, 41, 59);
+            lblDonGia.Location = new Point(133, 84);
             lblDonGia.Name = "lblDonGia";
+            lblDonGia.Size = new Size(242, 34);
             lblDonGia.TabIndex = 5;
             lblDonGia.Text = "0 VNĐ";
             lblDonGia.TextAlign = ContentAlignment.MiddleLeft;
@@ -960,7 +832,9 @@ namespace QuanLyVanTai.UI.UserControls
             lblMaKhuyenMai.AutoSize = true;
             lblMaKhuyenMai.Font = new Font("Segoe UI", 9F);
             lblMaKhuyenMai.ForeColor = Color.FromArgb(71, 85, 105);
+            lblMaKhuyenMai.Location = new Point(3, 130);
             lblMaKhuyenMai.Name = "lblMaKhuyenMai";
+            lblMaKhuyenMai.Size = new Size(89, 20);
             lblMaKhuyenMai.TabIndex = 6;
             lblMaKhuyenMai.Text = "Khuyến mãi:";
             // 
@@ -969,8 +843,10 @@ namespace QuanLyVanTai.UI.UserControls
             pnlKhuyenMaiBox.Controls.Add(txtMaKhuyenMai);
             pnlKhuyenMaiBox.Controls.Add(btnApDungKhuyenMai);
             pnlKhuyenMaiBox.Dock = DockStyle.Fill;
+            pnlKhuyenMaiBox.Location = new Point(133, 121);
             pnlKhuyenMaiBox.Name = "pnlKhuyenMaiBox";
             pnlKhuyenMaiBox.Padding = new Padding(0, 3, 0, 3);
+            pnlKhuyenMaiBox.Size = new Size(242, 38);
             pnlKhuyenMaiBox.TabIndex = 7;
             // 
             // txtMaKhuyenMai
@@ -978,8 +854,10 @@ namespace QuanLyVanTai.UI.UserControls
             txtMaKhuyenMai.CharacterCasing = CharacterCasing.Upper;
             txtMaKhuyenMai.Dock = DockStyle.Fill;
             txtMaKhuyenMai.Font = new Font("Segoe UI", 9.5F);
+            txtMaKhuyenMai.Location = new Point(0, 3);
             txtMaKhuyenMai.Name = "txtMaKhuyenMai";
             txtMaKhuyenMai.PlaceholderText = "Nhập mã KM...";
+            txtMaKhuyenMai.Size = new Size(117, 29);
             txtMaKhuyenMai.TabIndex = 0;
             // 
             // btnApDungKhuyenMai
@@ -995,8 +873,9 @@ namespace QuanLyVanTai.UI.UserControls
             btnApDungKhuyenMai.IconColor = Color.White;
             btnApDungKhuyenMai.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnApDungKhuyenMai.IconSize = 15;
+            btnApDungKhuyenMai.Location = new Point(117, 3);
             btnApDungKhuyenMai.Name = "btnApDungKhuyenMai";
-            btnApDungKhuyenMai.Size = new Size(125, 38);
+            btnApDungKhuyenMai.Size = new Size(125, 32);
             btnApDungKhuyenMai.TabIndex = 1;
             btnApDungKhuyenMai.Text = "Áp dụng";
             btnApDungKhuyenMai.TextImageRelation = TextImageRelation.ImageBeforeText;
@@ -1008,7 +887,9 @@ namespace QuanLyVanTai.UI.UserControls
             lblTienGiamTitle.AutoSize = true;
             lblTienGiamTitle.Font = new Font("Segoe UI", 9F);
             lblTienGiamTitle.ForeColor = Color.FromArgb(71, 85, 105);
+            lblTienGiamTitle.Location = new Point(3, 169);
             lblTienGiamTitle.Name = "lblTienGiamTitle";
+            lblTienGiamTitle.Size = new Size(72, 20);
             lblTienGiamTitle.TabIndex = 8;
             lblTienGiamTitle.Text = "Giảm giá:";
             // 
@@ -1017,7 +898,9 @@ namespace QuanLyVanTai.UI.UserControls
             lblTienGiam.Dock = DockStyle.Fill;
             lblTienGiam.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
             lblTienGiam.ForeColor = Color.FromArgb(220, 38, 38);
+            lblTienGiam.Location = new Point(133, 162);
             lblTienGiam.Name = "lblTienGiam";
+            lblTienGiam.Size = new Size(242, 34);
             lblTienGiam.TabIndex = 9;
             lblTienGiam.Text = "-0 VNĐ";
             lblTienGiam.TextAlign = ContentAlignment.MiddleLeft;
@@ -1028,7 +911,9 @@ namespace QuanLyVanTai.UI.UserControls
             lblTongTienTitle.AutoSize = true;
             lblTongTienTitle.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
             lblTongTienTitle.ForeColor = Color.FromArgb(15, 23, 42);
+            lblTongTienTitle.Location = new Point(3, 207);
             lblTongTienTitle.Name = "lblTongTienTitle";
+            lblTongTienTitle.Size = new Size(87, 23);
             lblTongTienTitle.TabIndex = 10;
             lblTongTienTitle.Text = "Tổng tiền:";
             // 
@@ -1037,7 +922,9 @@ namespace QuanLyVanTai.UI.UserControls
             lblTongTien.Dock = DockStyle.Fill;
             lblTongTien.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
             lblTongTien.ForeColor = Color.FromArgb(16, 185, 129);
+            lblTongTien.Location = new Point(133, 196);
             lblTongTien.Name = "lblTongTien";
+            lblTongTien.Size = new Size(242, 46);
             lblTongTien.TabIndex = 11;
             lblTongTien.Text = "0 VNĐ";
             lblTongTien.TextAlign = ContentAlignment.MiddleLeft;
@@ -1048,7 +935,9 @@ namespace QuanLyVanTai.UI.UserControls
             lblPhuongThucTitle.AutoSize = true;
             lblPhuongThucTitle.Font = new Font("Segoe UI", 9F);
             lblPhuongThucTitle.ForeColor = Color.FromArgb(71, 85, 105);
+            lblPhuongThucTitle.Location = new Point(3, 269);
             lblPhuongThucTitle.Name = "lblPhuongThucTitle";
+            lblPhuongThucTitle.Size = new Size(96, 20);
             lblPhuongThucTitle.TabIndex = 12;
             lblPhuongThucTitle.Text = "Phương thức:";
             // 
@@ -1058,9 +947,144 @@ namespace QuanLyVanTai.UI.UserControls
             cboPhuongThucThanhToan.DropDownStyle = ComboBoxStyle.DropDownList;
             cboPhuongThucThanhToan.Font = new Font("Segoe UI", 9.5F);
             cboPhuongThucThanhToan.FormattingEnabled = true;
+            cboPhuongThucThanhToan.Location = new Point(133, 266);
             cboPhuongThucThanhToan.Margin = new Padding(3, 6, 3, 3);
             cboPhuongThucThanhToan.Name = "cboPhuongThucThanhToan";
+            cboPhuongThucThanhToan.Size = new Size(242, 29);
             cboPhuongThucThanhToan.TabIndex = 13;
+            // 
+            // grpThongTinKhach
+            // 
+            grpThongTinKhach.BackColor = Color.White;
+            grpThongTinKhach.Controls.Add(tlpKhachHang);
+            grpThongTinKhach.Dock = DockStyle.Top;
+            grpThongTinKhach.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            grpThongTinKhach.ForeColor = Color.FromArgb(15, 23, 42);
+            grpThongTinKhach.Location = new Point(0, 0);
+            grpThongTinKhach.Name = "grpThongTinKhach";
+            grpThongTinKhach.Padding = new Padding(12, 8, 12, 10);
+            grpThongTinKhach.Size = new Size(402, 260);
+            grpThongTinKhach.TabIndex = 0;
+            grpThongTinKhach.TabStop = false;
+            grpThongTinKhach.Text = " ④ Thông Tin Hành Khách ";
+            // 
+            // tlpKhachHang
+            // 
+            tlpKhachHang.ColumnCount = 2;
+            tlpKhachHang.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130F));
+            tlpKhachHang.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpKhachHang.Controls.Add(lblTenKhachHang, 0, 0);
+            tlpKhachHang.Controls.Add(txtTenKhachHang, 1, 0);
+            tlpKhachHang.Controls.Add(lblSoDienThoai, 0, 1);
+            tlpKhachHang.Controls.Add(txtSoDienThoai, 1, 1);
+            tlpKhachHang.Controls.Add(lblEmail, 0, 2);
+            tlpKhachHang.Controls.Add(txtEmail, 1, 2);
+            tlpKhachHang.Controls.Add(lblGhiChu, 0, 3);
+            tlpKhachHang.Controls.Add(txtGhiChu, 1, 3);
+            tlpKhachHang.Dock = DockStyle.Fill;
+            tlpKhachHang.Location = new Point(12, 30);
+            tlpKhachHang.Name = "tlpKhachHang";
+            tlpKhachHang.RowCount = 4;
+            tlpKhachHang.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
+            tlpKhachHang.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
+            tlpKhachHang.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
+            tlpKhachHang.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpKhachHang.Size = new Size(378, 220);
+            tlpKhachHang.TabIndex = 0;
+            // 
+            // lblTenKhachHang
+            // 
+            lblTenKhachHang.Anchor = AnchorStyles.Left;
+            lblTenKhachHang.AutoSize = true;
+            lblTenKhachHang.Font = new Font("Segoe UI", 9F);
+            lblTenKhachHang.ForeColor = Color.FromArgb(71, 85, 105);
+            lblTenKhachHang.Location = new Point(3, 11);
+            lblTenKhachHang.Name = "lblTenKhachHang";
+            lblTenKhachHang.Size = new Size(86, 20);
+            lblTenKhachHang.TabIndex = 0;
+            lblTenKhachHang.Text = "Họ và tên: *";
+            // 
+            // txtTenKhachHang
+            // 
+            txtTenKhachHang.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            txtTenKhachHang.Font = new Font("Segoe UI", 9.5F);
+            txtTenKhachHang.Location = new Point(133, 6);
+            txtTenKhachHang.Margin = new Padding(3, 4, 22, 4);
+            txtTenKhachHang.Name = "txtTenKhachHang";
+            txtTenKhachHang.PlaceholderText = "Nhập họ tên hành khách...";
+            txtTenKhachHang.Size = new Size(223, 29);
+            txtTenKhachHang.TabIndex = 1;
+            // 
+            // lblSoDienThoai
+            // 
+            lblSoDienThoai.Anchor = AnchorStyles.Left;
+            lblSoDienThoai.AutoSize = true;
+            lblSoDienThoai.Font = new Font("Segoe UI", 9F);
+            lblSoDienThoai.ForeColor = Color.FromArgb(71, 85, 105);
+            lblSoDienThoai.Location = new Point(3, 53);
+            lblSoDienThoai.Name = "lblSoDienThoai";
+            lblSoDienThoai.Size = new Size(110, 20);
+            lblSoDienThoai.TabIndex = 2;
+            lblSoDienThoai.Text = "Số điện thoại: *";
+            // 
+            // txtSoDienThoai
+            // 
+            txtSoDienThoai.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            txtSoDienThoai.Font = new Font("Segoe UI", 9.5F);
+            txtSoDienThoai.Location = new Point(133, 48);
+            txtSoDienThoai.Margin = new Padding(3, 4, 22, 4);
+            txtSoDienThoai.MaxLength = 10;
+            txtSoDienThoai.Name = "txtSoDienThoai";
+            txtSoDienThoai.PlaceholderText = "09xxxxxxxx (10 chữ số)";
+            txtSoDienThoai.Size = new Size(223, 29);
+            txtSoDienThoai.TabIndex = 3;
+            // 
+            // lblEmail
+            // 
+            lblEmail.Anchor = AnchorStyles.Left;
+            lblEmail.AutoSize = true;
+            lblEmail.Font = new Font("Segoe UI", 9F);
+            lblEmail.ForeColor = Color.FromArgb(71, 85, 105);
+            lblEmail.Location = new Point(3, 95);
+            lblEmail.Name = "lblEmail";
+            lblEmail.Size = new Size(104, 20);
+            lblEmail.TabIndex = 4;
+            lblEmail.Text = "Email nhận vé:";
+            // 
+            // txtEmail
+            // 
+            txtEmail.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            txtEmail.Font = new Font("Segoe UI", 9.5F);
+            txtEmail.Location = new Point(133, 90);
+            txtEmail.Margin = new Padding(3, 4, 22, 4);
+            txtEmail.Name = "txtEmail";
+            txtEmail.PlaceholderText = "khachhang@gmail.com...";
+            txtEmail.Size = new Size(223, 29);
+            txtEmail.TabIndex = 5;
+            // 
+            // lblGhiChu
+            // 
+            lblGhiChu.AutoSize = true;
+            lblGhiChu.Font = new Font("Segoe UI", 9F);
+            lblGhiChu.ForeColor = Color.FromArgb(71, 85, 105);
+            lblGhiChu.Location = new Point(3, 134);
+            lblGhiChu.Margin = new Padding(3, 8, 3, 0);
+            lblGhiChu.Name = "lblGhiChu";
+            lblGhiChu.Size = new Size(61, 20);
+            lblGhiChu.TabIndex = 6;
+            lblGhiChu.Text = "Ghi chú:";
+            // 
+            // txtGhiChu
+            // 
+            txtGhiChu.Dock = DockStyle.Fill;
+            txtGhiChu.Font = new Font("Segoe UI", 9.5F);
+            txtGhiChu.Location = new Point(133, 131);
+            txtGhiChu.Margin = new Padding(3, 5, 22, 4);
+            txtGhiChu.Multiline = true;
+            txtGhiChu.Name = "txtGhiChu";
+            txtGhiChu.PlaceholderText = "Điểm đón, yêu cầu đặc biệt...";
+            txtGhiChu.Size = new Size(223, 85);
+            txtGhiChu.TabIndex = 7;
             // 
             // errorProviderMain
             // 

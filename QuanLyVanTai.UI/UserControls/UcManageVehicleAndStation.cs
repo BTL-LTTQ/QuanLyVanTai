@@ -19,6 +19,9 @@ namespace QuanLyVanTai.UI.UserControls
 
         private bool _isVehAdding = false;
         private int? _selectedVehId = null;
+        // RouteId gốc của xe đang chọn — dùng làm fallback khi Lưu để không bao giờ ghi NULL oan
+        // nếu combo bị reset (vd. SelectedIndex=-1) trong lúc sửa các trường khác.
+        private int? _selectedVehRouteId = null;
         private List<RouteListDto> _availableRoutes = [];
 
         private bool _isStAdding = false;
@@ -274,6 +277,8 @@ namespace QuanLyVanTai.UI.UserControls
                         routeName,
                         v.Status
                     );
+                    // Tag chỉ dùng nội bộ để đồng bộ combo; không hiển thị ra grid.
+                    dgvVehicles.Rows[idx].Tag = v.RouteId;
 
                     var statusCell = dgvVehicles.Rows[idx].Cells["colVehStatus"];
                     statusCell.Style.ForeColor = v.Status switch
@@ -331,6 +336,16 @@ namespace QuanLyVanTai.UI.UserControls
             numVehSeats.Value = Math.Clamp(seats, (int)numVehSeats.Minimum, (int)numVehSeats.Maximum);
             txtVehManufacturer.Text = row.Cells["colVehMfr"].Value?.ToString() ?? "";
             cboVehEditStatus.SelectedItem = row.Cells["colVehStatus"].Value?.ToString() ?? "Ready";
+
+            // Đồng bộ combo phân công tuyến theo RouteId của xe (lưu trong Tag của dòng).
+            // Trước đây không set -> luôn hiện "Chưa phân công" và Lưu sẽ xóa tuyến xe.
+            int? routeId = row.Tag as int?;
+            _selectedVehRouteId = routeId;
+            int routeIdx = routeId.HasValue
+                ? _availableRoutes.FindIndex(r => r.Id == routeId.Value)
+                : -1;
+            cboVehRoute.SelectedIndex = routeIdx >= 0 ? routeIdx + 1 : 0;
+
             ClearVehicleErrors();
         }
 
@@ -340,6 +355,7 @@ namespace QuanLyVanTai.UI.UserControls
 
             _isVehAdding = true;
             _selectedVehId = null;
+            _selectedVehRouteId = null;
             txtVehLicense.Clear();
             txtVehManufacturer.Clear();
             cboVehRoute.SelectedIndex = 0;
@@ -374,6 +390,11 @@ namespace QuanLyVanTai.UI.UserControls
             int? assignedRouteId = null;
             if (cboVehRoute.SelectedIndex > 0 && cboVehRoute.SelectedIndex - 1 < _availableRoutes.Count)
                 assignedRouteId = _availableRoutes[cboVehRoute.SelectedIndex - 1].Id;
+            else if (!_isVehAdding && cboVehRoute.SelectedIndex == 0)
+                // Combo đang ở mục "Chưa phân công": chỉ ghi NULL khi người dùng THỰC SỰ chọn mục này.
+                // Nếu combo bị reset về 0/-1 ngoài ý muốn (vd. lúc mới chọn dòng mà _availableRoutes chưa nạp xong),
+                // giữ nguyên RouteId gốc của xe để tránh xóa tuyến oan.
+                assignedRouteId = _selectedVehRouteId;
 
             string selectedType = cboVehEditType.SelectedItem?.ToString() ?? "Ghế ngồi 28 chỗ";
 
@@ -685,6 +706,7 @@ namespace QuanLyVanTai.UI.UserControls
         {
             _isVehAdding = false;
             _selectedVehId = null;
+            _selectedVehRouteId = null;
             txtVehLicense.Clear();
             txtVehManufacturer.Clear();
             cboVehRoute.SelectedIndex = 0;

@@ -13,6 +13,9 @@ public static class UiTranslator
     {
         public string Original = string.Empty;
         public string Applied = string.Empty;
+        // Đánh dấu đã từng dịch (dù kết quả = bản gốc tiếng Việt khi ở vi).
+        // Không đánh dấu => lần quét sau sẽ coi text hiện tại là "bản gốc" mới và mã hóa sai (bug F1).
+        public bool HasOriginal;
     }
 
     private static readonly ConditionalWeakTable<Control, Slot> ControlSlots = new();
@@ -165,7 +168,7 @@ public static class UiTranslator
     {
         if (string.IsNullOrEmpty(current)) return;
 
-        string baseText = slot.Applied.Length > 0 && current == slot.Applied
+        string baseText = slot.HasOriginal && slot.Applied.Length > 0 && current == slot.Applied
             ? slot.Original
             : current;
 
@@ -174,6 +177,7 @@ public static class UiTranslator
             if (baseText != current) set(baseText);
             slot.Original = baseText;
             slot.Applied = baseText;
+            slot.HasOriginal = true;
             return;
         }
 
@@ -181,13 +185,23 @@ public static class UiTranslator
         {
             slot.Original = baseText;
             slot.Applied = translated;
+            slot.HasOriginal = true;
             if (translated != current) set(translated);
+            return;
+        }
+
+        // Không có bản dịch cho baseText: ghi nhận nó làm bản gốc để không dịch lặp và không mã hóa sai ở lần quét sau.
+        if (!slot.HasOriginal)
+        {
+            slot.Original = baseText;
+            slot.Applied = baseText;
+            slot.HasOriginal = true;
             return;
         }
 
         // Đang hiển thị bản dịch cũ nhưng ngôn ngữ mới không có bản dịch cho text gốc:
         // thử dịch lại từ bản gốc, nếu vẫn không được thì trả về tiếng Việt.
-        if (slot.Applied.Length > 0 && current == slot.Applied && slot.Original.Length > 0)
+        if (current == slot.Applied && slot.Original.Length > 0)
         {
             if (TryTranslate(slot.Original, out string retranslated))
             {
@@ -212,7 +226,7 @@ public static class UiTranslator
             if (items[i] is not string current || string.IsNullOrEmpty(current)) continue;
 
             var slot = slots[i];
-            string baseText = slot.Applied.Length > 0 && current == slot.Applied
+            string baseText = slot.HasOriginal && slot.Applied.Length > 0 && current == slot.Applied
                 ? slot.Original
                 : current;
 
@@ -221,6 +235,7 @@ public static class UiTranslator
                 if (baseText != current) items[i] = baseText;
                 slot.Original = baseText;
                 slot.Applied = baseText;
+                slot.HasOriginal = true;
                 continue;
             }
 
@@ -228,7 +243,14 @@ public static class UiTranslator
             {
                 slot.Original = baseText;
                 slot.Applied = translated;
+                slot.HasOriginal = true;
                 if (translated != current) items[i] = translated;
+            }
+            else if (!slot.HasOriginal)
+            {
+                slot.Original = baseText;
+                slot.Applied = baseText;
+                slot.HasOriginal = true;
             }
         }
     }

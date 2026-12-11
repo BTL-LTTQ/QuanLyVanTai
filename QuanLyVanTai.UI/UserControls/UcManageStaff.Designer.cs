@@ -58,42 +58,42 @@ namespace QuanLyVanTai.UI.UserControls
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            pnlHeader = new System.Windows.Forms.Panel();
-            lblHeaderTitle = new System.Windows.Forms.Label();
-            pnlStats = new System.Windows.Forms.Panel();
-            pnlToolbar = new System.Windows.Forms.Panel();
-            txtKeyword = new System.Windows.Forms.TextBox();
-            cboRole = new System.Windows.Forms.ComboBox();
-            cboStatus = new System.Windows.Forms.ComboBox();
+            pnlHeader = new Panel();
+            lblHeaderTitle = new Label();
+            pnlStats = new Panel();
+            pnlToolbar = new Panel();
+            btnExport = new FontAwesome.Sharp.IconButton();
             btnRefresh = new FontAwesome.Sharp.IconButton();
+            cboStatus = new ComboBox();
+            cboRole = new ComboBox();
+            txtKeyword = new TextBox();
             btnAdd = new FontAwesome.Sharp.IconButton();
             btnEdit = new FontAwesome.Sharp.IconButton();
-            btnExport = new FontAwesome.Sharp.IconButton();
-            splitMain = new System.Windows.Forms.SplitContainer();
-            dgvStaff = new System.Windows.Forms.DataGridView();
-            pnlDetail = new System.Windows.Forms.Panel();
-            lblDetailTitle = new System.Windows.Forms.Label();
-            lblUsername = new System.Windows.Forms.Label();
-            txtUsername = new System.Windows.Forms.TextBox();
-            lblFullName = new System.Windows.Forms.Label();
-            txtFullName = new System.Windows.Forms.TextBox();
-            lblEmail = new System.Windows.Forms.Label();
-            txtEmail = new System.Windows.Forms.TextBox();
-            lblPhone = new System.Windows.Forms.Label();
-            txtPhone = new System.Windows.Forms.TextBox();
-            lblRole = new System.Windows.Forms.Label();
-            cboRole2 = new System.Windows.Forms.ComboBox();
-            lblDetailStatus = new System.Windows.Forms.Label();
-            cboDetailStatus = new System.Windows.Forms.ComboBox();
-            lblNewPassword = new System.Windows.Forms.Label();
-            txtNewPassword = new System.Windows.Forms.TextBox();
-            lblPasswordHint = new System.Windows.Forms.Label();
+            splitMain = new SplitContainer();
+            dgvStaff = new DataGridView();
+            pnlDetail = new Panel();
+            lblPasswordHint = new Label();
+            txtNewPassword = new TextBox();
+            lblNewPassword = new Label();
+            cboDetailStatus = new ComboBox();
+            lblDetailStatus = new Label();
+            cboRole2 = new ComboBox();
+            lblRole = new Label();
+            txtPhone = new TextBox();
+            lblPhone = new Label();
+            txtEmail = new TextBox();
+            lblEmail = new Label();
+            txtFullName = new TextBox();
+            lblFullName = new Label();
+            txtUsername = new TextBox();
+            lblUsername = new Label();
+            lblDetailTitle = new Label();
             btnSave = new FontAwesome.Sharp.IconButton();
             btnCancel = new FontAwesome.Sharp.IconButton();
             btnDelete = new FontAwesome.Sharp.IconButton();
             btnResetPwd = new FontAwesome.Sharp.IconButton();
-            pnlActions = new System.Windows.Forms.FlowLayoutPanel();
-            errorProviderMain = new System.Windows.Forms.ErrorProvider(components);
+            pnlActions = new FlowLayoutPanel();
+            errorProviderMain = new ErrorProvider(components);
             pnlHeader.SuspendLayout();
             pnlToolbar.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)splitMain).BeginInit();
@@ -108,141 +108,181 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // pnlHeader
             // 
-            pnlHeader.BackColor = System.Drawing.Color.White;
+            pnlHeader.BackColor = Color.White;
             pnlHeader.Controls.Add(lblHeaderTitle);
-            pnlHeader.Dock = System.Windows.Forms.DockStyle.Top;
-            pnlHeader.Location = new System.Drawing.Point(0, 0);
+            pnlHeader.Dock = DockStyle.Top;
+            pnlHeader.Location = new Point(0, 0);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Padding = new System.Windows.Forms.Padding(20, 12, 20, 12);
-            pnlHeader.Size = new System.Drawing.Size(1200, 50);
+            pnlHeader.Padding = new Padding(20, 12, 20, 12);
+            pnlHeader.Size = new Size(1200, 50);
             pnlHeader.TabIndex = 0;
             // 
             // lblHeaderTitle
             // 
-            lblHeaderTitle.Dock = System.Windows.Forms.DockStyle.Fill;
-            lblHeaderTitle.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
-            lblHeaderTitle.ForeColor = System.Drawing.Color.FromArgb(30, 41, 59);
-            lblHeaderTitle.Location = new System.Drawing.Point(20, 12);
+            lblHeaderTitle.Dock = DockStyle.Fill;
+            lblHeaderTitle.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
+            lblHeaderTitle.ForeColor = Color.FromArgb(30, 41, 59);
+            lblHeaderTitle.Location = new Point(20, 12);
             lblHeaderTitle.Name = "lblHeaderTitle";
-            lblHeaderTitle.Size = new System.Drawing.Size(1160, 26);
+            lblHeaderTitle.Size = new Size(1160, 26);
             lblHeaderTitle.TabIndex = 0;
             lblHeaderTitle.Text = "👥 QUẢN LÝ TÀI KHOẢN NHÂN VIÊN";
-            lblHeaderTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            lblHeaderTitle.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // pnlStats
             // 
-            pnlStats.BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
-            pnlStats.Dock = System.Windows.Forms.DockStyle.Top;
-            pnlStats.Location = new System.Drawing.Point(0, 50);
+            pnlStats.BackColor = Color.FromArgb(248, 250, 252);
+            pnlStats.Dock = DockStyle.Top;
+            pnlStats.Location = new Point(0, 50);
             pnlStats.Name = "pnlStats";
-            pnlStats.Padding = new System.Windows.Forms.Padding(15, 8, 15, 8);
-            pnlStats.Size = new System.Drawing.Size(1200, 80);
+            pnlStats.Padding = new Padding(15, 8, 15, 8);
+            pnlStats.Size = new Size(1200, 80);
             pnlStats.TabIndex = 1;
             // 
             // pnlToolbar
             // 
-            pnlToolbar.BackColor = System.Drawing.Color.White;
+            pnlToolbar.BackColor = Color.White;
             pnlToolbar.Controls.Add(btnExport);
             pnlToolbar.Controls.Add(btnRefresh);
             pnlToolbar.Controls.Add(cboStatus);
             pnlToolbar.Controls.Add(cboRole);
             pnlToolbar.Controls.Add(txtKeyword);
-            pnlToolbar.Dock = System.Windows.Forms.DockStyle.Top;
-            pnlToolbar.Location = new System.Drawing.Point(0, 130);
+            pnlToolbar.Dock = DockStyle.Top;
+            pnlToolbar.Location = new Point(0, 130);
             pnlToolbar.Name = "pnlToolbar";
-            pnlToolbar.Padding = new System.Windows.Forms.Padding(15, 10, 15, 10);
-            pnlToolbar.Size = new System.Drawing.Size(1200, 58);
+            pnlToolbar.Padding = new Padding(15, 10, 15, 10);
+            pnlToolbar.Size = new Size(1200, 58);
             pnlToolbar.TabIndex = 2;
-            // 
-            // txtKeyword
-            // 
-            txtKeyword.Location = new System.Drawing.Point(15, 15);
-            txtKeyword.Name = "txtKeyword";
-            txtKeyword.PlaceholderText = "🔍 Tên đăng nhập, họ tên, email...";
-            txtKeyword.Size = new System.Drawing.Size(220, 27);
-            txtKeyword.TabIndex = 0;
-            // 
-            // cboRole
-            // 
-            cboRole.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            cboRole.FormattingEnabled = true;
-            cboRole.Location = new System.Drawing.Point(245, 15);
-            cboRole.Name = "cboRole";
-            cboRole.Size = new System.Drawing.Size(160, 28);
-            cboRole.TabIndex = 1;
-            // 
-            // cboStatus
-            // 
-            cboStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            cboStatus.FormattingEnabled = true;
-            cboStatus.Location = new System.Drawing.Point(415, 15);
-            cboStatus.Name = "cboStatus";
-            cboStatus.Size = new System.Drawing.Size(110, 28);
-            cboStatus.TabIndex = 2;
-            // 
-            // btnRefresh
-            // 
-            btnRefresh.BackColor = System.Drawing.Color.White;
-            btnRefresh.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnRefresh.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
-            btnRefresh.FlatAppearance.BorderSize = 1;
-            btnRefresh.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnRefresh.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnRefresh.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
-            btnRefresh.IconChar = FontAwesome.Sharp.IconChar.RotateLeft;
-            btnRefresh.IconColor = System.Drawing.Color.FromArgb(71, 85, 105);
-            btnRefresh.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnRefresh.IconSize = 18;
-            btnRefresh.ImageAlign = ContentAlignment.MiddleCenter;
-            btnRefresh.Location = new System.Drawing.Point(535, 10);
-            btnRefresh.Name = "btnRefresh";
-            btnRefresh.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
-            btnRefresh.Size = new System.Drawing.Size(115, 38);
-            btnRefresh.TabIndex = 3;
-            btnRefresh.Text = " Làm mới";
-            btnRefresh.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            btnRefresh.UseVisualStyleBackColor = false;
             // 
             // btnExport
             // 
-            btnExport.BackColor = System.Drawing.Color.White;
-            btnExport.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnExport.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(147, 197, 253);
-            btnExport.FlatAppearance.BorderSize = 1;
-            btnExport.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnExport.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnExport.ForeColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            btnExport.BackColor = Color.White;
+            btnExport.Cursor = Cursors.Hand;
+            btnExport.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnExport.FlatStyle = FlatStyle.Flat;
+            btnExport.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnExport.ForeColor = Color.FromArgb(37, 99, 235);
             btnExport.IconChar = FontAwesome.Sharp.IconChar.FileExcel;
-            btnExport.IconColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            btnExport.IconColor = Color.FromArgb(37, 99, 235);
             btnExport.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnExport.IconSize = 18;
-            btnExport.ImageAlign = ContentAlignment.MiddleCenter;
-            btnExport.Location = new System.Drawing.Point(658, 10);
+            btnExport.Location = new Point(658, 10);
             btnExport.Name = "btnExport";
-            btnExport.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
-            btnExport.Size = new System.Drawing.Size(115, 38);
+            btnExport.Padding = new Padding(8, 0, 10, 0);
+            btnExport.Size = new Size(115, 38);
             btnExport.TabIndex = 4;
             btnExport.Text = " Xuất file";
-            btnExport.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            btnExport.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnExport.UseVisualStyleBackColor = false;
+            // 
+            // btnRefresh
+            // 
+            btnRefresh.BackColor = Color.White;
+            btnRefresh.Cursor = Cursors.Hand;
+            btnRefresh.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnRefresh.FlatStyle = FlatStyle.Flat;
+            btnRefresh.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnRefresh.ForeColor = Color.FromArgb(71, 85, 105);
+            btnRefresh.IconChar = FontAwesome.Sharp.IconChar.RotateBack;
+            btnRefresh.IconColor = Color.FromArgb(71, 85, 105);
+            btnRefresh.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnRefresh.IconSize = 18;
+            btnRefresh.Location = new Point(535, 10);
+            btnRefresh.Name = "btnRefresh";
+            btnRefresh.Padding = new Padding(8, 0, 10, 0);
+            btnRefresh.Size = new Size(115, 38);
+            btnRefresh.TabIndex = 3;
+            btnRefresh.Text = " Làm mới";
+            btnRefresh.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnRefresh.UseVisualStyleBackColor = false;
+            // 
+            // cboStatus
+            // 
+            cboStatus.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboStatus.FormattingEnabled = true;
+            cboStatus.Location = new Point(415, 15);
+            cboStatus.Name = "cboStatus";
+            cboStatus.Size = new Size(110, 28);
+            cboStatus.TabIndex = 2;
+            // 
+            // cboRole
+            // 
+            cboRole.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboRole.FormattingEnabled = true;
+            cboRole.Location = new Point(245, 15);
+            cboRole.Name = "cboRole";
+            cboRole.Size = new Size(160, 28);
+            cboRole.TabIndex = 1;
+            // 
+            // txtKeyword
+            // 
+            txtKeyword.Location = new Point(15, 15);
+            txtKeyword.Name = "txtKeyword";
+            txtKeyword.PlaceholderText = "🔍 Tên đăng nhập, họ tên, email...";
+            txtKeyword.Size = new Size(220, 27);
+            txtKeyword.TabIndex = 0;
+            // 
+            // btnAdd
+            // 
+            btnAdd.BackColor = Color.FromArgb(16, 185, 129);
+            btnAdd.Cursor = Cursors.Hand;
+            btnAdd.FlatAppearance.BorderSize = 0;
+            btnAdd.FlatStyle = FlatStyle.Flat;
+            btnAdd.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnAdd.ForeColor = Color.White;
+            btnAdd.IconChar = FontAwesome.Sharp.IconChar.UserPlus;
+            btnAdd.IconColor = Color.White;
+            btnAdd.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnAdd.IconSize = 18;
+            btnAdd.Location = new Point(959, 10);
+            btnAdd.Margin = new Padding(4, 0, 4, 0);
+            btnAdd.Name = "btnAdd";
+            btnAdd.Padding = new Padding(8, 0, 10, 0);
+            btnAdd.Size = new Size(105, 38);
+            btnAdd.TabIndex = 1;
+            btnAdd.Text = " Thêm";
+            btnAdd.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnAdd.UseVisualStyleBackColor = false;
+            // 
+            // btnEdit
+            // 
+            btnEdit.BackColor = Color.FromArgb(245, 158, 11);
+            btnEdit.Cursor = Cursors.Hand;
+            btnEdit.FlatAppearance.BorderSize = 0;
+            btnEdit.FlatStyle = FlatStyle.Flat;
+            btnEdit.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnEdit.ForeColor = Color.White;
+            btnEdit.IconChar = FontAwesome.Sharp.IconChar.Edit;
+            btnEdit.IconColor = Color.White;
+            btnEdit.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnEdit.IconSize = 18;
+            btnEdit.Location = new Point(851, 10);
+            btnEdit.Margin = new Padding(4, 0, 4, 0);
+            btnEdit.Name = "btnEdit";
+            btnEdit.Padding = new Padding(8, 0, 10, 0);
+            btnEdit.Size = new Size(100, 38);
+            btnEdit.TabIndex = 2;
+            btnEdit.Text = " Sửa";
+            btnEdit.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnEdit.UseVisualStyleBackColor = false;
             // 
             // splitMain
             // 
-            splitMain.BackColor = System.Drawing.Color.FromArgb(226, 232, 240);
-            splitMain.Dock = System.Windows.Forms.DockStyle.Fill;
-            splitMain.Location = new System.Drawing.Point(0, 188);
+            splitMain.BackColor = Color.FromArgb(226, 232, 240);
+            splitMain.Dock = DockStyle.Fill;
+            splitMain.Location = new Point(0, 188);
             splitMain.Name = "splitMain";
-            splitMain.Panel1MinSize = 450;
-            splitMain.Panel2MinSize = 350;
             // 
             // splitMain.Panel1
             // 
             splitMain.Panel1.Controls.Add(dgvStaff);
+            splitMain.Panel1MinSize = 450;
             // 
             // splitMain.Panel2
             // 
             splitMain.Panel2.Controls.Add(pnlDetail);
-            splitMain.Size = new System.Drawing.Size(1200, 504);
+            splitMain.Panel2MinSize = 350;
+            splitMain.Size = new Size(1200, 504);
             splitMain.SplitterDistance = 750;
             splitMain.SplitterWidth = 6;
             splitMain.TabIndex = 3;
@@ -251,26 +291,27 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             dgvStaff.AllowUserToAddRows = false;
             dgvStaff.AllowUserToDeleteRows = false;
-            dgvStaff.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            dgvStaff.BackgroundColor = System.Drawing.Color.White;
-            dgvStaff.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            dgvStaff.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvStaff.BackgroundColor = Color.White;
+            dgvStaff.BorderStyle = BorderStyle.None;
             dgvStaff.ColumnHeadersHeight = 42;
-            dgvStaff.Dock = System.Windows.Forms.DockStyle.Fill;
+            dgvStaff.Dock = DockStyle.Fill;
             dgvStaff.EnableHeadersVisualStyles = false;
-            dgvStaff.Location = new System.Drawing.Point(0, 0);
+            dgvStaff.Location = new Point(0, 0);
             dgvStaff.MultiSelect = false;
             dgvStaff.Name = "dgvStaff";
             dgvStaff.ReadOnly = true;
             dgvStaff.RowHeadersVisible = false;
+            dgvStaff.RowHeadersWidth = 51;
             dgvStaff.RowTemplate.Height = 42;
-            dgvStaff.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            dgvStaff.Size = new System.Drawing.Size(750, 562);
+            dgvStaff.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvStaff.Size = new Size(750, 504);
             dgvStaff.TabIndex = 0;
             // 
             // pnlDetail
             // 
             pnlDetail.AutoScroll = true;
-            pnlDetail.BackColor = System.Drawing.Color.White;
+            pnlDetail.BackColor = Color.White;
             pnlDetail.Controls.Add(lblPasswordHint);
             pnlDetail.Controls.Add(txtNewPassword);
             pnlDetail.Controls.Add(lblNewPassword);
@@ -287,343 +328,295 @@ namespace QuanLyVanTai.UI.UserControls
             pnlDetail.Controls.Add(txtUsername);
             pnlDetail.Controls.Add(lblUsername);
             pnlDetail.Controls.Add(lblDetailTitle);
-            pnlDetail.Dock = System.Windows.Forms.DockStyle.Fill;
-            pnlDetail.Location = new System.Drawing.Point(0, 0);
+            pnlDetail.Dock = DockStyle.Fill;
+            pnlDetail.Location = new Point(0, 0);
             pnlDetail.Name = "pnlDetail";
-            pnlDetail.Padding = new System.Windows.Forms.Padding(18);
-            pnlDetail.Size = new System.Drawing.Size(444, 504);
+            pnlDetail.Padding = new Padding(18);
+            pnlDetail.Size = new Size(444, 504);
             pnlDetail.TabIndex = 0;
-            // 
-            // lblDetailTitle
-            // 
-            lblDetailTitle.AutoSize = true;
-            lblDetailTitle.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
-            lblDetailTitle.ForeColor = System.Drawing.Color.FromArgb(37, 99, 235);
-            lblDetailTitle.Location = new System.Drawing.Point(18, 15);
-            lblDetailTitle.Name = "lblDetailTitle";
-            lblDetailTitle.Size = new System.Drawing.Size(199, 25);
-            lblDetailTitle.TabIndex = 0;
-            lblDetailTitle.Text = "CHI TIẾT TÀI KHOẢN";
-            // 
-            // lblUsername
-            // 
-            lblUsername.AutoSize = true;
-            lblUsername.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            lblUsername.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
-            lblUsername.Location = new System.Drawing.Point(18, 50);
-            lblUsername.Name = "lblUsername";
-            lblUsername.Size = new System.Drawing.Size(134, 20);
-            lblUsername.TabIndex = 1;
-            lblUsername.Text = "Tên Đăng Nhập *:";
-            // 
-            // txtUsername
-            // 
-            txtUsername.Location = new System.Drawing.Point(18, 72);
-            txtUsername.Name = "txtUsername";
-            txtUsername.Size = new System.Drawing.Size(330, 27);
-            txtUsername.TabIndex = 2;
-            // 
-            // lblFullName
-            // 
-            lblFullName.AutoSize = true;
-            lblFullName.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            lblFullName.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
-            lblFullName.Location = new System.Drawing.Point(18, 110);
-            lblFullName.Name = "lblFullName";
-            lblFullName.Size = new System.Drawing.Size(96, 20);
-            lblFullName.TabIndex = 3;
-            lblFullName.Text = "Họ Và Tên *:";
-            // 
-            // txtFullName
-            // 
-            txtFullName.Location = new System.Drawing.Point(18, 132);
-            txtFullName.Name = "txtFullName";
-            txtFullName.Size = new System.Drawing.Size(330, 27);
-            txtFullName.TabIndex = 4;
-            // 
-            // lblEmail
-            // 
-            lblEmail.AutoSize = true;
-            lblEmail.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            lblEmail.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
-            lblEmail.Location = new System.Drawing.Point(18, 170);
-            lblEmail.Name = "lblEmail";
-            lblEmail.Size = new System.Drawing.Size(52, 20);
-            lblEmail.TabIndex = 5;
-            lblEmail.Text = "Email:";
-            // 
-            // txtEmail
-            // 
-            txtEmail.Location = new System.Drawing.Point(18, 192);
-            txtEmail.Name = "txtEmail";
-            txtEmail.Size = new System.Drawing.Size(330, 27);
-            txtEmail.TabIndex = 6;
-            // 
-            // lblPhone
-            // 
-            lblPhone.AutoSize = true;
-            lblPhone.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            lblPhone.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
-            lblPhone.Location = new System.Drawing.Point(18, 230);
-            lblPhone.Name = "lblPhone";
-            lblPhone.Size = new System.Drawing.Size(112, 20);
-            lblPhone.TabIndex = 7;
-            lblPhone.Text = "Số Điện Thoại:";
-            // 
-            // txtPhone
-            // 
-            txtPhone.Location = new System.Drawing.Point(18, 252);
-            txtPhone.Name = "txtPhone";
-            txtPhone.Size = new System.Drawing.Size(330, 27);
-            txtPhone.TabIndex = 8;
-            // 
-            // lblRole
-            // 
-            lblRole.AutoSize = true;
-            lblRole.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            lblRole.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
-            lblRole.Location = new System.Drawing.Point(18, 290);
-            lblRole.Name = "lblRole";
-            lblRole.Size = new System.Drawing.Size(65, 20);
-            lblRole.TabIndex = 9;
-            lblRole.Text = "Vai Trò:";
-            // 
-            // cboRole2
-            // 
-            cboRole2.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            cboRole2.FormattingEnabled = true;
-            cboRole2.Location = new System.Drawing.Point(18, 312);
-            cboRole2.Name = "cboRole2";
-            cboRole2.Size = new System.Drawing.Size(330, 28);
-            cboRole2.TabIndex = 10;
-            // 
-            // lblDetailStatus
-            // 
-            lblDetailStatus.AutoSize = true;
-            lblDetailStatus.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            lblDetailStatus.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
-            lblDetailStatus.Location = new System.Drawing.Point(18, 350);
-            lblDetailStatus.Name = "lblDetailStatus";
-            lblDetailStatus.Size = new System.Drawing.Size(89, 20);
-            lblDetailStatus.TabIndex = 11;
-            lblDetailStatus.Text = "Trạng Thái:";
-            // 
-            // cboDetailStatus
-            // 
-            cboDetailStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            cboDetailStatus.FormattingEnabled = true;
-            cboDetailStatus.Location = new System.Drawing.Point(18, 372);
-            cboDetailStatus.Name = "cboDetailStatus";
-            cboDetailStatus.Size = new System.Drawing.Size(330, 28);
-            cboDetailStatus.TabIndex = 12;
-            // 
-            // lblNewPassword
-            // 
-            lblNewPassword.AutoSize = true;
-            lblNewPassword.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            lblNewPassword.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
-            lblNewPassword.Location = new System.Drawing.Point(18, 410);
-            lblNewPassword.Name = "lblNewPassword";
-            lblNewPassword.Size = new System.Drawing.Size(81, 20);
-            lblNewPassword.TabIndex = 13;
-            lblNewPassword.Text = "Mật Khẩu:";
-            // 
-            // txtNewPassword
-            // 
-            txtNewPassword.Location = new System.Drawing.Point(18, 432);
-            txtNewPassword.Name = "txtNewPassword";
-            txtNewPassword.Size = new System.Drawing.Size(330, 27);
-            txtNewPassword.TabIndex = 14;
-            txtNewPassword.UseSystemPasswordChar = true;
             // 
             // lblPasswordHint
             // 
             lblPasswordHint.AutoSize = true;
-            lblPasswordHint.Font = new System.Drawing.Font("Segoe UI", 8F);
-            lblPasswordHint.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            lblPasswordHint.Location = new System.Drawing.Point(18, 462);
+            lblPasswordHint.Font = new Font("Segoe UI", 8F);
+            lblPasswordHint.ForeColor = Color.FromArgb(100, 116, 139);
+            lblPasswordHint.Location = new Point(18, 462);
             lblPasswordHint.Name = "lblPasswordHint";
-            lblPasswordHint.Size = new System.Drawing.Size(262, 19);
+            lblPasswordHint.Size = new Size(259, 19);
             lblPasswordHint.TabIndex = 15;
             lblPasswordHint.Text = "Để trống nếu không muốn đổi mật khẩu";
             // 
+            // txtNewPassword
+            // 
+            txtNewPassword.Location = new Point(18, 432);
+            txtNewPassword.Name = "txtNewPassword";
+            txtNewPassword.Size = new Size(330, 27);
+            txtNewPassword.TabIndex = 14;
+            txtNewPassword.UseSystemPasswordChar = true;
+            // 
+            // lblNewPassword
+            // 
+            lblNewPassword.AutoSize = true;
+            lblNewPassword.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblNewPassword.ForeColor = Color.FromArgb(71, 85, 105);
+            lblNewPassword.Location = new Point(18, 410);
+            lblNewPassword.Name = "lblNewPassword";
+            lblNewPassword.Size = new Size(81, 20);
+            lblNewPassword.TabIndex = 13;
+            lblNewPassword.Text = "Mật Khẩu:";
+            // 
+            // cboDetailStatus
+            // 
+            cboDetailStatus.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboDetailStatus.FormattingEnabled = true;
+            cboDetailStatus.Location = new Point(18, 372);
+            cboDetailStatus.Name = "cboDetailStatus";
+            cboDetailStatus.Size = new Size(330, 28);
+            cboDetailStatus.TabIndex = 12;
+            // 
+            // lblDetailStatus
+            // 
+            lblDetailStatus.AutoSize = true;
+            lblDetailStatus.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblDetailStatus.ForeColor = Color.FromArgb(71, 85, 105);
+            lblDetailStatus.Location = new Point(18, 350);
+            lblDetailStatus.Name = "lblDetailStatus";
+            lblDetailStatus.Size = new Size(87, 20);
+            lblDetailStatus.TabIndex = 11;
+            lblDetailStatus.Text = "Trạng Thái:";
+            // 
+            // cboRole2
+            // 
+            cboRole2.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboRole2.FormattingEnabled = true;
+            cboRole2.Location = new Point(18, 312);
+            cboRole2.Name = "cboRole2";
+            cboRole2.Size = new Size(330, 28);
+            cboRole2.TabIndex = 10;
+            // 
+            // lblRole
+            // 
+            lblRole.AutoSize = true;
+            lblRole.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblRole.ForeColor = Color.FromArgb(71, 85, 105);
+            lblRole.Location = new Point(18, 290);
+            lblRole.Name = "lblRole";
+            lblRole.Size = new Size(61, 20);
+            lblRole.TabIndex = 9;
+            lblRole.Text = "Vai Trò:";
+            // 
+            // txtPhone
+            // 
+            txtPhone.Location = new Point(18, 252);
+            txtPhone.Name = "txtPhone";
+            txtPhone.Size = new Size(330, 27);
+            txtPhone.TabIndex = 8;
+            // 
+            // lblPhone
+            // 
+            lblPhone.AutoSize = true;
+            lblPhone.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblPhone.ForeColor = Color.FromArgb(71, 85, 105);
+            lblPhone.Location = new Point(18, 230);
+            lblPhone.Name = "lblPhone";
+            lblPhone.Size = new Size(109, 20);
+            lblPhone.TabIndex = 7;
+            lblPhone.Text = "Số Điện Thoại:";
+            // 
+            // txtEmail
+            // 
+            txtEmail.Location = new Point(18, 192);
+            txtEmail.Name = "txtEmail";
+            txtEmail.Size = new Size(330, 27);
+            txtEmail.TabIndex = 6;
+            // 
+            // lblEmail
+            // 
+            lblEmail.AutoSize = true;
+            lblEmail.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblEmail.ForeColor = Color.FromArgb(71, 85, 105);
+            lblEmail.Location = new Point(18, 170);
+            lblEmail.Name = "lblEmail";
+            lblEmail.Size = new Size(51, 20);
+            lblEmail.TabIndex = 5;
+            lblEmail.Text = "Email:";
+            // 
+            // txtFullName
+            // 
+            txtFullName.Location = new Point(18, 132);
+            txtFullName.Name = "txtFullName";
+            txtFullName.Size = new Size(330, 27);
+            txtFullName.TabIndex = 4;
+            // 
+            // lblFullName
+            // 
+            lblFullName.AutoSize = true;
+            lblFullName.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblFullName.ForeColor = Color.FromArgb(71, 85, 105);
+            lblFullName.Location = new Point(18, 110);
+            lblFullName.Name = "lblFullName";
+            lblFullName.Size = new Size(94, 20);
+            lblFullName.TabIndex = 3;
+            lblFullName.Text = "Họ Và Tên *:";
+            // 
+            // txtUsername
+            // 
+            txtUsername.Location = new Point(18, 72);
+            txtUsername.Name = "txtUsername";
+            txtUsername.Size = new Size(330, 27);
+            txtUsername.TabIndex = 2;
+            // 
+            // lblUsername
+            // 
+            lblUsername.AutoSize = true;
+            lblUsername.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblUsername.ForeColor = Color.FromArgb(71, 85, 105);
+            lblUsername.Location = new Point(18, 50);
+            lblUsername.Name = "lblUsername";
+            lblUsername.Size = new Size(132, 20);
+            lblUsername.TabIndex = 1;
+            lblUsername.Text = "Tên Đăng Nhập *:";
+            // 
+            // lblDetailTitle
+            // 
+            lblDetailTitle.AutoSize = true;
+            lblDetailTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            lblDetailTitle.ForeColor = Color.FromArgb(37, 99, 235);
+            lblDetailTitle.Location = new Point(18, 15);
+            lblDetailTitle.Name = "lblDetailTitle";
+            lblDetailTitle.Size = new Size(196, 25);
+            lblDetailTitle.TabIndex = 0;
+            lblDetailTitle.Text = "CHI TIẾT TÀI KHOẢN";
+            // 
+            // btnSave
+            // 
+            btnSave.BackColor = Color.FromArgb(37, 99, 235);
+            btnSave.Cursor = Cursors.Hand;
+            btnSave.FlatAppearance.BorderSize = 0;
+            btnSave.FlatStyle = FlatStyle.Flat;
+            btnSave.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnSave.ForeColor = Color.White;
+            btnSave.IconChar = FontAwesome.Sharp.IconChar.Save;
+            btnSave.IconColor = Color.White;
+            btnSave.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnSave.IconSize = 18;
+            btnSave.Location = new Point(1072, 10);
+            btnSave.Margin = new Padding(4, 0, 4, 0);
+            btnSave.Name = "btnSave";
+            btnSave.Padding = new Padding(8, 0, 10, 0);
+            btnSave.Size = new Size(100, 38);
+            btnSave.TabIndex = 0;
+            btnSave.Text = " Lưu";
+            btnSave.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnSave.UseVisualStyleBackColor = false;
+            // 
+            // btnCancel
+            // 
+            btnCancel.BackColor = Color.White;
+            btnCancel.CausesValidation = false;
+            btnCancel.Cursor = Cursors.Hand;
+            btnCancel.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnCancel.FlatStyle = FlatStyle.Flat;
+            btnCancel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnCancel.ForeColor = Color.FromArgb(71, 85, 105);
+            btnCancel.IconChar = FontAwesome.Sharp.IconChar.Close;
+            btnCancel.IconColor = Color.FromArgb(71, 85, 105);
+            btnCancel.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnCancel.IconSize = 18;
+            btnCancel.Location = new Point(485, 10);
+            btnCancel.Margin = new Padding(4, 0, 4, 0);
+            btnCancel.Name = "btnCancel";
+            btnCancel.Padding = new Padding(8, 0, 10, 0);
+            btnCancel.Size = new Size(100, 38);
+            btnCancel.TabIndex = 5;
+            btnCancel.Text = " Hủy";
+            btnCancel.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnCancel.UseVisualStyleBackColor = false;
+            // 
+            // btnDelete
+            // 
+            btnDelete.BackColor = Color.FromArgb(239, 68, 68);
+            btnDelete.Cursor = Cursors.Hand;
+            btnDelete.FlatAppearance.BorderSize = 0;
+            btnDelete.FlatStyle = FlatStyle.Flat;
+            btnDelete.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnDelete.ForeColor = Color.White;
+            btnDelete.IconChar = FontAwesome.Sharp.IconChar.Trash;
+            btnDelete.IconColor = Color.White;
+            btnDelete.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnDelete.IconSize = 18;
+            btnDelete.Location = new Point(593, 10);
+            btnDelete.Margin = new Padding(4, 0, 4, 0);
+            btnDelete.Name = "btnDelete";
+            btnDelete.Padding = new Padding(8, 0, 10, 0);
+            btnDelete.Size = new Size(100, 38);
+            btnDelete.TabIndex = 4;
+            btnDelete.Text = " Xóa";
+            btnDelete.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnDelete.UseVisualStyleBackColor = false;
+            // 
+            // btnResetPwd
+            // 
+            btnResetPwd.BackColor = Color.White;
+            btnResetPwd.Cursor = Cursors.Hand;
+            btnResetPwd.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnResetPwd.FlatStyle = FlatStyle.Flat;
+            btnResetPwd.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnResetPwd.ForeColor = Color.FromArgb(37, 99, 235);
+            btnResetPwd.IconChar = FontAwesome.Sharp.IconChar.Key;
+            btnResetPwd.IconColor = Color.FromArgb(37, 99, 235);
+            btnResetPwd.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnResetPwd.IconSize = 18;
+            btnResetPwd.Location = new Point(701, 10);
+            btnResetPwd.Margin = new Padding(4, 0, 4, 0);
+            btnResetPwd.Name = "btnResetPwd";
+            btnResetPwd.Padding = new Padding(8, 0, 10, 0);
+            btnResetPwd.Size = new Size(142, 38);
+            btnResetPwd.TabIndex = 3;
+            btnResetPwd.Text = " Đặt lại MK";
+            btnResetPwd.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnResetPwd.UseVisualStyleBackColor = false;
+            // 
             // pnlActions
             // 
-            pnlActions.BackColor = System.Drawing.Color.White;
+            pnlActions.BackColor = Color.White;
             pnlActions.Controls.Add(btnSave);
             pnlActions.Controls.Add(btnAdd);
             pnlActions.Controls.Add(btnEdit);
             pnlActions.Controls.Add(btnResetPwd);
             pnlActions.Controls.Add(btnDelete);
             pnlActions.Controls.Add(btnCancel);
-            pnlActions.Dock = System.Windows.Forms.DockStyle.Bottom;
-            pnlActions.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
-            pnlActions.Location = new System.Drawing.Point(0, 692);
+            pnlActions.Dock = DockStyle.Bottom;
+            pnlActions.FlowDirection = FlowDirection.RightToLeft;
+            pnlActions.Location = new Point(0, 692);
             pnlActions.Name = "pnlActions";
-            pnlActions.Padding = new System.Windows.Forms.Padding(12, 10, 12, 8);
-            pnlActions.Size = new System.Drawing.Size(1200, 58);
+            pnlActions.Padding = new Padding(12, 10, 12, 8);
+            pnlActions.Size = new Size(1200, 58);
             pnlActions.TabIndex = 4;
-            pnlActions.WrapContents = true;
-            // 
-            // btnSave
-            // 
-            btnSave.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);
-            btnSave.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnSave.FlatAppearance.BorderSize = 0;
-            btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnSave.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnSave.ForeColor = System.Drawing.Color.White;
-            btnSave.IconChar = FontAwesome.Sharp.IconChar.FloppyDisk;
-            btnSave.IconColor = System.Drawing.Color.White;
-            btnSave.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnSave.IconSize = 18;
-            btnSave.ImageAlign = ContentAlignment.MiddleCenter;
-            btnSave.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            btnSave.Name = "btnSave";
-            btnSave.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
-            btnSave.Size = new System.Drawing.Size(100, 38);
-            btnSave.TabIndex = 0;
-            btnSave.Text = " Lưu";
-            btnSave.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            btnSave.UseVisualStyleBackColor = false;
-            // 
-            // btnAdd
-            // 
-            btnAdd.BackColor = System.Drawing.Color.FromArgb(16, 185, 129);
-            btnAdd.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnAdd.FlatAppearance.BorderSize = 0;
-            btnAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnAdd.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnAdd.ForeColor = System.Drawing.Color.White;
-            btnAdd.IconChar = FontAwesome.Sharp.IconChar.UserPlus;
-            btnAdd.IconColor = System.Drawing.Color.White;
-            btnAdd.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnAdd.IconSize = 18;
-            btnAdd.ImageAlign = ContentAlignment.MiddleCenter;
-            btnAdd.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            btnAdd.Name = "btnAdd";
-            btnAdd.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
-            btnAdd.Size = new System.Drawing.Size(105, 38);
-            btnAdd.TabIndex = 1;
-            btnAdd.Text = " Thêm";
-            btnAdd.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            btnAdd.UseVisualStyleBackColor = false;
-            // 
-            // btnEdit
-            // 
-            btnEdit.BackColor = System.Drawing.Color.FromArgb(245, 158, 11);
-            btnEdit.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnEdit.FlatAppearance.BorderSize = 0;
-            btnEdit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnEdit.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnEdit.ForeColor = System.Drawing.Color.White;
-            btnEdit.IconChar = FontAwesome.Sharp.IconChar.PenToSquare;
-            btnEdit.IconColor = System.Drawing.Color.White;
-            btnEdit.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnEdit.IconSize = 18;
-            btnEdit.ImageAlign = ContentAlignment.MiddleCenter;
-            btnEdit.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            btnEdit.Name = "btnEdit";
-            btnEdit.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
-            btnEdit.Size = new System.Drawing.Size(100, 38);
-            btnEdit.TabIndex = 2;
-            btnEdit.Text = " Sửa";
-            btnEdit.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            btnEdit.UseVisualStyleBackColor = false;
-            // 
-            // btnResetPwd
-            // 
-            btnResetPwd.BackColor = System.Drawing.Color.White;
-            btnResetPwd.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnResetPwd.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(147, 197, 253);
-            btnResetPwd.FlatAppearance.BorderSize = 1;
-            btnResetPwd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnResetPwd.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnResetPwd.ForeColor = System.Drawing.Color.FromArgb(37, 99, 235);
-            btnResetPwd.IconChar = FontAwesome.Sharp.IconChar.Key;
-            btnResetPwd.IconColor = System.Drawing.Color.FromArgb(37, 99, 235);
-            btnResetPwd.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnResetPwd.IconSize = 18;
-            btnResetPwd.ImageAlign = ContentAlignment.MiddleCenter;
-            btnResetPwd.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            btnResetPwd.Name = "btnResetPwd";
-            btnResetPwd.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
-            btnResetPwd.Size = new System.Drawing.Size(125, 38);
-            btnResetPwd.TabIndex = 3;
-            btnResetPwd.Text = " Đặt lại MK";
-            btnResetPwd.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            btnResetPwd.UseVisualStyleBackColor = false;
-            // 
-            // btnDelete
-            // 
-            btnDelete.BackColor = System.Drawing.Color.FromArgb(239, 68, 68);
-            btnDelete.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnDelete.FlatAppearance.BorderSize = 0;
-            btnDelete.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnDelete.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnDelete.ForeColor = System.Drawing.Color.White;
-            btnDelete.IconChar = FontAwesome.Sharp.IconChar.Trash;
-            btnDelete.IconColor = System.Drawing.Color.White;
-            btnDelete.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnDelete.IconSize = 18;
-            btnDelete.ImageAlign = ContentAlignment.MiddleCenter;
-            btnDelete.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            btnDelete.Name = "btnDelete";
-            btnDelete.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
-            btnDelete.Size = new System.Drawing.Size(100, 38);
-            btnDelete.TabIndex = 4;
-            btnDelete.Text = " Xóa";
-            btnDelete.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            btnDelete.UseVisualStyleBackColor = false;
-            // 
-            // btnCancel
-            // 
-            btnCancel.BackColor = System.Drawing.Color.White;
-            btnCancel.CausesValidation = false;
-            btnCancel.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnCancel.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
-            btnCancel.FlatAppearance.BorderSize = 1;
-            btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnCancel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnCancel.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
-            btnCancel.IconChar = FontAwesome.Sharp.IconChar.Xmark;
-            btnCancel.IconColor = System.Drawing.Color.FromArgb(71, 85, 105);
-            btnCancel.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnCancel.IconSize = 18;
-            btnCancel.ImageAlign = ContentAlignment.MiddleCenter;
-            btnCancel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            btnCancel.Name = "btnCancel";
-            btnCancel.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
-            btnCancel.Size = new System.Drawing.Size(100, 38);
-            btnCancel.TabIndex = 5;
-            btnCancel.Text = " Hủy";
-            btnCancel.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            btnCancel.UseVisualStyleBackColor = false;
             // 
             // errorProviderMain
             // 
-            errorProviderMain.BlinkStyle = System.Windows.Forms.ErrorBlinkStyle.NeverBlink;
+            errorProviderMain.BlinkStyle = ErrorBlinkStyle.NeverBlink;
             errorProviderMain.ContainerControl = this;
             // 
             // UcManageStaff
             // 
-            AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
-            AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
+            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.FromArgb(248, 250, 252);
             Controls.Add(splitMain);
             Controls.Add(pnlActions);
             Controls.Add(pnlToolbar);
             Controls.Add(pnlStats);
             Controls.Add(pnlHeader);
-            Font = new System.Drawing.Font("Segoe UI", 9F);
+            Font = new Font("Segoe UI", 9F);
             Name = "UcManageStaff";
-            Size = new System.Drawing.Size(1200, 750);
+            Size = new Size(1200, 750);
             pnlHeader.ResumeLayout(false);
             pnlToolbar.ResumeLayout(false);
             pnlToolbar.PerformLayout();
             splitMain.Panel1.ResumeLayout(false);
             splitMain.Panel2.ResumeLayout(false);
-            splitMain.Panel2.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)splitMain).EndInit();
             splitMain.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvStaff).EndInit();
