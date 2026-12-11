@@ -132,11 +132,13 @@ namespace QuanLyVanTai.BLL.Services
                                 .Replace(" ", "")
                                 .Trim();
 
-            var culture = isPercent
-                ? System.Globalization.CultureInfo.InvariantCulture
-                : new System.Globalization.CultureInfo("vi-VN");
+            // "50.000" là số tiền theo định dạng VN (dấu chấm ngăn nghìn) -> 50000.
+            // CultureInfo("vi-VN") dùng dấu chấm thập phân nên KHÔNG được dùng trực tiếp.
+            if (!isPercent && cleaned.Contains('.') && !cleaned.Contains(','))
+                cleaned = cleaned.Replace(".", "");
 
-            decimal.TryParse(cleaned, System.Globalization.NumberStyles.Number, culture, out decimal value);
+            decimal.TryParse(cleaned, System.Globalization.NumberStyles.Number,
+                System.Globalization.CultureInfo.InvariantCulture, out decimal value);
             return value;
         }
 

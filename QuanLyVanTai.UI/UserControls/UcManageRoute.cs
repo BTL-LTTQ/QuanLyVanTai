@@ -9,6 +9,7 @@ using QuanLyVanTai.BLL.Exceptions;
 using QuanLyVanTai.BLL.Services;
 using QuanLyVanTai.UI.Forms;
 using QuanLyVanTai.UI.Models;
+using QuanLyVanTai.UI.Utils;
 using UserSession = Core.Security.UserSession;
 
 namespace QuanLyVanTai.UI.UserControls
@@ -69,6 +70,14 @@ namespace QuanLyVanTai.UI.UserControls
             // Attach Real-time Highlight Helper
             ThemeConfig.StyleDataGridView(dgvRoutes);
             DataGridViewHighlightHelper.AttachSearchHighlighter(dgvRoutes, () => txtSearch.Text);
+
+            // Ô nhập liệu dãn ra viền panel chi tiết khi kéo SplitContainer.
+            DetailLayoutHelper.StretchFull(pnlDetail,
+                txtRouteName, cboFkStation, clbStations, cboFkVehicle, clbVehicles);
+            DetailLayoutHelper.StretchRow(pnlDetail, 24,
+                (txtRouteCode, 18), (cboStatus, 214));
+            DetailLayoutHelper.StretchRow(pnlDetail, 23,
+                (numDistance, 18), (numEstimatedHours, 146), (numBasePrice, 274));
 
             SetFormEditable(false);
         }

@@ -30,8 +30,10 @@ namespace Core.Helpers
                 if (string.IsNullOrEmpty(cellText))
                     return;
 
-                // Kiểm tra xem cellText có chứa searchText (không phân biệt hoa thường)
-                int matchIndex = cellText.IndexOf(searchText, StringComparison.CurrentCultureIgnoreCase);
+                // Kiểm tra xem cellText có chứa searchText (không phân biệt hoa thường).
+                // Dùng OrdinalIgnoreCase: CurrentCultureIgnoreCase với locale vd. 'en' của máy có thể
+                // không khớp dấu tiếng Việt; Ordinal khớp mọi ký tự Unicode một cách ổn định.
+                int matchIndex = cellText.IndexOf(searchText, StringComparison.OrdinalIgnoreCase);
                 if (matchIndex < 0)
                     return;
 
@@ -85,12 +87,12 @@ namespace Core.Helpers
 
                         while (currentIndex < cellText.Length)
                         {
-                            int foundIdx = cellText.IndexOf(searchText, currentIndex, StringComparison.CurrentCultureIgnoreCase);
+                            int foundIdx = cellText.IndexOf(searchText, currentIndex, StringComparison.OrdinalIgnoreCase);
                             if (foundIdx < 0)
                             {
                                 // Vẽ phần còn lại
                                 string remaining = cellText.Substring(currentIndex);
-                                e.Graphics.DrawString(remaining, font, normalTextBrush, currentX, currentY);
+                                e.Graphics.DrawString(remaining, font, normalTextBrush, currentX, currentY, StringFormat.GenericTypographic);
                                 break;
                             }
 

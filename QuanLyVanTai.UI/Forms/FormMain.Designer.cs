@@ -139,7 +139,7 @@
             // 
             mnuTuyenXe.Name = "mnuTuyenXe";
             mnuTuyenXe.ShortcutKeys = Keys.Control | Keys.D1;
-            mnuTuyenXe.Size = new Size(290, 26);
+            mnuTuyenXe.Size = new Size(218, 26);
             mnuTuyenXe.Text = "&Tuyến xe && Lộ trình";
             mnuTuyenXe.Click += mnuTuyenXe_Click;
             // 
@@ -147,7 +147,7 @@
             // 
             mnuPhuongTien.Name = "mnuPhuongTien";
             mnuPhuongTien.ShortcutKeys = Keys.Control | Keys.D2;
-            mnuPhuongTien.Size = new Size(290, 26);
+            mnuPhuongTien.Size = new Size(218, 26);
             mnuPhuongTien.Text = "&Phương tiện && Trạm";
             mnuPhuongTien.Click += mnuPhuongTien_Click;
             // 
@@ -165,7 +165,7 @@
             // 
             mnuLichTrinh.Name = "mnuLichTrinh";
             mnuLichTrinh.ShortcutKeys = Keys.Control | Keys.D4;
-            mnuLichTrinh.Size = new Size(328, 26);
+            mnuLichTrinh.Size = new Size(218, 26);
             mnuLichTrinh.Text = "&Điều độ Lịch trình";
             mnuLichTrinh.Click += mnuLichTrinh_Click;
             // 
@@ -181,7 +181,7 @@
             // 
             mnuKhuyenMai.Name = "mnuKhuyenMai";
             mnuKhuyenMai.ShortcutKeys = Keys.Control | Keys.D6;
-            mnuKhuyenMai.Size = new Size(328, 26);
+            mnuKhuyenMai.Size = new Size(218, 26);
             mnuKhuyenMai.Text = "&Chương trình Khuyến mãi";
             mnuKhuyenMai.Click += mnuKhuyenMai_Click;
             // 
@@ -196,7 +196,7 @@
             // 
             mnuNhatKy.Name = "mnuNhatKy";
             mnuNhatKy.ShortcutKeys = Keys.Control | Keys.D9;
-            mnuNhatKy.Size = new Size(280, 26);
+            mnuNhatKy.Size = new Size(218, 26);
             mnuNhatKy.Text = "&Nhật ký Hoạt động";
             mnuNhatKy.Click += mnuNhatKy_Click;
             // 
@@ -204,7 +204,7 @@
             // 
             mnuAdoReport.Name = "mnuAdoReport";
             mnuAdoReport.ShortcutKeys = Keys.Control | Keys.D8;
-            mnuAdoReport.Size = new Size(280, 26);
+            mnuAdoReport.Size = new Size(218, 26);
             mnuAdoReport.Text = "&Báo cáo Doanh thu (ADO.NET)";
             mnuAdoReport.Click += mnuAdoReport_Click;
             // 
@@ -219,7 +219,7 @@
             // 
             mnuPhanQuyen.Name = "mnuPhanQuyen";
             mnuPhanQuyen.ShortcutKeys = Keys.Control | Keys.D0;
-            mnuPhanQuyen.Size = new Size(299, 26);
+            mnuPhanQuyen.Size = new Size(218, 26);
             mnuPhanQuyen.Text = "&Phân quyền Hệ thống";
             mnuPhanQuyen.Click += mnuPhanQuyen_Click;
             // 
@@ -234,7 +234,7 @@
             // 
             mnuThongTin.Name = "mnuThongTin";
             mnuThongTin.ShortcutKeys = Keys.F1;
-            mnuThongTin.Size = new Size(266, 26);
+            mnuThongTin.Size = new Size(218, 26);
             mnuThongTin.Text = "&Thông tin Phần mềm";
             mnuThongTin.Click += mnuThongTin_Click;
             // 
@@ -306,11 +306,10 @@
             // 
             // tsBtnCheckInQr
             // 
-            tsBtnCheckInQr.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
-            tsBtnCheckInQr.ForeColor = Color.FromArgb(14, 165, 233);
+            tsBtnCheckInQr.ForeColor = Color.FromArgb(30, 41, 59);
             tsBtnCheckInQr.Name = "tsBtnCheckInQr";
             tsBtnCheckInQr.Padding = new Padding(6, 2, 6, 2);
-            tsBtnCheckInQr.Size = new Size(155, 29);
+            tsBtnCheckInQr.Size = new Size(155, 28);
             tsBtnCheckInQr.Text = "Quét QR Check-in";
             tsBtnCheckInQr.ToolTipText = "Mở cửa sổ Quét mã QR Check-in hành khách lên xe (Ctrl+Q)";
             tsBtnCheckInQr.Click += mnuCheckInQr_Click;
