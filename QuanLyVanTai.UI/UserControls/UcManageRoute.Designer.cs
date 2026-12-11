@@ -339,9 +339,9 @@ namespace QuanLyVanTai.UI.UserControls
             flpToolbarRight.Controls.Add(btnHistory);
             flpToolbarRight.Dock = DockStyle.Right;
             flpToolbarRight.FlowDirection = FlowDirection.RightToLeft;
-            flpToolbarRight.Location = new Point(830, 10);
+            flpToolbarRight.Location = new Point(799, 10);
             flpToolbarRight.Name = "flpToolbarRight";
-            flpToolbarRight.Size = new Size(404, 38);
+            flpToolbarRight.Size = new Size(435, 38);
             flpToolbarRight.TabIndex = 1;
             flpToolbarRight.WrapContents = false;
             // 
@@ -357,11 +357,11 @@ namespace QuanLyVanTai.UI.UserControls
             btnImport.IconColor = Color.FromArgb(37, 99, 235);
             btnImport.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnImport.IconSize = 18;
-            btnImport.Location = new Point(274, 0);
+            btnImport.Location = new Point(284, 0);
             btnImport.Margin = new Padding(8, 0, 0, 0);
             btnImport.Name = "btnImport";
             btnImport.Padding = new Padding(8, 0, 10, 0);
-            btnImport.Size = new Size(130, 38);
+            btnImport.Size = new Size(151, 38);
             btnImport.TabIndex = 2;
             btnImport.Text = " Nhập Excel";
             btnImport.TextImageRelation = TextImageRelation.ImageBeforeText;
@@ -383,7 +383,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnExport.Margin = new Padding(8, 0, 0, 0);
             btnExport.Name = "btnExport";
             btnExport.Padding = new Padding(8, 0, 10, 0);
-            btnExport.Size = new Size(130, 38);
+            btnExport.Size = new Size(140, 38);
             btnExport.TabIndex = 1;
             btnExport.Text = " Xuất Excel";
             btnExport.TextImageRelation = TextImageRelation.ImageBeforeText;

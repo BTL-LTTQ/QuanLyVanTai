@@ -6,6 +6,7 @@ using Core.Security;
 using FontAwesome.Sharp;
 using QuanLyVanTai.BLL.Services;
 using QuanLyVanTai.DAL.Models;
+using QuanLyVanTai.UI.Utils;
 using UserSession = Core.Security.UserSession;
 
 namespace QuanLyVanTai.UI.UserControls
@@ -112,6 +113,11 @@ namespace QuanLyVanTai.UI.UserControls
             ThemeConfig.StyleButton(btnCancel, ButtonRole.Secondary, IconChar.Xmark);
             ThemeConfig.StyleButton(btnDelete, ButtonRole.Danger, IconChar.Trash);
             ThemeConfig.StyleButton(btnResetPwd, ButtonRole.Outline, IconChar.Key);
+
+            // Ô nhập liệu dãn ra viền panel chi tiết khi kéo SplitContainer.
+            DetailLayoutHelper.StretchFull(pnlDetail,
+                txtUsername, txtFullName, txtEmail, txtPhone,
+                cboRole2, cboDetailStatus, txtNewPassword);
 
             SetDetailMode(false);
         }

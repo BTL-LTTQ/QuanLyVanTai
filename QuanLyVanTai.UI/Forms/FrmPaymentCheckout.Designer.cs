@@ -43,6 +43,7 @@ namespace QuanLyVanTai.UI.Forms
             grpQrCode = new GroupBox();
             pnlQrWrapper = new Panel();
             picQrCode = new PictureBox();
+            lblHuongDanQuet = new Label();
             lblTrangThai = new Label();
             prgTienTrinh = new ProgressBar();
             flpActions = new FlowLayoutPanel();
@@ -51,7 +52,6 @@ namespace QuanLyVanTai.UI.Forms
             btnGiaLapThatBai = new FontAwesome.Sharp.IconButton();
             btnHuyGiaoDich = new FontAwesome.Sharp.IconButton();
             timerCountdown = new System.Windows.Forms.Timer(components);
-            lblHuongDanQuet = new Label();
             pnlHeader.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)splitBody).BeginInit();
             splitBody.Panel1.SuspendLayout();
@@ -122,7 +122,7 @@ namespace QuanLyVanTai.UI.Forms
             splitBody.Panel2.Padding = new Padding(16);
             splitBody.Panel2MinSize = 360;
             splitBody.Size = new Size(884, 477);
-            splitBody.SplitterDistance = 470;
+            splitBody.SplitterDistance = 468;
             splitBody.SplitterWidth = 6;
             splitBody.TabIndex = 1;
             // 
@@ -133,7 +133,7 @@ namespace QuanLyVanTai.UI.Forms
             pnlLeftContent.Dock = DockStyle.Fill;
             pnlLeftContent.Location = new Point(16, 16);
             pnlLeftContent.Name = "pnlLeftContent";
-            pnlLeftContent.Size = new Size(438, 445);
+            pnlLeftContent.Size = new Size(436, 445);
             pnlLeftContent.TabIndex = 0;
             // 
             // grpDonHang
@@ -146,7 +146,7 @@ namespace QuanLyVanTai.UI.Forms
             grpDonHang.Location = new Point(0, 0);
             grpDonHang.Name = "grpDonHang";
             grpDonHang.Padding = new Padding(12);
-            grpDonHang.Size = new Size(438, 445);
+            grpDonHang.Size = new Size(436, 445);
             grpDonHang.TabIndex = 0;
             grpDonHang.TabStop = false;
             grpDonHang.Text = " Thông Tin Đơn Đặt Vé ";
@@ -181,7 +181,7 @@ namespace QuanLyVanTai.UI.Forms
             tlpDonHang.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
             tlpDonHang.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
             tlpDonHang.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
-            tlpDonHang.Size = new Size(414, 399);
+            tlpDonHang.Size = new Size(412, 399);
             tlpDonHang.TabIndex = 0;
             // 
             // lblMaDonTitle
@@ -300,7 +300,7 @@ namespace QuanLyVanTai.UI.Forms
             cboChonCong.FormattingEnabled = true;
             cboChonCong.Location = new Point(133, 131);
             cboChonCong.Name = "cboChonCong";
-            cboChonCong.Size = new Size(278, 28);
+            cboChonCong.Size = new Size(276, 28);
             cboChonCong.TabIndex = 9;
             // 
             // lblTongTienTitle
@@ -357,7 +357,7 @@ namespace QuanLyVanTai.UI.Forms
             pnlRightContent.Dock = DockStyle.Fill;
             pnlRightContent.Location = new Point(16, 16);
             pnlRightContent.Name = "pnlRightContent";
-            pnlRightContent.Size = new Size(376, 445);
+            pnlRightContent.Size = new Size(378, 445);
             pnlRightContent.TabIndex = 0;
             // 
             // grpQrCode
@@ -373,7 +373,7 @@ namespace QuanLyVanTai.UI.Forms
             grpQrCode.Location = new Point(0, 0);
             grpQrCode.Name = "grpQrCode";
             grpQrCode.Padding = new Padding(14);
-            grpQrCode.Size = new Size(376, 445);
+            grpQrCode.Size = new Size(378, 445);
             grpQrCode.TabIndex = 0;
             grpQrCode.TabStop = false;
             grpQrCode.Text = " Mã QR Thanh Toán Trực Tuyến ";
@@ -384,7 +384,7 @@ namespace QuanLyVanTai.UI.Forms
             pnlQrWrapper.BackColor = Color.FromArgb(248, 250, 252);
             pnlQrWrapper.BorderStyle = BorderStyle.FixedSingle;
             pnlQrWrapper.Controls.Add(picQrCode);
-            pnlQrWrapper.Location = new Point(73, 34);
+            pnlQrWrapper.Location = new Point(74, 34);
             pnlQrWrapper.Name = "pnlQrWrapper";
             pnlQrWrapper.Padding = new Padding(8);
             pnlQrWrapper.Size = new Size(230, 230);
@@ -401,6 +401,18 @@ namespace QuanLyVanTai.UI.Forms
             picQrCode.TabIndex = 0;
             picQrCode.TabStop = false;
             // 
+            // lblHuongDanQuet
+            // 
+            lblHuongDanQuet.Dock = DockStyle.Bottom;
+            lblHuongDanQuet.Font = new Font("Segoe UI", 9F);
+            lblHuongDanQuet.ForeColor = Color.FromArgb(71, 85, 105);
+            lblHuongDanQuet.Location = new Point(14, 279);
+            lblHuongDanQuet.Name = "lblHuongDanQuet";
+            lblHuongDanQuet.Size = new Size(350, 92);
+            lblHuongDanQuet.TabIndex = 1;
+            lblHuongDanQuet.Text = "Quét mã QR bằng App Ngân hàng (VNPAY-QR) hoặc Ví MoMo để tiến hành thanh toán.\r\n";
+            lblHuongDanQuet.TextAlign = ContentAlignment.MiddleCenter;
+            // 
             // lblTrangThai
             // 
             lblTrangThai.Dock = DockStyle.Bottom;
@@ -408,7 +420,7 @@ namespace QuanLyVanTai.UI.Forms
             lblTrangThai.ForeColor = Color.FromArgb(37, 99, 235);
             lblTrangThai.Location = new Point(14, 371);
             lblTrangThai.Name = "lblTrangThai";
-            lblTrangThai.Size = new Size(348, 34);
+            lblTrangThai.Size = new Size(350, 34);
             lblTrangThai.TabIndex = 2;
             lblTrangThai.Text = "⏳ Đang kết nối cổng và chờ giao dịch...";
             lblTrangThai.TextAlign = ContentAlignment.MiddleCenter;
@@ -419,7 +431,7 @@ namespace QuanLyVanTai.UI.Forms
             prgTienTrinh.Location = new Point(14, 405);
             prgTienTrinh.MarqueeAnimationSpeed = 30;
             prgTienTrinh.Name = "prgTienTrinh";
-            prgTienTrinh.Size = new Size(348, 26);
+            prgTienTrinh.Size = new Size(350, 26);
             prgTienTrinh.Style = ProgressBarStyle.Marquee;
             prgTienTrinh.TabIndex = 3;
             // 
@@ -521,18 +533,6 @@ namespace QuanLyVanTai.UI.Forms
             btnHuyGiaoDich.Text = " Hủy giao dịch";
             btnHuyGiaoDich.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnHuyGiaoDich.UseVisualStyleBackColor = false;
-            // 
-            // lblHuongDanQuet
-            // 
-            lblHuongDanQuet.Dock = DockStyle.Bottom;
-            lblHuongDanQuet.Font = new Font("Segoe UI", 9F);
-            lblHuongDanQuet.ForeColor = Color.FromArgb(71, 85, 105);
-            lblHuongDanQuet.Location = new Point(14, 279);
-            lblHuongDanQuet.Name = "lblHuongDanQuet";
-            lblHuongDanQuet.Size = new Size(348, 92);
-            lblHuongDanQuet.TabIndex = 1;
-            lblHuongDanQuet.Text = "Quét mã QR bằng App Ngân hàng (VNPAY-QR) hoặc Ví MoMo để tiến hành thanh toán.\r\n";
-            lblHuongDanQuet.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // FrmPaymentCheckout
             // 

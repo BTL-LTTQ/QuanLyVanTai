@@ -306,11 +306,10 @@
             // 
             // tsBtnCheckInQr
             // 
-            tsBtnCheckInQr.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
-            tsBtnCheckInQr.ForeColor = Color.FromArgb(14, 165, 233);
+            tsBtnCheckInQr.ForeColor = Color.FromArgb(30, 41, 59);
             tsBtnCheckInQr.Name = "tsBtnCheckInQr";
             tsBtnCheckInQr.Padding = new Padding(6, 2, 6, 2);
-            tsBtnCheckInQr.Size = new Size(155, 29);
+            tsBtnCheckInQr.Size = new Size(155, 28);
             tsBtnCheckInQr.Text = "Quét QR Check-in";
             tsBtnCheckInQr.ToolTipText = "Mở cửa sổ Quét mã QR Check-in hành khách lên xe (Ctrl+Q)";
             tsBtnCheckInQr.Click += mnuCheckInQr_Click;

@@ -171,7 +171,7 @@ namespace QuanLyVanTai.UI.UserControls
             cboNoiDi.DropDownStyle = ComboBoxStyle.DropDownList;
             cboNoiDi.Font = new Font("Segoe UI", 10F);
             cboNoiDi.FormattingEnabled = true;
-            cboNoiDi.Location = new Point(3, 28);
+            cboNoiDi.Location = new Point(3, 26);
             cboNoiDi.Name = "cboNoiDi";
             cboNoiDi.Size = new Size(287, 31);
             cboNoiDi.TabIndex = 1;
@@ -213,7 +213,7 @@ namespace QuanLyVanTai.UI.UserControls
             cboNoiDen.DropDownStyle = ComboBoxStyle.DropDownList;
             cboNoiDen.Font = new Font("Segoe UI", 10F);
             cboNoiDen.FormattingEnabled = true;
-            cboNoiDen.Location = new Point(344, 28);
+            cboNoiDen.Location = new Point(344, 26);
             cboNoiDen.Margin = new Padding(3, 3, 8, 3);
             cboNoiDen.Name = "cboNoiDen";
             cboNoiDen.Size = new Size(282, 31);
@@ -491,7 +491,7 @@ namespace QuanLyVanTai.UI.UserControls
             splitMain.Panel2.Padding = new Padding(4, 10, 10, 10);
             splitMain.Panel2MinSize = 380;
             splitMain.Size = new Size(1300, 708);
-            splitMain.SplitterDistance = 878;
+            splitMain.SplitterDistance = 876;
             splitMain.SplitterWidth = 6;
             splitMain.TabIndex = 1;
             // 
@@ -513,8 +513,8 @@ namespace QuanLyVanTai.UI.UserControls
             splitLeft.Panel2.BackColor = Color.FromArgb(248, 250, 252);
             splitLeft.Panel2.Controls.Add(grpChonCho);
             splitLeft.Panel2MinSize = 290;
-            splitLeft.Size = new Size(864, 688);
-            splitLeft.SplitterDistance = 438;
+            splitLeft.Size = new Size(862, 688);
+            splitLeft.SplitterDistance = 436;
             splitLeft.SplitterWidth = 6;
             splitLeft.TabIndex = 0;
             // 
@@ -529,7 +529,7 @@ namespace QuanLyVanTai.UI.UserControls
             grpChonChuyen.Location = new Point(0, 0);
             grpChonChuyen.Name = "grpChonChuyen";
             grpChonChuyen.Padding = new Padding(10, 6, 10, 8);
-            grpChonChuyen.Size = new Size(438, 688);
+            grpChonChuyen.Size = new Size(436, 688);
             grpChonChuyen.TabIndex = 0;
             grpChonChuyen.TabStop = false;
             grpChonChuyen.Text = " ② Chọn Chuyến Xe ";
@@ -551,7 +551,7 @@ namespace QuanLyVanTai.UI.UserControls
             dgvChuyenXe.RowHeadersVisible = false;
             dgvChuyenXe.RowHeadersWidth = 51;
             dgvChuyenXe.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvChuyenXe.Size = new Size(418, 628);
+            dgvChuyenXe.Size = new Size(416, 628);
             dgvChuyenXe.TabIndex = 1;
             // 
             // lblSoChuyen
@@ -561,7 +561,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblSoChuyen.ForeColor = Color.FromArgb(100, 116, 139);
             lblSoChuyen.Location = new Point(10, 28);
             lblSoChuyen.Name = "lblSoChuyen";
-            lblSoChuyen.Size = new Size(418, 24);
+            lblSoChuyen.Size = new Size(416, 24);
             lblSoChuyen.TabIndex = 0;
             lblSoChuyen.Text = "Nhấp chọn một chuyến bên dưới để mở sơ đồ chỗ ngồi.";
             lblSoChuyen.TextAlign = ContentAlignment.MiddleLeft;
@@ -701,7 +701,7 @@ namespace QuanLyVanTai.UI.UserControls
             pnlRightScroll.Dock = DockStyle.Fill;
             pnlRightScroll.Location = new Point(4, 10);
             pnlRightScroll.Name = "pnlRightScroll";
-            pnlRightScroll.Size = new Size(402, 688);
+            pnlRightScroll.Size = new Size(404, 688);
             pnlRightScroll.TabIndex = 0;
             // 
             // grpThanhToan
@@ -714,7 +714,7 @@ namespace QuanLyVanTai.UI.UserControls
             grpThanhToan.Location = new Point(0, 260);
             grpThanhToan.Name = "grpThanhToan";
             grpThanhToan.Padding = new Padding(12, 8, 12, 10);
-            grpThanhToan.Size = new Size(402, 356);
+            grpThanhToan.Size = new Size(404, 356);
             grpThanhToan.TabIndex = 1;
             grpThanhToan.TabStop = false;
             grpThanhToan.Text = " Thanh Toán ";
@@ -749,7 +749,7 @@ namespace QuanLyVanTai.UI.UserControls
             tlpThanhToan.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
             tlpThanhToan.RowStyles.Add(new RowStyle(SizeType.Absolute, 46F));
             tlpThanhToan.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tlpThanhToan.Size = new Size(378, 316);
+            tlpThanhToan.Size = new Size(380, 316);
             tlpThanhToan.TabIndex = 0;
             // 
             // lblTTChuyenTitle
@@ -772,7 +772,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblTTChuyen.ForeColor = Color.FromArgb(15, 23, 42);
             lblTTChuyen.Location = new Point(133, 0);
             lblTTChuyen.Name = "lblTTChuyen";
-            lblTTChuyen.Size = new Size(242, 48);
+            lblTTChuyen.Size = new Size(244, 48);
             lblTTChuyen.TabIndex = 1;
             lblTTChuyen.Text = "Chưa chọn chuyến";
             lblTTChuyen.TextAlign = ContentAlignment.MiddleLeft;
@@ -797,7 +797,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblTTGhe.ForeColor = Color.FromArgb(71, 85, 105);
             lblTTGhe.Location = new Point(133, 48);
             lblTTGhe.Name = "lblTTGhe";
-            lblTTGhe.Size = new Size(242, 36);
+            lblTTGhe.Size = new Size(244, 36);
             lblTTGhe.TabIndex = 3;
             lblTTGhe.Text = "Chưa chọn ghế";
             lblTTGhe.TextAlign = ContentAlignment.MiddleLeft;
@@ -821,7 +821,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblDonGia.ForeColor = Color.FromArgb(30, 41, 59);
             lblDonGia.Location = new Point(133, 84);
             lblDonGia.Name = "lblDonGia";
-            lblDonGia.Size = new Size(242, 34);
+            lblDonGia.Size = new Size(244, 34);
             lblDonGia.TabIndex = 5;
             lblDonGia.Text = "0 VNĐ";
             lblDonGia.TextAlign = ContentAlignment.MiddleLeft;
@@ -846,7 +846,7 @@ namespace QuanLyVanTai.UI.UserControls
             pnlKhuyenMaiBox.Location = new Point(133, 121);
             pnlKhuyenMaiBox.Name = "pnlKhuyenMaiBox";
             pnlKhuyenMaiBox.Padding = new Padding(0, 3, 0, 3);
-            pnlKhuyenMaiBox.Size = new Size(242, 38);
+            pnlKhuyenMaiBox.Size = new Size(244, 38);
             pnlKhuyenMaiBox.TabIndex = 7;
             // 
             // txtMaKhuyenMai
@@ -857,7 +857,7 @@ namespace QuanLyVanTai.UI.UserControls
             txtMaKhuyenMai.Location = new Point(0, 3);
             txtMaKhuyenMai.Name = "txtMaKhuyenMai";
             txtMaKhuyenMai.PlaceholderText = "Nhập mã KM...";
-            txtMaKhuyenMai.Size = new Size(117, 29);
+            txtMaKhuyenMai.Size = new Size(119, 29);
             txtMaKhuyenMai.TabIndex = 0;
             // 
             // btnApDungKhuyenMai
@@ -873,7 +873,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnApDungKhuyenMai.IconColor = Color.White;
             btnApDungKhuyenMai.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnApDungKhuyenMai.IconSize = 15;
-            btnApDungKhuyenMai.Location = new Point(117, 3);
+            btnApDungKhuyenMai.Location = new Point(119, 3);
             btnApDungKhuyenMai.Name = "btnApDungKhuyenMai";
             btnApDungKhuyenMai.Size = new Size(125, 32);
             btnApDungKhuyenMai.TabIndex = 1;
@@ -900,7 +900,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblTienGiam.ForeColor = Color.FromArgb(220, 38, 38);
             lblTienGiam.Location = new Point(133, 162);
             lblTienGiam.Name = "lblTienGiam";
-            lblTienGiam.Size = new Size(242, 34);
+            lblTienGiam.Size = new Size(244, 34);
             lblTienGiam.TabIndex = 9;
             lblTienGiam.Text = "-0 VNĐ";
             lblTienGiam.TextAlign = ContentAlignment.MiddleLeft;
@@ -924,7 +924,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblTongTien.ForeColor = Color.FromArgb(16, 185, 129);
             lblTongTien.Location = new Point(133, 196);
             lblTongTien.Name = "lblTongTien";
-            lblTongTien.Size = new Size(242, 46);
+            lblTongTien.Size = new Size(244, 46);
             lblTongTien.TabIndex = 11;
             lblTongTien.Text = "0 VNĐ";
             lblTongTien.TextAlign = ContentAlignment.MiddleLeft;
@@ -950,7 +950,7 @@ namespace QuanLyVanTai.UI.UserControls
             cboPhuongThucThanhToan.Location = new Point(133, 266);
             cboPhuongThucThanhToan.Margin = new Padding(3, 6, 3, 3);
             cboPhuongThucThanhToan.Name = "cboPhuongThucThanhToan";
-            cboPhuongThucThanhToan.Size = new Size(242, 29);
+            cboPhuongThucThanhToan.Size = new Size(244, 29);
             cboPhuongThucThanhToan.TabIndex = 13;
             // 
             // grpThongTinKhach
@@ -963,7 +963,7 @@ namespace QuanLyVanTai.UI.UserControls
             grpThongTinKhach.Location = new Point(0, 0);
             grpThongTinKhach.Name = "grpThongTinKhach";
             grpThongTinKhach.Padding = new Padding(12, 8, 12, 10);
-            grpThongTinKhach.Size = new Size(402, 260);
+            grpThongTinKhach.Size = new Size(404, 260);
             grpThongTinKhach.TabIndex = 0;
             grpThongTinKhach.TabStop = false;
             grpThongTinKhach.Text = " ④ Thông Tin Hành Khách ";
@@ -989,7 +989,7 @@ namespace QuanLyVanTai.UI.UserControls
             tlpKhachHang.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
             tlpKhachHang.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
             tlpKhachHang.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tlpKhachHang.Size = new Size(378, 220);
+            tlpKhachHang.Size = new Size(380, 220);
             tlpKhachHang.TabIndex = 0;
             // 
             // lblTenKhachHang
@@ -1012,7 +1012,7 @@ namespace QuanLyVanTai.UI.UserControls
             txtTenKhachHang.Margin = new Padding(3, 4, 22, 4);
             txtTenKhachHang.Name = "txtTenKhachHang";
             txtTenKhachHang.PlaceholderText = "Nhập họ tên hành khách...";
-            txtTenKhachHang.Size = new Size(223, 29);
+            txtTenKhachHang.Size = new Size(225, 29);
             txtTenKhachHang.TabIndex = 1;
             // 
             // lblSoDienThoai
@@ -1036,7 +1036,7 @@ namespace QuanLyVanTai.UI.UserControls
             txtSoDienThoai.MaxLength = 10;
             txtSoDienThoai.Name = "txtSoDienThoai";
             txtSoDienThoai.PlaceholderText = "09xxxxxxxx (10 chữ số)";
-            txtSoDienThoai.Size = new Size(223, 29);
+            txtSoDienThoai.Size = new Size(225, 29);
             txtSoDienThoai.TabIndex = 3;
             // 
             // lblEmail
@@ -1059,7 +1059,7 @@ namespace QuanLyVanTai.UI.UserControls
             txtEmail.Margin = new Padding(3, 4, 22, 4);
             txtEmail.Name = "txtEmail";
             txtEmail.PlaceholderText = "khachhang@gmail.com...";
-            txtEmail.Size = new Size(223, 29);
+            txtEmail.Size = new Size(225, 29);
             txtEmail.TabIndex = 5;
             // 
             // lblGhiChu
@@ -1083,7 +1083,7 @@ namespace QuanLyVanTai.UI.UserControls
             txtGhiChu.Multiline = true;
             txtGhiChu.Name = "txtGhiChu";
             txtGhiChu.PlaceholderText = "Điểm đón, yêu cầu đặc biệt...";
-            txtGhiChu.Size = new Size(223, 85);
+            txtGhiChu.Size = new Size(225, 85);
             txtGhiChu.TabIndex = 7;
             // 
             // errorProviderMain

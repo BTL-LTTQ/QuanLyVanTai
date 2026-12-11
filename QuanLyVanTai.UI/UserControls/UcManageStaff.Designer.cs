@@ -169,7 +169,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnExport.Location = new Point(658, 10);
             btnExport.Name = "btnExport";
             btnExport.Padding = new Padding(8, 0, 10, 0);
-            btnExport.Size = new Size(115, 38);
+            btnExport.Size = new Size(129, 38);
             btnExport.TabIndex = 4;
             btnExport.Text = " Xuất file";
             btnExport.TextImageRelation = TextImageRelation.ImageBeforeText;
@@ -190,7 +190,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnRefresh.Location = new Point(535, 10);
             btnRefresh.Name = "btnRefresh";
             btnRefresh.Padding = new Padding(8, 0, 10, 0);
-            btnRefresh.Size = new Size(115, 38);
+            btnRefresh.Size = new Size(132, 38);
             btnRefresh.TabIndex = 3;
             btnRefresh.Text = " Làm mới";
             btnRefresh.TextImageRelation = TextImageRelation.ImageBeforeText;

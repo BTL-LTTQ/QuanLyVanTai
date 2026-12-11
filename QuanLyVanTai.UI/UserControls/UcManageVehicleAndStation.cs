@@ -8,6 +8,7 @@ using QuanLyVanTai.BLL.DTOs;
 using QuanLyVanTai.BLL.Exceptions;
 using QuanLyVanTai.BLL.Services;
 using QuanLyVanTai.UI.Forms;
+using QuanLyVanTai.UI.Utils;
 
 namespace QuanLyVanTai.UI.UserControls
 {
@@ -79,6 +80,18 @@ namespace QuanLyVanTai.UI.UserControls
             ThemeConfig.StyleButton(btnStDelete, ButtonRole.Danger, IconChar.Trash);
             ThemeConfig.StyleButton(btnStSave, ButtonRole.Primary, IconChar.FloppyDisk);
             ThemeConfig.StyleButton(btnStCancel, ButtonRole.Secondary, IconChar.Times);
+
+            // Ô nhập liệu dãn ra viền panel chi tiết khi kéo SplitContainer (trước đây cố định 330px, hở mép phải).
+            DetailLayoutHelper.StretchFull(pnlVehDetail,
+                txtVehLicense, cboVehEditType, txtVehManufacturer, cboVehRoute);
+            DetailLayoutHelper.StretchFull(pnlStDetail,
+                txtStCode, txtStName, txtStAddress);
+            DetailLayoutHelper.StretchRow(pnlVehDetail, 18,
+                (numVehSeats, 18), (cboVehEditStatus, 192));
+            DetailLayoutHelper.StretchRow(pnlStDetail, 18,
+                (cboStEditCity, 18), (cboStEditStatus, 195));
+            DetailLayoutHelper.StretchRow(pnlStDetail, 18,
+                (txtStLatitude, 18), (txtStLongitude, 195));
         }
 
         private bool _isVehRefreshing = false;
