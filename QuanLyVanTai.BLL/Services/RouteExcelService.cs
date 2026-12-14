@@ -30,8 +30,6 @@ namespace QuanLyVanTai.BLL.Services
             "Thời Gian (giờ)", "Giá Cước (VNĐ)", "Trạng Thái"
         };
 
-        private static readonly string[] ValidStatuses = { "Active", "Suspended" };
-
         // ── EXPORT ────────────────────────────────────────────────────────────
 
         /// <summary>
@@ -192,7 +190,7 @@ namespace QuanLyVanTai.BLL.Services
                             DistanceKm     = row.DistanceKm,
                             EstimatedHours = row.EstimatedHours,
                             BasePrice      = row.BasePrice,
-                            Status         = row.Status == "Suspended" ? "Suspended" : "Active"
+                            Status         = row.Status
                         });
 
                         // 20% (sau đọc file) → 90%
@@ -263,6 +261,20 @@ namespace QuanLyVanTai.BLL.Services
 
         private static string TranslateStatus(string status)
             => status == "Active" ? "Đang hoạt động" : "Tạm ngừng";
+
+        private static string? NormalizeStatus(string? raw)
+        {
+            var s = raw?.Trim();
+            if (string.IsNullOrWhiteSpace(s))
+                return null;
+            if (string.Equals(s, "Active", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(s, "Đang hoạt động", StringComparison.OrdinalIgnoreCase))
+                return "Active";
+            if (string.Equals(s, "Suspended", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(s, "Tạm ngừng", StringComparison.OrdinalIgnoreCase))
+                return "Suspended";
+            return null;
+        }
 
         /// <summary>
         /// Ghi giá trị vào ô Excel theo kiểu động của giá trị nguồn
@@ -383,15 +395,20 @@ namespace QuanLyVanTai.BLL.Services
 
                 // Trạng thái
                 dto.Status = ws.Cell(r, 6).GetString()?.Trim() ?? string.Empty;
+                var normalizedStatus = NormalizeStatus(dto.Status);
                 if (string.IsNullOrWhiteSpace(dto.Status))
                 {
-                    reasons.Add("Trạng thái để trống (chấp nhận: Active / Suspended)");
+                    reasons.Add("Trạng thái để trống (chấp nhận: Active / Suspended / Đang hoạt động / Tạm ngừng)");
                     rowHasError = true;
                 }
-                else if (!ValidStatuses.Contains(dto.Status, StringComparer.OrdinalIgnoreCase))
+                else if (normalizedStatus is null)
                 {
-                    reasons.Add($"Trạng thái '{dto.Status}' không hợp lệ (chấp nhận: {string.Join("/", ValidStatuses)})");
+                    reasons.Add($"Trạng thái '{dto.Status}' không hợp lệ (chấp nhận: Active / Suspended / Đang hoạt động / Tạm ngừng)");
                     rowHasError = true;
+                }
+                else
+                {
+                    dto.Status = normalizedStatus;
                 }
 
                 if (rowHasError)
