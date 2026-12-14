@@ -48,7 +48,9 @@
             lblTitle = new Label();
             splitMain = new SplitContainer();
             grpMonthly = new GroupBox();
+            dgvMonthly = BuildDgv();
             grpRoutes = new GroupBox();
+            dgvRoutes = BuildDgv();
             pnlBottom = new Panel();
             lblTotal = new Label();
             lblNote = new Label();
@@ -58,6 +60,8 @@
             splitMain.Panel1.SuspendLayout();
             splitMain.Panel2.SuspendLayout();
             splitMain.SuspendLayout();
+            grpMonthly.SuspendLayout();
+            grpRoutes.SuspendLayout();
             pnlBottom.SuspendLayout();
             SuspendLayout();
             // 
@@ -234,6 +238,7 @@
             grpMonthly.TabIndex = 0;
             grpMonthly.TabStop = false;
             grpMonthly.Text = " Doanh thu theo Tháng  [SqlCommand + SqlDataReader] ";
+            grpMonthly.Controls.Add(dgvMonthly);
             // 
             // grpRoutes
             // 
@@ -248,6 +253,7 @@
             grpRoutes.TabIndex = 0;
             grpRoutes.TabStop = false;
             grpRoutes.Text = " Doanh thu theo Tuyến  [SqlDataAdapter + DataTable] ";
+            grpRoutes.Controls.Add(dgvRoutes);
             // 
             // pnlBottom
             // 
@@ -300,6 +306,8 @@
             splitMain.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)splitMain).EndInit();
             splitMain.ResumeLayout(false);
+            grpMonthly.ResumeLayout(false);
+            grpRoutes.ResumeLayout(false);
             pnlBottom.ResumeLayout(false);
             pnlBottom.PerformLayout();
             ResumeLayout(false);
