@@ -22,6 +22,7 @@
         private FontAwesome.Sharp.IconButton btnRefresh;
         private FontAwesome.Sharp.IconButton btnExportPdf;
         private FontAwesome.Sharp.IconButton btnToggleMode;
+        private System.Windows.Forms.FlowLayoutPanel flpFilterActions;
         private FontAwesome.Sharp.IconButton btnExportTimeChart;
         private FontAwesome.Sharp.IconButton btnExportRouteChart;
 
@@ -129,6 +130,7 @@
             btnRefresh = new FontAwesome.Sharp.IconButton();
             btnExportPdf = new FontAwesome.Sharp.IconButton();
             btnToggleMode = new FontAwesome.Sharp.IconButton();
+            flpFilterActions = new FlowLayoutPanel();
             btnExportTimeChart = new FontAwesome.Sharp.IconButton();
             btnExportRouteChart = new FontAwesome.Sharp.IconButton();
             flpStatCards = new FlowLayoutPanel();
@@ -191,6 +193,7 @@
             tlpRoot.SuspendLayout();
             pnlHeader.SuspendLayout();
             pnlFilterBar.SuspendLayout();
+            flpFilterActions.SuspendLayout();
             flpStatCards.SuspendLayout();
             pnlCardRevenue.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picCardRevenue).BeginInit();
@@ -269,6 +272,19 @@
             lblDashboardDate.TabIndex = 1;
             lblDashboardDate.Text = "Thống kê biểu đồ thời gian thực dựa trên dữ liệu giao dịch vé thực tế";
             // 
+            // flpFilterActions
+            // 
+            flpFilterActions.AutoSize = true;
+            flpFilterActions.Controls.Add(btnToggleMode);
+            flpFilterActions.Controls.Add(btnExportPdf);
+            flpFilterActions.Dock = DockStyle.Right;
+            flpFilterActions.FlowDirection = FlowDirection.RightToLeft;
+            flpFilterActions.Location = new Point(853, 8);
+            flpFilterActions.Name = "flpFilterActions";
+            flpFilterActions.Size = new Size(387, 38);
+            flpFilterActions.TabIndex = 8;
+            flpFilterActions.WrapContents = false;
+            // 
             // pnlFilterBar
             // 
             pnlFilterBar.BackColor = Color.White;
@@ -280,8 +296,7 @@
             pnlFilterBar.Controls.Add(dtpToDate);
             pnlFilterBar.Controls.Add(btnApplyFilter);
             pnlFilterBar.Controls.Add(btnRefresh);
-            pnlFilterBar.Controls.Add(btnExportPdf);
-            pnlFilterBar.Controls.Add(btnToggleMode);
+            pnlFilterBar.Controls.Add(flpFilterActions);
             pnlFilterBar.Dock = DockStyle.Fill;
             pnlFilterBar.Location = new Point(0, 68);
             pnlFilterBar.Margin = new Padding(0);
@@ -398,7 +413,6 @@
             // 
             // btnExportPdf
             // 
-            btnExportPdf.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnExportPdf.BackColor = Color.White;
             btnExportPdf.Cursor = Cursors.Hand;
             btnExportPdf.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
@@ -409,7 +423,8 @@
             btnExportPdf.IconColor = Color.FromArgb(37, 99, 235);
             btnExportPdf.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnExportPdf.IconSize = 18;
-            btnExportPdf.Location = new Point(876, 9);
+            btnExportPdf.Location = new Point(8, 0);
+            btnExportPdf.Margin = new Padding(8, 0, 0, 0);
             btnExportPdf.Name = "btnExportPdf";
             btnExportPdf.Padding = new Padding(8, 0, 10, 0);
             btnExportPdf.Size = new Size(90, 38);
@@ -420,7 +435,6 @@
             // 
             // btnToggleMode
             // 
-            btnToggleMode.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnToggleMode.BackColor = Color.White;
             btnToggleMode.Cursor = Cursors.Hand;
             btnToggleMode.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
@@ -431,7 +445,8 @@
             btnToggleMode.IconColor = Color.FromArgb(37, 99, 235);
             btnToggleMode.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnToggleMode.IconSize = 18;
-            btnToggleMode.Location = new Point(974, 9);
+            btnToggleMode.Location = new Point(289, 0);
+            btnToggleMode.Margin = new Padding(8, 0, 0, 0);
             btnToggleMode.Name = "btnToggleMode";
             btnToggleMode.Padding = new Padding(8, 0, 10, 0);
             btnToggleMode.Size = new Size(281, 38);
@@ -1192,6 +1207,8 @@
             tlpRoot.ResumeLayout(false);
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
+            flpFilterActions.ResumeLayout(false);
+            flpFilterActions.PerformLayout();
             pnlFilterBar.ResumeLayout(false);
             pnlFilterBar.PerformLayout();
             flpStatCards.ResumeLayout(false);
