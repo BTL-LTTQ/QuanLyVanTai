@@ -74,6 +74,11 @@ namespace QuanLyVanTai.UI.UserControls
             txtKeyword.TextChanged += (_, _) => ApplyPromotionFilter();
             cboTrangThai.SelectedIndexChanged += (_, _) => ApplyPromotionFilter();
             dgvKhuyenMai.SelectionChanged += DgvKhuyenMai_SelectionChanged;
+
+            txtDetailMa.Validating += (_, _) => ValidateDetailMa();
+            txtDetailTen.Validating += (_, _) => ValidateDetailTen();
+            txtDetailGiaTri.Validating += (_, _) => ValidateDetailGiaTri();
+            dtpDetailDenNgay.Validating += (_, _) => ValidateDetailPeriod();
         }
 
         private void BuildStatCards()
@@ -284,6 +289,9 @@ namespace QuanLyVanTai.UI.UserControls
         {
             bool fieldsEnabled = editing;
 
+            if (!fieldsEnabled)
+                errorProviderMain.Clear();
+
             txtDetailMa.ReadOnly = !fieldsEnabled;
             txtDetailTen.ReadOnly = !fieldsEnabled;
             cboDetailLoai.Enabled = fieldsEnabled;
@@ -298,6 +306,73 @@ namespace QuanLyVanTai.UI.UserControls
             btnHuy.Enabled = fieldsEnabled;
             btnXoa.Enabled = !fieldsEnabled && _selectedPromotionId.HasValue && _canDeletePromotion;
             dgvKhuyenMai.Enabled = !fieldsEnabled;
+        }
+
+        private bool ValidateDetailMa()
+        {
+            if (!_isAdding && !_isEditing)
+                return true;
+
+            string ma = txtDetailMa.Text.Trim().ToUpperInvariant();
+            if (ma.Length == 0)
+            {
+                errorProviderMain.SetError(txtDetailMa, "Vui lòng nhập mã khuyến mãi.");
+                return false;
+            }
+
+            if (!System.Text.RegularExpressions.Regex.IsMatch(ma, "^[A-Z0-9]+$"))
+            {
+                errorProviderMain.SetError(txtDetailMa, "Mã chỉ gồm chữ không dấu và số (VD: TET2026).");
+                return false;
+            }
+
+            errorProviderMain.SetError(txtDetailMa, string.Empty);
+            return true;
+        }
+
+        private bool ValidateDetailTen()
+        {
+            if (!_isAdding && !_isEditing)
+                return true;
+
+            if (string.IsNullOrWhiteSpace(txtDetailTen.Text))
+            {
+                errorProviderMain.SetError(txtDetailTen, "Vui lòng nhập tên chương trình khuyến mãi.");
+                return false;
+            }
+
+            errorProviderMain.SetError(txtDetailTen, string.Empty);
+            return true;
+        }
+
+        private bool ValidateDetailGiaTri()
+        {
+            if (!_isAdding && !_isEditing)
+                return true;
+
+            if (string.IsNullOrWhiteSpace(txtDetailGiaTri.Text))
+            {
+                errorProviderMain.SetError(txtDetailGiaTri, "Vui lòng nhập giá trị khuyến mãi.");
+                return false;
+            }
+
+            errorProviderMain.SetError(txtDetailGiaTri, string.Empty);
+            return true;
+        }
+
+        private bool ValidateDetailPeriod()
+        {
+            if (!_isAdding && !_isEditing)
+                return true;
+
+            if (dtpDetailDenNgay.Value.Date < dtpDetailTuNgay.Value.Date)
+            {
+                errorProviderMain.SetError(dtpDetailDenNgay, "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.");
+                return false;
+            }
+
+            errorProviderMain.SetError(dtpDetailDenNgay, string.Empty);
+            return true;
         }
 
         private void ClearDetailInputs()
@@ -356,33 +431,22 @@ namespace QuanLyVanTai.UI.UserControls
             string ten = txtDetailTen.Text.Trim();
             string giaTri = txtDetailGiaTri.Text.Trim();
 
-            if (!System.Text.RegularExpressions.Regex.IsMatch(ma, "^[A-Z0-9]+$"))
-            {
-                MessageBox.Show("Mã khuyến mãi chỉ gồm chữ cái không dấu và số (VD: TET2026).", "Sai mã khuyến mãi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            bool maHopLe = ValidateDetailMa();
+            bool tenHopLe = ValidateDetailTen();
+            bool giaTriHopLe = ValidateDetailGiaTri();
+            bool thoiGianHopLe = ValidateDetailPeriod();
+
+            if (!maHopLe)
                 txtDetailMa.Focus();
-                return;
-            }
-
-            if (ten.Length == 0)
-            {
-                MessageBox.Show("Vui lòng nhập tên chương trình khuyến mãi.", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            else if (!tenHopLe)
                 txtDetailTen.Focus();
-                return;
-            }
-
-            if (giaTri.Length == 0)
-            {
-                MessageBox.Show("Vui lòng nhập giá trị khuyến mãi.", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            else if (!giaTriHopLe)
                 txtDetailGiaTri.Focus();
-                return;
-            }
-
-            if (dtpDetailDenNgay.Value.Date < dtpDetailTuNgay.Value.Date)
-            {
-                MessageBox.Show("Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.", "Sai khoảng thời gian", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            else if (!thoiGianHopLe)
                 dtpDetailDenNgay.Focus();
+
+            if (!maHopLe || !tenHopLe || !giaTriHopLe || !thoiGianHopLe)
                 return;
-            }
 
             var promotion = new Promotion
             {
