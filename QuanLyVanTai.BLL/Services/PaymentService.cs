@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Core.Security;
 using Microsoft.EntityFrameworkCore;
 using QuanLyVanTai.BLL.DTOs;
 using QuanLyVanTai.DAL;
@@ -44,7 +45,13 @@ namespace QuanLyVanTai.BLL.Services
                             pgSection.GetRawText(),
                             new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
 
-                        if (settings != null) return settings;
+                        if (settings != null)
+                        {
+                            settings.VNPay.HashSecret = DpapiProtector.Resolve(settings.VNPay.HashSecret);
+                            settings.MoMo.AccessKey = DpapiProtector.Resolve(settings.MoMo.AccessKey);
+                            settings.MoMo.SecretKey = DpapiProtector.Resolve(settings.MoMo.SecretKey);
+                            return settings;
+                        }
                     }
                 }
             }

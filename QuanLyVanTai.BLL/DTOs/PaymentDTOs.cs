@@ -53,7 +53,7 @@ namespace QuanLyVanTai.BLL.DTOs
     public class VnPayConfig
     {
         public string TmnCode { get; set; } = "CGXZLS0Z";
-        public string HashSecret { get; set; } = "XNBCJFAKAZQSGZSSTGIRQUXZEAZPBTBY";
+        public string HashSecret { get; set; } = string.Empty;
         public string BaseUrl { get; set; } = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
         public string QueryUrl { get; set; } = "https://sandbox.vnpayment.vn/merchant_webapi/api/transaction";
         public string ReturnUrl { get; set; } = "http://localhost:8888/payment-callback/vnpay";
@@ -69,8 +69,8 @@ namespace QuanLyVanTai.BLL.DTOs
     public class MoMoConfig
     {
         public string PartnerCode { get; set; } = "MOMOBKUN20180529";
-        public string AccessKey { get; set; } = "klm05TvNBzhg7hTa";
-        public string SecretKey { get; set; } = "at67qH6mk8w5Y1nAyMoYKMWACiEi2xYv";
+        public string AccessKey { get; set; } = string.Empty;
+        public string SecretKey { get; set; } = string.Empty;
         public string BaseUrl { get; set; } = "https://test-payment.momo.vn/v2/gateway/api/create";
         public string QueryUrl { get; set; } = "https://test-payment.momo.vn/v2/gateway/api/query";
         public string ReturnUrl { get; set; } = "http://localhost:8888/payment-callback/momo";
