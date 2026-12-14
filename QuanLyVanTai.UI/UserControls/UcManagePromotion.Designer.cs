@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
             DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
@@ -54,6 +55,7 @@
             btnLuu = new FontAwesome.Sharp.IconButton();
             btnHuy = new FontAwesome.Sharp.IconButton();
             btnXoa = new FontAwesome.Sharp.IconButton();
+            errorProviderMain = new ErrorProvider(components);
             cboDetailTrangThai = new ComboBox();
             lblDetailTrangThai = new Label();
             dtpDetailDenNgay = new DateTimePicker();
@@ -76,6 +78,7 @@
             splitMain.Panel2.SuspendLayout();
             splitMain.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvKhuyenMai).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)errorProviderMain).BeginInit();
             pnlDetail.SuspendLayout();
             flpDetailActions.SuspendLayout();
             SuspendLayout();
@@ -530,6 +533,11 @@
             lblDetailTitle.TabIndex = 0;
             lblDetailTitle.Text = "CHI TIẾT KHUYẾN MÃI";
             // 
+            // errorProviderMain
+            // 
+            errorProviderMain.BlinkStyle = ErrorBlinkStyle.NeverBlink;
+            errorProviderMain.ContainerControl = this;
+            // 
             // UcManagePromotion
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -549,6 +557,7 @@
             ((System.ComponentModel.ISupportInitialize)splitMain).EndInit();
             splitMain.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvKhuyenMai).EndInit();
+            ((System.ComponentModel.ISupportInitialize)errorProviderMain).EndInit();
             pnlDetail.ResumeLayout(false);
             pnlDetail.PerformLayout();
             flpDetailActions.ResumeLayout(false);
@@ -593,5 +602,6 @@
         private FontAwesome.Sharp.IconButton btnLuu;
         private FontAwesome.Sharp.IconButton btnHuy;
         private FontAwesome.Sharp.IconButton btnXoa;
+        private System.Windows.Forms.ErrorProvider errorProviderMain;
     }
 }
