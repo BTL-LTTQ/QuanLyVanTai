@@ -1,13 +1,17 @@
-using Core.Configs;
+﻿using Core.Configs;
 using Core.Helpers;
+using Core.Logging;
 using Core.Security;
 using FontAwesome.Sharp;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
 using LiveChartsCore.SkiaSharpView.WinForms;
+using LiveChartsCore.SkiaSharpView.SKCharts;
+using LiveChartsCore.Kernel;
 using QuanLyVanTai.BLL.DTOs;
 using QuanLyVanTai.BLL.Services;
+using QuanLyVanTai.UI.Utils;
 using SkiaSharp;
 using System;
 using System.Collections.Generic;
@@ -29,6 +33,8 @@ namespace QuanLyVanTai.UI.UserControls
         private DashboardSummaryDto _summary = new();
         private DateTime _lastFromDate = DateTime.Today.AddDays(-6);
         private DateTime _lastToDate = DateTime.Today;
+        private DateTime? _drillDate;
+        private int? _drillRouteId;
         private System.Windows.Forms.Timer? _clockTimer;
 
         public UcDashboard()
@@ -53,6 +59,8 @@ namespace QuanLyVanTai.UI.UserControls
             ThemeConfig.StyleButton(btnRefresh, ButtonRole.Secondary, IconChar.Rotate);
             ThemeConfig.StyleButton(btnExportPdf, ButtonRole.Outline, IconChar.FilePdf);
             ThemeConfig.StyleButton(btnToggleMode, ButtonRole.Outline, IconChar.ChartLine);
+            ThemeConfig.StyleButton(btnExportTimeChart, ButtonRole.Outline, IconChar.FileImage);
+            ThemeConfig.StyleButton(btnExportRouteChart, ButtonRole.Outline, IconChar.FileImage);
 
             ThemeConfig.StyleDataGridView(dgvRecentTransactions, rowHeight: 34, headerHeight: 38, headerFontSize: 9F, cellFontSize: 9F);
 
@@ -67,6 +75,29 @@ namespace QuanLyVanTai.UI.UserControls
             pnlRouteChartGdi.Paint += PnlRouteChartGdi_Paint;
             pnlRouteChartGdi.Resize += (_, _) => pnlRouteChartGdi.Invalidate();
 
+            // Drill-down: click vào cột/đường/ lát biểu đồ để xem chi tiết giao dịch
+            pnlTimeChartGdi.MouseClick += PnlTimeChartGdi_MouseClick;
+            pnlRouteChartGdi.MouseClick += PnlRouteChartGdi_MouseClick;
+            cartesianChartTime.DataPointerDown += (s, points) =>
+            {
+                if (points is null) return;
+                var point = points.FirstOrDefault();
+                if (point is null || point.Index < 0 || point.Index >= _dateRevenueData.Count) return;
+                var d = _dateRevenueData[point.Index];
+                _ = DrillDownAsync(d.Date, null, string.Format(UiTranslator.Translate("ngày {0}"), d.Date.ToString("dd/MM/yyyy")));
+            };
+            pieChartRoutes.DataPointerDown += (s, points) =>
+            {
+                if (points is null) return;
+                var point = points.FirstOrDefault();
+                if (point?.Context?.Series is null) return;
+                var series = pieChartRoutes.Series?.ToArray() ?? Array.Empty<ISeries>();
+                int idx = Array.IndexOf(series, point.Context.Series);
+                if (idx < 0 || idx >= _routeRevenueData.Count) return;
+                var r = _routeRevenueData[idx];
+                _ = DrillDownAsync(null, r.RouteId, string.Format(UiTranslator.Translate("tuyến {0} ({1})"), r.RouteCode, r.RouteName));
+            };
+
             // Cấu hình sự kiện bộ lọc
             cboDateFilter.SelectedIndex = 0; // "7 ngày gần nhất"
             cboDateFilter.SelectedIndexChanged += CboDateFilter_SelectedIndexChanged;
@@ -74,6 +105,8 @@ namespace QuanLyVanTai.UI.UserControls
             btnRefresh.Click += async (_, _) => await LoadDashboardDataAsync();
             btnExportPdf.Click += async (_, _) => await ExportRevenueReportPdfAsync();
             btnToggleMode.Click += BtnToggleMode_Click;
+            btnExportTimeChart.Click += (_, _) => ExportChartImage(isTimeChart: true);
+            btnExportRouteChart.Click += (_, _) => ExportChartImage(isTimeChart: false);
 
             // Timer đồng hồ thời gian thực ở footer
             _clockTimer = new System.Windows.Forms.Timer { Interval = 1000 };
@@ -177,6 +210,10 @@ namespace QuanLyVanTai.UI.UserControls
                 btnRefresh.Enabled = false;
                 btnApplyFilter.Enabled = false;
 
+                // Bỏ trạng thái drill-down khi tải lại dữ liệu tổng quan
+                _drillDate = null;
+                _drillRouteId = null;
+
                 DateTime fromDate = dtpFromDate.Value.Date;
                 DateTime toDate = dtpToDate.Value.Date;
 
@@ -251,8 +288,10 @@ namespace QuanLyVanTai.UI.UserControls
                 Filter = "File PDF (*.pdf)|*.pdf",
                 DefaultExt = "pdf"
             };
+            FileDialogHelper.ApplyLastDirectory(sfd, "dashboard_pdf");
             if (sfd.ShowDialog() != DialogResult.OK)
                 return;
+            FileDialogHelper.RememberDirectory("dashboard_pdf", sfd.FileName);
 
             var report = new RevenueReportDto
             {
@@ -307,11 +346,19 @@ namespace QuanLyVanTai.UI.UserControls
                 return;
             }
 
+            cartesianChartTime.Series = CreateTimeSeries(data);
+            cartesianChartTime.XAxes = CreateTimeXAxes(data);
+            cartesianChartTime.YAxes = CreateTimeYAxes();
+            cartesianChartTime.LegendPosition = LiveChartsCore.Measure.LegendPosition.Bottom;
+            cartesianChartTime.TooltipPosition = LiveChartsCore.Measure.TooltipPosition.Top;
+        }
+
+        private static ISeries[] CreateTimeSeries(List<RevenueByDateDto> data)
+        {
             var revenues = data.Select(d => (double)d.Revenue).ToArray();
             var ticketCounts = data.Select(d => (double)d.TicketCount).ToArray();
-            var labels = data.Select(d => d.DateLabel).ToArray();
 
-            cartesianChartTime.Series = new ISeries[]
+            return new ISeries[]
             {
                 new ColumnSeries<double>
                 {
@@ -346,8 +393,12 @@ namespace QuanLyVanTai.UI.UserControls
                     ScalesYAt = 1
                 }
             };
+        }
 
-            cartesianChartTime.XAxes = new Axis[]
+        private static Axis[] CreateTimeXAxes(List<RevenueByDateDto> data)
+        {
+            var labels = data.Select(d => d.DateLabel).ToArray();
+            return new Axis[]
             {
                 new Axis
                 {
@@ -357,8 +408,11 @@ namespace QuanLyVanTai.UI.UserControls
                     LabelsPaint = new SolidColorPaint(new SKColor(100, 116, 139))
                 }
             };
+        }
 
-            cartesianChartTime.YAxes = new Axis[]
+        private static Axis[] CreateTimeYAxes()
+        {
+            return new Axis[]
             {
                 new Axis
                 {
@@ -383,9 +437,6 @@ namespace QuanLyVanTai.UI.UserControls
                     MinLimit = 0
                 }
             };
-
-            cartesianChartTime.LegendPosition = LiveChartsCore.Measure.LegendPosition.Bottom;
-            cartesianChartTime.TooltipPosition = LiveChartsCore.Measure.TooltipPosition.Top;
         }
 
         private void RenderLiveChartsRoutes(List<RevenueByRouteDto> data)
@@ -396,6 +447,14 @@ namespace QuanLyVanTai.UI.UserControls
                 return;
             }
 
+            pieChartRoutes.Series = CreateRouteSeries(data);
+            pieChartRoutes.InitialRotation = 45;
+            pieChartRoutes.LegendPosition = LiveChartsCore.Measure.LegendPosition.Bottom;
+            pieChartRoutes.TooltipPosition = LiveChartsCore.Measure.TooltipPosition.Top;
+        }
+
+        private static ISeries[] CreateRouteSeries(List<RevenueByRouteDto> data)
+        {
             var palette = new SKColor[]
             {
                 new(59, 130, 246),   // Blue
@@ -427,10 +486,168 @@ namespace QuanLyVanTai.UI.UserControls
                 });
             }
 
-            pieChartRoutes.Series = seriesList.ToArray();
-            pieChartRoutes.InitialRotation = 45;
-            pieChartRoutes.LegendPosition = LiveChartsCore.Measure.LegendPosition.Bottom;
-            pieChartRoutes.TooltipPosition = LiveChartsCore.Measure.TooltipPosition.Top;
+            return seriesList.ToArray();
+        }
+
+        // =========================================================================
+        //  DRILL-DOWN: CLICK BIỂU ĐỒ → LỌC BẢNG GIAO DỊCH CHI TIẾT
+        // =========================================================================
+        private async Task DrillDownAsync(DateTime? date, int? routeId, string description)
+        {
+            try
+            {
+                _drillDate = date;
+                _drillRouteId = routeId;
+
+                var rows = await _dashboardService.GetTransactionsByFilterAsync(date, routeId);
+                dgvRecentTransactions.DataSource = rows;
+
+                lblFooterStatus.Text = string.Format(
+                    UiTranslator.Translate("🔎 Đang xem chi tiết {0}: {1} giao dịch (bấm Làm mới để bỏ lọc)"),
+                    description, rows.Count);
+                lblFooterStatus.ForeColor = Color.FromArgb(37, 99, 235);
+            }
+            catch (Exception ex)
+            {
+                LoggerService.Error(ex, "Lỗi tải dữ liệu drill-down từ biểu đồ dashboard.");
+                lblFooterStatus.Text = string.Format(
+                    UiTranslator.Translate("⚠️ Lỗi tải chi tiết: {0}"), ex.Message);
+                lblFooterStatus.ForeColor = Color.FromArgb(239, 68, 68);
+            }
+        }
+
+        private void PnlTimeChartGdi_MouseClick(object? sender, MouseEventArgs e)
+        {
+            if (sender is not Panel canvas || _dateRevenueData.Count == 0) return;
+
+            int W = canvas.Width, H = canvas.Height;
+            const int PL = 55, PR = 40, PT = 24, PB = 35;
+            int cw = W - PL - PR, ch = H - PT - PB;
+            if (cw <= 10 || ch <= 10) return;
+            if (e.X < PL || e.X > W - PR || e.Y < PT || e.Y > H - PB) return;
+
+            float step = cw / (float)Math.Max(1, _dateRevenueData.Count);
+            int idx = Math.Clamp((int)((e.X - PL) / step), 0, _dateRevenueData.Count - 1);
+            var d = _dateRevenueData[idx];
+            _ = DrillDownAsync(d.Date, null,
+                string.Format(UiTranslator.Translate("ngày {0}"), d.Date.ToString("dd/MM/yyyy")));
+        }
+
+        private void PnlRouteChartGdi_MouseClick(object? sender, MouseEventArgs e)
+        {
+            if (sender is not Panel canvas || _routeRevenueData.Count == 0) return;
+
+            int W = canvas.Width, H = canvas.Height;
+            int diameter = Math.Min((int)(W * 0.48), (int)(H * 0.78));
+            if (diameter <= 30) return;
+
+            int pieX = 20;
+            int pieY = (H - diameter) / 2;
+            float cx = pieX + diameter / 2f;
+            float cy = pieY + diameter / 2f;
+            float outer = diameter / 2f;
+            float inner = outer * 0.52f;
+
+            float dx = e.X - cx, dy = e.Y - cy;
+            float dist = MathF.Sqrt(dx * dx + dy * dy);
+            if (dist < inner || dist > outer) return;
+
+            double angle = Math.Atan2(dy, dx) * 180.0 / Math.PI;
+            if (angle < 0) angle += 360.0;
+
+            decimal total = _routeRevenueData.Sum(r => r.Revenue);
+            double cursor = 0;
+            for (int i = 0; i < _routeRevenueData.Count; i++)
+            {
+                var r = _routeRevenueData[i];
+                double sweep = total > 0 ? (double)(r.Revenue / total) * 360.0 : 360.0 / _routeRevenueData.Count;
+                if (angle >= cursor && angle <= cursor + sweep)
+                {
+                    _ = DrillDownAsync(null, r.RouteId,
+                        string.Format(UiTranslator.Translate("tuyến {0} ({1})"), r.RouteCode, r.RouteName));
+                    return;
+                }
+                cursor += sweep;
+            }
+        }
+
+        // =========================================================================
+        //  XUẤT ẢNH BIỂU ĐỒ PNG (SkiaSharp off-screen, không phụ thuộc chế độ hiển thị)
+        // =========================================================================
+        private void ExportChartImage(bool isTimeChart)
+        {
+            if (!AuthorizationGuard.CheckAccess(SystemMenus.Route, PermissionAction.Export))
+                return;
+
+            string prefKey = isTimeChart ? "dashboard_chart_time" : "dashboard_chart_route";
+            using SaveFileDialog sfd = new()
+            {
+                Title = isTimeChart
+                    ? "Xuất ảnh biểu đồ doanh thu theo thời gian"
+                    : "Xuất ảnh biểu đồ cơ cấu doanh thu theo tuyến",
+                FileName = (isTimeChart ? "BieuDo_ThoiGian_" : "BieuDo_Tuyen_") +
+                           $"{_lastFromDate:yyyyMMdd}_{_lastToDate:yyyyMMdd}",
+                Filter = "File ảnh PNG (*.png)|*.png",
+                DefaultExt = "png"
+            };
+            FileDialogHelper.ApplyLastDirectory(sfd, prefKey);
+            if (sfd.ShowDialog() != DialogResult.OK)
+                return;
+            FileDialogHelper.RememberDirectory(prefKey, sfd.FileName);
+
+            try
+            {
+                if (isTimeChart)
+                {
+                    if (_dateRevenueData.Count == 0)
+                    {
+                        MessageBox.Show("Chưa có dữ liệu để xuất biểu đồ.", "Thông báo",
+                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+
+                    var chart = new SKCartesianChart
+                    {
+                        Series = CreateTimeSeries(_dateRevenueData),
+                        XAxes = CreateTimeXAxes(_dateRevenueData),
+                        YAxes = CreateTimeYAxes(),
+                        LegendPosition = LiveChartsCore.Measure.LegendPosition.Bottom,
+                        Width = 1200,
+                        Height = 700,
+                        AnimationsSpeed = TimeSpan.Zero
+                    };
+                    chart.SaveImage(sfd.FileName, SKEncodedImageFormat.Png, 100);
+                }
+                else
+                {
+                    if (_routeRevenueData.Count == 0)
+                    {
+                        MessageBox.Show("Chưa có dữ liệu để xuất biểu đồ.", "Thông báo",
+                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+
+                    var chart = new SKPieChart
+                    {
+                        Series = CreateRouteSeries(_routeRevenueData),
+                        InitialRotation = 45,
+                        LegendPosition = LiveChartsCore.Measure.LegendPosition.Bottom,
+                        Width = 1000,
+                        Height = 700,
+                        AnimationsSpeed = TimeSpan.Zero
+                    };
+                    chart.SaveImage(sfd.FileName, SKEncodedImageFormat.Png, 100);
+                }
+
+                MessageBox.Show($"Đã xuất ảnh biểu đồ PNG:\n{sfd.FileName}",
+                    "Xuất ảnh thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                LoggerService.Error(ex, "Lỗi xuất ảnh biểu đồ PNG.");
+                MessageBox.Show($"Lỗi xuất ảnh biểu đồ: {ex.Message}", "Lỗi",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         // =========================================================================

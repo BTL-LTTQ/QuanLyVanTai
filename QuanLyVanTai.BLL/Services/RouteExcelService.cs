@@ -1,4 +1,4 @@
-using ClosedXML.Excel;
+﻿using ClosedXML.Excel;
 using Microsoft.EntityFrameworkCore;
 using QuanLyVanTai.BLL.DTOs;
 using QuanLyVanTai.BLL.Exceptions;
@@ -45,7 +45,8 @@ namespace QuanLyVanTai.BLL.Services
         public async Task<int> ExportRoutesAsync(
             string filePath,
             IProgress<int>? progress = null,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            IProgress<string>? detail = null)
         {
             // ── Đọc dữ liệu (async EF) trên luồng hiện tại ────────────────────
             var routes = await LoadRoutesAsync(cancellationToken);
@@ -67,6 +68,7 @@ namespace QuanLyVanTai.BLL.Services
                 .ToList();
 
             progress?.Report(20);
+            detail?.Report(string.Format("Đang ghi 0/{0} bản ghi", rows.Count));
 
             // ── Ghi file nặng trên Background Thread ──────────────────────────
             var total = rows.Count;
@@ -100,6 +102,7 @@ namespace QuanLyVanTai.BLL.Services
                     // 20% (sau header) → 100%
                     int pct = 20 + (int)((double)(i + 1) / total * 80);
                     progress?.Report(pct);
+                    detail?.Report(string.Format("Đang ghi {0}/{1} bản ghi", i + 1, total));
                 }
 
                 ws.Columns(1, ExcelColumns.Length).AdjustToContents();
@@ -108,6 +111,7 @@ namespace QuanLyVanTai.BLL.Services
             }, cancellationToken);
 
             progress?.Report(100);
+            detail?.Report(string.Format("Đã ghi {0}/{0} bản ghi", total));
             return total;
         }
 
@@ -129,7 +133,8 @@ namespace QuanLyVanTai.BLL.Services
         public async Task<RouteImportResultDto> ImportRoutesAsync(
             string filePath,
             IProgress<int>? progress = null,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            IProgress<string>? detail = null)
         {
             // ── Đọc toàn bộ file trên Background Thread trước khi mở transaction ─
             //    (Tránh giữ database connection lâu khi đọc file lớn.)
@@ -139,6 +144,7 @@ namespace QuanLyVanTai.BLL.Services
                 throw new ExcelImportException("Route", errors);
 
             progress?.Report(20);
+            detail?.Report(string.Format("Đã đọc file: {0} dòng dữ liệu", parsed.Count));
 
             var result = new RouteImportResultDto { TotalRows = parsed.Count };
 
@@ -165,15 +171,17 @@ namespace QuanLyVanTai.BLL.Services
                         .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
                     var inserted = new List<Route>();
-                    int index = 0;
+                    int processed = 0;
                     foreach (var row in parsed)
                     {
                         cancellationToken.ThrowIfCancellationRequested();
 
+                        processed++;
                         string code = row.RouteCode.Trim().ToUpperInvariant();
                         if (existingCodes.Contains(code))
                         {
                             result.SkippedDuplicateRows++;
+                            detail?.Report(string.Format("Đang xử lý {0}/{1} bản ghi (bỏ qua mã trùng {2})", processed, parsed.Count, code));
                             continue;
                         }
 
@@ -188,8 +196,8 @@ namespace QuanLyVanTai.BLL.Services
                         });
 
                         // 20% (sau đọc file) → 90%
-                        index++;
-                        progress?.Report(20 + (int)((double)index / parsed.Count * 70));
+                        progress?.Report(20 + (int)((double)processed / parsed.Count * 70));
+                        detail?.Report(string.Format("Đang xử lý {0}/{1} bản ghi", processed, parsed.Count));
                     }
 
                     if (inserted.Count > 0)
@@ -202,14 +210,20 @@ namespace QuanLyVanTai.BLL.Services
                     result.SuccessRows = inserted.Count;
 
                     progress?.Report(100);
+                    detail?.Report(string.Format("Đã xử lý xong {0}/{0} bản ghi", parsed.Count));
                     return result;
                 }
                 catch
                 {
-                    // Bất kỳ lỗi nào → Rollback toàn bộ dữ liệu đã đọc
-                    await transaction.RollbackAsync(cancellationToken);
+                    // Bất kỳ lỗi nào (kể cả bị hủy) → Rollback toàn bộ dữ liệu đã đọc.
+                    // Dùng CancellationToken.None để rollback vẫn hoàn tất khi token đã bị hủy.
+                    await transaction.RollbackAsync(CancellationToken.None);
                     throw;
                 }
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
             }
             catch (ExcelImportException)
             {
@@ -236,6 +250,10 @@ namespace QuanLyVanTai.BLL.Services
                     .AsNoTracking()
                     .OrderBy(r => r.RouteCode)
                     .ToListAsync(ct);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
             }
             catch (Exception ex)
             {

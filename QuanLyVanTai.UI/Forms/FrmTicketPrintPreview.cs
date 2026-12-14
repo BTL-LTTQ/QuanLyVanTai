@@ -1,9 +1,10 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Drawing.Printing;
 using Core.Configs;
 using FontAwesome.Sharp;
 using QuanLyVanTai.BLL.DTOs;
 using QuanLyVanTai.BLL.Services;
+using QuanLyVanTai.UI.Utils;
 
 namespace QuanLyVanTai.UI.Forms
 {
@@ -150,8 +151,10 @@ namespace QuanLyVanTai.UI.Forms
             saveDlg.Title = "Chọn nơi lưu tệp Vé Điện Tử PDF";
             saveDlg.Filter = "Tài liệu PDF (*.pdf)|*.pdf|Ảnh PNG Vé Xe (*.png)|*.png";
             saveDlg.FileName = $"VeDienTu_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+            FileDialogHelper.ApplyLastDirectory(saveDlg, "ticket_pdf");
 
             if (saveDlg.ShowDialog(this) != DialogResult.OK) return;
+            FileDialogHelper.RememberDirectory("ticket_pdf", saveDlg.FileName);
 
             string filePath = saveDlg.FileName;
             string extension = Path.GetExtension(filePath).ToLowerInvariant();

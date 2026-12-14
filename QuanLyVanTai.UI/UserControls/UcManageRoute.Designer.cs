@@ -1,4 +1,4 @@
-namespace QuanLyVanTai.UI.UserControls
+﻿namespace QuanLyVanTai.UI.UserControls
 {
     partial class UcManageRoute
     {
@@ -52,6 +52,7 @@ namespace QuanLyVanTai.UI.UserControls
             pnlProgress = new Panel();
             pbExcelProgress = new ProgressBar();
             lblExcelProgress = new Label();
+            btnCancelExcel = new FontAwesome.Sharp.IconButton();
             splitMain = new SplitContainer();
             dgvRoutes = new DataGridView();
             colId = new DataGridViewTextBoxColumn();
@@ -67,6 +68,7 @@ namespace QuanLyVanTai.UI.UserControls
             cmsRoutes = new ContextMenuStrip(components);
             mnuXuatExcel = new ToolStripMenuItem();
             mnuXuatJson = new ToolStripMenuItem();
+            mnuXuatTatCa = new ToolStripMenuItem();
             pnlDetail = new Panel();
             clbVehicles = new CheckedListBox();
             cboFkVehicle = new ComboBox();
@@ -555,6 +557,7 @@ namespace QuanLyVanTai.UI.UserControls
             pnlProgress.BackColor = Color.White;
             pnlProgress.Controls.Add(pbExcelProgress);
             pnlProgress.Controls.Add(lblExcelProgress);
+            pnlProgress.Controls.Add(btnCancelExcel);
             pnlProgress.Dock = DockStyle.Bottom;
             pnlProgress.Location = new Point(0, 714);
             pnlProgress.Name = "pnlProgress";
@@ -578,10 +581,32 @@ namespace QuanLyVanTai.UI.UserControls
             lblExcelProgress.ForeColor = Color.FromArgb(71, 85, 105);
             lblExcelProgress.Location = new Point(1040, 8);
             lblExcelProgress.Name = "lblExcelProgress";
-            lblExcelProgress.Size = new Size(190, 30);
+            lblExcelProgress.Size = new Size(330, 30);
             lblExcelProgress.TabIndex = 1;
             lblExcelProgress.Text = "Tiến độ: 0%";
             lblExcelProgress.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // btnCancelExcel
+            // 
+            btnCancelExcel.BackColor = Color.FromArgb(220, 38, 38);
+            btnCancelExcel.Cursor = Cursors.Hand;
+            btnCancelExcel.Dock = DockStyle.Right;
+            btnCancelExcel.FlatAppearance.BorderSize = 0;
+            btnCancelExcel.FlatStyle = FlatStyle.Flat;
+            btnCancelExcel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnCancelExcel.ForeColor = Color.White;
+            btnCancelExcel.IconChar = FontAwesome.Sharp.IconChar.Stop;
+            btnCancelExcel.IconColor = Color.White;
+            btnCancelExcel.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnCancelExcel.IconSize = 16;
+            btnCancelExcel.Location = new Point(1130, 8);
+            btnCancelExcel.Name = "btnCancelExcel";
+            btnCancelExcel.Size = new Size(100, 30);
+            btnCancelExcel.TabIndex = 2;
+            btnCancelExcel.Text = " Hủy";
+            btnCancelExcel.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnCancelExcel.UseVisualStyleBackColor = false;
+            btnCancelExcel.Visible = false;
             // 
             // splitMain
             // 
@@ -702,7 +727,7 @@ namespace QuanLyVanTai.UI.UserControls
             // cmsRoutes
             // 
             cmsRoutes.ImageScalingSize = new Size(20, 20);
-            cmsRoutes.Items.AddRange(new ToolStripItem[] { mnuXuatExcel, mnuXuatJson });
+            cmsRoutes.Items.AddRange(new ToolStripItem[] { mnuXuatExcel, mnuXuatJson, mnuXuatTatCa });
             cmsRoutes.Name = "cmsRoutes";
             cmsRoutes.Size = new Size(267, 52);
             // 
@@ -717,6 +742,12 @@ namespace QuanLyVanTai.UI.UserControls
             mnuXuatJson.Name = "mnuXuatJson";
             mnuXuatJson.Size = new Size(266, 24);
             mnuXuatJson.Text = "Xuất JSON nghiệp vụ (*.json)";
+            // 
+            // mnuXuatTatCa
+            // 
+            mnuXuatTatCa.Name = "mnuXuatTatCa";
+            mnuXuatTatCa.Size = new Size(266, 24);
+            mnuXuatTatCa.Text = "Xuất Excel + JSON vào thư mục...";
             // 
             // pnlDetail
             // 
@@ -1032,11 +1063,13 @@ namespace QuanLyVanTai.UI.UserControls
         private System.Windows.Forms.Panel pnlProgress;
         private System.Windows.Forms.ProgressBar pbExcelProgress;
         private System.Windows.Forms.Label lblExcelProgress;
+        private FontAwesome.Sharp.IconButton btnCancelExcel;
         private System.Windows.Forms.SplitContainer splitMain;
         private System.Windows.Forms.DataGridView dgvRoutes;
         private System.Windows.Forms.ContextMenuStrip cmsRoutes;
         private System.Windows.Forms.ToolStripMenuItem mnuXuatExcel;
         private System.Windows.Forms.ToolStripMenuItem mnuXuatJson;
+        private System.Windows.Forms.ToolStripMenuItem mnuXuatTatCa;
         private System.Windows.Forms.DataGridViewTextBoxColumn colId;
         private System.Windows.Forms.DataGridViewTextBoxColumn colCode;
         private System.Windows.Forms.DataGridViewTextBoxColumn colName;

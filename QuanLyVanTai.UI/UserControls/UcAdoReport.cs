@@ -1,6 +1,8 @@
-using Core.Configs;
+﻿using Core.Configs;
 using Core.DTOs;
 using Core.Helpers;
+using Core.Logging;
+using Core.Security;
 using FontAwesome.Sharp;
 using Microsoft.Extensions.Configuration;
 using QuanLyVanTai.BLL.Services;
@@ -38,8 +40,9 @@ namespace QuanLyVanTai.UI.UserControls
                 .AddJsonFile("appsettings.json", optional: false)
                 .Build();
 
-            string connStr = config.GetConnectionString("DefaultConnection")
-                ?? "Server=.;Database=QuanLyVanTaiDb;Trusted_Connection=True;TrustServerCertificate=True;";
+            string connStr = DpapiProtector.Resolve(
+                config.GetConnectionString("DefaultConnection")
+                ?? "Server=.;Database=QuanLyVanTaiDb;Trusted_Connection=True;TrustServerCertificate=True;");
 
             // Khởi tạo theo dependency chain: Repository → Service
             var repo    = new ReportAdoRepository(connStr);
@@ -58,6 +61,9 @@ namespace QuanLyVanTai.UI.UserControls
             this.BackColor = ThemeConfig.BackgroundColor;
 
             ThemeConfig.StyleButton(btnLoad, ButtonRole.Primary, IconChar.Search);
+            ThemeConfig.StyleButton(btnCancelLoad, ButtonRole.Danger, IconChar.Stop);
+            btnCancelLoad.Enabled = false;
+            btnCancelLoad.Click += (_, _) => _cts.Cancel();
             ThemeConfig.StyleDataGridView(dgvMonthly, rowHeight: 34, headerHeight: 38);
             ThemeConfig.StyleDataGridView(dgvRoutes, rowHeight: 34, headerHeight: 38);
         }
@@ -89,14 +95,22 @@ namespace QuanLyVanTai.UI.UserControls
         // ─────────────────────────────────────────────────────────────────────
         //  Nạp dữ liệu — async, có ProgressBar, không đóng băng UI
         // ─────────────────────────────────────────────────────────────────────
+        private static readonly TimeSpan ReportTimeout = TimeSpan.FromSeconds(60);
+
         private async Task LoadReportAsync()
         {
             // Hủy request cũ nếu đang chạy
             _cts.Cancel();
             _cts = new CancellationTokenSource();
-            var ct = _cts.Token;
+            var userCts = _cts;
+            var ct = userCts.Token;
 
             SetLoadingState(true);
+
+            // Timeout: nếu truy vấn chạy quá lâu sẽ tự hủy mềm qua CancellationToken
+            using var timeoutCts = new CancellationTokenSource(ReportTimeout);
+            using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct, timeoutCts.Token);
+            var linkedToken = linkedCts.Token;
 
             try
             {
@@ -110,14 +124,14 @@ namespace QuanLyVanTai.UI.UserControls
                     return;
                 }
 
-                // Gọi 3 phương thức ADO.NET song song
-                var monthlyTask = _reportService.GetMonthlyRevenueAsync(from, to, ct);
-                var routeTask   = _reportService.GetRevenueByRouteAsync(from, to, ct);
-                var totalTask   = _reportService.GetTotalRevenueAsync(from, to, ct);
+                // Gọi 3 phương thức ADO.NET song song (có thể hủy hoặc hết thời gian chờ)
+                var monthlyTask = _reportService.GetMonthlyRevenueAsync(from, to, linkedToken);
+                var routeTask   = _reportService.GetRevenueByRouteAsync(from, to, linkedToken);
+                var totalTask   = _reportService.GetTotalRevenueAsync(from, to, linkedToken);
 
                 await Task.WhenAll(monthlyTask, routeTask, totalTask);
 
-                if (ct.IsCancellationRequested) return;
+                if (linkedToken.IsCancellationRequested) return;
 
                 var monthly = await monthlyTask;
                 var routes  = await routeTask;
@@ -166,10 +180,21 @@ namespace QuanLyVanTai.UI.UserControls
             }
             catch (OperationCanceledException)
             {
-                // Bị hủy — bình thường, bỏ qua
+                if (timeoutCts.IsCancellationRequested && !userCts.IsCancellationRequested)
+                {
+                    LoggerService.Warning("Truy vấn báo cáo ADO.NET bị hủy do quá thời gian chờ {Seconds} giây.", ReportTimeout.TotalSeconds);
+                    lblNote.Text = string.Format(
+                        UiTranslator.Translate("⏱️ Truy vấn đã bị hủy do quá thời gian chờ ({0} giây). Hãy thu hẹp khoảng ngày và thử lại."),
+                        ReportTimeout.TotalSeconds);
+                }
+                else
+                {
+                    lblNote.Text = UiTranslator.Translate("⏹️ Đã hủy truy vấn theo yêu cầu.");
+                }
             }
             catch (Exception ex)
             {
+                LoggerService.Error(ex, "Lỗi truy vấn báo cáo ADO.NET.");
                 MessageBox.Show($"Lỗi truy vấn ADO.NET:\n{ex.Message}",
                     "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 lblNote.Text = $"❌ Lỗi: {ex.Message}";
@@ -182,10 +207,11 @@ namespace QuanLyVanTai.UI.UserControls
 
         private void SetLoadingState(bool loading)
         {
-            progressBar.Visible = loading;
-            btnLoad.Enabled     = !loading;
-            dtpFrom.Enabled     = !loading;
-            dtpTo.Enabled       = !loading;
+            progressBar.Visible    = loading;
+            btnLoad.Enabled        = !loading;
+            btnCancelLoad.Enabled  = loading;
+            dtpFrom.Enabled        = !loading;
+            dtpTo.Enabled          = !loading;
         }
     }
 }

@@ -1,5 +1,6 @@
-using Core.Helpers;
+﻿using Core.Helpers;
 using Core.Logging;
+using Core.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using QuanLyVanTai.DAL;
@@ -14,8 +15,13 @@ namespace QuanLyVanTai.UI
         /// The main entry point for the application.
         /// </summary>
         [STAThread]
-        static void Main()
+        static void Main(string[] args)
         {
+            // 0. Tùy chọn bảo mật: mã hóa / giải mã chuỗi kết nối trong appsettings.json bằng DPAPI
+            //    Chạy: QuanLyVanTai.UI.exe --protect-config | --unprotect-config
+            if (TryHandleConfigProtection(args))
+                return;
+
             // 1. Đọc appsettings.json để lấy đường dẫn thư mục Log
             var bootstrapConfig = new ConfigurationBuilder()
                 .SetBasePath(AppContext.BaseDirectory)
@@ -53,8 +59,12 @@ namespace QuanLyVanTai.UI
                     .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
                     .Build();
 
-                // Lấy Connection String
-                var connectionString = configuration.GetConnectionString("DefaultConnection");
+                // Lấy Connection String (tự động giải mã DPAPI nếu giá trị có tiền tố "ENC:")
+                var rawConnectionString = configuration.GetConnectionString("DefaultConnection");
+                if (string.IsNullOrWhiteSpace(rawConnectionString))
+                    throw new InvalidOperationException("Thiếu cấu hình ConnectionStrings:DefaultConnection trong appsettings.json.");
+
+                var connectionString = DpapiProtector.Resolve(rawConnectionString);
 
                 // Cấu hình Entity Framework Core sử dụng SQL Server
                 var options = new DbContextOptionsBuilder<AppDbContext>()
@@ -148,6 +158,52 @@ namespace QuanLyVanTai.UI
                 // Đảm bảo đẩy toàn bộ log xuống đĩa trước khi tiến trình tắt hoàn toàn
                 LoggerService.CloseAndFlush();
             }
+        }
+
+        /// <summary>
+        /// Xử lý tham số dòng lệnh --protect-config / --unprotect-config:
+        /// mã hóa (hoặc giải mã) connection string trong appsettings.json bằng Windows DPAPI.
+        /// </summary>
+        private static bool TryHandleConfigProtection(string[] args)
+        {
+            bool protect = args.Any(a => a.Equals("--protect-config", StringComparison.OrdinalIgnoreCase));
+            bool unprotect = args.Any(a => a.Equals("--unprotect-config", StringComparison.OrdinalIgnoreCase));
+            if (!protect && !unprotect)
+                return false;
+
+            string configPath = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+            try
+            {
+                var root = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(configPath))?.AsObject()
+                    ?? throw new InvalidOperationException("Không đọc được appsettings.json.");
+                var connectionSection = root["ConnectionStrings"]?.AsObject()
+                    ?? throw new InvalidOperationException("Thiếu mục ConnectionStrings trong appsettings.json.");
+                string current = connectionSection["DefaultConnection"]?.GetValue<string>()
+                    ?? throw new InvalidOperationException("Thiếu ConnectionStrings:DefaultConnection trong appsettings.json.");
+
+                if (protect)
+                {
+                    if (!DpapiProtector.IsProtected(current))
+                        connectionSection["DefaultConnection"] = DpapiProtector.Protect(current);
+                }
+                else if (DpapiProtector.IsProtected(current))
+                {
+                    connectionSection["DefaultConnection"] = DpapiProtector.Unprotect(current);
+                }
+
+                File.WriteAllText(configPath, root.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+                string message = protect
+                    ? "Đã mã hóa chuỗi kết nối bằng Windows DPAPI (CurrentUser)."
+                    : "Đã giải mã chuỗi kết nối về dạng rõ.";
+                MessageBox.Show(message + "\n\nFile: " + configPath,
+                    "Cấu hình bảo mật", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Không thể xử lý bảo mật cấu hình:\n" + ex.Message, "Lỗi cấu hình",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            return true;
         }
     }
 }

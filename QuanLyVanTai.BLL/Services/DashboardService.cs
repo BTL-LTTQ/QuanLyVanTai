@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using QuanLyVanTai.BLL.DTOs;
 using QuanLyVanTai.DAL;
 using QuanLyVanTai.DAL.Models;
@@ -196,6 +196,50 @@ namespace QuanLyVanTai.BLL.Services
             }
 
             return grouped;
+        }
+
+        /// <summary>
+        /// Drill-down từ biểu đồ: lấy danh sách vé chi tiết theo ngày và/hoặc tuyến.
+        /// </summary>
+        public async Task<List<RecentTransactionDto>> GetTransactionsByFilterAsync(
+            DateTime? date = null, int? routeId = null, int limit = 200)
+        {
+            using var db = CreateContext();
+
+            var query = db.Tickets
+                .Include(t => t.Route)
+                .Include(t => t.Vehicle)
+                .AsNoTracking()
+                .Where(t => !t.IsDeleted);
+
+            if (date.HasValue)
+            {
+                var start = date.Value.Date;
+                var end = start.AddDays(1).AddTicks(-1);
+                query = query.Where(t => t.DepartureTime >= start && t.DepartureTime <= end);
+            }
+
+            if (routeId.HasValue)
+                query = query.Where(t => t.RouteId == routeId.Value);
+
+            return await query
+                .OrderByDescending(t => t.DepartureTime)
+                .Take(limit)
+                .Select(t => new RecentTransactionDto
+                {
+                    Id = t.Id,
+                    TicketCode = t.TicketCode,
+                    CustomerName = t.CustomerName,
+                    CustomerPhone = t.CustomerPhone,
+                    RouteName = t.Route != null ? t.Route.RouteName : "N/A",
+                    VehiclePlate = t.Vehicle != null ? t.Vehicle.LicensePlate : "N/A",
+                    SeatNumber = t.SeatNumber,
+                    Price = t.Price,
+                    DepartureTime = t.DepartureTime,
+                    PaymentStatus = t.PaymentStatus,
+                    TicketStatus = t.TicketStatus
+                })
+                .ToListAsync();
         }
 
         public async Task<List<RecentTransactionDto>> GetRecentTransactionsAsync(int limit = 10)

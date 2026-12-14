@@ -1,4 +1,4 @@
-namespace QuanLyVanTai.UI.UserControls
+﻿namespace QuanLyVanTai.UI.UserControls
 {
     partial class UcAdoReport
     {
@@ -13,6 +13,7 @@ namespace QuanLyVanTai.UI.UserControls
         private System.Windows.Forms.Label      lblTo;
         private System.Windows.Forms.DateTimePicker dtpTo;
         private FontAwesome.Sharp.IconButton    btnLoad;
+        private FontAwesome.Sharp.IconButton    btnCancelLoad;
         private System.Windows.Forms.ProgressBar progressBar;
 
         private System.Windows.Forms.SplitContainer splitMain;
@@ -42,6 +43,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblTo = new Label();
             dtpTo = new DateTimePicker();
             btnLoad = new FontAwesome.Sharp.IconButton();
+            btnCancelLoad = new FontAwesome.Sharp.IconButton();
             progressBar = new ProgressBar();
             lblTitle = new Label();
             splitMain = new SplitContainer();
@@ -80,6 +82,7 @@ namespace QuanLyVanTai.UI.UserControls
             flpFilter.Controls.Add(lblTo);
             flpFilter.Controls.Add(dtpTo);
             flpFilter.Controls.Add(btnLoad);
+            flpFilter.Controls.Add(btnCancelLoad);
             flpFilter.Dock = DockStyle.Fill;
             flpFilter.Location = new Point(16, 38);
             flpFilter.Name = "flpFilter";
@@ -155,6 +158,29 @@ namespace QuanLyVanTai.UI.UserControls
             btnLoad.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnLoad.UseVisualStyleBackColor = false;
             btnLoad.Click += BtnLoad_Click;
+            // 
+            // btnCancelLoad
+            // 
+            btnCancelLoad.BackColor = Color.FromArgb(220, 38, 38);
+            btnCancelLoad.Cursor = Cursors.Hand;
+            btnCancelLoad.Enabled = false;
+            btnCancelLoad.FlatAppearance.BorderSize = 0;
+            btnCancelLoad.FlatStyle = FlatStyle.Flat;
+            btnCancelLoad.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnCancelLoad.ForeColor = Color.White;
+            btnCancelLoad.IconChar = FontAwesome.Sharp.IconChar.Stop;
+            btnCancelLoad.IconColor = Color.White;
+            btnCancelLoad.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnCancelLoad.IconSize = 18;
+            btnCancelLoad.Location = new Point(576, 8);
+            btnCancelLoad.Margin = new Padding(0, 2, 6, 2);
+            btnCancelLoad.Name = "btnCancelLoad";
+            btnCancelLoad.Padding = new Padding(8, 0, 10, 0);
+            btnCancelLoad.Size = new Size(110, 37);
+            btnCancelLoad.TabIndex = 5;
+            btnCancelLoad.Text = " Hủy";
+            btnCancelLoad.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnCancelLoad.UseVisualStyleBackColor = false;
             // 
             // progressBar
             // 
