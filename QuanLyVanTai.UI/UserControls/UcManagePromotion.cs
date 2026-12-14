@@ -10,6 +10,7 @@ using Core.Security;
 using FontAwesome.Sharp;
 using QuanLyVanTai.BLL.Services;
 using QuanLyVanTai.DAL.Models;
+using QuanLyVanTai.UI.Utils;
 using UserSession = Core.Security.UserSession;
 
 namespace QuanLyVanTai.UI.UserControls
@@ -47,6 +48,14 @@ namespace QuanLyVanTai.UI.UserControls
             cboTrangThai.SelectedIndex = 0;
 
             UpdatePromotionStats();
+
+            // Ô nhập liệu dãn ra viền panel chi tiết khi kéo SplitContainer.
+            DetailLayoutHelper.StretchFull(pnlDetail,
+                txtDetailMa, txtDetailTen, cboDetailLoai, txtDetailGiaTri,
+                cboDetailTrangThai, flpDetailActions);
+            DetailLayoutHelper.StretchRow(pnlDetail, 17,
+                (dtpDetailTuNgay, 18), (dtpDetailDenNgay, 195));
+
             SetDetailMode(false);
         }
 

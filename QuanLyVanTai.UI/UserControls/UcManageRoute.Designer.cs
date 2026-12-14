@@ -39,13 +39,13 @@ namespace QuanLyVanTai.UI.UserControls
             lblPageTitle = new Label();
             pnlToolbar = new Panel();
             flpToolbarRight = new FlowLayoutPanel();
-            txtSearch = new TextBox();
             btnImport = new FontAwesome.Sharp.IconButton();
             btnExport = new FontAwesome.Sharp.IconButton();
             btnHistory = new FontAwesome.Sharp.IconButton();
+            txtSearch = new TextBox();
             pnlActions = new FlowLayoutPanel();
-            btnCancel = new FontAwesome.Sharp.IconButton();
             btnSave = new FontAwesome.Sharp.IconButton();
+            btnCancel = new FontAwesome.Sharp.IconButton();
             btnDelete = new FontAwesome.Sharp.IconButton();
             btnEdit = new FontAwesome.Sharp.IconButton();
             btnAdd = new FontAwesome.Sharp.IconButton();
@@ -54,10 +54,6 @@ namespace QuanLyVanTai.UI.UserControls
             lblExcelProgress = new Label();
             splitMain = new SplitContainer();
             dgvRoutes = new DataGridView();
-            cmsRoutes = new ContextMenuStrip(components);
-            errorProviderMain = new ErrorProvider(components);
-            mnuXuatExcel = new ToolStripMenuItem();
-            mnuXuatJson = new ToolStripMenuItem();
             colId = new DataGridViewTextBoxColumn();
             colCode = new DataGridViewTextBoxColumn();
             colName = new DataGridViewTextBoxColumn();
@@ -68,6 +64,9 @@ namespace QuanLyVanTai.UI.UserControls
             colVehicles = new DataGridViewTextBoxColumn();
             colStatus = new DataGridViewTextBoxColumn();
             colUpdatedBy = new DataGridViewTextBoxColumn();
+            cmsRoutes = new ContextMenuStrip(components);
+            mnuXuatExcel = new ToolStripMenuItem();
+            mnuXuatJson = new ToolStripMenuItem();
             pnlDetail = new Panel();
             clbVehicles = new CheckedListBox();
             cboFkVehicle = new ComboBox();
@@ -88,6 +87,7 @@ namespace QuanLyVanTai.UI.UserControls
             txtRouteCode = new TextBox();
             lblRouteCode = new Label();
             lblDetailTitle = new Label();
+            errorProviderMain = new ErrorProvider(components);
             pnlDashboard.SuspendLayout();
             pnlStats.SuspendLayout();
             cardRevenue.SuspendLayout();
@@ -103,6 +103,7 @@ namespace QuanLyVanTai.UI.UserControls
             splitMain.Panel2.SuspendLayout();
             splitMain.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvRoutes).BeginInit();
+            cmsRoutes.SuspendLayout();
             pnlDetail.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numBasePrice).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numEstimatedHours).BeginInit();
@@ -338,41 +339,29 @@ namespace QuanLyVanTai.UI.UserControls
             flpToolbarRight.Controls.Add(btnHistory);
             flpToolbarRight.Dock = DockStyle.Right;
             flpToolbarRight.FlowDirection = FlowDirection.RightToLeft;
-            flpToolbarRight.Location = new Point(824, 10);
+            flpToolbarRight.Location = new Point(799, 10);
             flpToolbarRight.Name = "flpToolbarRight";
-            flpToolbarRight.Size = new Size(410, 38);
+            flpToolbarRight.Size = new Size(435, 38);
             flpToolbarRight.TabIndex = 1;
             flpToolbarRight.WrapContents = false;
-            // 
-            // txtSearch
-            // 
-            txtSearch.BorderStyle = BorderStyle.FixedSingle;
-            txtSearch.Font = new Font("Segoe UI", 10F);
-            txtSearch.Location = new Point(16, 13);
-            txtSearch.Name = "txtSearch";
-            txtSearch.PlaceholderText = "🔍 Tìm kiếm tuyến xe, lộ trình...";
-            txtSearch.Size = new Size(320, 30);
-            txtSearch.TabIndex = 0;
             // 
             // btnImport
             // 
             btnImport.BackColor = Color.White;
             btnImport.Cursor = Cursors.Hand;
             btnImport.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
-            btnImport.FlatAppearance.BorderSize = 1;
             btnImport.FlatStyle = FlatStyle.Flat;
             btnImport.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnImport.ForeColor = Color.FromArgb(37, 99, 235);
-            btnImport.IconChar = FontAwesome.Sharp.IconChar.FileImport;
+            btnImport.IconChar = FontAwesome.Sharp.IconChar.ArrowRightToFile;
             btnImport.IconColor = Color.FromArgb(37, 99, 235);
             btnImport.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnImport.IconSize = 18;
-            btnImport.ImageAlign = ContentAlignment.MiddleCenter;
-            btnImport.Location = new Point(280, 0);
+            btnImport.Location = new Point(284, 0);
             btnImport.Margin = new Padding(8, 0, 0, 0);
             btnImport.Name = "btnImport";
             btnImport.Padding = new Padding(8, 0, 10, 0);
-            btnImport.Size = new Size(130, 38);
+            btnImport.Size = new Size(151, 38);
             btnImport.TabIndex = 2;
             btnImport.Text = " Nhập Excel";
             btnImport.TextImageRelation = TextImageRelation.ImageBeforeText;
@@ -383,7 +372,6 @@ namespace QuanLyVanTai.UI.UserControls
             btnExport.BackColor = Color.White;
             btnExport.Cursor = Cursors.Hand;
             btnExport.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
-            btnExport.FlatAppearance.BorderSize = 1;
             btnExport.FlatStyle = FlatStyle.Flat;
             btnExport.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnExport.ForeColor = Color.FromArgb(37, 99, 235);
@@ -391,12 +379,11 @@ namespace QuanLyVanTai.UI.UserControls
             btnExport.IconColor = Color.FromArgb(37, 99, 235);
             btnExport.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnExport.IconSize = 18;
-            btnExport.ImageAlign = ContentAlignment.MiddleCenter;
-            btnExport.Location = new Point(142, 0);
+            btnExport.Location = new Point(136, 0);
             btnExport.Margin = new Padding(8, 0, 0, 0);
             btnExport.Name = "btnExport";
             btnExport.Padding = new Padding(8, 0, 10, 0);
-            btnExport.Size = new Size(130, 38);
+            btnExport.Size = new Size(140, 38);
             btnExport.TabIndex = 1;
             btnExport.Text = " Xuất Excel";
             btnExport.TextImageRelation = TextImageRelation.ImageBeforeText;
@@ -407,7 +394,6 @@ namespace QuanLyVanTai.UI.UserControls
             btnHistory.BackColor = Color.White;
             btnHistory.Cursor = Cursors.Hand;
             btnHistory.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
-            btnHistory.FlatAppearance.BorderSize = 1;
             btnHistory.FlatStyle = FlatStyle.Flat;
             btnHistory.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnHistory.ForeColor = Color.FromArgb(37, 99, 235);
@@ -415,8 +401,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnHistory.IconColor = Color.FromArgb(37, 99, 235);
             btnHistory.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnHistory.IconSize = 18;
-            btnHistory.ImageAlign = ContentAlignment.MiddleCenter;
-            btnHistory.Location = new Point(14, 0);
+            btnHistory.Location = new Point(8, 0);
             btnHistory.Margin = new Padding(8, 0, 0, 0);
             btnHistory.Name = "btnHistory";
             btnHistory.Padding = new Padding(8, 0, 10, 0);
@@ -425,6 +410,16 @@ namespace QuanLyVanTai.UI.UserControls
             btnHistory.Text = " Lịch Sử";
             btnHistory.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnHistory.UseVisualStyleBackColor = false;
+            // 
+            // txtSearch
+            // 
+            txtSearch.BorderStyle = BorderStyle.FixedSingle;
+            txtSearch.Font = new Font("Segoe UI", 10F);
+            txtSearch.Location = new Point(16, 13);
+            txtSearch.Name = "txtSearch";
+            txtSearch.PlaceholderText = "🔍 Tìm kiếm tuyến xe, lộ trình...";
+            txtSearch.Size = new Size(320, 30);
+            txtSearch.TabIndex = 0;
             // 
             // pnlActions
             // 
@@ -441,33 +436,6 @@ namespace QuanLyVanTai.UI.UserControls
             pnlActions.Padding = new Padding(12, 10, 12, 8);
             pnlActions.Size = new Size(1250, 58);
             pnlActions.TabIndex = 4;
-            pnlActions.WrapContents = true;
-            // 
-            // btnCancel
-            // 
-            btnCancel.BackColor = Color.White;
-            btnCancel.CausesValidation = false;
-            btnCancel.Cursor = Cursors.Hand;
-            btnCancel.Enabled = false;
-            btnCancel.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
-            btnCancel.FlatAppearance.BorderSize = 1;
-            btnCancel.FlatStyle = FlatStyle.Flat;
-            btnCancel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnCancel.ForeColor = Color.FromArgb(71, 85, 105);
-            btnCancel.IconChar = FontAwesome.Sharp.IconChar.Times;
-            btnCancel.IconColor = Color.FromArgb(71, 85, 105);
-            btnCancel.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnCancel.IconSize = 18;
-            btnCancel.ImageAlign = ContentAlignment.MiddleCenter;
-            btnCancel.Location = new Point(1020, 10);
-            btnCancel.Margin = new Padding(8, 0, 0, 0);
-            btnCancel.Name = "btnCancel";
-            btnCancel.Padding = new Padding(8, 0, 10, 0);
-            btnCancel.Size = new Size(100, 38);
-            btnCancel.TabIndex = 4;
-            btnCancel.Text = " Hủy";
-            btnCancel.TextImageRelation = TextImageRelation.ImageBeforeText;
-            btnCancel.UseVisualStyleBackColor = false;
             // 
             // btnSave
             // 
@@ -478,12 +446,11 @@ namespace QuanLyVanTai.UI.UserControls
             btnSave.FlatStyle = FlatStyle.Flat;
             btnSave.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnSave.ForeColor = Color.White;
-            btnSave.IconChar = FontAwesome.Sharp.IconChar.FloppyDisk;
+            btnSave.IconChar = FontAwesome.Sharp.IconChar.Save;
             btnSave.IconColor = Color.White;
             btnSave.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnSave.IconSize = 18;
-            btnSave.ImageAlign = ContentAlignment.MiddleCenter;
-            btnSave.Location = new Point(1128, 10);
+            btnSave.Location = new Point(1116, 10);
             btnSave.Margin = new Padding(8, 0, 0, 0);
             btnSave.Name = "btnSave";
             btnSave.Padding = new Padding(8, 0, 10, 0);
@@ -492,6 +459,30 @@ namespace QuanLyVanTai.UI.UserControls
             btnSave.Text = " Lưu";
             btnSave.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnSave.UseVisualStyleBackColor = false;
+            // 
+            // btnCancel
+            // 
+            btnCancel.BackColor = Color.White;
+            btnCancel.CausesValidation = false;
+            btnCancel.Cursor = Cursors.Hand;
+            btnCancel.Enabled = false;
+            btnCancel.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnCancel.FlatStyle = FlatStyle.Flat;
+            btnCancel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnCancel.ForeColor = Color.FromArgb(71, 85, 105);
+            btnCancel.IconChar = FontAwesome.Sharp.IconChar.Close;
+            btnCancel.IconColor = Color.FromArgb(71, 85, 105);
+            btnCancel.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnCancel.IconSize = 18;
+            btnCancel.Location = new Point(1008, 10);
+            btnCancel.Margin = new Padding(8, 0, 0, 0);
+            btnCancel.Name = "btnCancel";
+            btnCancel.Padding = new Padding(8, 0, 10, 0);
+            btnCancel.Size = new Size(100, 38);
+            btnCancel.TabIndex = 4;
+            btnCancel.Text = " Hủy";
+            btnCancel.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnCancel.UseVisualStyleBackColor = false;
             // 
             // btnDelete
             // 
@@ -505,8 +496,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnDelete.IconColor = Color.White;
             btnDelete.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnDelete.IconSize = 18;
-            btnDelete.ImageAlign = ContentAlignment.MiddleCenter;
-            btnDelete.Location = new Point(902, 10);
+            btnDelete.Location = new Point(890, 10);
             btnDelete.Margin = new Padding(8, 0, 0, 0);
             btnDelete.Name = "btnDelete";
             btnDelete.Padding = new Padding(8, 0, 10, 0);
@@ -524,12 +514,11 @@ namespace QuanLyVanTai.UI.UserControls
             btnEdit.FlatStyle = FlatStyle.Flat;
             btnEdit.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnEdit.ForeColor = Color.White;
-            btnEdit.IconChar = FontAwesome.Sharp.IconChar.PenToSquare;
+            btnEdit.IconChar = FontAwesome.Sharp.IconChar.Edit;
             btnEdit.IconColor = Color.White;
             btnEdit.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnEdit.IconSize = 18;
-            btnEdit.ImageAlign = ContentAlignment.MiddleCenter;
-            btnEdit.Location = new Point(764, 10);
+            btnEdit.Location = new Point(752, 10);
             btnEdit.Margin = new Padding(8, 0, 0, 0);
             btnEdit.Name = "btnEdit";
             btnEdit.Padding = new Padding(8, 0, 10, 0);
@@ -547,16 +536,15 @@ namespace QuanLyVanTai.UI.UserControls
             btnAdd.FlatStyle = FlatStyle.Flat;
             btnAdd.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnAdd.ForeColor = Color.White;
-            btnAdd.IconChar = FontAwesome.Sharp.IconChar.PlusCircle;
+            btnAdd.IconChar = FontAwesome.Sharp.IconChar.CirclePlus;
             btnAdd.IconColor = Color.White;
             btnAdd.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnAdd.IconSize = 18;
-            btnAdd.ImageAlign = ContentAlignment.MiddleCenter;
-            btnAdd.Location = new Point(621, 10);
+            btnAdd.Location = new Point(592, 10);
             btnAdd.Margin = new Padding(8, 0, 0, 0);
             btnAdd.Name = "btnAdd";
             btnAdd.Padding = new Padding(8, 0, 10, 0);
-            btnAdd.Size = new Size(135, 38);
+            btnAdd.Size = new Size(152, 38);
             btnAdd.TabIndex = 0;
             btnAdd.Text = " Thêm Tuyến";
             btnAdd.TextImageRelation = TextImageRelation.ImageBeforeText;
@@ -599,7 +587,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             splitMain.BackColor = Color.FromArgb(226, 232, 240);
             splitMain.Dock = DockStyle.Fill;
-            splitMain.Location = new Point(0, 235);
+            splitMain.Location = new Point(0, 218);
             splitMain.Name = "splitMain";
             // 
             // splitMain.Panel1
@@ -611,7 +599,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             splitMain.Panel2.Controls.Add(pnlDetail);
             splitMain.Panel2MinSize = 380;
-            splitMain.Size = new Size(1250, 479);
+            splitMain.Size = new Size(1250, 438);
             splitMain.SplitterDistance = 750;
             splitMain.SplitterWidth = 6;
             splitMain.TabIndex = 3;
@@ -637,26 +625,8 @@ namespace QuanLyVanTai.UI.UserControls
             dgvRoutes.RowHeadersWidth = 51;
             dgvRoutes.RowTemplate.Height = 44;
             dgvRoutes.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvRoutes.Size = new Size(750, 479);
+            dgvRoutes.Size = new Size(750, 438);
             dgvRoutes.TabIndex = 0;
-            // 
-            // cmsRoutes
-            // 
-            cmsRoutes.Items.AddRange(new ToolStripItem[] { mnuXuatExcel, mnuXuatJson });
-            cmsRoutes.Name = "cmsRoutes";
-            cmsRoutes.Size = new Size(190, 48);
-            // 
-            // mnuXuatExcel
-            // 
-            mnuXuatExcel.Name = "mnuXuatExcel";
-            mnuXuatExcel.Size = new Size(189, 22);
-            mnuXuatExcel.Text = "Xuất Excel danh sách tuyến";
-            // 
-            // mnuXuatJson
-            // 
-            mnuXuatJson.Name = "mnuXuatJson";
-            mnuXuatJson.Size = new Size(189, 22);
-            mnuXuatJson.Text = "Xuất JSON nghiệp vụ (*.json)";
             // 
             // colId
             // 
@@ -729,6 +699,25 @@ namespace QuanLyVanTai.UI.UserControls
             colUpdatedBy.Name = "colUpdatedBy";
             colUpdatedBy.ReadOnly = true;
             // 
+            // cmsRoutes
+            // 
+            cmsRoutes.ImageScalingSize = new Size(20, 20);
+            cmsRoutes.Items.AddRange(new ToolStripItem[] { mnuXuatExcel, mnuXuatJson });
+            cmsRoutes.Name = "cmsRoutes";
+            cmsRoutes.Size = new Size(267, 52);
+            // 
+            // mnuXuatExcel
+            // 
+            mnuXuatExcel.Name = "mnuXuatExcel";
+            mnuXuatExcel.Size = new Size(266, 24);
+            mnuXuatExcel.Text = "Xuất Excel danh sách tuyến";
+            // 
+            // mnuXuatJson
+            // 
+            mnuXuatJson.Name = "mnuXuatJson";
+            mnuXuatJson.Size = new Size(266, 24);
+            mnuXuatJson.Text = "Xuất JSON nghiệp vụ (*.json)";
+            // 
             // pnlDetail
             // 
             pnlDetail.AutoScroll = true;
@@ -756,7 +745,7 @@ namespace QuanLyVanTai.UI.UserControls
             pnlDetail.Location = new Point(0, 0);
             pnlDetail.Name = "pnlDetail";
             pnlDetail.Padding = new Padding(18);
-            pnlDetail.Size = new Size(494, 479);
+            pnlDetail.Size = new Size(494, 438);
             pnlDetail.TabIndex = 0;
             // 
             // clbVehicles
@@ -827,7 +816,7 @@ namespace QuanLyVanTai.UI.UserControls
             numBasePrice.Increment = new decimal(new int[] { 10000, 0, 0, 0 });
             numBasePrice.Location = new Point(274, 204);
             numBasePrice.Maximum = new decimal(new int[] { 10000000, 0, 0, 0 });
-            numBasePrice.Minimum = new decimal(new int[] { 10000000, 0, 0, -2147483648 });
+            numBasePrice.Minimum = new decimal(new int[] { 10000000, 0, 0, int.MinValue });
             numBasePrice.Name = "numBasePrice";
             numBasePrice.Size = new Size(126, 29);
             numBasePrice.TabIndex = 12;
@@ -849,7 +838,7 @@ namespace QuanLyVanTai.UI.UserControls
             numEstimatedHours.DecimalPlaces = 1;
             numEstimatedHours.Font = new Font("Segoe UI", 9.5F);
             numEstimatedHours.Location = new Point(146, 204);
-            numEstimatedHours.Minimum = new decimal(new int[] { 1000, 0, 0, -2147483648 });
+            numEstimatedHours.Minimum = new decimal(new int[] { 1000, 0, 0, int.MinValue });
             numEstimatedHours.Name = "numEstimatedHours";
             numEstimatedHours.Size = new Size(105, 29);
             numEstimatedHours.TabIndex = 10;
@@ -871,7 +860,7 @@ namespace QuanLyVanTai.UI.UserControls
             numDistance.Font = new Font("Segoe UI", 9.5F);
             numDistance.Location = new Point(18, 204);
             numDistance.Maximum = new decimal(new int[] { 5000, 0, 0, 0 });
-            numDistance.Minimum = new decimal(new int[] { 5000, 0, 0, -2147483648 });
+            numDistance.Minimum = new decimal(new int[] { 5000, 0, 0, int.MinValue });
             numDistance.Name = "numDistance";
             numDistance.Size = new Size(105, 29);
             numDistance.TabIndex = 8;
@@ -958,6 +947,11 @@ namespace QuanLyVanTai.UI.UserControls
             lblDetailTitle.TabIndex = 0;
             lblDetailTitle.Text = "CHI TIẾT TUYẾN XE & LIÊN KẾT ĐA BẢNG";
             // 
+            // errorProviderMain
+            // 
+            errorProviderMain.BlinkStyle = ErrorBlinkStyle.NeverBlink;
+            errorProviderMain.ContainerControl = this;
+            // 
             // UcManageRoute
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -991,17 +985,13 @@ namespace QuanLyVanTai.UI.UserControls
             ((System.ComponentModel.ISupportInitialize)splitMain).EndInit();
             splitMain.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvRoutes).EndInit();
+            cmsRoutes.ResumeLayout(false);
             pnlDetail.ResumeLayout(false);
             pnlDetail.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)numBasePrice).EndInit();
             ((System.ComponentModel.ISupportInitialize)numEstimatedHours).EndInit();
             ((System.ComponentModel.ISupportInitialize)numDistance).EndInit();
             ((System.ComponentModel.ISupportInitialize)errorProviderMain).EndInit();
-            // 
-            // errorProviderMain
-            // 
-            errorProviderMain.BlinkStyle = ErrorBlinkStyle.NeverBlink;
-            errorProviderMain.ContainerControl = this;
             ResumeLayout(false);
 
         }

@@ -108,106 +108,86 @@ namespace QuanLyVanTai.UI.UserControls
 
         private void InitializeComponent()
         {
-            components = new System.ComponentModel.Container();
-            System.Windows.Forms.DataGridViewCellStyle dgvHeaderStyle = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dgvRowStyle = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dgvPriceStyle = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dgvDateStyle = new System.Windows.Forms.DataGridViewCellStyle();
-
-            tlpRoot = new System.Windows.Forms.TableLayoutPanel();
-            pnlHeader = new System.Windows.Forms.Panel();
-            lblDashboardTitle = new System.Windows.Forms.Label();
-            lblDashboardDate = new System.Windows.Forms.Label();
-
-            pnlFilterBar = new System.Windows.Forms.Panel();
-            lblFilterRange = new System.Windows.Forms.Label();
-            cboDateFilter = new System.Windows.Forms.ComboBox();
-            lblFromDate = new System.Windows.Forms.Label();
-            dtpFromDate = new System.Windows.Forms.DateTimePicker();
-            lblToDate = new System.Windows.Forms.Label();
-            dtpToDate = new System.Windows.Forms.DateTimePicker();
+            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
+            tlpRoot = new TableLayoutPanel();
+            pnlHeader = new Panel();
+            lblDashboardTitle = new Label();
+            lblDashboardDate = new Label();
+            pnlFilterBar = new Panel();
+            lblFilterRange = new Label();
+            cboDateFilter = new ComboBox();
+            lblFromDate = new Label();
+            dtpFromDate = new DateTimePicker();
+            lblToDate = new Label();
+            dtpToDate = new DateTimePicker();
             btnApplyFilter = new FontAwesome.Sharp.IconButton();
             btnRefresh = new FontAwesome.Sharp.IconButton();
             btnExportPdf = new FontAwesome.Sharp.IconButton();
             btnToggleMode = new FontAwesome.Sharp.IconButton();
-
-            flpStatCards = new System.Windows.Forms.FlowLayoutPanel();
-
-            // Card 1: Revenue
-            pnlCardRevenue = new System.Windows.Forms.Panel();
-            pnlCardRevenueBar = new System.Windows.Forms.Panel();
+            flpStatCards = new FlowLayoutPanel();
+            pnlCardRevenue = new Panel();
+            pnlCardRevenueBar = new Panel();
             picCardRevenue = new FontAwesome.Sharp.IconPictureBox();
-            lblCardRevenueTitle = new System.Windows.Forms.Label();
-            lblStatRevenue = new System.Windows.Forms.Label();
-            lblCardRevenueSub = new System.Windows.Forms.Label();
-
-            // Card 2: Tickets
-            pnlCardTickets = new System.Windows.Forms.Panel();
-            pnlCardTicketsBar = new System.Windows.Forms.Panel();
+            lblCardRevenueTitle = new Label();
+            lblStatRevenue = new Label();
+            lblCardRevenueSub = new Label();
+            pnlCardTickets = new Panel();
+            pnlCardTicketsBar = new Panel();
             picCardTickets = new FontAwesome.Sharp.IconPictureBox();
-            lblCardTicketsTitle = new System.Windows.Forms.Label();
-            lblStatTickets = new System.Windows.Forms.Label();
-            lblCardTicketsSub = new System.Windows.Forms.Label();
-
-            // Card 3: Routes
-            pnlCardRoutes = new System.Windows.Forms.Panel();
-            pnlCardRoutesBar = new System.Windows.Forms.Panel();
+            lblCardTicketsTitle = new Label();
+            lblStatTickets = new Label();
+            lblCardTicketsSub = new Label();
+            pnlCardRoutes = new Panel();
+            pnlCardRoutesBar = new Panel();
             picCardRoutes = new FontAwesome.Sharp.IconPictureBox();
-            lblCardRoutesTitle = new System.Windows.Forms.Label();
-            lblStatRoutes = new System.Windows.Forms.Label();
-            lblCardRoutesSub = new System.Windows.Forms.Label();
-
-            // Card 4: Vehicles
-            pnlCardVehicles = new System.Windows.Forms.Panel();
-            pnlCardVehiclesBar = new System.Windows.Forms.Panel();
+            lblCardRoutesTitle = new Label();
+            lblStatRoutes = new Label();
+            lblCardRoutesSub = new Label();
+            pnlCardVehicles = new Panel();
+            pnlCardVehiclesBar = new Panel();
             picCardVehicles = new FontAwesome.Sharp.IconPictureBox();
-            lblCardVehiclesTitle = new System.Windows.Forms.Label();
-            lblStatVehicles = new System.Windows.Forms.Label();
-            lblCardVehiclesSub = new System.Windows.Forms.Label();
-
-            // Content
-            tblContent = new System.Windows.Forms.TableLayoutPanel();
-            tblCharts = new System.Windows.Forms.TableLayoutPanel();
-
-            pnlTimeChartWrap = new System.Windows.Forms.Panel();
-            lblTimeChartTitle = new System.Windows.Forms.Label();
-            lblTimeChartSub = new System.Windows.Forms.Label();
-            pnlTimeChartContainer = new System.Windows.Forms.Panel();
+            lblCardVehiclesTitle = new Label();
+            lblStatVehicles = new Label();
+            lblCardVehiclesSub = new Label();
+            tblContent = new TableLayoutPanel();
+            tblCharts = new TableLayoutPanel();
+            pnlTimeChartWrap = new Panel();
+            lblTimeChartTitle = new Label();
+            lblTimeChartSub = new Label();
+            pnlTimeChartContainer = new Panel();
             cartesianChartTime = new LiveChartsCore.SkiaSharpView.WinForms.CartesianChart();
-            pnlTimeChartGdi = new System.Windows.Forms.Panel();
-
-            pnlRouteChartWrap = new System.Windows.Forms.Panel();
-            lblRouteChartTitle = new System.Windows.Forms.Label();
-            lblRouteChartSub = new System.Windows.Forms.Label();
-            pnlRouteChartContainer = new System.Windows.Forms.Panel();
+            pnlTimeChartGdi = new Panel();
+            pnlRouteChartWrap = new Panel();
+            lblRouteChartTitle = new Label();
+            lblRouteChartSub = new Label();
+            pnlRouteChartContainer = new Panel();
             pieChartRoutes = new LiveChartsCore.SkiaSharpView.WinForms.PieChart();
-            pnlRouteChartGdi = new System.Windows.Forms.Panel();
-
-            pnlTableWrap = new System.Windows.Forms.Panel();
-            pnlTableHeader = new System.Windows.Forms.Panel();
-            lblTableTitle = new System.Windows.Forms.Label();
-            lblTableSub = new System.Windows.Forms.Label();
-            dgvRecentTransactions = new System.Windows.Forms.DataGridView();
-            colTicketCode = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            colCustomerName = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            colCustomerPhone = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            colRouteName = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            colVehiclePlate = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            colSeatNumber = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            colPrice = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            colDepartureTime = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            colPaymentStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
-
-            pnlFooter = new System.Windows.Forms.Panel();
-            lblFooterStatus = new System.Windows.Forms.Label();
-            lblFooterRecords = new System.Windows.Forms.Label();
-            lblFooterTime = new System.Windows.Forms.Label();
-
+            pnlRouteChartGdi = new Panel();
+            pnlTableWrap = new Panel();
+            dgvRecentTransactions = new DataGridView();
+            colTicketCode = new DataGridViewTextBoxColumn();
+            colCustomerName = new DataGridViewTextBoxColumn();
+            colCustomerPhone = new DataGridViewTextBoxColumn();
+            colRouteName = new DataGridViewTextBoxColumn();
+            colVehiclePlate = new DataGridViewTextBoxColumn();
+            colSeatNumber = new DataGridViewTextBoxColumn();
+            colPrice = new DataGridViewTextBoxColumn();
+            colDepartureTime = new DataGridViewTextBoxColumn();
+            colPaymentStatus = new DataGridViewTextBoxColumn();
+            pnlTableHeader = new Panel();
+            lblTableTitle = new Label();
+            lblTableSub = new Label();
+            pnlFooter = new Panel();
+            lblFooterStatus = new Label();
+            lblFooterRecords = new Label();
+            lblFooterTime = new Label();
             tlpRoot.SuspendLayout();
             pnlHeader.SuspendLayout();
             pnlFilterBar.SuspendLayout();
             flpStatCards.SuspendLayout();
-
             pnlCardRevenue.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picCardRevenue).BeginInit();
             pnlCardTickets.SuspendLayout();
@@ -216,7 +196,6 @@ namespace QuanLyVanTai.UI.UserControls
             ((System.ComponentModel.ISupportInitialize)picCardRoutes).BeginInit();
             pnlCardVehicles.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picCardVehicles).BeginInit();
-
             tblContent.SuspendLayout();
             tblCharts.SuspendLayout();
             pnlTimeChartWrap.SuspendLayout();
@@ -224,76 +203,71 @@ namespace QuanLyVanTai.UI.UserControls
             pnlRouteChartWrap.SuspendLayout();
             pnlRouteChartContainer.SuspendLayout();
             pnlTableWrap.SuspendLayout();
-            pnlTableHeader.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvRecentTransactions).BeginInit();
+            pnlTableHeader.SuspendLayout();
             pnlFooter.SuspendLayout();
             SuspendLayout();
-
             // 
             // tlpRoot
             // 
-            tlpRoot.BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
+            tlpRoot.BackColor = Color.FromArgb(248, 250, 252);
             tlpRoot.ColumnCount = 1;
-            tlpRoot.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            tlpRoot.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             tlpRoot.Controls.Add(pnlHeader, 0, 0);
             tlpRoot.Controls.Add(pnlFilterBar, 0, 1);
             tlpRoot.Controls.Add(flpStatCards, 0, 2);
             tlpRoot.Controls.Add(tblContent, 0, 3);
             tlpRoot.Controls.Add(pnlFooter, 0, 4);
-            tlpRoot.Dock = System.Windows.Forms.DockStyle.Fill;
-            tlpRoot.Location = new System.Drawing.Point(0, 0);
+            tlpRoot.Dock = DockStyle.Fill;
+            tlpRoot.Location = new Point(0, 0);
             tlpRoot.Name = "tlpRoot";
             tlpRoot.RowCount = 5;
-            tlpRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 68F));
-            tlpRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 56F));
-            tlpRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 106F));
-            tlpRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            tlpRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 34F));
-            tlpRoot.Size = new System.Drawing.Size(1260, 840);
+            tlpRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 68F));
+            tlpRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
+            tlpRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 106F));
+            tlpRoot.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
+            tlpRoot.Size = new Size(1260, 840);
             tlpRoot.TabIndex = 0;
-
             // 
             // pnlHeader
             // 
-            pnlHeader.BackColor = System.Drawing.Color.White;
+            pnlHeader.BackColor = Color.White;
             pnlHeader.Controls.Add(lblDashboardTitle);
             pnlHeader.Controls.Add(lblDashboardDate);
-            pnlHeader.Dock = System.Windows.Forms.DockStyle.Fill;
-            pnlHeader.Location = new System.Drawing.Point(0, 0);
-            pnlHeader.Margin = new System.Windows.Forms.Padding(0);
+            pnlHeader.Dock = DockStyle.Fill;
+            pnlHeader.Location = new Point(0, 0);
+            pnlHeader.Margin = new Padding(0);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Padding = new System.Windows.Forms.Padding(20, 0, 20, 0);
-            pnlHeader.Size = new System.Drawing.Size(1260, 68);
+            pnlHeader.Padding = new Padding(20, 0, 20, 0);
+            pnlHeader.Size = new Size(1260, 68);
             pnlHeader.TabIndex = 0;
-
             // 
             // lblDashboardTitle
             // 
             lblDashboardTitle.AutoSize = true;
-            lblDashboardTitle.Font = new System.Drawing.Font("Segoe UI", 14.5F, System.Drawing.FontStyle.Bold);
-            lblDashboardTitle.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
-            lblDashboardTitle.Location = new System.Drawing.Point(18, 11);
+            lblDashboardTitle.Font = new Font("Segoe UI", 14.5F, FontStyle.Bold);
+            lblDashboardTitle.ForeColor = Color.FromArgb(15, 23, 42);
+            lblDashboardTitle.Location = new Point(18, 11);
             lblDashboardTitle.Name = "lblDashboardTitle";
-            lblDashboardTitle.Size = new System.Drawing.Size(650, 33);
+            lblDashboardTitle.Size = new Size(739, 35);
             lblDashboardTitle.TabIndex = 0;
             lblDashboardTitle.Text = "TỔNG QUAN ĐIỀU HÀNH & PHÂN TÍCH DOANH THU (ADMIN)";
-
             // 
             // lblDashboardDate
             // 
             lblDashboardDate.AutoSize = true;
-            lblDashboardDate.Font = new System.Drawing.Font("Segoe UI", 8.8F);
-            lblDashboardDate.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            lblDashboardDate.Location = new System.Drawing.Point(20, 42);
+            lblDashboardDate.Font = new Font("Segoe UI", 8.8F);
+            lblDashboardDate.ForeColor = Color.FromArgb(100, 116, 139);
+            lblDashboardDate.Location = new Point(20, 42);
             lblDashboardDate.Name = "lblDashboardDate";
-            lblDashboardDate.Size = new System.Drawing.Size(430, 20);
+            lblDashboardDate.Size = new Size(466, 20);
             lblDashboardDate.TabIndex = 1;
             lblDashboardDate.Text = "Thống kê biểu đồ thời gian thực dựa trên dữ liệu giao dịch vé thực tế";
-
             // 
             // pnlFilterBar
             // 
-            pnlFilterBar.BackColor = System.Drawing.Color.White;
+            pnlFilterBar.BackColor = Color.White;
             pnlFilterBar.Controls.Add(lblFilterRange);
             pnlFilterBar.Controls.Add(cboDateFilter);
             pnlFilterBar.Controls.Add(lblFromDate);
@@ -304,968 +278,875 @@ namespace QuanLyVanTai.UI.UserControls
             pnlFilterBar.Controls.Add(btnRefresh);
             pnlFilterBar.Controls.Add(btnExportPdf);
             pnlFilterBar.Controls.Add(btnToggleMode);
-            pnlFilterBar.Dock = System.Windows.Forms.DockStyle.Fill;
-            pnlFilterBar.Location = new System.Drawing.Point(0, 68);
-            pnlFilterBar.Margin = new System.Windows.Forms.Padding(0);
+            pnlFilterBar.Dock = DockStyle.Fill;
+            pnlFilterBar.Location = new Point(0, 68);
+            pnlFilterBar.Margin = new Padding(0);
             pnlFilterBar.Name = "pnlFilterBar";
-            pnlFilterBar.Padding = new System.Windows.Forms.Padding(20, 8, 20, 8);
-            pnlFilterBar.Size = new System.Drawing.Size(1260, 56);
+            pnlFilterBar.Padding = new Padding(20, 8, 20, 8);
+            pnlFilterBar.Size = new Size(1260, 56);
             pnlFilterBar.TabIndex = 1;
-
             // 
             // lblFilterRange
             // 
             lblFilterRange.AutoSize = true;
-            lblFilterRange.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            lblFilterRange.ForeColor = System.Drawing.Color.FromArgb(51, 65, 85);
-            lblFilterRange.Location = new System.Drawing.Point(18, 18);
+            lblFilterRange.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblFilterRange.ForeColor = Color.FromArgb(51, 65, 85);
+            lblFilterRange.Location = new Point(18, 18);
             lblFilterRange.Name = "lblFilterRange";
-            lblFilterRange.Size = new System.Drawing.Size(130, 20);
+            lblFilterRange.Size = new Size(133, 20);
             lblFilterRange.TabIndex = 0;
             lblFilterRange.Text = "Mốc thời gian lọc:";
-
             // 
             // cboDateFilter
             // 
-            cboDateFilter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            cboDateFilter.Font = new System.Drawing.Font("Segoe UI", 9F);
+            cboDateFilter.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboDateFilter.Font = new Font("Segoe UI", 9F);
             cboDateFilter.FormattingEnabled = true;
-            cboDateFilter.Items.AddRange(new object[] {
-                "7 ngày gần nhất",
-                "30 ngày gần nhất",
-                "Tháng này",
-                "Tùy chọn ngày"
-            });
-            cboDateFilter.Location = new System.Drawing.Point(152, 14);
+            cboDateFilter.Items.AddRange(new object[] { "7 ngày gần nhất", "30 ngày gần nhất", "Tháng này", "Tùy chọn ngày" });
+            cboDateFilter.Location = new Point(152, 14);
             cboDateFilter.Name = "cboDateFilter";
-            cboDateFilter.Size = new System.Drawing.Size(145, 28);
+            cboDateFilter.Size = new Size(145, 28);
             cboDateFilter.TabIndex = 1;
-
             // 
             // lblFromDate
             // 
             lblFromDate.AutoSize = true;
-            lblFromDate.Font = new System.Drawing.Font("Segoe UI", 9F);
-            lblFromDate.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            lblFromDate.Location = new System.Drawing.Point(310, 18);
+            lblFromDate.Font = new Font("Segoe UI", 9F);
+            lblFromDate.ForeColor = Color.FromArgb(100, 116, 139);
+            lblFromDate.Location = new Point(310, 18);
             lblFromDate.Name = "lblFromDate";
-            lblFromDate.Size = new System.Drawing.Size(29, 20);
+            lblFromDate.Size = new Size(29, 20);
             lblFromDate.TabIndex = 2;
             lblFromDate.Text = "Từ:";
-
             // 
             // dtpFromDate
             // 
             dtpFromDate.CustomFormat = "dd/MM/yyyy";
-            dtpFromDate.Font = new System.Drawing.Font("Segoe UI", 9F);
-            dtpFromDate.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            dtpFromDate.Location = new System.Drawing.Point(344, 14);
+            dtpFromDate.Font = new Font("Segoe UI", 9F);
+            dtpFromDate.Format = DateTimePickerFormat.Custom;
+            dtpFromDate.Location = new Point(344, 14);
             dtpFromDate.Name = "dtpFromDate";
-            dtpFromDate.Size = new System.Drawing.Size(120, 27);
+            dtpFromDate.Size = new Size(120, 27);
             dtpFromDate.TabIndex = 3;
-
             // 
             // lblToDate
             // 
             lblToDate.AutoSize = true;
-            lblToDate.Font = new System.Drawing.Font("Segoe UI", 9F);
-            lblToDate.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            lblToDate.Location = new System.Drawing.Point(474, 18);
+            lblToDate.Font = new Font("Segoe UI", 9F);
+            lblToDate.ForeColor = Color.FromArgb(100, 116, 139);
+            lblToDate.Location = new Point(474, 18);
             lblToDate.Name = "lblToDate";
-            lblToDate.Size = new System.Drawing.Size(39, 20);
+            lblToDate.Size = new Size(39, 20);
             lblToDate.TabIndex = 4;
             lblToDate.Text = "Đến:";
-
             // 
             // dtpToDate
             // 
             dtpToDate.CustomFormat = "dd/MM/yyyy";
-            dtpToDate.Font = new System.Drawing.Font("Segoe UI", 9F);
-            dtpToDate.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            dtpToDate.Location = new System.Drawing.Point(516, 14);
+            dtpToDate.Font = new Font("Segoe UI", 9F);
+            dtpToDate.Format = DateTimePickerFormat.Custom;
+            dtpToDate.Location = new Point(516, 14);
             dtpToDate.Name = "dtpToDate";
-            dtpToDate.Size = new System.Drawing.Size(120, 27);
+            dtpToDate.Size = new Size(120, 27);
             dtpToDate.TabIndex = 5;
-
             // 
             // btnApplyFilter
             // 
-            btnApplyFilter.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);
-            btnApplyFilter.Cursor = System.Windows.Forms.Cursors.Hand;
+            btnApplyFilter.BackColor = Color.FromArgb(37, 99, 235);
+            btnApplyFilter.Cursor = Cursors.Hand;
             btnApplyFilter.FlatAppearance.BorderSize = 0;
-            btnApplyFilter.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnApplyFilter.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnApplyFilter.ForeColor = System.Drawing.Color.White;
+            btnApplyFilter.FlatStyle = FlatStyle.Flat;
+            btnApplyFilter.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnApplyFilter.ForeColor = Color.White;
             btnApplyFilter.IconChar = FontAwesome.Sharp.IconChar.Filter;
-            btnApplyFilter.IconColor = System.Drawing.Color.White;
+            btnApplyFilter.IconColor = Color.White;
             btnApplyFilter.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnApplyFilter.IconSize = 18;
-            btnApplyFilter.ImageAlign = ContentAlignment.MiddleCenter;
-            btnApplyFilter.Location = new System.Drawing.Point(648, 9);
+            btnApplyFilter.Location = new Point(648, 9);
             btnApplyFilter.Name = "btnApplyFilter";
-            btnApplyFilter.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
-            btnApplyFilter.Size = new System.Drawing.Size(96, 38);
+            btnApplyFilter.Padding = new Padding(8, 0, 10, 0);
+            btnApplyFilter.Size = new Size(96, 38);
             btnApplyFilter.TabIndex = 6;
             btnApplyFilter.Text = " Lọc";
-            btnApplyFilter.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            btnApplyFilter.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            btnApplyFilter.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnApplyFilter.UseVisualStyleBackColor = false;
-
             // 
             // btnRefresh
             // 
-            btnRefresh.BackColor = System.Drawing.Color.White;
-            btnRefresh.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnRefresh.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
-            btnRefresh.FlatAppearance.BorderSize = 1;
-            btnRefresh.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnRefresh.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnRefresh.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
-            btnRefresh.IconChar = FontAwesome.Sharp.IconChar.Rotate;
-            btnRefresh.IconColor = System.Drawing.Color.FromArgb(71, 85, 105);
+            btnRefresh.BackColor = Color.White;
+            btnRefresh.Cursor = Cursors.Hand;
+            btnRefresh.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnRefresh.FlatStyle = FlatStyle.Flat;
+            btnRefresh.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnRefresh.ForeColor = Color.FromArgb(71, 85, 105);
+            btnRefresh.IconChar = FontAwesome.Sharp.IconChar.SyncAlt;
+            btnRefresh.IconColor = Color.FromArgb(71, 85, 105);
             btnRefresh.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnRefresh.IconSize = 18;
-            btnRefresh.ImageAlign = ContentAlignment.MiddleCenter;
-            btnRefresh.Location = new System.Drawing.Point(752, 9);
+            btnRefresh.Location = new Point(750, 9);
             btnRefresh.Name = "btnRefresh";
-            btnRefresh.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
-            btnRefresh.Size = new System.Drawing.Size(115, 38);
+            btnRefresh.Padding = new Padding(8, 0, 10, 0);
+            btnRefresh.Size = new Size(120, 38);
             btnRefresh.TabIndex = 7;
             btnRefresh.Text = " Làm mới";
-            btnRefresh.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            btnRefresh.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            btnRefresh.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnRefresh.UseVisualStyleBackColor = false;
-
             // 
             // btnExportPdf
             // 
-            btnExportPdf.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-            btnExportPdf.BackColor = System.Drawing.Color.White;
-            btnExportPdf.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnExportPdf.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(147, 197, 253);
-            btnExportPdf.FlatAppearance.BorderSize = 1;
-            btnExportPdf.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnExportPdf.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnExportPdf.ForeColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            btnExportPdf.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnExportPdf.BackColor = Color.White;
+            btnExportPdf.Cursor = Cursors.Hand;
+            btnExportPdf.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnExportPdf.FlatStyle = FlatStyle.Flat;
+            btnExportPdf.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnExportPdf.ForeColor = Color.FromArgb(37, 99, 235);
             btnExportPdf.IconChar = FontAwesome.Sharp.IconChar.FilePdf;
-            btnExportPdf.IconColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            btnExportPdf.IconColor = Color.FromArgb(37, 99, 235);
             btnExportPdf.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnExportPdf.IconSize = 18;
-            btnExportPdf.ImageAlign = ContentAlignment.MiddleCenter;
-            btnExportPdf.Location = new System.Drawing.Point(876, 9);
+            btnExportPdf.Location = new Point(876, 9);
             btnExportPdf.Name = "btnExportPdf";
-            btnExportPdf.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
-            btnExportPdf.Size = new System.Drawing.Size(90, 38);
+            btnExportPdf.Padding = new Padding(8, 0, 10, 0);
+            btnExportPdf.Size = new Size(90, 38);
             btnExportPdf.TabIndex = 9;
             btnExportPdf.Text = " PDF";
-            btnExportPdf.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            btnExportPdf.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            btnExportPdf.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnExportPdf.UseVisualStyleBackColor = false;
-
             // 
             // btnToggleMode
             // 
-            btnToggleMode.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-            btnToggleMode.BackColor = System.Drawing.Color.White;
-            btnToggleMode.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnToggleMode.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(147, 197, 253);
-            btnToggleMode.FlatAppearance.BorderSize = 1;
-            btnToggleMode.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnToggleMode.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnToggleMode.ForeColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            btnToggleMode.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnToggleMode.BackColor = Color.White;
+            btnToggleMode.Cursor = Cursors.Hand;
+            btnToggleMode.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnToggleMode.FlatStyle = FlatStyle.Flat;
+            btnToggleMode.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnToggleMode.ForeColor = Color.FromArgb(37, 99, 235);
             btnToggleMode.IconChar = FontAwesome.Sharp.IconChar.ChartLine;
-            btnToggleMode.IconColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            btnToggleMode.IconColor = Color.FromArgb(37, 99, 235);
             btnToggleMode.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnToggleMode.IconSize = 18;
-            btnToggleMode.ImageAlign = ContentAlignment.MiddleCenter;
-            btnToggleMode.Location = new System.Drawing.Point(974, 9);
+            btnToggleMode.Location = new Point(974, 9);
             btnToggleMode.Name = "btnToggleMode";
-            btnToggleMode.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
-            btnToggleMode.Size = new System.Drawing.Size(266, 38);
+            btnToggleMode.Padding = new Padding(8, 0, 10, 0);
+            btnToggleMode.Size = new Size(281, 38);
             btnToggleMode.TabIndex = 8;
             btnToggleMode.Text = " Chế độ: LiveCharts2 (Hiện đại)";
-            btnToggleMode.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            btnToggleMode.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            btnToggleMode.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnToggleMode.UseVisualStyleBackColor = false;
-
             // 
             // flpStatCards
             // 
             flpStatCards.AutoScroll = true;
-            flpStatCards.BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
+            flpStatCards.BackColor = Color.FromArgb(248, 250, 252);
             flpStatCards.Controls.Add(pnlCardRevenue);
             flpStatCards.Controls.Add(pnlCardTickets);
             flpStatCards.Controls.Add(pnlCardRoutes);
             flpStatCards.Controls.Add(pnlCardVehicles);
-            flpStatCards.Dock = System.Windows.Forms.DockStyle.Fill;
-            flpStatCards.Location = new System.Drawing.Point(0, 114);
-            flpStatCards.Margin = new System.Windows.Forms.Padding(0);
+            flpStatCards.Dock = DockStyle.Fill;
+            flpStatCards.Location = new Point(0, 124);
+            flpStatCards.Margin = new Padding(0);
             flpStatCards.Name = "flpStatCards";
-            flpStatCards.Padding = new System.Windows.Forms.Padding(18, 8, 18, 6);
-            flpStatCards.Size = new System.Drawing.Size(1260, 106);
+            flpStatCards.Padding = new Padding(18, 8, 18, 6);
+            flpStatCards.Size = new Size(1260, 106);
             flpStatCards.TabIndex = 2;
             flpStatCards.WrapContents = false;
-
             // 
             // pnlCardRevenue
             // 
-            pnlCardRevenue.BackColor = System.Drawing.Color.White;
+            pnlCardRevenue.BackColor = Color.White;
             pnlCardRevenue.Controls.Add(pnlCardRevenueBar);
             pnlCardRevenue.Controls.Add(picCardRevenue);
             pnlCardRevenue.Controls.Add(lblCardRevenueTitle);
             pnlCardRevenue.Controls.Add(lblStatRevenue);
             pnlCardRevenue.Controls.Add(lblCardRevenueSub);
-            pnlCardRevenue.Location = new System.Drawing.Point(21, 11);
-            pnlCardRevenue.Margin = new System.Windows.Forms.Padding(3, 3, 14, 3);
+            pnlCardRevenue.Location = new Point(21, 11);
+            pnlCardRevenue.Margin = new Padding(3, 3, 17, 3);
             pnlCardRevenue.Name = "pnlCardRevenue";
-            pnlCardRevenue.Size = new System.Drawing.Size(288, 84);
+            pnlCardRevenue.Size = new Size(288, 84);
             pnlCardRevenue.TabIndex = 0;
-
             // 
             // pnlCardRevenueBar
             // 
-            pnlCardRevenueBar.BackColor = System.Drawing.Color.FromArgb(16, 185, 129);
-            pnlCardRevenueBar.Dock = System.Windows.Forms.DockStyle.Left;
-            pnlCardRevenueBar.Location = new System.Drawing.Point(0, 0);
+            pnlCardRevenueBar.BackColor = Color.FromArgb(16, 185, 129);
+            pnlCardRevenueBar.Dock = DockStyle.Left;
+            pnlCardRevenueBar.Location = new Point(0, 0);
             pnlCardRevenueBar.Name = "pnlCardRevenueBar";
-            pnlCardRevenueBar.Size = new System.Drawing.Size(5, 84);
+            pnlCardRevenueBar.Size = new Size(5, 84);
             pnlCardRevenueBar.TabIndex = 0;
-
             // 
             // picCardRevenue
             // 
-            picCardRevenue.BackColor = System.Drawing.Color.FromArgb(236, 253, 245);
-            picCardRevenue.ForeColor = System.Drawing.Color.FromArgb(16, 185, 129);
+            picCardRevenue.BackColor = Color.FromArgb(236, 253, 245);
+            picCardRevenue.ForeColor = Color.FromArgb(16, 185, 129);
             picCardRevenue.IconChar = FontAwesome.Sharp.IconChar.MoneyBillWave;
-            picCardRevenue.IconColor = System.Drawing.Color.FromArgb(16, 185, 129);
+            picCardRevenue.IconColor = Color.FromArgb(16, 185, 129);
             picCardRevenue.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            picCardRevenue.IconSize = 28;
-            picCardRevenue.Location = new System.Drawing.Point(14, 24);
+            picCardRevenue.IconSize = 38;
+            picCardRevenue.Location = new Point(14, 24);
             picCardRevenue.Name = "picCardRevenue";
-            picCardRevenue.Padding = new System.Windows.Forms.Padding(4);
-            picCardRevenue.Size = new System.Drawing.Size(38, 38);
+            picCardRevenue.Padding = new Padding(4);
+            picCardRevenue.Size = new Size(38, 38);
             picCardRevenue.TabIndex = 1;
             picCardRevenue.TabStop = false;
-
             // 
             // lblCardRevenueTitle
             // 
             lblCardRevenueTitle.AutoSize = true;
-            lblCardRevenueTitle.Font = new System.Drawing.Font("Segoe UI", 8.2F, System.Drawing.FontStyle.Bold);
-            lblCardRevenueTitle.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            lblCardRevenueTitle.Location = new System.Drawing.Point(58, 12);
+            lblCardRevenueTitle.Font = new Font("Segoe UI", 8.2F, FontStyle.Bold);
+            lblCardRevenueTitle.ForeColor = Color.FromArgb(100, 116, 139);
+            lblCardRevenueTitle.Location = new Point(58, 12);
             lblCardRevenueTitle.Name = "lblCardRevenueTitle";
-            lblCardRevenueTitle.Size = new System.Drawing.Size(160, 19);
+            lblCardRevenueTitle.Size = new Size(157, 19);
             lblCardRevenueTitle.TabIndex = 2;
             lblCardRevenueTitle.Text = "DOANH THU THỰC TẾ";
-
             // 
             // lblStatRevenue
             // 
             lblStatRevenue.AutoSize = true;
-            lblStatRevenue.Font = new System.Drawing.Font("Segoe UI", 13.5F, System.Drawing.FontStyle.Bold);
-            lblStatRevenue.ForeColor = System.Drawing.Color.FromArgb(16, 185, 129);
-            lblStatRevenue.Location = new System.Drawing.Point(56, 31);
+            lblStatRevenue.Font = new Font("Segoe UI", 13.5F, FontStyle.Bold);
+            lblStatRevenue.ForeColor = Color.FromArgb(16, 185, 129);
+            lblStatRevenue.Location = new Point(56, 31);
             lblStatRevenue.Name = "lblStatRevenue";
-            lblStatRevenue.Size = new System.Drawing.Size(120, 31);
+            lblStatRevenue.Size = new Size(83, 31);
             lblStatRevenue.TabIndex = 3;
             lblStatRevenue.Text = "0 VNĐ";
-
             // 
             // lblCardRevenueSub
             // 
             lblCardRevenueSub.AutoSize = true;
-            lblCardRevenueSub.Font = new System.Drawing.Font("Segoe UI", 7.8F);
-            lblCardRevenueSub.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-            lblCardRevenueSub.Location = new System.Drawing.Point(58, 62);
+            lblCardRevenueSub.Font = new Font("Segoe UI", 7.8F);
+            lblCardRevenueSub.ForeColor = Color.FromArgb(148, 163, 184);
+            lblCardRevenueSub.Location = new Point(58, 62);
             lblCardRevenueSub.Name = "lblCardRevenueSub";
-            lblCardRevenueSub.Size = new System.Drawing.Size(175, 17);
+            lblCardRevenueSub.Size = new Size(162, 17);
             lblCardRevenueSub.TabIndex = 4;
             lblCardRevenueSub.Text = "Từ vé đã thanh toán (Paid)";
-
             // 
             // pnlCardTickets
             // 
-            pnlCardTickets.BackColor = System.Drawing.Color.White;
+            pnlCardTickets.BackColor = Color.White;
             pnlCardTickets.Controls.Add(pnlCardTicketsBar);
             pnlCardTickets.Controls.Add(picCardTickets);
             pnlCardTickets.Controls.Add(lblCardTicketsTitle);
             pnlCardTickets.Controls.Add(lblStatTickets);
             pnlCardTickets.Controls.Add(lblCardTicketsSub);
-            pnlCardTickets.Location = new System.Drawing.Point(326, 11);
-            pnlCardTickets.Margin = new System.Windows.Forms.Padding(3, 3, 14, 3);
+            pnlCardTickets.Location = new Point(329, 11);
+            pnlCardTickets.Margin = new Padding(3, 3, 17, 3);
             pnlCardTickets.Name = "pnlCardTickets";
-            pnlCardTickets.Size = new System.Drawing.Size(288, 84);
+            pnlCardTickets.Size = new Size(288, 84);
             pnlCardTickets.TabIndex = 1;
-
             // 
             // pnlCardTicketsBar
             // 
-            pnlCardTicketsBar.BackColor = System.Drawing.Color.FromArgb(59, 130, 246);
-            pnlCardTicketsBar.Dock = System.Windows.Forms.DockStyle.Left;
-            pnlCardTicketsBar.Location = new System.Drawing.Point(0, 0);
+            pnlCardTicketsBar.BackColor = Color.FromArgb(59, 130, 246);
+            pnlCardTicketsBar.Dock = DockStyle.Left;
+            pnlCardTicketsBar.Location = new Point(0, 0);
             pnlCardTicketsBar.Name = "pnlCardTicketsBar";
-            pnlCardTicketsBar.Size = new System.Drawing.Size(5, 84);
+            pnlCardTicketsBar.Size = new Size(5, 84);
             pnlCardTicketsBar.TabIndex = 0;
-
             // 
             // picCardTickets
             // 
-            picCardTickets.BackColor = System.Drawing.Color.FromArgb(239, 246, 255);
-            picCardTickets.ForeColor = System.Drawing.Color.FromArgb(59, 130, 246);
+            picCardTickets.BackColor = Color.FromArgb(239, 246, 255);
+            picCardTickets.ForeColor = Color.FromArgb(59, 130, 246);
             picCardTickets.IconChar = FontAwesome.Sharp.IconChar.Ticket;
-            picCardTickets.IconColor = System.Drawing.Color.FromArgb(59, 130, 246);
+            picCardTickets.IconColor = Color.FromArgb(59, 130, 246);
             picCardTickets.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            picCardTickets.IconSize = 28;
-            picCardTickets.Location = new System.Drawing.Point(14, 24);
+            picCardTickets.IconSize = 38;
+            picCardTickets.Location = new Point(14, 24);
             picCardTickets.Name = "picCardTickets";
-            picCardTickets.Padding = new System.Windows.Forms.Padding(4);
-            picCardTickets.Size = new System.Drawing.Size(38, 38);
+            picCardTickets.Padding = new Padding(4);
+            picCardTickets.Size = new Size(38, 38);
             picCardTickets.TabIndex = 1;
             picCardTickets.TabStop = false;
-
             // 
             // lblCardTicketsTitle
             // 
             lblCardTicketsTitle.AutoSize = true;
-            lblCardTicketsTitle.Font = new System.Drawing.Font("Segoe UI", 8.2F, System.Drawing.FontStyle.Bold);
-            lblCardTicketsTitle.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            lblCardTicketsTitle.Location = new System.Drawing.Point(58, 12);
+            lblCardTicketsTitle.Font = new Font("Segoe UI", 8.2F, FontStyle.Bold);
+            lblCardTicketsTitle.ForeColor = Color.FromArgb(100, 116, 139);
+            lblCardTicketsTitle.Location = new Point(58, 12);
             lblCardTicketsTitle.Name = "lblCardTicketsTitle";
-            lblCardTicketsTitle.Size = new System.Drawing.Size(140, 19);
+            lblCardTicketsTitle.Size = new Size(127, 19);
             lblCardTicketsTitle.TabIndex = 2;
             lblCardTicketsTitle.Text = "TỔNG VÉ ĐÃ BÁN";
-
             // 
             // lblStatTickets
             // 
             lblStatTickets.AutoSize = true;
-            lblStatTickets.Font = new System.Drawing.Font("Segoe UI", 13.5F, System.Drawing.FontStyle.Bold);
-            lblStatTickets.ForeColor = System.Drawing.Color.FromArgb(59, 130, 246);
-            lblStatTickets.Location = new System.Drawing.Point(56, 31);
+            lblStatTickets.Font = new Font("Segoe UI", 13.5F, FontStyle.Bold);
+            lblStatTickets.ForeColor = Color.FromArgb(59, 130, 246);
+            lblStatTickets.Location = new Point(56, 31);
             lblStatTickets.Name = "lblStatTickets";
-            lblStatTickets.Size = new System.Drawing.Size(75, 31);
+            lblStatTickets.Size = new Size(57, 31);
             lblStatTickets.TabIndex = 3;
             lblStatTickets.Text = "0 vé";
-
             // 
             // lblCardTicketsSub
             // 
             lblCardTicketsSub.AutoSize = true;
-            lblCardTicketsSub.Font = new System.Drawing.Font("Segoe UI", 7.8F);
-            lblCardTicketsSub.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-            lblCardTicketsSub.Location = new System.Drawing.Point(58, 62);
+            lblCardTicketsSub.Font = new Font("Segoe UI", 7.8F);
+            lblCardTicketsSub.ForeColor = Color.FromArgb(148, 163, 184);
+            lblCardTicketsSub.Location = new Point(58, 62);
             lblCardTicketsSub.Name = "lblCardTicketsSub";
-            lblCardTicketsSub.Size = new System.Drawing.Size(160, 17);
+            lblCardTicketsSub.Size = new Size(158, 17);
             lblCardTicketsSub.TabIndex = 4;
             lblCardTicketsSub.Text = "Giao dịch bán thành công";
-
             // 
             // pnlCardRoutes
             // 
-            pnlCardRoutes.BackColor = System.Drawing.Color.White;
+            pnlCardRoutes.BackColor = Color.White;
             pnlCardRoutes.Controls.Add(pnlCardRoutesBar);
             pnlCardRoutes.Controls.Add(picCardRoutes);
             pnlCardRoutes.Controls.Add(lblCardRoutesTitle);
             pnlCardRoutes.Controls.Add(lblStatRoutes);
             pnlCardRoutes.Controls.Add(lblCardRoutesSub);
-            pnlCardRoutes.Location = new System.Drawing.Point(631, 11);
-            pnlCardRoutes.Margin = new System.Windows.Forms.Padding(3, 3, 14, 3);
+            pnlCardRoutes.Location = new Point(637, 11);
+            pnlCardRoutes.Margin = new Padding(3, 3, 17, 3);
             pnlCardRoutes.Name = "pnlCardRoutes";
-            pnlCardRoutes.Size = new System.Drawing.Size(288, 84);
+            pnlCardRoutes.Size = new Size(288, 84);
             pnlCardRoutes.TabIndex = 2;
-
             // 
             // pnlCardRoutesBar
             // 
-            pnlCardRoutesBar.BackColor = System.Drawing.Color.FromArgb(139, 92, 246);
-            pnlCardRoutesBar.Dock = System.Windows.Forms.DockStyle.Left;
-            pnlCardRoutesBar.Location = new System.Drawing.Point(0, 0);
+            pnlCardRoutesBar.BackColor = Color.FromArgb(139, 92, 246);
+            pnlCardRoutesBar.Dock = DockStyle.Left;
+            pnlCardRoutesBar.Location = new Point(0, 0);
             pnlCardRoutesBar.Name = "pnlCardRoutesBar";
-            pnlCardRoutesBar.Size = new System.Drawing.Size(5, 84);
+            pnlCardRoutesBar.Size = new Size(5, 84);
             pnlCardRoutesBar.TabIndex = 0;
-
             // 
             // picCardRoutes
             // 
-            picCardRoutes.BackColor = System.Drawing.Color.FromArgb(245, 243, 255);
-            picCardRoutes.ForeColor = System.Drawing.Color.FromArgb(139, 92, 246);
+            picCardRoutes.BackColor = Color.FromArgb(245, 243, 255);
+            picCardRoutes.ForeColor = Color.FromArgb(139, 92, 246);
             picCardRoutes.IconChar = FontAwesome.Sharp.IconChar.Route;
-            picCardRoutes.IconColor = System.Drawing.Color.FromArgb(139, 92, 246);
+            picCardRoutes.IconColor = Color.FromArgb(139, 92, 246);
             picCardRoutes.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            picCardRoutes.IconSize = 28;
-            picCardRoutes.Location = new System.Drawing.Point(14, 24);
+            picCardRoutes.IconSize = 38;
+            picCardRoutes.Location = new Point(14, 24);
             picCardRoutes.Name = "picCardRoutes";
-            picCardRoutes.Padding = new System.Windows.Forms.Padding(4);
-            picCardRoutes.Size = new System.Drawing.Size(38, 38);
+            picCardRoutes.Padding = new Padding(4);
+            picCardRoutes.Size = new Size(38, 38);
             picCardRoutes.TabIndex = 1;
             picCardRoutes.TabStop = false;
-
             // 
             // lblCardRoutesTitle
             // 
             lblCardRoutesTitle.AutoSize = true;
-            lblCardRoutesTitle.Font = new System.Drawing.Font("Segoe UI", 8.2F, System.Drawing.FontStyle.Bold);
-            lblCardRoutesTitle.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            lblCardRoutesTitle.Location = new System.Drawing.Point(58, 12);
+            lblCardRoutesTitle.Font = new Font("Segoe UI", 8.2F, FontStyle.Bold);
+            lblCardRoutesTitle.ForeColor = Color.FromArgb(100, 116, 139);
+            lblCardRoutesTitle.Location = new Point(58, 12);
             lblCardRoutesTitle.Name = "lblCardRoutesTitle";
-            lblCardRoutesTitle.Size = new System.Drawing.Size(155, 19);
+            lblCardRoutesTitle.Size = new Size(134, 19);
             lblCardRoutesTitle.TabIndex = 2;
             lblCardRoutesTitle.Text = "TUYẾN KHAI THÁC";
-
             // 
             // lblStatRoutes
             // 
             lblStatRoutes.AutoSize = true;
-            lblStatRoutes.Font = new System.Drawing.Font("Segoe UI", 13.5F, System.Drawing.FontStyle.Bold);
-            lblStatRoutes.ForeColor = System.Drawing.Color.FromArgb(139, 92, 246);
-            lblStatRoutes.Location = new System.Drawing.Point(56, 31);
+            lblStatRoutes.Font = new Font("Segoe UI", 13.5F, FontStyle.Bold);
+            lblStatRoutes.ForeColor = Color.FromArgb(139, 92, 246);
+            lblStatRoutes.Location = new Point(56, 31);
             lblStatRoutes.Name = "lblStatRoutes";
-            lblStatRoutes.Size = new System.Drawing.Size(100, 31);
+            lblStatRoutes.Size = new Size(94, 31);
             lblStatRoutes.TabIndex = 3;
             lblStatRoutes.Text = "0 tuyến";
-
             // 
             // lblCardRoutesSub
             // 
             lblCardRoutesSub.AutoSize = true;
-            lblCardRoutesSub.Font = new System.Drawing.Font("Segoe UI", 7.8F);
-            lblCardRoutesSub.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-            lblCardRoutesSub.Location = new System.Drawing.Point(58, 62);
+            lblCardRoutesSub.Font = new Font("Segoe UI", 7.8F);
+            lblCardRoutesSub.ForeColor = Color.FromArgb(148, 163, 184);
+            lblCardRoutesSub.Location = new Point(58, 62);
             lblCardRoutesSub.Name = "lblCardRoutesSub";
-            lblCardRoutesSub.Size = new System.Drawing.Size(155, 17);
+            lblCardRoutesSub.Size = new Size(151, 17);
             lblCardRoutesSub.TabIndex = 4;
             lblCardRoutesSub.Text = "Lộ trình đang hoạt động";
-
             // 
             // pnlCardVehicles
             // 
-            pnlCardVehicles.BackColor = System.Drawing.Color.White;
+            pnlCardVehicles.BackColor = Color.White;
             pnlCardVehicles.Controls.Add(pnlCardVehiclesBar);
             pnlCardVehicles.Controls.Add(picCardVehicles);
             pnlCardVehicles.Controls.Add(lblCardVehiclesTitle);
             pnlCardVehicles.Controls.Add(lblStatVehicles);
             pnlCardVehicles.Controls.Add(lblCardVehiclesSub);
-            pnlCardVehicles.Location = new System.Drawing.Point(936, 11);
-            pnlCardVehicles.Margin = new System.Windows.Forms.Padding(3, 3, 14, 3);
+            pnlCardVehicles.Location = new Point(945, 11);
+            pnlCardVehicles.Margin = new Padding(3, 3, 17, 3);
             pnlCardVehicles.Name = "pnlCardVehicles";
-            pnlCardVehicles.Size = new System.Drawing.Size(288, 84);
+            pnlCardVehicles.Size = new Size(288, 84);
             pnlCardVehicles.TabIndex = 3;
-
             // 
             // pnlCardVehiclesBar
             // 
-            pnlCardVehiclesBar.BackColor = System.Drawing.Color.FromArgb(245, 158, 11);
-            pnlCardVehiclesBar.Dock = System.Windows.Forms.DockStyle.Left;
-            pnlCardVehiclesBar.Location = new System.Drawing.Point(0, 0);
+            pnlCardVehiclesBar.BackColor = Color.FromArgb(245, 158, 11);
+            pnlCardVehiclesBar.Dock = DockStyle.Left;
+            pnlCardVehiclesBar.Location = new Point(0, 0);
             pnlCardVehiclesBar.Name = "pnlCardVehiclesBar";
-            pnlCardVehiclesBar.Size = new System.Drawing.Size(5, 84);
+            pnlCardVehiclesBar.Size = new Size(5, 84);
             pnlCardVehiclesBar.TabIndex = 0;
-
             // 
             // picCardVehicles
             // 
-            picCardVehicles.BackColor = System.Drawing.Color.FromArgb(254, 243, 199);
-            picCardVehicles.ForeColor = System.Drawing.Color.FromArgb(245, 158, 11);
+            picCardVehicles.BackColor = Color.FromArgb(254, 243, 199);
+            picCardVehicles.ForeColor = Color.FromArgb(245, 158, 11);
             picCardVehicles.IconChar = FontAwesome.Sharp.IconChar.Bus;
-            picCardVehicles.IconColor = System.Drawing.Color.FromArgb(245, 158, 11);
+            picCardVehicles.IconColor = Color.FromArgb(245, 158, 11);
             picCardVehicles.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            picCardVehicles.IconSize = 28;
-            picCardVehicles.Location = new System.Drawing.Point(14, 24);
+            picCardVehicles.IconSize = 38;
+            picCardVehicles.Location = new Point(14, 24);
             picCardVehicles.Name = "picCardVehicles";
-            picCardVehicles.Padding = new System.Windows.Forms.Padding(4);
-            picCardVehicles.Size = new System.Drawing.Size(38, 38);
+            picCardVehicles.Padding = new Padding(4);
+            picCardVehicles.Size = new Size(38, 38);
             picCardVehicles.TabIndex = 1;
             picCardVehicles.TabStop = false;
-
             // 
             // lblCardVehiclesTitle
             // 
-            lblCardVehiclesTitle.AutoSize = true;
-            lblCardVehiclesTitle.Font = new System.Drawing.Font("Segoe UI", 8.2F, System.Drawing.FontStyle.Bold);
-            lblCardVehiclesTitle.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            lblCardVehiclesTitle.Location = new System.Drawing.Point(58, 12);
+            lblCardVehiclesTitle.Font = new Font("Segoe UI", 8.2F, FontStyle.Bold);
+            lblCardVehiclesTitle.ForeColor = Color.FromArgb(100, 116, 139);
+            lblCardVehiclesTitle.Location = new Point(58, 12);
             lblCardVehiclesTitle.Name = "lblCardVehiclesTitle";
-            lblCardVehiclesTitle.Size = new System.Drawing.Size(180, 19);
+            lblCardVehiclesTitle.Size = new Size(215, 19);
             lblCardVehiclesTitle.TabIndex = 2;
             lblCardVehiclesTitle.Text = "PHƯƠNG TIỆN SẴN SÀNG";
-
             // 
             // lblStatVehicles
             // 
             lblStatVehicles.AutoSize = true;
-            lblStatVehicles.Font = new System.Drawing.Font("Segoe UI", 13.5F, System.Drawing.FontStyle.Bold);
-            lblStatVehicles.ForeColor = System.Drawing.Color.FromArgb(245, 158, 11);
-            lblStatVehicles.Location = new System.Drawing.Point(56, 31);
+            lblStatVehicles.Font = new Font("Segoe UI", 13.5F, FontStyle.Bold);
+            lblStatVehicles.ForeColor = Color.FromArgb(245, 158, 11);
+            lblStatVehicles.Location = new Point(56, 31);
             lblStatVehicles.Name = "lblStatVehicles";
-            lblStatVehicles.Size = new System.Drawing.Size(65, 31);
+            lblStatVehicles.Size = new Size(58, 31);
             lblStatVehicles.TabIndex = 3;
             lblStatVehicles.Text = "0 xe";
-
             // 
             // lblCardVehiclesSub
             // 
             lblCardVehiclesSub.AutoSize = true;
-            lblCardVehiclesSub.Font = new System.Drawing.Font("Segoe UI", 7.8F);
-            lblCardVehiclesSub.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-            lblCardVehiclesSub.Location = new System.Drawing.Point(58, 62);
+            lblCardVehiclesSub.Font = new Font("Segoe UI", 7.8F);
+            lblCardVehiclesSub.ForeColor = Color.FromArgb(148, 163, 184);
+            lblCardVehiclesSub.Location = new Point(58, 62);
             lblCardVehiclesSub.Name = "lblCardVehiclesSub";
-            lblCardVehiclesSub.Size = new System.Drawing.Size(185, 17);
+            lblCardVehiclesSub.Size = new Size(155, 17);
             lblCardVehiclesSub.TabIndex = 4;
-            lblCardVehiclesSub.Text = "Đang vận hành & trực sẵn sàng";
-
+            lblCardVehiclesSub.Text = "Đang vận hành & sẵn sàng";
             // 
             // tblContent
             // 
-            tblContent.BackColor = System.Drawing.Color.Transparent;
+            tblContent.BackColor = Color.Transparent;
             tblContent.ColumnCount = 1;
-            tblContent.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            tblContent.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             tblContent.Controls.Add(tblCharts, 0, 0);
             tblContent.Controls.Add(pnlTableWrap, 0, 1);
-            tblContent.Dock = System.Windows.Forms.DockStyle.Fill;
-            tblContent.Location = new System.Drawing.Point(0, 220);
-            tblContent.Margin = new System.Windows.Forms.Padding(0);
+            tblContent.Dock = DockStyle.Fill;
+            tblContent.Location = new Point(0, 230);
+            tblContent.Margin = new Padding(0);
             tblContent.Name = "tblContent";
-            tblContent.Padding = new System.Windows.Forms.Padding(20, 6, 20, 6);
+            tblContent.Padding = new Padding(20, 6, 20, 6);
             tblContent.RowCount = 2;
-            tblContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 64F));
-            tblContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 36F));
-            tblContent.Size = new System.Drawing.Size(1260, 586);
+            tblContent.RowStyles.Add(new RowStyle(SizeType.Percent, 64F));
+            tblContent.RowStyles.Add(new RowStyle(SizeType.Percent, 36F));
+            tblContent.Size = new Size(1260, 576);
             tblContent.TabIndex = 3;
-
             // 
             // tblCharts
             // 
-            tblCharts.BackColor = System.Drawing.Color.Transparent;
+            tblCharts.BackColor = Color.Transparent;
             tblCharts.ColumnCount = 2;
-            tblCharts.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 60F));
-            tblCharts.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 40F));
+            tblCharts.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60F));
+            tblCharts.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40F));
             tblCharts.Controls.Add(pnlTimeChartWrap, 0, 0);
             tblCharts.Controls.Add(pnlRouteChartWrap, 1, 0);
-            tblCharts.Dock = System.Windows.Forms.DockStyle.Fill;
-            tblCharts.Location = new System.Drawing.Point(20, 6);
-            tblCharts.Margin = new System.Windows.Forms.Padding(0, 0, 0, 8);
+            tblCharts.Dock = DockStyle.Fill;
+            tblCharts.Location = new Point(20, 6);
+            tblCharts.Margin = new Padding(0, 0, 0, 8);
             tblCharts.Name = "tblCharts";
             tblCharts.RowCount = 1;
-            tblCharts.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            tblCharts.Size = new System.Drawing.Size(1220, 359);
+            tblCharts.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tblCharts.Size = new Size(1220, 352);
             tblCharts.TabIndex = 0;
-
             // 
             // pnlTimeChartWrap
             // 
-            pnlTimeChartWrap.BackColor = System.Drawing.Color.White;
+            pnlTimeChartWrap.BackColor = Color.White;
             pnlTimeChartWrap.Controls.Add(lblTimeChartTitle);
             pnlTimeChartWrap.Controls.Add(lblTimeChartSub);
             pnlTimeChartWrap.Controls.Add(pnlTimeChartContainer);
-            pnlTimeChartWrap.Dock = System.Windows.Forms.DockStyle.Fill;
-            pnlTimeChartWrap.Location = new System.Drawing.Point(0, 0);
-            pnlTimeChartWrap.Margin = new System.Windows.Forms.Padding(0, 0, 8, 0);
+            pnlTimeChartWrap.Dock = DockStyle.Fill;
+            pnlTimeChartWrap.Location = new Point(0, 0);
+            pnlTimeChartWrap.Margin = new Padding(0, 0, 8, 0);
             pnlTimeChartWrap.Name = "pnlTimeChartWrap";
-            pnlTimeChartWrap.Padding = new System.Windows.Forms.Padding(16, 58, 16, 12);
-            pnlTimeChartWrap.Size = new System.Drawing.Size(724, 359);
+            pnlTimeChartWrap.Padding = new Padding(16, 58, 16, 12);
+            pnlTimeChartWrap.Size = new Size(724, 352);
             pnlTimeChartWrap.TabIndex = 0;
-
             // 
             // lblTimeChartTitle
             // 
             lblTimeChartTitle.AutoSize = true;
-            lblTimeChartTitle.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold);
-            lblTimeChartTitle.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
-            lblTimeChartTitle.Location = new System.Drawing.Point(14, 10);
+            lblTimeChartTitle.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+            lblTimeChartTitle.ForeColor = Color.FromArgb(15, 23, 42);
+            lblTimeChartTitle.Location = new Point(14, 10);
             lblTimeChartTitle.Name = "lblTimeChartTitle";
-            lblTimeChartTitle.Size = new System.Drawing.Size(430, 25);
+            lblTimeChartTitle.Size = new Size(421, 25);
             lblTimeChartTitle.TabIndex = 0;
             lblTimeChartTitle.Text = "DOANH THU & SẢN LƯỢNG VÉ THEO THỜI GIAN";
-
             // 
             // lblTimeChartSub
             // 
             lblTimeChartSub.AutoSize = true;
-            lblTimeChartSub.Font = new System.Drawing.Font("Segoe UI", 8.2F);
-            lblTimeChartSub.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            lblTimeChartSub.Location = new System.Drawing.Point(15, 34);
+            lblTimeChartSub.Font = new Font("Segoe UI", 8.2F);
+            lblTimeChartSub.ForeColor = Color.FromArgb(100, 116, 139);
+            lblTimeChartSub.Location = new Point(15, 34);
             lblTimeChartSub.Name = "lblTimeChartSub";
-            lblTimeChartSub.Size = new System.Drawing.Size(380, 19);
+            lblTimeChartSub.Size = new Size(404, 19);
             lblTimeChartSub.TabIndex = 1;
             lblTimeChartSub.Text = "Biểu đồ cột doanh số (VNĐ) kết hợp đường số vé bán theo ngày";
-
             // 
             // pnlTimeChartContainer
             // 
-            pnlTimeChartContainer.Dock = System.Windows.Forms.DockStyle.Fill;
-            pnlTimeChartContainer.BackColor = System.Drawing.Color.White;
+            pnlTimeChartContainer.BackColor = Color.White;
             pnlTimeChartContainer.Controls.Add(cartesianChartTime);
             pnlTimeChartContainer.Controls.Add(pnlTimeChartGdi);
-            pnlTimeChartContainer.Location = new System.Drawing.Point(10, 58);
+            pnlTimeChartContainer.Dock = DockStyle.Fill;
+            pnlTimeChartContainer.Location = new Point(16, 58);
             pnlTimeChartContainer.Name = "pnlTimeChartContainer";
-            pnlTimeChartContainer.Size = new System.Drawing.Size(700, 288);
+            pnlTimeChartContainer.Size = new Size(692, 282);
             pnlTimeChartContainer.TabIndex = 2;
-
             // 
             // cartesianChartTime
             // 
-            cartesianChartTime.Dock = System.Windows.Forms.DockStyle.Fill;
-            cartesianChartTime.Location = new System.Drawing.Point(0, 0);
+            cartesianChartTime.Dock = DockStyle.Fill;
+            cartesianChartTime.Location = new Point(0, 0);
             cartesianChartTime.Name = "cartesianChartTime";
-            cartesianChartTime.Size = new System.Drawing.Size(700, 288);
+            cartesianChartTime.Size = new Size(692, 282);
             cartesianChartTime.TabIndex = 0;
-
             // 
             // pnlTimeChartGdi
             // 
-            pnlTimeChartGdi.BackColor = System.Drawing.Color.White;
-            pnlTimeChartGdi.Dock = System.Windows.Forms.DockStyle.Fill;
-            pnlTimeChartGdi.Location = new System.Drawing.Point(0, 0);
+            pnlTimeChartGdi.BackColor = Color.White;
+            pnlTimeChartGdi.Dock = DockStyle.Fill;
+            pnlTimeChartGdi.Location = new Point(0, 0);
             pnlTimeChartGdi.Name = "pnlTimeChartGdi";
-            pnlTimeChartGdi.Size = new System.Drawing.Size(700, 288);
+            pnlTimeChartGdi.Size = new Size(692, 282);
             pnlTimeChartGdi.TabIndex = 1;
             pnlTimeChartGdi.Visible = false;
-
             // 
             // pnlRouteChartWrap
             // 
-            pnlRouteChartWrap.BackColor = System.Drawing.Color.White;
+            pnlRouteChartWrap.BackColor = Color.White;
             pnlRouteChartWrap.Controls.Add(lblRouteChartTitle);
             pnlRouteChartWrap.Controls.Add(lblRouteChartSub);
             pnlRouteChartWrap.Controls.Add(pnlRouteChartContainer);
-            pnlRouteChartWrap.Dock = System.Windows.Forms.DockStyle.Fill;
-            pnlRouteChartWrap.Location = new System.Drawing.Point(732, 0);
-            pnlRouteChartWrap.Margin = new System.Windows.Forms.Padding(0, 0, 0, 0);
+            pnlRouteChartWrap.Dock = DockStyle.Fill;
+            pnlRouteChartWrap.Location = new Point(732, 0);
+            pnlRouteChartWrap.Margin = new Padding(0);
             pnlRouteChartWrap.Name = "pnlRouteChartWrap";
-            pnlRouteChartWrap.Padding = new System.Windows.Forms.Padding(16, 58, 16, 12);
-            pnlRouteChartWrap.Size = new System.Drawing.Size(488, 359);
+            pnlRouteChartWrap.Padding = new Padding(16, 58, 16, 12);
+            pnlRouteChartWrap.Size = new Size(488, 352);
             pnlRouteChartWrap.TabIndex = 1;
-
             // 
             // lblRouteChartTitle
             // 
             lblRouteChartTitle.AutoSize = true;
-            lblRouteChartTitle.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold);
-            lblRouteChartTitle.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
-            lblRouteChartTitle.Location = new System.Drawing.Point(14, 10);
+            lblRouteChartTitle.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+            lblRouteChartTitle.ForeColor = Color.FromArgb(15, 23, 42);
+            lblRouteChartTitle.Location = new Point(14, 10);
             lblRouteChartTitle.Name = "lblRouteChartTitle";
-            lblRouteChartTitle.Size = new System.Drawing.Size(350, 25);
+            lblRouteChartTitle.Size = new Size(340, 25);
             lblRouteChartTitle.TabIndex = 0;
             lblRouteChartTitle.Text = "CƠ CẤU DOANH THU THEO TUYẾN XE";
-
             // 
             // lblRouteChartSub
             // 
             lblRouteChartSub.AutoSize = true;
-            lblRouteChartSub.Font = new System.Drawing.Font("Segoe UI", 8.2F);
-            lblRouteChartSub.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            lblRouteChartSub.Location = new System.Drawing.Point(15, 34);
+            lblRouteChartSub.Font = new Font("Segoe UI", 8.2F);
+            lblRouteChartSub.ForeColor = Color.FromArgb(100, 116, 139);
+            lblRouteChartSub.Location = new Point(15, 34);
             lblRouteChartSub.Name = "lblRouteChartSub";
-            lblRouteChartSub.Size = new System.Drawing.Size(320, 19);
+            lblRouteChartSub.Size = new Size(305, 19);
             lblRouteChartSub.TabIndex = 1;
             lblRouteChartSub.Text = "Tỷ trọng doanh số (%) giữa các lộ trình khai thác";
-
             // 
             // pnlRouteChartContainer
             // 
-            pnlRouteChartContainer.Dock = System.Windows.Forms.DockStyle.Fill;
-            pnlRouteChartContainer.BackColor = System.Drawing.Color.White;
+            pnlRouteChartContainer.BackColor = Color.White;
             pnlRouteChartContainer.Controls.Add(pieChartRoutes);
             pnlRouteChartContainer.Controls.Add(pnlRouteChartGdi);
-            pnlRouteChartContainer.Location = new System.Drawing.Point(10, 58);
+            pnlRouteChartContainer.Dock = DockStyle.Fill;
+            pnlRouteChartContainer.Location = new Point(16, 58);
             pnlRouteChartContainer.Name = "pnlRouteChartContainer";
-            pnlRouteChartContainer.Size = new System.Drawing.Size(464, 288);
+            pnlRouteChartContainer.Size = new Size(456, 282);
             pnlRouteChartContainer.TabIndex = 2;
-
             // 
             // pieChartRoutes
             // 
-            pieChartRoutes.Dock = System.Windows.Forms.DockStyle.Fill;
-            pieChartRoutes.Location = new System.Drawing.Point(0, 0);
+            pieChartRoutes.Dock = DockStyle.Fill;
+            pieChartRoutes.InitialRotation = 0D;
+            pieChartRoutes.IsClockwise = true;
+            pieChartRoutes.Location = new Point(0, 0);
+            pieChartRoutes.MaxAngle = 360D;
+            pieChartRoutes.MaxValue = null;
+            pieChartRoutes.MinValue = 0D;
             pieChartRoutes.Name = "pieChartRoutes";
-            pieChartRoutes.Size = new System.Drawing.Size(464, 288);
+            pieChartRoutes.Size = new Size(456, 282);
             pieChartRoutes.TabIndex = 0;
-
             // 
             // pnlRouteChartGdi
             // 
-            pnlRouteChartGdi.BackColor = System.Drawing.Color.White;
-            pnlRouteChartGdi.Dock = System.Windows.Forms.DockStyle.Fill;
-            pnlRouteChartGdi.Location = new System.Drawing.Point(0, 0);
+            pnlRouteChartGdi.BackColor = Color.White;
+            pnlRouteChartGdi.Dock = DockStyle.Fill;
+            pnlRouteChartGdi.Location = new Point(0, 0);
             pnlRouteChartGdi.Name = "pnlRouteChartGdi";
-            pnlRouteChartGdi.Size = new System.Drawing.Size(464, 288);
+            pnlRouteChartGdi.Size = new Size(456, 282);
             pnlRouteChartGdi.TabIndex = 1;
             pnlRouteChartGdi.Visible = false;
-
             // 
             // pnlTableWrap
             // 
-            pnlTableWrap.BackColor = System.Drawing.Color.White;
+            pnlTableWrap.BackColor = Color.White;
             pnlTableWrap.Controls.Add(dgvRecentTransactions);
             pnlTableWrap.Controls.Add(pnlTableHeader);
-            pnlTableWrap.Dock = System.Windows.Forms.DockStyle.Fill;
-            pnlTableWrap.Location = new System.Drawing.Point(20, 373);
-            pnlTableWrap.Margin = new System.Windows.Forms.Padding(0);
+            pnlTableWrap.Dock = DockStyle.Fill;
+            pnlTableWrap.Location = new Point(20, 366);
+            pnlTableWrap.Margin = new Padding(0);
             pnlTableWrap.Name = "pnlTableWrap";
-            pnlTableWrap.Padding = new System.Windows.Forms.Padding(14, 8, 14, 8);
-            pnlTableWrap.Size = new System.Drawing.Size(1220, 201);
+            pnlTableWrap.Padding = new Padding(14, 8, 14, 8);
+            pnlTableWrap.Size = new Size(1220, 204);
             pnlTableWrap.TabIndex = 1;
-
-            // 
-            // pnlTableHeader
-            // 
-            pnlTableHeader.Controls.Add(lblTableTitle);
-            pnlTableHeader.Controls.Add(lblTableSub);
-            pnlTableHeader.Dock = System.Windows.Forms.DockStyle.Top;
-            pnlTableHeader.Location = new System.Drawing.Point(14, 8);
-            pnlTableHeader.Name = "pnlTableHeader";
-            pnlTableHeader.Size = new System.Drawing.Size(1192, 34);
-            pnlTableHeader.TabIndex = 0;
-
-            // 
-            // lblTableTitle
-            // 
-            lblTableTitle.AutoSize = true;
-            lblTableTitle.Font = new System.Drawing.Font("Segoe UI", 9.8F, System.Drawing.FontStyle.Bold);
-            lblTableTitle.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
-            lblTableTitle.Location = new System.Drawing.Point(0, 4);
-            lblTableTitle.Name = "lblTableTitle";
-            lblTableTitle.Size = new System.Drawing.Size(520, 23);
-            lblTableTitle.TabIndex = 0;
-            lblTableTitle.Text = "GIAO DỊCH VÉ GẦN ĐÂY (DỮ LIỆU THỰC TẾ ĐỒNG BỘ TỪ CSDL)";
-
-            // 
-            // lblTableSub
-            // 
-            lblTableSub.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-            lblTableSub.AutoSize = true;
-            lblTableSub.Font = new System.Drawing.Font("Segoe UI", 8.2F);
-            lblTableSub.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            lblTableSub.Location = new System.Drawing.Point(750, 8);
-            lblTableSub.Name = "lblTableSub";
-            lblTableSub.Size = new System.Drawing.Size(438, 19);
-            lblTableSub.TabIndex = 1;
-            lblTableSub.Text = "Minh chứng số liệu biểu đồ được truy vấn trực tiếp từ bảng Tickets CSDL";
-
             // 
             // dgvRecentTransactions
             // 
             dgvRecentTransactions.AllowUserToAddRows = false;
             dgvRecentTransactions.AllowUserToDeleteRows = false;
             dgvRecentTransactions.AllowUserToResizeRows = false;
-            dgvRecentTransactions.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            dgvRecentTransactions.BackgroundColor = System.Drawing.Color.White;
-            dgvRecentTransactions.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            dgvRecentTransactions.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
-            dgvRecentTransactions.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-
-            dgvHeaderStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dgvHeaderStyle.BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
-            dgvHeaderStyle.Font = new System.Drawing.Font("Segoe UI", 8.8F, System.Drawing.FontStyle.Bold);
-            dgvHeaderStyle.ForeColor = System.Drawing.Color.FromArgb(51, 65, 85);
-            dgvHeaderStyle.Padding = new System.Windows.Forms.Padding(6, 0, 6, 0);
-            dgvHeaderStyle.SelectionBackColor = System.Drawing.Color.FromArgb(241, 245, 249);
-            dgvHeaderStyle.SelectionForeColor = System.Drawing.Color.FromArgb(51, 65, 85);
-            dgvHeaderStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            dgvRecentTransactions.ColumnHeadersDefaultCellStyle = dgvHeaderStyle;
+            dgvRecentTransactions.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvRecentTransactions.BackgroundColor = Color.White;
+            dgvRecentTransactions.BorderStyle = BorderStyle.None;
+            dgvRecentTransactions.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            dgvRecentTransactions.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle1.BackColor = Color.FromArgb(241, 245, 249);
+            dataGridViewCellStyle1.Font = new Font("Segoe UI", 8.8F, FontStyle.Bold);
+            dataGridViewCellStyle1.ForeColor = Color.FromArgb(51, 65, 85);
+            dataGridViewCellStyle1.Padding = new Padding(6, 0, 6, 0);
+            dataGridViewCellStyle1.SelectionBackColor = Color.FromArgb(241, 245, 249);
+            dataGridViewCellStyle1.SelectionForeColor = Color.FromArgb(51, 65, 85);
+            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
+            dgvRecentTransactions.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             dgvRecentTransactions.ColumnHeadersHeight = 32;
-            dgvRecentTransactions.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-
-            dgvRecentTransactions.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-                colTicketCode,
-                colCustomerName,
-                colCustomerPhone,
-                colRouteName,
-                colVehiclePlate,
-                colSeatNumber,
-                colPrice,
-                colDepartureTime,
-                colPaymentStatus
-            });
-
-            dgvRowStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dgvRowStyle.BackColor = System.Drawing.Color.White;
-            dgvRowStyle.Font = new System.Drawing.Font("Segoe UI", 8.8F);
-            dgvRowStyle.ForeColor = System.Drawing.Color.FromArgb(51, 65, 85);
-            dgvRowStyle.Padding = new System.Windows.Forms.Padding(6, 0, 6, 0);
-            dgvRowStyle.SelectionBackColor = System.Drawing.Color.FromArgb(224, 242, 254);
-            dgvRowStyle.SelectionForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
-            dgvRecentTransactions.DefaultCellStyle = dgvRowStyle;
-            dgvRecentTransactions.Dock = System.Windows.Forms.DockStyle.Fill;
+            dgvRecentTransactions.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            dgvRecentTransactions.Columns.AddRange(new DataGridViewColumn[] { colTicketCode, colCustomerName, colCustomerPhone, colRouteName, colVehiclePlate, colSeatNumber, colPrice, colDepartureTime, colPaymentStatus });
+            dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle4.BackColor = Color.White;
+            dataGridViewCellStyle4.Font = new Font("Segoe UI", 8.8F);
+            dataGridViewCellStyle4.ForeColor = Color.FromArgb(51, 65, 85);
+            dataGridViewCellStyle4.Padding = new Padding(6, 0, 6, 0);
+            dataGridViewCellStyle4.SelectionBackColor = Color.FromArgb(224, 242, 254);
+            dataGridViewCellStyle4.SelectionForeColor = Color.FromArgb(15, 23, 42);
+            dataGridViewCellStyle4.WrapMode = DataGridViewTriState.False;
+            dgvRecentTransactions.DefaultCellStyle = dataGridViewCellStyle4;
+            dgvRecentTransactions.Dock = DockStyle.Fill;
             dgvRecentTransactions.EnableHeadersVisualStyles = false;
-            dgvRecentTransactions.GridColor = System.Drawing.Color.FromArgb(241, 245, 249);
-            dgvRecentTransactions.Location = new System.Drawing.Point(14, 42);
+            dgvRecentTransactions.GridColor = Color.FromArgb(241, 245, 249);
+            dgvRecentTransactions.Location = new Point(14, 42);
             dgvRecentTransactions.MultiSelect = false;
             dgvRecentTransactions.Name = "dgvRecentTransactions";
             dgvRecentTransactions.ReadOnly = true;
             dgvRecentTransactions.RowHeadersVisible = false;
+            dgvRecentTransactions.RowHeadersWidth = 51;
             dgvRecentTransactions.RowTemplate.Height = 28;
-            dgvRecentTransactions.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            dgvRecentTransactions.Size = new System.Drawing.Size(1192, 151);
+            dgvRecentTransactions.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvRecentTransactions.Size = new Size(1192, 154);
             dgvRecentTransactions.TabIndex = 1;
-
             // 
             // colTicketCode
             // 
             colTicketCode.DataPropertyName = "TicketCode";
             colTicketCode.FillWeight = 12F;
-            colTicketCode.MinimumWidth = 90;
             colTicketCode.HeaderText = "Mã vé";
+            colTicketCode.MinimumWidth = 90;
             colTicketCode.Name = "colTicketCode";
             colTicketCode.ReadOnly = true;
-
             // 
             // colCustomerName
             // 
             colCustomerName.DataPropertyName = "CustomerName";
             colCustomerName.FillWeight = 16F;
-            colCustomerName.MinimumWidth = 110;
             colCustomerName.HeaderText = "Hành khách";
+            colCustomerName.MinimumWidth = 110;
             colCustomerName.Name = "colCustomerName";
             colCustomerName.ReadOnly = true;
-
             // 
             // colCustomerPhone
             // 
             colCustomerPhone.DataPropertyName = "CustomerPhone";
             colCustomerPhone.FillWeight = 11F;
-            colCustomerPhone.MinimumWidth = 85;
             colCustomerPhone.HeaderText = "Số ĐT";
+            colCustomerPhone.MinimumWidth = 85;
             colCustomerPhone.Name = "colCustomerPhone";
             colCustomerPhone.ReadOnly = true;
-
             // 
             // colRouteName
             // 
             colRouteName.DataPropertyName = "RouteName";
             colRouteName.FillWeight = 23F;
-            colRouteName.MinimumWidth = 140;
             colRouteName.HeaderText = "Lộ trình tuyến xe";
+            colRouteName.MinimumWidth = 140;
             colRouteName.Name = "colRouteName";
             colRouteName.ReadOnly = true;
-
             // 
             // colVehiclePlate
             // 
             colVehiclePlate.DataPropertyName = "VehiclePlate";
             colVehiclePlate.FillWeight = 11F;
-            colVehiclePlate.MinimumWidth = 85;
             colVehiclePlate.HeaderText = "Biển số xe";
+            colVehiclePlate.MinimumWidth = 85;
             colVehiclePlate.Name = "colVehiclePlate";
             colVehiclePlate.ReadOnly = true;
-
             // 
             // colSeatNumber
             // 
             colSeatNumber.DataPropertyName = "SeatNumber";
             colSeatNumber.FillWeight = 7F;
-            colSeatNumber.MinimumWidth = 55;
             colSeatNumber.HeaderText = "Số ghế";
+            colSeatNumber.MinimumWidth = 55;
             colSeatNumber.Name = "colSeatNumber";
             colSeatNumber.ReadOnly = true;
-
             // 
             // colPrice
             // 
             colPrice.DataPropertyName = "Price";
-            dgvPriceStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
-            dgvPriceStyle.Format = "#,##0 VNĐ";
-            colPrice.DefaultCellStyle = dgvPriceStyle;
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleRight;
+            dataGridViewCellStyle2.Format = "#,##0 VNĐ";
+            colPrice.DefaultCellStyle = dataGridViewCellStyle2;
             colPrice.FillWeight = 11F;
-            colPrice.MinimumWidth = 90;
             colPrice.HeaderText = "Giá vé";
+            colPrice.MinimumWidth = 90;
             colPrice.Name = "colPrice";
             colPrice.ReadOnly = true;
-
             // 
             // colDepartureTime
             // 
             colDepartureTime.DataPropertyName = "DepartureTime";
-            dgvDateStyle.Format = "dd/MM/yyyy HH:mm";
-            colDepartureTime.DefaultCellStyle = dgvDateStyle;
+            dataGridViewCellStyle3.Format = "dd/MM/yyyy HH:mm";
+            colDepartureTime.DefaultCellStyle = dataGridViewCellStyle3;
             colDepartureTime.FillWeight = 12F;
-            colDepartureTime.MinimumWidth = 105;
             colDepartureTime.HeaderText = "Giờ xuất bến";
+            colDepartureTime.MinimumWidth = 105;
             colDepartureTime.Name = "colDepartureTime";
             colDepartureTime.ReadOnly = true;
-
             // 
             // colPaymentStatus
             // 
             colPaymentStatus.DataPropertyName = "PaymentStatus";
             colPaymentStatus.FillWeight = 9F;
-            colPaymentStatus.MinimumWidth = 75;
             colPaymentStatus.HeaderText = "Thanh toán";
+            colPaymentStatus.MinimumWidth = 75;
             colPaymentStatus.Name = "colPaymentStatus";
             colPaymentStatus.ReadOnly = true;
-
+            // 
+            // pnlTableHeader
+            // 
+            pnlTableHeader.Controls.Add(lblTableTitle);
+            pnlTableHeader.Controls.Add(lblTableSub);
+            pnlTableHeader.Dock = DockStyle.Top;
+            pnlTableHeader.Location = new Point(14, 8);
+            pnlTableHeader.Name = "pnlTableHeader";
+            pnlTableHeader.Size = new Size(1192, 34);
+            pnlTableHeader.TabIndex = 0;
+            // 
+            // lblTableTitle
+            // 
+            lblTableTitle.AutoSize = true;
+            lblTableTitle.Font = new Font("Segoe UI", 9.8F, FontStyle.Bold);
+            lblTableTitle.ForeColor = Color.FromArgb(15, 23, 42);
+            lblTableTitle.Location = new Point(0, 4);
+            lblTableTitle.Name = "lblTableTitle";
+            lblTableTitle.Size = new Size(525, 23);
+            lblTableTitle.TabIndex = 0;
+            lblTableTitle.Text = "GIAO DỊCH VÉ GẦN ĐÂY (DỮ LIỆU THỰC TẾ ĐỒNG BỘ TỪ CSDL)";
+            // 
+            // lblTableSub
+            // 
+            lblTableSub.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblTableSub.AutoSize = true;
+            lblTableSub.Font = new Font("Segoe UI", 8.2F);
+            lblTableSub.ForeColor = Color.FromArgb(100, 116, 139);
+            lblTableSub.Location = new Point(750, 8);
+            lblTableSub.Name = "lblTableSub";
+            lblTableSub.Size = new Size(454, 19);
+            lblTableSub.TabIndex = 1;
+            lblTableSub.Text = "Minh chứng số liệu biểu đồ được truy vấn trực tiếp từ bảng Tickets CSDL";
             // 
             // pnlFooter
             // 
-            pnlFooter.BackColor = System.Drawing.Color.White;
+            pnlFooter.BackColor = Color.White;
             pnlFooter.Controls.Add(lblFooterStatus);
             pnlFooter.Controls.Add(lblFooterRecords);
             pnlFooter.Controls.Add(lblFooterTime);
-            pnlFooter.Dock = System.Windows.Forms.DockStyle.Fill;
-            pnlFooter.Location = new System.Drawing.Point(0, 806);
-            pnlFooter.Margin = new System.Windows.Forms.Padding(0);
+            pnlFooter.Dock = DockStyle.Fill;
+            pnlFooter.Location = new Point(0, 806);
+            pnlFooter.Margin = new Padding(0);
             pnlFooter.Name = "pnlFooter";
-            pnlFooter.Padding = new System.Windows.Forms.Padding(20, 0, 20, 0);
-            pnlFooter.Size = new System.Drawing.Size(1260, 34);
+            pnlFooter.Padding = new Padding(20, 0, 20, 0);
+            pnlFooter.Size = new Size(1260, 34);
             pnlFooter.TabIndex = 4;
-
             // 
             // lblFooterStatus
             // 
             lblFooterStatus.AutoSize = true;
-            lblFooterStatus.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            lblFooterStatus.ForeColor = System.Drawing.Color.FromArgb(16, 185, 129);
-            lblFooterStatus.Location = new System.Drawing.Point(18, 7);
+            lblFooterStatus.Font = new Font("Segoe UI", 8.5F);
+            lblFooterStatus.ForeColor = Color.FromArgb(16, 185, 129);
+            lblFooterStatus.Location = new Point(18, 7);
             lblFooterStatus.Name = "lblFooterStatus";
-            lblFooterStatus.Size = new System.Drawing.Size(270, 20);
+            lblFooterStatus.Size = new Size(263, 20);
             lblFooterStatus.TabIndex = 0;
             lblFooterStatus.Text = "● Hệ thống sẵn sàng · Đã kết nối CSDL";
-
             // 
             // lblFooterRecords
             // 
-            lblFooterRecords.Anchor = System.Windows.Forms.AnchorStyles.Top;
+            lblFooterRecords.Anchor = AnchorStyles.Top;
             lblFooterRecords.AutoSize = true;
-            lblFooterRecords.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            lblFooterRecords.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            lblFooterRecords.Location = new System.Drawing.Point(520, 7);
+            lblFooterRecords.Font = new Font("Segoe UI", 8.5F);
+            lblFooterRecords.ForeColor = Color.FromArgb(100, 116, 139);
+            lblFooterRecords.Location = new Point(520, 7);
             lblFooterRecords.Name = "lblFooterRecords";
-            lblFooterRecords.Size = new System.Drawing.Size(260, 20);
+            lblFooterRecords.Size = new Size(246, 20);
             lblFooterRecords.TabIndex = 1;
             lblFooterRecords.Text = "Đang hiển thị 10 giao dịch gần nhất";
-
             // 
             // lblFooterTime
             // 
-            lblFooterTime.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            lblFooterTime.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblFooterTime.AutoSize = true;
-            lblFooterTime.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            lblFooterTime.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            lblFooterTime.Location = new System.Drawing.Point(1050, 7);
+            lblFooterTime.Font = new Font("Segoe UI", 8.5F);
+            lblFooterTime.ForeColor = Color.FromArgb(100, 116, 139);
+            lblFooterTime.Location = new Point(1050, 7);
             lblFooterTime.Name = "lblFooterTime";
-            lblFooterTime.Size = new System.Drawing.Size(140, 20);
+            lblFooterTime.Size = new Size(143, 20);
             lblFooterTime.TabIndex = 2;
             lblFooterTime.Text = "17/10/2026 10:30:00";
-
             // 
             // UcDashboard
             // 
-            AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
-            AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
+            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.FromArgb(248, 250, 252);
             Controls.Add(tlpRoot);
-            Font = new System.Drawing.Font("Segoe UI", 9F);
+            Font = new Font("Segoe UI", 9F);
             Name = "UcDashboard";
-            Size = new System.Drawing.Size(1260, 840);
-
+            Size = new Size(1260, 840);
             tlpRoot.ResumeLayout(false);
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
             pnlFilterBar.ResumeLayout(false);
             pnlFilterBar.PerformLayout();
             flpStatCards.ResumeLayout(false);
-
             pnlCardRevenue.ResumeLayout(false);
             pnlCardRevenue.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)picCardRevenue).EndInit();
@@ -1278,7 +1159,6 @@ namespace QuanLyVanTai.UI.UserControls
             pnlCardVehicles.ResumeLayout(false);
             pnlCardVehicles.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)picCardVehicles).EndInit();
-
             tblContent.ResumeLayout(false);
             tblCharts.ResumeLayout(false);
             pnlTimeChartWrap.ResumeLayout(false);
@@ -1288,9 +1168,9 @@ namespace QuanLyVanTai.UI.UserControls
             pnlRouteChartWrap.PerformLayout();
             pnlRouteChartContainer.ResumeLayout(false);
             pnlTableWrap.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvRecentTransactions).EndInit();
             pnlTableHeader.ResumeLayout(false);
             pnlTableHeader.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)dgvRecentTransactions).EndInit();
             pnlFooter.ResumeLayout(false);
             pnlFooter.PerformLayout();
             ResumeLayout(false);

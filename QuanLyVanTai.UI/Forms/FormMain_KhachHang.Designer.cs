@@ -75,41 +75,41 @@ namespace QuanLyVanTai.UI.Forms
             // mnuHoSoCaNhan
             // 
             mnuHoSoCaNhan.Name = "mnuHoSoCaNhan";
-            mnuHoSoCaNhan.Size = new Size(224, 26);
+            mnuHoSoCaNhan.Size = new Size(218, 26);
             mnuHoSoCaNhan.Text = "Hồ sơ cá nhân";
             // 
             // mnuDoiMatKhau
             // 
             mnuDoiMatKhau.Name = "mnuDoiMatKhau";
-            mnuDoiMatKhau.Size = new Size(224, 26);
+            mnuDoiMatKhau.Size = new Size(218, 26);
             mnuDoiMatKhau.Text = "Đổi mật khẩu";
             // 
             // toolStripSeparatorHeThong
             // 
             toolStripSeparatorHeThong.Name = "toolStripSeparatorHeThong";
-            toolStripSeparatorHeThong.Size = new Size(221, 6);
+            toolStripSeparatorHeThong.Size = new Size(215, 6);
             // 
             // mnuDangXuat
             // 
             mnuDangXuat.Name = "mnuDangXuat";
             mnuDangXuat.ShortcutKeys = Keys.Control | Keys.L;
-            mnuDangXuat.Size = new Size(224, 26);
+            mnuDangXuat.Size = new Size(218, 26);
             mnuDangXuat.Text = "Đăng &xuất";
             // 
             // toolStripSeparator1
             // 
             toolStripSeparator1.Name = "toolStripSeparator1";
-            toolStripSeparator1.Size = new Size(221, 6);
+            toolStripSeparator1.Size = new Size(215, 6);
             // 
             // mnuThoat
             // 
             mnuThoat.Name = "mnuThoat";
             mnuThoat.ShortcutKeys = Keys.Alt | Keys.F4;
-            mnuThoat.Size = new Size(224, 26);
+            mnuThoat.Size = new Size(218, 26);
             mnuThoat.Text = "&Thoát";
             // 
             // mnuTroGiup
-            //
+            // 
             mnuTroGiup.DropDownItems.AddRange(new ToolStripItem[] { mnuHuongDan, mnuThongTin });
             mnuTroGiup.Name = "mnuTroGiup";
             mnuTroGiup.Size = new Size(82, 25);
@@ -119,13 +119,13 @@ namespace QuanLyVanTai.UI.Forms
             // 
             mnuHuongDan.Name = "mnuHuongDan";
             mnuHuongDan.ShortcutKeys = Keys.F1;
-            mnuHuongDan.Size = new Size(244, 26);
+            mnuHuongDan.Size = new Size(245, 26);
             mnuHuongDan.Text = "&Hướng dẫn đặt vé";
             // 
             // mnuThongTin
             // 
             mnuThongTin.Name = "mnuThongTin";
-            mnuThongTin.Size = new Size(244, 26);
+            mnuThongTin.Size = new Size(245, 26);
             mnuThongTin.Text = "Thông &tin phần mềm";
             // 
             // tsMain
@@ -138,7 +138,7 @@ namespace QuanLyVanTai.UI.Forms
             tsMain.Location = new Point(0, 35);
             tsMain.Name = "tsMain";
             tsMain.Padding = new Padding(12, 4, 12, 4);
-            tsMain.Size = new Size(1382, 42);
+            tsMain.Size = new Size(1382, 36);
             tsMain.TabIndex = 1;
             tsMain.Text = "tsMain";
             // 
@@ -149,7 +149,7 @@ namespace QuanLyVanTai.UI.Forms
             tsBtnBooking.ImageTransparentColor = Color.Magenta;
             tsBtnBooking.Margin = new Padding(0, 1, 8, 2);
             tsBtnBooking.Name = "tsBtnBooking";
-            tsBtnBooking.Size = new Size(137, 31);
+            tsBtnBooking.Size = new Size(84, 25);
             tsBtnBooking.Text = "Đặt Vé Xe";
             tsBtnBooking.ToolTipText = "Đặt vé xe trực quan qua sơ đồ ghế (Ctrl+B)";
             // 
@@ -160,7 +160,7 @@ namespace QuanLyVanTai.UI.Forms
             tsBtnRouteMap.ImageTransparentColor = Color.Magenta;
             tsBtnRouteMap.Margin = new Padding(0, 1, 8, 2);
             tsBtnRouteMap.Name = "tsBtnRouteMap";
-            tsBtnRouteMap.Size = new Size(165, 31);
+            tsBtnRouteMap.Size = new Size(128, 25);
             tsBtnRouteMap.Text = "Bản Đồ Lộ Trình";
             tsBtnRouteMap.ToolTipText = "Hiển thị trực quan bản đồ lộ trình chuyến xe và vị trí trạm dừng (Ctrl+M)";
             // 
@@ -171,7 +171,7 @@ namespace QuanLyVanTai.UI.Forms
             tsBtnHistory.ImageTransparentColor = Color.Magenta;
             tsBtnHistory.Margin = new Padding(0, 1, 8, 2);
             tsBtnHistory.Name = "tsBtnHistory";
-            tsBtnHistory.Size = new Size(138, 31);
+            tsBtnHistory.Size = new Size(88, 25);
             tsBtnHistory.Text = "Vé Của Tôi";
             tsBtnHistory.ToolTipText = "Tra cứu, xem lại và in vé điện tử (Ctrl+H)";
             // 
@@ -182,7 +182,7 @@ namespace QuanLyVanTai.UI.Forms
             tsBtnManageTickets.ImageTransparentColor = Color.Magenta;
             tsBtnManageTickets.Margin = new Padding(0, 1, 8, 2);
             tsBtnManageTickets.Name = "tsBtnManageTickets";
-            tsBtnManageTickets.Size = new Size(132, 31);
+            tsBtnManageTickets.Size = new Size(93, 25);
             tsBtnManageTickets.Text = "Quản Lý Vé";
             tsBtnManageTickets.ToolTipText = "Quản lý vé, sửa thông tin, thu tiền và hủy vé tại quầy (Ctrl+T)";
             // 
@@ -193,14 +193,14 @@ namespace QuanLyVanTai.UI.Forms
             tsBtnCheckInQr.ImageTransparentColor = Color.Magenta;
             tsBtnCheckInQr.Margin = new Padding(0, 1, 8, 2);
             tsBtnCheckInQr.Name = "tsBtnCheckInQr";
-            tsBtnCheckInQr.Size = new Size(165, 31);
+            tsBtnCheckInQr.Size = new Size(142, 25);
             tsBtnCheckInQr.Text = "Quét QR Check-in";
             tsBtnCheckInQr.ToolTipText = "Quét mã QR Check-in hành khách lên xe (Ctrl+Q)";
             // 
             // toolStripSeparator3
             // 
             toolStripSeparator3.Name = "toolStripSeparator3";
-            toolStripSeparator3.Size = new Size(6, 34);
+            toolStripSeparator3.Size = new Size(6, 28);
             // 
             // tsBtnRefresh
             // 
@@ -208,14 +208,14 @@ namespace QuanLyVanTai.UI.Forms
             tsBtnRefresh.ImageTransparentColor = Color.Magenta;
             tsBtnRefresh.Margin = new Padding(8, 1, 8, 2);
             tsBtnRefresh.Name = "tsBtnRefresh";
-            tsBtnRefresh.Size = new Size(122, 31);
+            tsBtnRefresh.Size = new Size(107, 25);
             tsBtnRefresh.Text = "Làm Mới (F5)";
             tsBtnRefresh.ToolTipText = "Tải lại dữ liệu (F5)";
             // 
             // toolStripSeparator4
             // 
             toolStripSeparator4.Name = "toolStripSeparator4";
-            toolStripSeparator4.Size = new Size(6, 34);
+            toolStripSeparator4.Size = new Size(6, 28);
             // 
             // tsBtnGuide
             // 
@@ -223,7 +223,7 @@ namespace QuanLyVanTai.UI.Forms
             tsBtnGuide.ImageTransparentColor = Color.Magenta;
             tsBtnGuide.Margin = new Padding(8, 1, 8, 2);
             tsBtnGuide.Name = "tsBtnGuide";
-            tsBtnGuide.Size = new Size(134, 31);
+            tsBtnGuide.Size = new Size(125, 25);
             tsBtnGuide.Text = "Hướng Dẫn (F1)";
             tsBtnGuide.ToolTipText = "Xem hướng dẫn đặt vé (F1)";
             // 
@@ -234,7 +234,7 @@ namespace QuanLyVanTai.UI.Forms
             tsBtnLogout.ImageTransparentColor = Color.Magenta;
             tsBtnLogout.Margin = new Padding(8, 1, 0, 2);
             tsBtnLogout.Name = "tsBtnLogout";
-            tsBtnLogout.Size = new Size(103, 31);
+            tsBtnLogout.Size = new Size(86, 25);
             tsBtnLogout.Text = "Đăng Xuất";
             tsBtnLogout.ToolTipText = "Đăng xuất khỏi hệ thống (Ctrl+L)";
             // 
@@ -242,9 +242,9 @@ namespace QuanLyVanTai.UI.Forms
             // 
             pnlContentHost.BackColor = Color.FromArgb(248, 250, 252);
             pnlContentHost.Dock = DockStyle.Fill;
-            pnlContentHost.Location = new Point(0, 77);
+            pnlContentHost.Location = new Point(0, 71);
             pnlContentHost.Name = "pnlContentHost";
-            pnlContentHost.Size = new Size(1382, 753);
+            pnlContentHost.Size = new Size(1382, 759);
             pnlContentHost.TabIndex = 2;
             // 
             // ssStatus
@@ -265,7 +265,7 @@ namespace QuanLyVanTai.UI.Forms
             lblStatus.Font = new Font("Segoe UI Semibold", 9F);
             lblStatus.ForeColor = Color.FromArgb(37, 99, 235);
             lblStatus.Name = "lblStatus";
-            lblStatus.Size = new Size(68, 24);
+            lblStatus.Size = new Size(70, 24);
             lblStatus.Text = "Sẵn sàng";
             // 
             // lblCurrentUser
@@ -274,7 +274,7 @@ namespace QuanLyVanTai.UI.Forms
             lblCurrentUser.BorderStyle = Border3DStyle.Etched;
             lblCurrentUser.ForeColor = Color.FromArgb(71, 85, 105);
             lblCurrentUser.Name = "lblCurrentUser";
-            lblCurrentUser.Size = new Size(241, 24);
+            lblCurrentUser.Size = new Size(163, 24);
             lblCurrentUser.Text = "Khách hàng: Đang tải...";
             // 
             // prgAction
@@ -290,7 +290,7 @@ namespace QuanLyVanTai.UI.Forms
             lblClock.BorderStyle = Border3DStyle.Etched;
             lblClock.ForeColor = Color.FromArgb(71, 85, 105);
             lblClock.Name = "lblClock";
-            lblClock.Size = new Size(926, 24);
+            lblClock.Size = new Size(1132, 24);
             lblClock.Spring = true;
             lblClock.Text = "10/10/2026 20:30:00";
             lblClock.TextAlign = ContentAlignment.MiddleRight;

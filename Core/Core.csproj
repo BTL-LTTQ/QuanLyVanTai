@@ -13,8 +13,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Resources\UiText.en.json" LogicalName="Core.Resources.UiText.en.json" WithCulture="false" />
-    <EmbeddedResource Include="Resources\UiText.ja.json" LogicalName="Core.Resources.UiText.ja.json" WithCulture="false" />
+    <EmbeddedResource Include="Resources\UiText.en.json" LogicalName="Core.Resources.UiText.en.json" WithCulture="false" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Resources\UiText.ja.json" LogicalName="Core.Resources.UiText.ja.json" WithCulture="false" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
@@ -25,3 +25,4 @@
   </ItemGroup>
 
 </Project>
+

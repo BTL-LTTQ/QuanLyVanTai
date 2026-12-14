@@ -29,8 +29,8 @@ namespace QuanLyVanTai.UI.UserControls
             colRole = new DataGridViewTextBoxColumn();
             flpLeftActions = new FlowLayoutPanel();
             btnDatVeTuyenNay = new FontAwesome.Sharp.IconButton();
-            btnFitBounds = new FontAwesome.Sharp.IconButton();
             btnMoGoogleMaps = new FontAwesome.Sharp.IconButton();
+            btnFitBounds = new FontAwesome.Sharp.IconButton();
             grpRouteInfo = new GroupBox();
             tlpRouteInfo = new TableLayoutPanel();
             lblRouteTitle = new Label();
@@ -122,11 +122,11 @@ namespace QuanLyVanTai.UI.UserControls
             grpStations.Dock = DockStyle.Fill;
             grpStations.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
             grpStations.ForeColor = Color.FromArgb(15, 23, 42);
-            grpStations.Location = new Point(12, 280);
+            grpStations.Location = new Point(12, 286);
             grpStations.Margin = new Padding(3, 8, 3, 8);
             grpStations.Name = "grpStations";
             grpStations.Padding = new Padding(10);
-            grpStations.Size = new Size(446, 448);
+            grpStations.Size = new Size(446, 450);
             grpStations.TabIndex = 2;
             grpStations.TabStop = false;
             grpStations.Text = " 3. Danh Sách Trạm Dừng Trên Tuyến (Lộ Trình) ";
@@ -171,7 +171,7 @@ namespace QuanLyVanTai.UI.UserControls
             dgvStations.RowHeadersWidth = 30;
             dgvStations.RowTemplate.Height = 36;
             dgvStations.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvStations.Size = new Size(426, 406);
+            dgvStations.Size = new Size(426, 408);
             dgvStations.TabIndex = 0;
             // 
             // colOrder
@@ -216,13 +216,12 @@ namespace QuanLyVanTai.UI.UserControls
             flpLeftActions.Controls.Add(btnFitBounds);
             flpLeftActions.Dock = DockStyle.Bottom;
             flpLeftActions.FlowDirection = FlowDirection.RightToLeft;
-            flpLeftActions.Location = new Point(12, 780);
+            flpLeftActions.Location = new Point(12, 736);
             flpLeftActions.MinimumSize = new Size(0, 58);
             flpLeftActions.Name = "flpLeftActions";
             flpLeftActions.Padding = new Padding(12, 10, 12, 8);
-            flpLeftActions.Size = new Size(446, 58);
+            flpLeftActions.Size = new Size(446, 102);
             flpLeftActions.TabIndex = 3;
-            flpLeftActions.WrapContents = true;
             // 
             // btnDatVeTuyenNay
             // 
@@ -236,49 +235,21 @@ namespace QuanLyVanTai.UI.UserControls
             btnDatVeTuyenNay.IconColor = Color.White;
             btnDatVeTuyenNay.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnDatVeTuyenNay.IconSize = 18;
-            btnDatVeTuyenNay.ImageAlign = ContentAlignment.MiddleCenter;
-            btnDatVeTuyenNay.Location = new Point(268, 12);
+            btnDatVeTuyenNay.Location = new Point(212, 12);
             btnDatVeTuyenNay.Margin = new Padding(4, 2, 4, 2);
             btnDatVeTuyenNay.Name = "btnDatVeTuyenNay";
             btnDatVeTuyenNay.Padding = new Padding(8, 0, 10, 0);
-            btnDatVeTuyenNay.Size = new Size(162, 38);
+            btnDatVeTuyenNay.Size = new Size(206, 38);
             btnDatVeTuyenNay.TabIndex = 0;
             btnDatVeTuyenNay.Text = " Đặt Vé Tuyến Này";
-            btnDatVeTuyenNay.TextAlign = ContentAlignment.MiddleCenter;
             btnDatVeTuyenNay.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnDatVeTuyenNay.UseVisualStyleBackColor = false;
-            // 
-            // btnFitBounds
-            // 
-            btnFitBounds.BackColor = Color.White;
-            btnFitBounds.Cursor = Cursors.Hand;
-            btnFitBounds.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
-            btnFitBounds.FlatAppearance.BorderSize = 1;
-            btnFitBounds.FlatStyle = FlatStyle.Flat;
-            btnFitBounds.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnFitBounds.ForeColor = Color.FromArgb(71, 85, 105);
-            btnFitBounds.IconChar = FontAwesome.Sharp.IconChar.Expand;
-            btnFitBounds.IconColor = Color.FromArgb(71, 85, 105);
-            btnFitBounds.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnFitBounds.IconSize = 18;
-            btnFitBounds.ImageAlign = ContentAlignment.MiddleCenter;
-            btnFitBounds.Location = new Point(12, 54);
-            btnFitBounds.Margin = new Padding(4, 2, 4, 2);
-            btnFitBounds.Name = "btnFitBounds";
-            btnFitBounds.Padding = new Padding(8, 0, 10, 0);
-            btnFitBounds.Size = new Size(116, 38);
-            btnFitBounds.TabIndex = 2;
-            btnFitBounds.Text = " Vừa Khung";
-            btnFitBounds.TextAlign = ContentAlignment.MiddleCenter;
-            btnFitBounds.TextImageRelation = TextImageRelation.ImageBeforeText;
-            btnFitBounds.UseVisualStyleBackColor = false;
             // 
             // btnMoGoogleMaps
             // 
             btnMoGoogleMaps.BackColor = Color.White;
             btnMoGoogleMaps.Cursor = Cursors.Hand;
             btnMoGoogleMaps.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
-            btnMoGoogleMaps.FlatAppearance.BorderSize = 1;
             btnMoGoogleMaps.FlatStyle = FlatStyle.Flat;
             btnMoGoogleMaps.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnMoGoogleMaps.ForeColor = Color.FromArgb(37, 99, 235);
@@ -286,17 +257,37 @@ namespace QuanLyVanTai.UI.UserControls
             btnMoGoogleMaps.IconColor = Color.FromArgb(37, 99, 235);
             btnMoGoogleMaps.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnMoGoogleMaps.IconSize = 18;
-            btnMoGoogleMaps.ImageAlign = ContentAlignment.MiddleCenter;
-            btnMoGoogleMaps.Location = new Point(110, 12);
+            btnMoGoogleMaps.Location = new Point(13, 12);
             btnMoGoogleMaps.Margin = new Padding(4, 2, 4, 2);
             btnMoGoogleMaps.Name = "btnMoGoogleMaps";
             btnMoGoogleMaps.Padding = new Padding(8, 0, 10, 0);
-            btnMoGoogleMaps.Size = new Size(150, 38);
+            btnMoGoogleMaps.Size = new Size(191, 38);
             btnMoGoogleMaps.TabIndex = 1;
             btnMoGoogleMaps.Text = " Mở Google Maps";
-            btnMoGoogleMaps.TextAlign = ContentAlignment.MiddleCenter;
             btnMoGoogleMaps.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnMoGoogleMaps.UseVisualStyleBackColor = false;
+            // 
+            // btnFitBounds
+            // 
+            btnFitBounds.BackColor = Color.White;
+            btnFitBounds.Cursor = Cursors.Hand;
+            btnFitBounds.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnFitBounds.FlatStyle = FlatStyle.Flat;
+            btnFitBounds.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnFitBounds.ForeColor = Color.FromArgb(71, 85, 105);
+            btnFitBounds.IconChar = FontAwesome.Sharp.IconChar.Expand;
+            btnFitBounds.IconColor = Color.FromArgb(71, 85, 105);
+            btnFitBounds.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnFitBounds.IconSize = 18;
+            btnFitBounds.Location = new Point(212, 54);
+            btnFitBounds.Margin = new Padding(4, 2, 4, 2);
+            btnFitBounds.Name = "btnFitBounds";
+            btnFitBounds.Padding = new Padding(8, 0, 10, 0);
+            btnFitBounds.Size = new Size(206, 38);
+            btnFitBounds.TabIndex = 2;
+            btnFitBounds.Text = " Vừa Khung";
+            btnFitBounds.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnFitBounds.UseVisualStyleBackColor = false;
             // 
             // grpRouteInfo
             // 
@@ -305,7 +296,7 @@ namespace QuanLyVanTai.UI.UserControls
             grpRouteInfo.Dock = DockStyle.Top;
             grpRouteInfo.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
             grpRouteInfo.ForeColor = Color.FromArgb(15, 23, 42);
-            grpRouteInfo.Location = new Point(12, 102);
+            grpRouteInfo.Location = new Point(12, 108);
             grpRouteInfo.Margin = new Padding(3, 8, 3, 8);
             grpRouteInfo.Name = "grpRouteInfo";
             grpRouteInfo.Padding = new Padding(10);
@@ -368,9 +359,9 @@ namespace QuanLyVanTai.UI.UserControls
             lblDistanceTitle.AutoSize = true;
             lblDistanceTitle.Font = new Font("Segoe UI", 9F);
             lblDistanceTitle.ForeColor = Color.FromArgb(100, 116, 139);
-            lblDistanceTitle.Location = new Point(3, 36);
+            lblDistanceTitle.Location = new Point(3, 43);
             lblDistanceTitle.Name = "lblDistanceTitle";
-            lblDistanceTitle.Size = new Size(83, 34);
+            lblDistanceTitle.Size = new Size(45, 20);
             lblDistanceTitle.TabIndex = 2;
             lblDistanceTitle.Text = "Cự ly:";
             // 
@@ -485,7 +476,7 @@ namespace QuanLyVanTai.UI.UserControls
             cboTuyenXe.DropDownStyle = ComboBoxStyle.DropDownList;
             cboTuyenXe.Font = new Font("Segoe UI", 9F);
             cboTuyenXe.FormattingEnabled = true;
-            cboTuyenXe.Location = new Point(83, 13);
+            cboTuyenXe.Location = new Point(83, 15);
             cboTuyenXe.Margin = new Padding(3, 8, 6, 3);
             cboTuyenXe.Name = "cboTuyenXe";
             cboTuyenXe.Size = new Size(289, 28);
@@ -497,15 +488,13 @@ namespace QuanLyVanTai.UI.UserControls
             btnLamMoi.BackColor = Color.White;
             btnLamMoi.Cursor = Cursors.Hand;
             btnLamMoi.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
-            btnLamMoi.FlatAppearance.BorderSize = 1;
             btnLamMoi.FlatStyle = FlatStyle.Flat;
             btnLamMoi.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnLamMoi.ForeColor = Color.FromArgb(71, 85, 105);
-            btnLamMoi.IconChar = FontAwesome.Sharp.IconChar.Rotate;
+            btnLamMoi.IconChar = FontAwesome.Sharp.IconChar.SyncAlt;
             btnLamMoi.IconColor = Color.FromArgb(71, 85, 105);
             btnLamMoi.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnLamMoi.IconSize = 18;
-            btnLamMoi.ImageAlign = ContentAlignment.MiddleCenter;
             btnLamMoi.Location = new Point(383, 8);
             btnLamMoi.Margin = new Padding(3, 5, 3, 5);
             btnLamMoi.Name = "btnLamMoi";
@@ -593,6 +582,7 @@ namespace QuanLyVanTai.UI.UserControls
             flpMapControls.Controls.Add(btnLayerSatellite);
             flpMapControls.Controls.Add(btnLayerTopo);
             flpMapControls.Dock = DockStyle.Fill;
+            flpMapControls.Location = new Point(0, 0);
             flpMapControls.Margin = new Padding(0);
             flpMapControls.Name = "flpMapControls";
             flpMapControls.Size = new Size(396, 36);
@@ -611,12 +601,11 @@ namespace QuanLyVanTai.UI.UserControls
             btnLayerStreet.IconColor = Color.FromArgb(37, 99, 235);
             btnLayerStreet.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnLayerStreet.IconSize = 16;
-            btnLayerStreet.ImageAlign = ContentAlignment.MiddleCenter;
             btnLayerStreet.Location = new Point(3, 2);
             btnLayerStreet.Margin = new Padding(3, 2, 6, 2);
             btnLayerStreet.Name = "btnLayerStreet";
             btnLayerStreet.Padding = new Padding(6, 0, 8, 0);
-            btnLayerStreet.Size = new Size(129, 32);
+            btnLayerStreet.Size = new Size(141, 32);
             btnLayerStreet.TabIndex = 0;
             btnLayerStreet.Text = " Đường phố";
             btnLayerStreet.TextAlign = ContentAlignment.MiddleRight;
@@ -635,12 +624,11 @@ namespace QuanLyVanTai.UI.UserControls
             btnLayerSatellite.IconColor = Color.FromArgb(71, 85, 105);
             btnLayerSatellite.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnLayerSatellite.IconSize = 16;
-            btnLayerSatellite.ImageAlign = ContentAlignment.MiddleCenter;
-            btnLayerSatellite.Location = new Point(141, 2);
+            btnLayerSatellite.Location = new Point(153, 2);
             btnLayerSatellite.Margin = new Padding(3, 2, 6, 2);
             btnLayerSatellite.Name = "btnLayerSatellite";
             btnLayerSatellite.Padding = new Padding(6, 0, 8, 0);
-            btnLayerSatellite.Size = new Size(102, 32);
+            btnLayerSatellite.Size = new Size(112, 32);
             btnLayerSatellite.TabIndex = 1;
             btnLayerSatellite.Text = " Vệ tinh";
             btnLayerSatellite.TextAlign = ContentAlignment.MiddleRight;
@@ -659,8 +647,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnLayerTopo.IconColor = Color.FromArgb(71, 85, 105);
             btnLayerTopo.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnLayerTopo.IconSize = 16;
-            btnLayerTopo.ImageAlign = ContentAlignment.MiddleCenter;
-            btnLayerTopo.Location = new Point(252, 2);
+            btnLayerTopo.Location = new Point(274, 2);
             btnLayerTopo.Margin = new Padding(3, 2, 6, 2);
             btnLayerTopo.Name = "btnLayerTopo";
             btnLayerTopo.Padding = new Padding(6, 0, 8, 0);
@@ -674,7 +661,6 @@ namespace QuanLyVanTai.UI.UserControls
             // lblMapStatus
             // 
             lblMapStatus.AutoEllipsis = true;
-            lblMapStatus.AutoSize = false;
             lblMapStatus.Dock = DockStyle.Fill;
             lblMapStatus.Font = new Font("Segoe UI", 8.5F);
             lblMapStatus.ForeColor = Color.FromArgb(100, 116, 139);
@@ -700,6 +686,7 @@ namespace QuanLyVanTai.UI.UserControls
             ((System.ComponentModel.ISupportInitialize)splitMain).EndInit();
             splitMain.ResumeLayout(false);
             pnlLeftContent.ResumeLayout(false);
+            pnlLeftContent.PerformLayout();
             grpStations.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvStations).EndInit();
             flpLeftActions.ResumeLayout(false);
@@ -712,10 +699,9 @@ namespace QuanLyVanTai.UI.UserControls
             pnlRightMap.ResumeLayout(false);
             pnlWebContainer.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)webViewMap).EndInit();
-            flpMapControls.ResumeLayout(false);
-            tlpMapToolbar.ResumeLayout(false);
-            tlpMapToolbar.PerformLayout();
             pnlRightToolbar.ResumeLayout(false);
+            tlpMapToolbar.ResumeLayout(false);
+            flpMapControls.ResumeLayout(false);
             ResumeLayout(false);
         }
 

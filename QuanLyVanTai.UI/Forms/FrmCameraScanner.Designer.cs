@@ -29,15 +29,15 @@ namespace QuanLyVanTai.UI.Forms
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            tlpMain = new System.Windows.Forms.TableLayoutPanel();
-            tlpCamera = new System.Windows.Forms.TableLayoutPanel();
-            lblCamera = new System.Windows.Forms.Label();
-            cboCamera = new System.Windows.Forms.ComboBox();
+            tlpMain = new TableLayoutPanel();
+            tlpCamera = new TableLayoutPanel();
+            lblCamera = new Label();
+            cboCamera = new ComboBox();
             btnStart = new FontAwesome.Sharp.IconButton();
             btnStop = new FontAwesome.Sharp.IconButton();
-            picPreview = new System.Windows.Forms.PictureBox();
-            lblStatus = new System.Windows.Forms.Label();
-            flpActions = new System.Windows.Forms.FlowLayoutPanel();
+            picPreview = new PictureBox();
+            lblStatus = new Label();
+            flpActions = new FlowLayoutPanel();
             btnClose = new FontAwesome.Sharp.IconButton();
             previewTimer = new System.Windows.Forms.Timer(components);
             tlpMain.SuspendLayout();
@@ -45,145 +45,187 @@ namespace QuanLyVanTai.UI.Forms
             ((System.ComponentModel.ISupportInitialize)picPreview).BeginInit();
             flpActions.SuspendLayout();
             SuspendLayout();
-
+            // 
+            // tlpMain
+            // 
             tlpMain.ColumnCount = 1;
-            tlpMain.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            tlpMain.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             tlpMain.Controls.Add(tlpCamera, 0, 0);
             tlpMain.Controls.Add(picPreview, 0, 1);
             tlpMain.Controls.Add(lblStatus, 0, 2);
-            tlpMain.Dock = System.Windows.Forms.DockStyle.Fill;
+            tlpMain.Dock = DockStyle.Fill;
+            tlpMain.Location = new Point(0, 0);
+            tlpMain.Margin = new Padding(3, 4, 3, 4);
             tlpMain.Name = "tlpMain";
-            tlpMain.Padding = new System.Windows.Forms.Padding(12);
+            tlpMain.Padding = new Padding(14, 16, 14, 16);
             tlpMain.RowCount = 3;
-            tlpMain.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 52F));
-            tlpMain.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            tlpMain.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 80F));
-            tlpMain.Size = new System.Drawing.Size(820, 582);
+            tlpMain.RowStyles.Add(new RowStyle(SizeType.Absolute, 69F));
+            tlpMain.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpMain.RowStyles.Add(new RowStyle(SizeType.Absolute, 107F));
+            tlpMain.Size = new Size(937, 776);
             tlpMain.TabIndex = 0;
-
+            // 
+            // tlpCamera
+            // 
             tlpCamera.ColumnCount = 4;
-            tlpCamera.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 70F));
-            tlpCamera.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            tlpCamera.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 150F));
-            tlpCamera.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 110F));
+            tlpCamera.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 80F));
+            tlpCamera.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpCamera.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 171F));
+            tlpCamera.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 126F));
             tlpCamera.Controls.Add(lblCamera, 0, 0);
             tlpCamera.Controls.Add(cboCamera, 1, 0);
             tlpCamera.Controls.Add(btnStart, 2, 0);
             tlpCamera.Controls.Add(btnStop, 3, 0);
-            tlpCamera.Dock = System.Windows.Forms.DockStyle.Fill;
-            tlpCamera.Margin = new System.Windows.Forms.Padding(0);
+            tlpCamera.Dock = DockStyle.Fill;
+            tlpCamera.Location = new Point(14, 16);
+            tlpCamera.Margin = new Padding(0);
             tlpCamera.Name = "tlpCamera";
             tlpCamera.RowCount = 1;
-            tlpCamera.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            tlpCamera.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpCamera.Size = new Size(909, 69);
             tlpCamera.TabIndex = 0;
-
-            lblCamera.Dock = System.Windows.Forms.DockStyle.Fill;
+            // 
+            // lblCamera
+            // 
+            lblCamera.Dock = DockStyle.Fill;
+            lblCamera.Location = new Point(3, 0);
             lblCamera.Name = "lblCamera";
-            lblCamera.Text = "Camera:";
-            lblCamera.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            lblCamera.Size = new Size(74, 69);
             lblCamera.TabIndex = 0;
-
-            cboCamera.Anchor = System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            lblCamera.Text = "Camera:";
+            lblCamera.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // cboCamera
+            // 
+            cboCamera.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             cboCamera.DisplayMember = "Name";
-            cboCamera.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            cboCamera.DropDownStyle = ComboBoxStyle.DropDownList;
             cboCamera.Enabled = false;
+            cboCamera.Location = new Point(83, 20);
+            cboCamera.Margin = new Padding(3, 4, 3, 4);
             cboCamera.Name = "cboCamera";
+            cboCamera.Size = new Size(526, 28);
             cboCamera.TabIndex = 1;
-
-            btnStart.Anchor = System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-            btnStart.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);
-            btnStart.Cursor = System.Windows.Forms.Cursors.Hand;
+            // 
+            // btnStart
+            // 
+            btnStart.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            btnStart.BackColor = Color.FromArgb(37, 99, 235);
+            btnStart.Cursor = Cursors.Hand;
             btnStart.Enabled = false;
             btnStart.FlatAppearance.BorderSize = 0;
-            btnStart.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnStart.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnStart.ForeColor = System.Drawing.Color.White;
-            btnStart.IconChar = FontAwesome.Sharp.IconChar.Camera;
-            btnStart.IconColor = System.Drawing.Color.White;
+            btnStart.FlatStyle = FlatStyle.Flat;
+            btnStart.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnStart.ForeColor = Color.White;
+            btnStart.IconChar = FontAwesome.Sharp.IconChar.CameraAlt;
+            btnStart.IconColor = Color.White;
+            btnStart.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnStart.IconSize = 18;
+            btnStart.Location = new Point(615, 15);
+            btnStart.Margin = new Padding(3, 4, 3, 4);
             btnStart.Name = "btnStart";
-            btnStart.Size = new System.Drawing.Size(144, 38);
+            btnStart.Size = new Size(165, 39);
             btnStart.TabIndex = 2;
             btnStart.Text = " Bật camera";
-            btnStart.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            btnStart.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnStart.UseVisualStyleBackColor = false;
-
-            btnStop.Anchor = System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-            btnStop.BackColor = System.Drawing.Color.White;
-            btnStop.Cursor = System.Windows.Forms.Cursors.Hand;
+            // 
+            // btnStop
+            // 
+            btnStop.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            btnStop.BackColor = Color.White;
+            btnStop.Cursor = Cursors.Hand;
             btnStop.Enabled = false;
-            btnStop.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
-            btnStop.FlatAppearance.BorderSize = 1;
-            btnStop.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnStop.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnStop.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
+            btnStop.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnStop.FlatStyle = FlatStyle.Flat;
+            btnStop.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnStop.ForeColor = Color.FromArgb(71, 85, 105);
             btnStop.IconChar = FontAwesome.Sharp.IconChar.Stop;
-            btnStop.IconColor = System.Drawing.Color.FromArgb(71, 85, 105);
+            btnStop.IconColor = Color.FromArgb(71, 85, 105);
+            btnStop.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnStop.IconSize = 18;
+            btnStop.Location = new Point(786, 15);
+            btnStop.Margin = new Padding(3, 4, 3, 4);
             btnStop.Name = "btnStop";
-            btnStop.Size = new System.Drawing.Size(104, 38);
+            btnStop.Size = new Size(120, 39);
             btnStop.TabIndex = 3;
             btnStop.Text = " Dừng";
-            btnStop.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            btnStop.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnStop.UseVisualStyleBackColor = false;
-
-            picPreview.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
-            picPreview.Dock = System.Windows.Forms.DockStyle.Fill;
-            picPreview.Margin = new System.Windows.Forms.Padding(3, 8, 3, 8);
+            // 
+            // picPreview
+            // 
+            picPreview.BackColor = Color.FromArgb(15, 23, 42);
+            picPreview.Dock = DockStyle.Fill;
+            picPreview.Location = new Point(17, 96);
+            picPreview.Margin = new Padding(3, 11, 3, 11);
             picPreview.Name = "picPreview";
-            picPreview.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            picPreview.Size = new Size(903, 546);
+            picPreview.SizeMode = PictureBoxSizeMode.Zoom;
             picPreview.TabIndex = 1;
             picPreview.TabStop = false;
-
-            lblStatus.Dock = System.Windows.Forms.DockStyle.Fill;
-            lblStatus.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
+            // 
+            // lblStatus
+            // 
+            lblStatus.Dock = DockStyle.Fill;
+            lblStatus.ForeColor = Color.FromArgb(71, 85, 105);
+            lblStatus.Location = new Point(17, 653);
             lblStatus.Name = "lblStatus";
-            lblStatus.Padding = new System.Windows.Forms.Padding(4, 6, 4, 6);
+            lblStatus.Padding = new Padding(5, 8, 5, 8);
+            lblStatus.Size = new Size(903, 107);
             lblStatus.TabIndex = 2;
             lblStatus.Text = "Chọn camera rồi bấm Bật camera. Đưa mã QR trên điện thoại hoặc vé giấy trước camera.\r\nĐọc được mã sẽ tự đóng cửa sổ và xử lý check-in một lần.";
-
-            flpActions.BackColor = System.Drawing.Color.White;
+            // 
+            // flpActions
+            // 
+            flpActions.BackColor = Color.White;
             flpActions.Controls.Add(btnClose);
-            flpActions.Dock = System.Windows.Forms.DockStyle.Bottom;
-            flpActions.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
-            flpActions.Height = 58;
-            flpActions.Margin = new System.Windows.Forms.Padding(0);
+            flpActions.Dock = DockStyle.Bottom;
+            flpActions.FlowDirection = FlowDirection.RightToLeft;
+            flpActions.Location = new Point(0, 776);
+            flpActions.Margin = new Padding(0);
             flpActions.Name = "flpActions";
-            flpActions.Padding = new System.Windows.Forms.Padding(12, 10, 12, 8);
+            flpActions.Padding = new Padding(14, 13, 14, 11);
+            flpActions.Size = new Size(937, 77);
             flpActions.TabIndex = 1;
-            flpActions.WrapContents = true;
-
-            btnClose.BackColor = System.Drawing.Color.White;
-            btnClose.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnClose.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            btnClose.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
-            btnClose.FlatAppearance.BorderSize = 1;
-            btnClose.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            btnClose.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnClose.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
-            btnClose.IconChar = FontAwesome.Sharp.IconChar.Xmark;
-            btnClose.IconColor = System.Drawing.Color.FromArgb(71, 85, 105);
+            // 
+            // btnClose
+            // 
+            btnClose.BackColor = Color.White;
+            btnClose.Cursor = Cursors.Hand;
+            btnClose.DialogResult = DialogResult.Cancel;
+            btnClose.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnClose.FlatStyle = FlatStyle.Flat;
+            btnClose.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnClose.ForeColor = Color.FromArgb(71, 85, 105);
+            btnClose.IconChar = FontAwesome.Sharp.IconChar.Close;
+            btnClose.IconColor = Color.FromArgb(71, 85, 105);
+            btnClose.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnClose.IconSize = 18;
+            btnClose.Location = new Point(780, 17);
+            btnClose.Margin = new Padding(3, 4, 3, 4);
             btnClose.Name = "btnClose";
-            btnClose.Size = new System.Drawing.Size(110, 38);
+            btnClose.Size = new Size(126, 51);
             btnClose.TabIndex = 0;
             btnClose.Text = " Đóng";
-            btnClose.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            btnClose.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnClose.UseVisualStyleBackColor = false;
-
-            previewTimer.Interval = 100;
-            AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
-            AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
+            // 
+            // FrmCameraScanner
+            // 
+            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.FromArgb(248, 250, 252);
             CancelButton = btnClose;
-            ClientSize = new System.Drawing.Size(820, 640);
+            ClientSize = new Size(937, 853);
             Controls.Add(tlpMain);
             Controls.Add(flpActions);
-            Font = new System.Drawing.Font("Segoe UI", 9F);
-            MinimumSize = new System.Drawing.Size(720, 540);
+            Font = new Font("Segoe UI", 9F);
+            Margin = new Padding(3, 4, 3, 4);
+            MinimumSize = new Size(820, 704);
             Name = "FrmCameraScanner";
             ShowInTaskbar = false;
-            StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+            StartPosition = FormStartPosition.CenterParent;
             Text = "Quét mã QR bằng camera";
             tlpMain.ResumeLayout(false);
             tlpCamera.ResumeLayout(false);
