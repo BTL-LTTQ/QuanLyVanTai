@@ -195,6 +195,7 @@
             dgvKhuyenMai.AllowUserToDeleteRows = false;
             dgvKhuyenMai.AllowUserToResizeRows = false;
             dgvKhuyenMai.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvKhuyenMai.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
             dgvKhuyenMai.BackgroundColor = Color.White;
             dgvKhuyenMai.BorderStyle = BorderStyle.None;
             dgvKhuyenMai.ColumnHeadersHeight = 29;
@@ -207,7 +208,8 @@
             dgvKhuyenMai.ReadOnly = true;
             dgvKhuyenMai.RowHeadersVisible = false;
             dgvKhuyenMai.RowHeadersWidth = 51;
-            dgvKhuyenMai.RowTemplate.Height = 42;
+            dgvKhuyenMai.RowTemplate.Height = 46;
+            dgvKhuyenMai.RowTemplate.MinimumHeight = 46;
             dgvKhuyenMai.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvKhuyenMai.Size = new Size(748, 514);
             dgvKhuyenMai.TabIndex = 0;
@@ -217,6 +219,7 @@
             dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleCenter;
             dataGridViewCellStyle1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             colMa.DefaultCellStyle = dataGridViewCellStyle1;
+            colMa.FillWeight = 12F;
             colMa.HeaderText = "Mã";
             colMa.MinimumWidth = 100;
             colMa.Name = "colMa";
@@ -225,7 +228,9 @@
             // colTen
             // 
             dataGridViewCellStyle2.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.True;
             colTen.DefaultCellStyle = dataGridViewCellStyle2;
+            colTen.FillWeight = 36F;
             colTen.HeaderText = "Tên Khuyến Mãi";
             colTen.MinimumWidth = 140;
             colTen.Name = "colTen";
@@ -233,6 +238,7 @@
             // 
             // colLoai
             // 
+            colLoai.FillWeight = 15F;
             colLoai.HeaderText = "Loại";
             colLoai.MinimumWidth = 100;
             colLoai.Name = "colLoai";
@@ -242,6 +248,7 @@
             // 
             dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleCenter;
             colGiaTri.DefaultCellStyle = dataGridViewCellStyle3;
+            colGiaTri.FillWeight = 11F;
             colGiaTri.HeaderText = "Giá trị";
             colGiaTri.MinimumWidth = 80;
             colGiaTri.Name = "colGiaTri";
@@ -251,6 +258,7 @@
             // 
             dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleCenter;
             colThoiGian.DefaultCellStyle = dataGridViewCellStyle4;
+            colThoiGian.FillWeight = 22F;
             colThoiGian.HeaderText = "Thời Gian";
             colThoiGian.MinimumWidth = 180;
             colThoiGian.Name = "colThoiGian";
@@ -260,6 +268,7 @@
             // 
             dataGridViewCellStyle5.Alignment = DataGridViewContentAlignment.MiddleCenter;
             ColTrangThai.DefaultCellStyle = dataGridViewCellStyle5;
+            ColTrangThai.FillWeight = 14F;
             ColTrangThai.HeaderText = "Trạng Thái";
             ColTrangThai.MinimumWidth = 110;
             ColTrangThai.Name = "ColTrangThai";

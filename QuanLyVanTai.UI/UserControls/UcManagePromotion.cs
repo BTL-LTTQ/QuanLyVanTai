@@ -38,7 +38,7 @@ namespace QuanLyVanTai.UI.UserControls
             if (!AuthorizationGuard.GuardFormAccess(this, SystemMenus.Promotion))
                 return;
 
-            ThemeConfig.StyleDataGridView(dgvKhuyenMai, rowHeight: 42, headerHeight: 46);
+            ThemeConfig.StyleDataGridView(dgvKhuyenMai, rowHeight: 46, headerHeight: 46);
             ThemeConfig.StyleSuccessButton(btnThemKhuyenMai, IconChar.Plus);
             BuildStatCards();
             WireEvents();

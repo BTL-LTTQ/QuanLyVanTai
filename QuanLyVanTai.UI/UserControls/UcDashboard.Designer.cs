@@ -93,7 +93,7 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn colPaymentStatus;
 
         // Footer
-        private System.Windows.Forms.Panel pnlFooter;
+        private System.Windows.Forms.TableLayoutPanel tlpFooter;
         private System.Windows.Forms.Label lblFooterStatus;
         private System.Windows.Forms.Label lblFooterRecords;
         private System.Windows.Forms.Label lblFooterTime;
@@ -186,7 +186,7 @@
             pnlTableHeader = new Panel();
             lblTableTitle = new Label();
             lblTableSub = new Label();
-            pnlFooter = new Panel();
+            tlpFooter = new TableLayoutPanel();
             lblFooterStatus = new Label();
             lblFooterRecords = new Label();
             lblFooterTime = new Label();
@@ -212,7 +212,7 @@
             pnlTableWrap.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvRecentTransactions).BeginInit();
             pnlTableHeader.SuspendLayout();
-            pnlFooter.SuspendLayout();
+            tlpFooter.SuspendLayout();
             SuspendLayout();
             // 
             // tlpRoot
@@ -224,7 +224,7 @@
             tlpRoot.Controls.Add(pnlFilterBar, 0, 1);
             tlpRoot.Controls.Add(flpStatCards, 0, 2);
             tlpRoot.Controls.Add(tblContent, 0, 3);
-            tlpRoot.Controls.Add(pnlFooter, 0, 4);
+            tlpRoot.Controls.Add(tlpFooter, 0, 4);
             tlpRoot.Dock = DockStyle.Fill;
             tlpRoot.Location = new Point(0, 0);
             tlpRoot.Name = "tlpRoot";
@@ -987,6 +987,7 @@
             dgvRecentTransactions.AllowUserToAddRows = false;
             dgvRecentTransactions.AllowUserToDeleteRows = false;
             dgvRecentTransactions.AllowUserToResizeRows = false;
+            dgvRecentTransactions.AutoGenerateColumns = false;
             dgvRecentTransactions.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvRecentTransactions.BackgroundColor = Color.White;
             dgvRecentTransactions.BorderStyle = BorderStyle.None;
@@ -1030,7 +1031,7 @@
             // colTicketCode
             // 
             colTicketCode.DataPropertyName = "TicketCode";
-            colTicketCode.FillWeight = 12F;
+            colTicketCode.FillWeight = 11F;
             colTicketCode.HeaderText = "Mã vé";
             colTicketCode.MinimumWidth = 90;
             colTicketCode.Name = "colTicketCode";
@@ -1039,7 +1040,7 @@
             // colCustomerName
             // 
             colCustomerName.DataPropertyName = "CustomerName";
-            colCustomerName.FillWeight = 16F;
+            colCustomerName.FillWeight = 15F;
             colCustomerName.HeaderText = "Hành khách";
             colCustomerName.MinimumWidth = 110;
             colCustomerName.Name = "colCustomerName";
@@ -1098,7 +1099,7 @@
             colDepartureTime.DataPropertyName = "DepartureTime";
             dataGridViewCellStyle3.Format = "dd/MM/yyyy HH:mm";
             colDepartureTime.DefaultCellStyle = dataGridViewCellStyle3;
-            colDepartureTime.FillWeight = 12F;
+            colDepartureTime.FillWeight = 14F;
             colDepartureTime.HeaderText = "Giờ xuất bến";
             colDepartureTime.MinimumWidth = 105;
             colDepartureTime.Name = "colDepartureTime";
@@ -1107,7 +1108,7 @@
             // colPaymentStatus
             // 
             colPaymentStatus.DataPropertyName = "PaymentStatus";
-            colPaymentStatus.FillWeight = 9F;
+            colPaymentStatus.FillWeight = 10F;
             colPaymentStatus.HeaderText = "Thanh toán";
             colPaymentStatus.MinimumWidth = 75;
             colPaymentStatus.Name = "colPaymentStatus";
@@ -1146,54 +1147,58 @@
             lblTableSub.TabIndex = 1;
             lblTableSub.Text = "Minh chứng số liệu biểu đồ được truy vấn trực tiếp từ bảng Tickets CSDL";
             // 
-            // pnlFooter
+            // tlpFooter
             // 
-            pnlFooter.BackColor = Color.White;
-            pnlFooter.Controls.Add(lblFooterStatus);
-            pnlFooter.Controls.Add(lblFooterRecords);
-            pnlFooter.Controls.Add(lblFooterTime);
-            pnlFooter.Dock = DockStyle.Fill;
-            pnlFooter.Location = new Point(0, 806);
-            pnlFooter.Margin = new Padding(0);
-            pnlFooter.Name = "pnlFooter";
-            pnlFooter.Padding = new Padding(20, 0, 20, 0);
-            pnlFooter.Size = new Size(1260, 34);
-            pnlFooter.TabIndex = 4;
+            tlpFooter.BackColor = Color.White;
+            tlpFooter.ColumnCount = 3;
+            tlpFooter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34F));
+            tlpFooter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42F));
+            tlpFooter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 24F));
+            tlpFooter.Controls.Add(lblFooterStatus, 0, 0);
+            tlpFooter.Controls.Add(lblFooterRecords, 1, 0);
+            tlpFooter.Controls.Add(lblFooterTime, 2, 0);
+            tlpFooter.Dock = DockStyle.Fill;
+            tlpFooter.Location = new Point(0, 806);
+            tlpFooter.Margin = new Padding(0);
+            tlpFooter.Name = "tlpFooter";
+            tlpFooter.Padding = new Padding(20, 0, 20, 0);
+            tlpFooter.RowCount = 1;
+            tlpFooter.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpFooter.Size = new Size(1260, 34);
+            tlpFooter.TabIndex = 4;
             // 
             // lblFooterStatus
             // 
-            lblFooterStatus.AutoSize = true;
+            lblFooterStatus.AutoEllipsis = true;
+            lblFooterStatus.Dock = DockStyle.Fill;
             lblFooterStatus.Font = new Font("Segoe UI", 8.5F);
             lblFooterStatus.ForeColor = Color.FromArgb(16, 185, 129);
-            lblFooterStatus.Location = new Point(18, 7);
             lblFooterStatus.Name = "lblFooterStatus";
-            lblFooterStatus.Size = new Size(263, 20);
             lblFooterStatus.TabIndex = 0;
             lblFooterStatus.Text = "● Hệ thống sẵn sàng · Đã kết nối CSDL";
+            lblFooterStatus.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // lblFooterRecords
             // 
-            lblFooterRecords.Anchor = AnchorStyles.Top;
-            lblFooterRecords.AutoSize = true;
+            lblFooterRecords.AutoEllipsis = true;
+            lblFooterRecords.Dock = DockStyle.Fill;
             lblFooterRecords.Font = new Font("Segoe UI", 8.5F);
             lblFooterRecords.ForeColor = Color.FromArgb(100, 116, 139);
-            lblFooterRecords.Location = new Point(520, 7);
             lblFooterRecords.Name = "lblFooterRecords";
-            lblFooterRecords.Size = new Size(246, 20);
             lblFooterRecords.TabIndex = 1;
             lblFooterRecords.Text = "Đang hiển thị 10 giao dịch gần nhất";
+            lblFooterRecords.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // lblFooterTime
             // 
-            lblFooterTime.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lblFooterTime.AutoSize = true;
+            lblFooterTime.AutoEllipsis = true;
+            lblFooterTime.Dock = DockStyle.Fill;
             lblFooterTime.Font = new Font("Segoe UI", 8.5F);
             lblFooterTime.ForeColor = Color.FromArgb(100, 116, 139);
-            lblFooterTime.Location = new Point(1050, 7);
             lblFooterTime.Name = "lblFooterTime";
-            lblFooterTime.Size = new Size(143, 20);
             lblFooterTime.TabIndex = 2;
             lblFooterTime.Text = "17/10/2026 10:30:00";
+            lblFooterTime.TextAlign = ContentAlignment.MiddleRight;
             // 
             // UcDashboard
             // 
@@ -1236,8 +1241,7 @@
             ((System.ComponentModel.ISupportInitialize)dgvRecentTransactions).EndInit();
             pnlTableHeader.ResumeLayout(false);
             pnlTableHeader.PerformLayout();
-            pnlFooter.ResumeLayout(false);
-            pnlFooter.PerformLayout();
+            tlpFooter.ResumeLayout(false);
             ResumeLayout(false);
         }
 
