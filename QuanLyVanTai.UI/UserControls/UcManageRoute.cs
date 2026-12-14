@@ -927,7 +927,7 @@ namespace QuanLyVanTai.UI.UserControls
                 var progress = CreateProgressReporter();
                 var detail = CreateDetailReporter();
                 int rowCount = await _excelService.ExportRoutesAsync(
-                    sfd.FileName, progress, _excelCts!.Token, detail);
+                    sfd.FileName, progress, _excelCts!.Token, detail, txtSearch.Text);
 
                 MessageBox.Show(
                     $"Đã xuất {rowCount} tuyến xe ra file:\n{sfd.FileName}",
@@ -1033,7 +1033,7 @@ namespace QuanLyVanTai.UI.UserControls
                 var progress = CreateProgressReporter();
                 var detail = CreateDetailReporter();
                 int excelRows = await _excelService.ExportRoutesAsync(
-                    excelPath, progress, _excelCts!.Token, detail);
+                    excelPath, progress, _excelCts!.Token, detail, txtSearch.Text);
                 int jsonRows = await _jsonExportService.ExportRoutesAsync(jsonPath, txtSearch.Text);
 
                 MessageBox.Show(

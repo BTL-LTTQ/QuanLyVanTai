@@ -11,13 +11,23 @@ namespace QuanLyVanTai.UI
 {
     internal static class Program
     {
+        private static readonly string[][] SensitiveConfigPaths =
+        [
+            ["ConnectionStrings", "DefaultConnection"],
+            ["PaymentGateways", "VNPay", "HashSecret"],
+            ["PaymentGateways", "MoMo", "AccessKey"],
+            ["PaymentGateways", "MoMo", "SecretKey"],
+            ["AiChatbot", "ApiKey"],
+            ["AiChatbot", "OpenAI", "ApiKey"]
+        ];
+
         /// <summary>
         /// The main entry point for the application.
         /// </summary>
         [STAThread]
         static void Main(string[] args)
         {
-            // 0. Tùy chọn bảo mật: mã hóa / giải mã chuỗi kết nối trong appsettings.json bằng DPAPI
+            // 0. Tùy chọn bảo mật: mã hóa / giải mã các giá trị nhạy cảm trong appsettings.json bằng DPAPI
             //    Chạy: QuanLyVanTai.UI.exe --protect-config | --unprotect-config
             if (TryHandleConfigProtection(args))
                 return;
@@ -162,7 +172,7 @@ namespace QuanLyVanTai.UI
 
         /// <summary>
         /// Xử lý tham số dòng lệnh --protect-config / --unprotect-config:
-        /// mã hóa (hoặc giải mã) connection string trong appsettings.json bằng Windows DPAPI.
+        /// mã hóa (hoặc giải mã) chuỗi kết nối và các khóa thanh toán/AI trong appsettings.json bằng Windows DPAPI.
         /// </summary>
         private static bool TryHandleConfigProtection(string[] args)
         {
@@ -176,25 +186,33 @@ namespace QuanLyVanTai.UI
             {
                 var root = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(configPath))?.AsObject()
                     ?? throw new InvalidOperationException("Không đọc được appsettings.json.");
-                var connectionSection = root["ConnectionStrings"]?.AsObject()
-                    ?? throw new InvalidOperationException("Thiếu mục ConnectionStrings trong appsettings.json.");
-                string current = connectionSection["DefaultConnection"]?.GetValue<string>()
-                    ?? throw new InvalidOperationException("Thiếu ConnectionStrings:DefaultConnection trong appsettings.json.");
 
-                if (protect)
+                foreach (var path in SensitiveConfigPaths)
                 {
-                    if (!DpapiProtector.IsProtected(current))
-                        connectionSection["DefaultConnection"] = DpapiProtector.Protect(current);
-                }
-                else if (DpapiProtector.IsProtected(current))
-                {
-                    connectionSection["DefaultConnection"] = DpapiProtector.Unprotect(current);
+                    if (!TryGetConfigValue(root, path, out var parent, out var key))
+                        continue;
+
+                    string? current = parent![key!]?.GetValue<string>();
+                    if (string.IsNullOrWhiteSpace(current))
+                        continue;
+
+                    if (protect)
+                    {
+                        if (current.StartsWith("YOUR_", StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        if (!DpapiProtector.IsProtected(current))
+                            parent[key!] = DpapiProtector.Protect(current);
+                    }
+                    else if (DpapiProtector.IsProtected(current))
+                    {
+                        parent[key!] = DpapiProtector.Unprotect(current);
+                    }
                 }
 
                 File.WriteAllText(configPath, root.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
                 string message = protect
-                    ? "Đã mã hóa chuỗi kết nối bằng Windows DPAPI (CurrentUser)."
-                    : "Đã giải mã chuỗi kết nối về dạng rõ.";
+                    ? "Đã mã hóa chuỗi kết nối và các khóa thanh toán/AI bằng Windows DPAPI (CurrentUser)."
+                    : "Đã giải mã chuỗi kết nối và các khóa thanh toán/AI về dạng rõ.";
                 MessageBox.Show(message + "\n\nFile: " + configPath,
                     "Cấu hình bảo mật", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
@@ -204,6 +222,29 @@ namespace QuanLyVanTai.UI
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             return true;
+        }
+
+        private static bool TryGetConfigValue(
+            System.Text.Json.Nodes.JsonObject root,
+            string[] path,
+            out System.Text.Json.Nodes.JsonObject? parent,
+            out string? key)
+        {
+            System.Text.Json.Nodes.JsonObject current = root;
+            for (int i = 0; i < path.Length - 1; i++)
+            {
+                if (current[path[i]] is not System.Text.Json.Nodes.JsonObject next)
+                {
+                    parent = null;
+                    key = null;
+                    return false;
+                }
+                current = next;
+            }
+
+            parent = current;
+            key = path[^1];
+            return current.ContainsKey(key);
         }
     }
 }

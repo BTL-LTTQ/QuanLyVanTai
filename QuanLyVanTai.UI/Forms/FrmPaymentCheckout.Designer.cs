@@ -34,7 +34,7 @@ namespace QuanLyVanTai.UI.Forms
             lblGheTitle = new Label();
             lblGhe = new Label();
             lblCongTitle = new Label();
-            cboChonCong = new ComboBox();
+            lblCongValue = new Label();
             lblTongTienTitle = new Label();
             lblTongTien = new Label();
             lblDemNguocTitle = new Label();
@@ -165,7 +165,7 @@ namespace QuanLyVanTai.UI.Forms
             tlpDonHang.Controls.Add(lblGheTitle, 0, 3);
             tlpDonHang.Controls.Add(lblGhe, 1, 3);
             tlpDonHang.Controls.Add(lblCongTitle, 0, 4);
-            tlpDonHang.Controls.Add(cboChonCong, 1, 4);
+            tlpDonHang.Controls.Add(lblCongValue, 1, 4);
             tlpDonHang.Controls.Add(lblTongTienTitle, 0, 5);
             tlpDonHang.Controls.Add(lblTongTien, 1, 5);
             tlpDonHang.Controls.Add(lblDemNguocTitle, 0, 6);
@@ -292,16 +292,17 @@ namespace QuanLyVanTai.UI.Forms
             lblCongTitle.TabIndex = 8;
             lblCongTitle.Text = "Cổng GD:";
             // 
-            // cboChonCong
+            // lblCongValue
             // 
-            cboChonCong.Dock = DockStyle.Fill;
-            cboChonCong.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboChonCong.Font = new Font("Segoe UI", 9F);
-            cboChonCong.FormattingEnabled = true;
-            cboChonCong.Location = new Point(133, 131);
-            cboChonCong.Name = "cboChonCong";
-            cboChonCong.Size = new Size(276, 28);
-            cboChonCong.TabIndex = 9;
+            lblCongValue.Anchor = AnchorStyles.Left;
+            lblCongValue.AutoSize = true;
+            lblCongValue.Font = new Font("Segoe UI", 9F);
+            lblCongValue.ForeColor = Color.FromArgb(15, 23, 42);
+            lblCongValue.Location = new Point(133, 136);
+            lblCongValue.Name = "lblCongValue";
+            lblCongValue.Size = new Size(237, 20);
+            lblCongValue.TabIndex = 9;
+            lblCongValue.Text = "VNPay Sandbox (QR / Thẻ ATM)";
             // 
             // lblTongTienTitle
             // 
@@ -588,7 +589,7 @@ namespace QuanLyVanTai.UI.Forms
         private Label lblGheTitle;
         private Label lblGhe;
         private Label lblCongTitle;
-        private ComboBox cboChonCong;
+        private Label lblCongValue;
         private Label lblTongTienTitle;
         private Label lblTongTien;
         private Label lblDemNguocTitle;

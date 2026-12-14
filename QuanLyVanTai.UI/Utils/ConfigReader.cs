@@ -1,3 +1,4 @@
+using Core.Security;
 using Microsoft.Extensions.Configuration;
 using QuanLyVanTai.BLL.DTOs;
 
@@ -59,7 +60,7 @@ namespace QuanLyVanTai.UI.Utils
             return new AiChatbotConfig
             {
                 Provider = provider,
-                ApiKey = apiKey,
+                ApiKey = DpapiProtector.Resolve(apiKey),
                 Model = model,
                 Temperature = temp,
                 MaxTokens = maxTokens
