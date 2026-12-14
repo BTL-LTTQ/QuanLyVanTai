@@ -84,19 +84,10 @@ namespace QuanLyVanTai.UI.Forms
             lblGhe.Text = _seatNumbers;
             lblTongTien.Text = $"{_amount:N0} VNĐ";
 
-            // Khởi tạo ComboBox chọn cổng
-            cboChonCong.Items.Clear();
-            cboChonCong.Items.Add("VNPay Sandbox (VNPAY-QR / Thẻ ATM)");
-            cboChonCong.Items.Add("MoMo Sandbox (Ví MoMo QR / App)");
-
-            if (string.Equals(_gateway, "MoMo", StringComparison.OrdinalIgnoreCase))
-            {
-                cboChonCong.SelectedIndex = 1;
-            }
-            else
-            {
-                cboChonCong.SelectedIndex = 0;
-            }
+            // Hiển thị cổng đã chọn ở màn đặt vé (không cho chọn lại)
+            lblCongValue.Text = string.Equals(_gateway, "MoMo", StringComparison.OrdinalIgnoreCase)
+                ? "MoMo Sandbox (Ví MoMo QR / App)"
+                : "VNPay Sandbox (QR / Thẻ ATM)";
 
             ThemeConfig.StyleActionBar(flpActions);
             ThemeConfig.StyleButton(btnMoTrinhDuyet, ButtonRole.Primary, FontAwesome.Sharp.IconChar.Globe);
@@ -132,13 +123,6 @@ namespace QuanLyVanTai.UI.Forms
                         await CancelPaymentAsync("Khách hàng đóng cửa sổ thanh toán khi giao dịch chưa hoàn tất");
                     }
                 }
-            };
-
-            cboChonCong.SelectedIndexChanged += async (s, e) =>
-            {
-                if (_isCompleted) return;
-                _gateway = cboChonCong.SelectedIndex == 1 ? "MoMo" : "VNPay";
-                await GeneratePaymentSessionAsync();
             };
 
             btnMoTrinhDuyet.Click += (s, e) => OpenPaymentInBrowser();
@@ -343,7 +327,6 @@ namespace QuanLyVanTai.UI.Forms
             btnMoTrinhDuyet.Enabled = false;
             btnGiaLapThanhCong.Enabled = false;
             btnGiaLapThatBai.Enabled = false;
-            cboChonCong.Enabled = false;
 
             lblTrangThai.Text = "Đang cập nhật trạng thái giao dịch vào CSDL...";
 
