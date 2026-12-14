@@ -1,4 +1,4 @@
-namespace QuanLyVanTai.UI.UserControls
+﻿namespace QuanLyVanTai.UI.UserControls
 {
     partial class UcAdoReport
     {
@@ -13,6 +13,7 @@ namespace QuanLyVanTai.UI.UserControls
         private System.Windows.Forms.Label      lblTo;
         private System.Windows.Forms.DateTimePicker dtpTo;
         private FontAwesome.Sharp.IconButton    btnLoad;
+        private FontAwesome.Sharp.IconButton    btnCancelLoad;
         private System.Windows.Forms.ProgressBar progressBar;
 
         private System.Windows.Forms.SplitContainer splitMain;
@@ -42,11 +43,14 @@ namespace QuanLyVanTai.UI.UserControls
             lblTo = new Label();
             dtpTo = new DateTimePicker();
             btnLoad = new FontAwesome.Sharp.IconButton();
+            btnCancelLoad = new FontAwesome.Sharp.IconButton();
             progressBar = new ProgressBar();
             lblTitle = new Label();
             splitMain = new SplitContainer();
             grpMonthly = new GroupBox();
+            dgvMonthly = BuildDgv();
             grpRoutes = new GroupBox();
+            dgvRoutes = BuildDgv();
             pnlBottom = new Panel();
             lblTotal = new Label();
             lblNote = new Label();
@@ -56,6 +60,8 @@ namespace QuanLyVanTai.UI.UserControls
             splitMain.Panel1.SuspendLayout();
             splitMain.Panel2.SuspendLayout();
             splitMain.SuspendLayout();
+            grpMonthly.SuspendLayout();
+            grpRoutes.SuspendLayout();
             pnlBottom.SuspendLayout();
             SuspendLayout();
             // 
@@ -80,6 +86,7 @@ namespace QuanLyVanTai.UI.UserControls
             flpFilter.Controls.Add(lblTo);
             flpFilter.Controls.Add(dtpTo);
             flpFilter.Controls.Add(btnLoad);
+            flpFilter.Controls.Add(btnCancelLoad);
             flpFilter.Dock = DockStyle.Fill;
             flpFilter.Location = new Point(16, 38);
             flpFilter.Name = "flpFilter";
@@ -156,6 +163,29 @@ namespace QuanLyVanTai.UI.UserControls
             btnLoad.UseVisualStyleBackColor = false;
             btnLoad.Click += BtnLoad_Click;
             // 
+            // btnCancelLoad
+            // 
+            btnCancelLoad.BackColor = Color.FromArgb(220, 38, 38);
+            btnCancelLoad.Cursor = Cursors.Hand;
+            btnCancelLoad.Enabled = false;
+            btnCancelLoad.FlatAppearance.BorderSize = 0;
+            btnCancelLoad.FlatStyle = FlatStyle.Flat;
+            btnCancelLoad.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnCancelLoad.ForeColor = Color.White;
+            btnCancelLoad.IconChar = FontAwesome.Sharp.IconChar.Stop;
+            btnCancelLoad.IconColor = Color.White;
+            btnCancelLoad.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnCancelLoad.IconSize = 18;
+            btnCancelLoad.Location = new Point(576, 8);
+            btnCancelLoad.Margin = new Padding(0, 2, 6, 2);
+            btnCancelLoad.Name = "btnCancelLoad";
+            btnCancelLoad.Padding = new Padding(8, 0, 10, 0);
+            btnCancelLoad.Size = new Size(110, 37);
+            btnCancelLoad.TabIndex = 5;
+            btnCancelLoad.Text = " Hủy";
+            btnCancelLoad.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnCancelLoad.UseVisualStyleBackColor = false;
+            // 
             // progressBar
             // 
             progressBar.Dock = DockStyle.Bottom;
@@ -208,6 +238,7 @@ namespace QuanLyVanTai.UI.UserControls
             grpMonthly.TabIndex = 0;
             grpMonthly.TabStop = false;
             grpMonthly.Text = " Doanh thu theo Tháng  [SqlCommand + SqlDataReader] ";
+            grpMonthly.Controls.Add(dgvMonthly);
             // 
             // grpRoutes
             // 
@@ -222,6 +253,7 @@ namespace QuanLyVanTai.UI.UserControls
             grpRoutes.TabIndex = 0;
             grpRoutes.TabStop = false;
             grpRoutes.Text = " Doanh thu theo Tuyến  [SqlDataAdapter + DataTable] ";
+            grpRoutes.Controls.Add(dgvRoutes);
             // 
             // pnlBottom
             // 
@@ -274,6 +306,8 @@ namespace QuanLyVanTai.UI.UserControls
             splitMain.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)splitMain).EndInit();
             splitMain.ResumeLayout(false);
+            grpMonthly.ResumeLayout(false);
+            grpRoutes.ResumeLayout(false);
             pnlBottom.ResumeLayout(false);
             pnlBottom.PerformLayout();
             ResumeLayout(false);

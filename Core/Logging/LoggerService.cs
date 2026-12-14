@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using Serilog;
 using Serilog.Events;
 
@@ -59,6 +59,8 @@ namespace Core.Logging
                             path: generalLogPath,
                             rollingInterval: RollingInterval.Day,
                             retainedFileCountLimit: 30,
+                            rollOnFileSizeLimit: true,
+                            fileSizeLimitBytes: 50 * 1024 * 1024,
                             encoding: Encoding.UTF8,
                             outputTemplate: logTemplate,
                             restrictedToMinimumLevel: LogEventLevel.Information)
@@ -66,6 +68,8 @@ namespace Core.Logging
                             path: errorLogPath,
                             rollingInterval: RollingInterval.Day,
                             retainedFileCountLimit: 60,
+                            rollOnFileSizeLimit: true,
+                            fileSizeLimitBytes: 20 * 1024 * 1024,
                             encoding: Encoding.UTF8,
                             outputTemplate: logTemplate,
                             restrictedToMinimumLevel: LogEventLevel.Error)

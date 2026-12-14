@@ -2,6 +2,7 @@
 using System.Globalization;
 using Core.Configs;
 using Core.Helpers;
+using Core.Logging;
 using Core.Security;
 using FontAwesome.Sharp;
 using QuanLyVanTai.BLL.DTOs;
@@ -31,6 +32,12 @@ namespace QuanLyVanTai.UI.UserControls
         private int? _selectedRouteId = null;
         private List<StationSummaryDto> _allStations = [];
         private List<VehicleSummaryDto> _allVehicles = [];
+
+        // Trạng thái tác vụ Import/Export Excel dài (có thể hủy / timeout)
+        private CancellationTokenSource? _excelCts;
+        private bool _excelCancelRequestedByUser;
+        private string _lastProgressDetail = string.Empty;
+        private static readonly TimeSpan ExcelOperationTimeout = TimeSpan.FromMinutes(10);
 
         private sealed class FkLookupItem
         {
@@ -66,6 +73,7 @@ namespace QuanLyVanTai.UI.UserControls
             ThemeConfig.StyleButton(btnHistory, ButtonRole.Outline, IconChar.ClockRotateLeft);
             ThemeConfig.StyleButton(btnExport, ButtonRole.Outline, IconChar.FileExcel);
             ThemeConfig.StyleButton(btnImport, ButtonRole.Outline, IconChar.FileImport);
+            ThemeConfig.StyleButton(btnCancelExcel, ButtonRole.Danger, IconChar.Stop);
 
             // Attach Real-time Highlight Helper
             ThemeConfig.StyleDataGridView(dgvRoutes);
@@ -137,10 +145,12 @@ namespace QuanLyVanTai.UI.UserControls
             btnHistory.Click += (s, e) => ViewAuditHistory();
             btnExport.Click += async (s, e) => await ExportRoutesToExcelAsync();
             btnImport.Click += async (s, e) => await ImportRoutesFromExcelAsync();
+            btnCancelExcel.Click += BtnCancelExcel_Click;
 
             // ContextMenuStrip trên DataGridView: xuất Excel / JSON nhanh
             mnuXuatExcel.Click += async (s, e) => await ExportRoutesToExcelAsync();
             mnuXuatJson.Click += async (s, e) => await ExportRoutesToJsonAsync();
+            mnuXuatTatCa.Click += async (s, e) => await ExportRoutesToFolderAsync();
 
             cboFkStation.SelectedIndexChanged += (s, e) => ApplyFkStationSelection();
             cboFkVehicle.SelectedIndexChanged += (s, e) => ApplyFkVehicleSelection();
@@ -199,10 +209,11 @@ namespace QuanLyVanTai.UI.UserControls
 
             string filePath = files[0];
 
-            if (!filePath.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase))
+            string? fileError = FileDialogHelper.ValidateImportFile(filePath);
+            if (fileError is not null)
             {
-                MessageBox.Show("Chỉ hỗ trợ file Excel định dạng .xlsx.",
-                    "Định dạng không hỗ trợ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(fileError, "File không hợp lệ",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -801,20 +812,83 @@ namespace QuanLyVanTai.UI.UserControls
             var host = FindForm() as FormMain;
             return new Progress<int>(pct =>
             {
+                if (IsDisposed || Disposing) return;
                 int clamped = Math.Clamp(pct, 0, 100);
                 pbExcelProgress.Value = clamped;
-                lblExcelProgress.Text = string.Format(UiTranslator.Translate("Tiến độ: {0}%"), clamped);
+                lblExcelProgress.Text = BuildProgressText(clamped);
                 host?.SetStatusProgress(clamped);
             });
+        }
+
+        /// <summary>
+        /// Báo tiến độ chi tiết theo số bản ghi (ví dụ "Đang ghi 12/50 bản ghi").
+        /// Progress&lt;string&gt; tự marshal về UI thread qua SynchronizationContext.
+        /// </summary>
+        private IProgress<string> CreateDetailReporter()
+        {
+            return new Progress<string>(detail =>
+            {
+                if (IsDisposed || Disposing) return;
+                _lastProgressDetail = detail;
+                lblExcelProgress.Text = BuildProgressText(pbExcelProgress.Value);
+            });
+        }
+
+        private string BuildProgressText(int percent)
+        {
+            string text = string.Format(UiTranslator.Translate("Tiến độ: {0}%"), percent);
+            return string.IsNullOrWhiteSpace(_lastProgressDetail) ? text : $"{text} — {_lastProgressDetail}";
+        }
+
+        private void BtnCancelExcel_Click(object? sender, EventArgs e)
+        {
+            if (_excelCts is null || _excelCts.IsCancellationRequested)
+                return;
+
+            _excelCancelRequestedByUser = true;
+            _excelCts.Cancel();
+            btnCancelExcel.Enabled = false;
+            lblExcelProgress.Text = UiTranslator.Translate("Đang hủy thao tác...");
+        }
+
+        private void ShowExcelCancelledMessage()
+        {
+            if (_excelCancelRequestedByUser)
+            {
+                MessageBox.Show("Đã hủy thao tác theo yêu cầu.", "Đã hủy",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else
+            {
+                MessageBox.Show(
+                    $"Tác vụ đã bị hủy do quá thời gian chờ ({ExcelOperationTimeout.TotalMinutes:0} phút).",
+                    "Hết thời gian chờ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private void BeginExcelOperation(bool enabled)
         {
             // enabled == true: đang chạy Import/Export → hiện progress, khóa các nút thao tác khác.
+            _lastProgressDetail = string.Empty;
+            if (enabled)
+            {
+                _excelCancelRequestedByUser = false;
+                _excelCts?.Dispose();
+                // CancellationToken tự phát tín hiệu hủy khi quá thời gian chờ
+                _excelCts = new CancellationTokenSource(ExcelOperationTimeout);
+            }
+            else
+            {
+                _excelCts?.Dispose();
+                _excelCts = null;
+            }
+
             pbExcelProgress.Value = 0;
-            lblExcelProgress.Text = string.Format(UiTranslator.Translate("Tiến độ: {0}%"), 0);
+            lblExcelProgress.Text = BuildProgressText(0);
             pbExcelProgress.Visible = enabled;
             lblExcelProgress.Visible = enabled;
+            btnCancelExcel.Visible = enabled;
+            btnCancelExcel.Enabled = enabled;
             (FindForm() as FormMain)?.SetStatusProgress(enabled ? 0 : (int?)null);
 
             btnImport.Enabled = !enabled;
@@ -827,7 +901,7 @@ namespace QuanLyVanTai.UI.UserControls
         }
 
         /// <summary>
-        /// Xuất toàn bộ tuyến xe ra file Excel (.xlsx) với thanh tiến độ.
+        /// Xuất toàn bộ tuyến xe ra file Excel (.xlsx) với thanh tiến độ + nút Hủy.
         /// File dialog chạy trên UI thread; ghi file nặng chạy trong Task.Run ở BLL.
         /// </summary>
         private async Task ExportRoutesToExcelAsync()
@@ -842,18 +916,26 @@ namespace QuanLyVanTai.UI.UserControls
                 Filter = "File Excel (*.xlsx)|*.xlsx",
                 DefaultExt = "xlsx"
             };
+            FileDialogHelper.ApplyLastDirectory(sfd, "route_excel");
             if (sfd.ShowDialog() != DialogResult.OK)
                 return;
+            FileDialogHelper.RememberDirectory("route_excel", sfd.FileName);
 
             BeginExcelOperation(true); // Ẩn nút + hiện progress
             try
             {
                 var progress = CreateProgressReporter();
-                int rowCount = await _excelService.ExportRoutesAsync(sfd.FileName, progress);
+                var detail = CreateDetailReporter();
+                int rowCount = await _excelService.ExportRoutesAsync(
+                    sfd.FileName, progress, _excelCts!.Token, detail);
 
                 MessageBox.Show(
                     $"Đã xuất {rowCount} tuyến xe ra file:\n{sfd.FileName}",
                     "Xuất Excel thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (OperationCanceledException)
+            {
+                ShowExcelCancelledMessage();
             }
             catch (BusinessRuleViolationException ex)
             {
@@ -861,10 +943,12 @@ namespace QuanLyVanTai.UI.UserControls
             }
             catch (DataAccessException ex)
             {
+                LoggerService.Error(ex, "Lỗi database khi xuất Excel danh sách tuyến xe.");
                 MessageBox.Show($"Lỗi database khi xuất Excel: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             catch (Exception ex)
             {
+                LoggerService.Error(ex, "Lỗi xuất Excel danh sách tuyến xe.");
                 MessageBox.Show($"Lỗi xuất Excel: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
@@ -890,8 +974,10 @@ namespace QuanLyVanTai.UI.UserControls
                 Filter = "File JSON (*.json)|*.json",
                 DefaultExt = "json"
             };
+            FileDialogHelper.ApplyLastDirectory(sfd, "route_json");
             if (sfd.ShowDialog() != DialogResult.OK)
                 return;
+            FileDialogHelper.RememberDirectory("route_json", sfd.FileName);
 
             try
             {
@@ -907,18 +993,81 @@ namespace QuanLyVanTai.UI.UserControls
             }
             catch (DataAccessException ex)
             {
+                LoggerService.Error(ex, "Lỗi database khi xuất JSON danh sách tuyến xe.");
                 MessageBox.Show($"Lỗi database khi xuất JSON: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             catch (Exception ex)
             {
+                LoggerService.Error(ex, "Lỗi xuất JSON danh sách tuyến xe.");
                 MessageBox.Show($"Lỗi xuất JSON: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         /// <summary>
+        /// Xuất đồng thời Excel + JSON vào một thư mục do người dùng chọn
+        /// (sử dụng FolderBrowserDialog, nhớ thư mục gần nhất).
+        /// </summary>
+        private async Task ExportRoutesToFolderAsync()
+        {
+            if (!AuthorizationGuard.CheckAccess(SystemMenus.Route, PermissionAction.Export))
+                return;
+
+            using FolderBrowserDialog fbd = new FolderBrowserDialog
+            {
+                Description = "Chọn thư mục để xuất danh sách tuyến xe (Excel + JSON)",
+                UseDescriptionForTitle = true,
+                ShowNewFolderButton = true
+            };
+            FileDialogHelper.ApplyLastDirectory(fbd, "route_folder");
+            if (fbd.ShowDialog() != DialogResult.OK)
+                return;
+            FileDialogHelper.RememberDirectory("route_folder", fbd.SelectedPath);
+
+            string baseName = $"DanhSach_TuyenXe_{DateTime.Now:yyyyMMdd_HHmmss}";
+            string excelPath = Path.Combine(fbd.SelectedPath, baseName + ".xlsx");
+            string jsonPath = Path.Combine(fbd.SelectedPath, baseName + ".json");
+
+            BeginExcelOperation(true);
+            try
+            {
+                var progress = CreateProgressReporter();
+                var detail = CreateDetailReporter();
+                int excelRows = await _excelService.ExportRoutesAsync(
+                    excelPath, progress, _excelCts!.Token, detail);
+                int jsonRows = await _jsonExportService.ExportRoutesAsync(jsonPath, txtSearch.Text);
+
+                MessageBox.Show(
+                    $"Đã xuất {excelRows} tuyến xe (Excel) và {jsonRows} tuyến xe (JSON) vào thư mục:\n" +
+                    $"{fbd.SelectedPath}\n\n- {Path.GetFileName(excelPath)}\n- {Path.GetFileName(jsonPath)}",
+                    "Xuất thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (OperationCanceledException)
+            {
+                ShowExcelCancelledMessage();
+            }
+            catch (BusinessRuleViolationException ex)
+            {
+                MessageBox.Show(ex.Message, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (DataAccessException ex)
+            {
+                LoggerService.Error(ex, "Lỗi database khi xuất danh sách tuyến xe ra thư mục.");
+                MessageBox.Show($"Lỗi database khi xuất file: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            catch (Exception ex)
+            {
+                LoggerService.Error(ex, "Lỗi xuất danh sách tuyến xe ra thư mục.");
+                MessageBox.Show($"Lỗi xuất file: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                BeginExcelOperation(false);
+            }
+        }
+
+        /// <summary>
         /// Import tuyến xe từ file Excel (.xlsx) với thanh tiến độ.
-        /// Toàn bộ dữ liệu được bọc trong transaction ở BLL — nếu 1 dòng sai
-        /// sẽ Rollback toàn bộ và hiển thị đúng dòng lỗi.
+        /// Hỗ trợ chọn nhiều file cùng lúc; mọi file được kiểm tra trước khi import.
         /// </summary>
         private async Task ImportRoutesFromExcelAsync()
         {
@@ -930,46 +1079,96 @@ namespace QuanLyVanTai.UI.UserControls
                 Title = "Chọn file Excel tuyến xe (.xlsx)",
                 Filter = "File Excel (*.xlsx)|*.xlsx",
                 CheckFileExists = true,
-                Multiselect = false
+                Multiselect = true
             };
+            FileDialogHelper.ApplyLastDirectory(ofd, "route_import");
             if (ofd.ShowDialog() != DialogResult.OK)
                 return;
+            FileDialogHelper.RememberDirectory("route_import", ofd.FileNames[0]);
 
-            await ImportRoutesFromFileAsync(ofd.FileName);
+            await ImportRoutesFromFilesAsync(ofd.FileNames);
         }
 
         /// <summary>
         /// Thực hiện import từ đường dẫn file cụ thể — dùng chung cho cả
         /// nút Import (OpenFileDialog) lẫn Drag &amp; Drop.
         /// </summary>
-        private async Task ImportRoutesFromFileAsync(string filePath)
+        private Task ImportRoutesFromFileAsync(string filePath)
+            => ImportRoutesFromFilesAsync(new[] { filePath });
+
+        /// <summary>
+        /// Import một hoặc nhiều file Excel trong cùng một phiên thao tác:
+        /// validate tất cả file trước, import tuần tự, cộng dồn kết quả và cho phép hủy.
+        /// </summary>
+        private async Task ImportRoutesFromFilesAsync(IReadOnlyList<string> filePaths)
         {
+            if (filePaths.Count == 0)
+                return;
+
+            var validFiles = new List<string>();
+            foreach (string path in filePaths)
+            {
+                string? error = FileDialogHelper.ValidateImportFile(path);
+                if (error is not null)
+                {
+                    MessageBox.Show(error, "File không hợp lệ",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                validFiles.Add(path);
+            }
+
             BeginExcelOperation(true); // Ẩn nút + hiện progress
             try
             {
                 var progress = CreateProgressReporter();
-                var result = await _excelService.ImportRoutesAsync(filePath, progress);
+                var detail = CreateDetailReporter();
+                var ct = _excelCts!.Token;
+
+                int totalRows = 0, successRows = 0, skippedRows = 0;
+                for (int i = 0; i < validFiles.Count; i++)
+                {
+                    if (validFiles.Count > 1)
+                        detail.Report(string.Format("File {0}/{1}: {2}", i + 1, validFiles.Count, Path.GetFileName(validFiles[i])));
+
+                    var result = await _excelService.ImportRoutesAsync(validFiles[i], progress, ct, detail);
+                    totalRows += result.TotalRows;
+                    successRows += result.SuccessRows;
+                    skippedRows += result.SkippedDuplicateRows;
+                }
+
+                string fileSummary = validFiles.Count == 1
+                    ? ""
+                    : $"Số file đã xử lý: {validFiles.Count}\n\n";
 
                 MessageBox.Show(
                     $"Import thành công!\n\n" +
-                    $"Tổng dòng đọc   : {result.TotalRows}\n" +
-                    $"Đã thêm mới     : {result.SuccessRows}\n" +
-                    $"Bỏ qua (trùng mã): {result.SkippedDuplicateRows}",
+                    fileSummary +
+                    $"Tổng dòng đọc   : {totalRows}\n" +
+                    $"Đã thêm mới     : {successRows}\n" +
+                    $"Bỏ qua (trùng mã): {skippedRows}",
                     "Import Excel thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 await ReloadRoutesListAsync(txtSearch.Text);
                 await RefreshDashboardStatsAsync();
             }
+            catch (OperationCanceledException)
+            {
+                ShowExcelCancelledMessage();
+            }
             catch (ExcelImportException ex)
             {
+                LoggerService.Warning("Import Excel thất bại: {Message}", ex.Message);
                 MessageBox.Show(ex.Message, "Import thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             catch (DataAccessException ex)
             {
+                LoggerService.Error(ex, "Lỗi database khi import Excel tuyến xe.");
                 MessageBox.Show($"Lỗi database khi import Excel: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             catch (Exception ex)
             {
+                LoggerService.Error(ex, "Lỗi import Excel tuyến xe.");
                 MessageBox.Show($"Lỗi import Excel: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally

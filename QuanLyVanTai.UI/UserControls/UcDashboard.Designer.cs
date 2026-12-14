@@ -1,4 +1,4 @@
-namespace QuanLyVanTai.UI.UserControls
+﻿namespace QuanLyVanTai.UI.UserControls
 {
     partial class UcDashboard
     {
@@ -22,6 +22,9 @@ namespace QuanLyVanTai.UI.UserControls
         private FontAwesome.Sharp.IconButton btnRefresh;
         private FontAwesome.Sharp.IconButton btnExportPdf;
         private FontAwesome.Sharp.IconButton btnToggleMode;
+        private System.Windows.Forms.FlowLayoutPanel flpFilterActions;
+        private FontAwesome.Sharp.IconButton btnExportTimeChart;
+        private FontAwesome.Sharp.IconButton btnExportRouteChart;
 
         // Stat Cards Flow
         private System.Windows.Forms.FlowLayoutPanel flpStatCards;
@@ -127,6 +130,9 @@ namespace QuanLyVanTai.UI.UserControls
             btnRefresh = new FontAwesome.Sharp.IconButton();
             btnExportPdf = new FontAwesome.Sharp.IconButton();
             btnToggleMode = new FontAwesome.Sharp.IconButton();
+            flpFilterActions = new FlowLayoutPanel();
+            btnExportTimeChart = new FontAwesome.Sharp.IconButton();
+            btnExportRouteChart = new FontAwesome.Sharp.IconButton();
             flpStatCards = new FlowLayoutPanel();
             pnlCardRevenue = new Panel();
             pnlCardRevenueBar = new Panel();
@@ -187,6 +193,7 @@ namespace QuanLyVanTai.UI.UserControls
             tlpRoot.SuspendLayout();
             pnlHeader.SuspendLayout();
             pnlFilterBar.SuspendLayout();
+            flpFilterActions.SuspendLayout();
             flpStatCards.SuspendLayout();
             pnlCardRevenue.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picCardRevenue).BeginInit();
@@ -265,6 +272,19 @@ namespace QuanLyVanTai.UI.UserControls
             lblDashboardDate.TabIndex = 1;
             lblDashboardDate.Text = "Thống kê biểu đồ thời gian thực dựa trên dữ liệu giao dịch vé thực tế";
             // 
+            // flpFilterActions
+            // 
+            flpFilterActions.AutoSize = true;
+            flpFilterActions.Controls.Add(btnToggleMode);
+            flpFilterActions.Controls.Add(btnExportPdf);
+            flpFilterActions.Dock = DockStyle.Right;
+            flpFilterActions.FlowDirection = FlowDirection.RightToLeft;
+            flpFilterActions.Location = new Point(853, 8);
+            flpFilterActions.Name = "flpFilterActions";
+            flpFilterActions.Size = new Size(387, 38);
+            flpFilterActions.TabIndex = 8;
+            flpFilterActions.WrapContents = false;
+            // 
             // pnlFilterBar
             // 
             pnlFilterBar.BackColor = Color.White;
@@ -276,8 +296,7 @@ namespace QuanLyVanTai.UI.UserControls
             pnlFilterBar.Controls.Add(dtpToDate);
             pnlFilterBar.Controls.Add(btnApplyFilter);
             pnlFilterBar.Controls.Add(btnRefresh);
-            pnlFilterBar.Controls.Add(btnExportPdf);
-            pnlFilterBar.Controls.Add(btnToggleMode);
+            pnlFilterBar.Controls.Add(flpFilterActions);
             pnlFilterBar.Dock = DockStyle.Fill;
             pnlFilterBar.Location = new Point(0, 68);
             pnlFilterBar.Margin = new Padding(0);
@@ -394,7 +413,6 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // btnExportPdf
             // 
-            btnExportPdf.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnExportPdf.BackColor = Color.White;
             btnExportPdf.Cursor = Cursors.Hand;
             btnExportPdf.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
@@ -405,7 +423,8 @@ namespace QuanLyVanTai.UI.UserControls
             btnExportPdf.IconColor = Color.FromArgb(37, 99, 235);
             btnExportPdf.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnExportPdf.IconSize = 18;
-            btnExportPdf.Location = new Point(876, 9);
+            btnExportPdf.Location = new Point(8, 0);
+            btnExportPdf.Margin = new Padding(8, 0, 0, 0);
             btnExportPdf.Name = "btnExportPdf";
             btnExportPdf.Padding = new Padding(8, 0, 10, 0);
             btnExportPdf.Size = new Size(90, 38);
@@ -416,7 +435,6 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // btnToggleMode
             // 
-            btnToggleMode.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnToggleMode.BackColor = Color.White;
             btnToggleMode.Cursor = Cursors.Hand;
             btnToggleMode.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
@@ -427,7 +445,8 @@ namespace QuanLyVanTai.UI.UserControls
             btnToggleMode.IconColor = Color.FromArgb(37, 99, 235);
             btnToggleMode.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnToggleMode.IconSize = 18;
-            btnToggleMode.Location = new Point(974, 9);
+            btnToggleMode.Location = new Point(289, 0);
+            btnToggleMode.Margin = new Padding(8, 0, 0, 0);
             btnToggleMode.Name = "btnToggleMode";
             btnToggleMode.Padding = new Padding(8, 0, 10, 0);
             btnToggleMode.Size = new Size(281, 38);
@@ -774,6 +793,7 @@ namespace QuanLyVanTai.UI.UserControls
             // pnlTimeChartWrap
             // 
             pnlTimeChartWrap.BackColor = Color.White;
+            pnlTimeChartWrap.Controls.Add(btnExportTimeChart);
             pnlTimeChartWrap.Controls.Add(lblTimeChartTitle);
             pnlTimeChartWrap.Controls.Add(lblTimeChartSub);
             pnlTimeChartWrap.Controls.Add(pnlTimeChartContainer);
@@ -807,6 +827,27 @@ namespace QuanLyVanTai.UI.UserControls
             lblTimeChartSub.TabIndex = 1;
             lblTimeChartSub.Text = "Biểu đồ cột doanh số (VNĐ) kết hợp đường số vé bán theo ngày";
             // 
+            // btnExportTimeChart
+            // 
+            btnExportTimeChart.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnExportTimeChart.BackColor = Color.White;
+            btnExportTimeChart.Cursor = Cursors.Hand;
+            btnExportTimeChart.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnExportTimeChart.FlatStyle = FlatStyle.Flat;
+            btnExportTimeChart.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnExportTimeChart.ForeColor = Color.FromArgb(71, 85, 105);
+            btnExportTimeChart.IconChar = FontAwesome.Sharp.IconChar.FileImage;
+            btnExportTimeChart.IconColor = Color.FromArgb(71, 85, 105);
+            btnExportTimeChart.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnExportTimeChart.IconSize = 15;
+            btnExportTimeChart.Location = new Point(566, 8);
+            btnExportTimeChart.Name = "btnExportTimeChart";
+            btnExportTimeChart.Size = new Size(142, 28);
+            btnExportTimeChart.TabIndex = 3;
+            btnExportTimeChart.Text = " Xuất ảnh PNG";
+            btnExportTimeChart.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnExportTimeChart.UseVisualStyleBackColor = false;
+            // 
             // pnlTimeChartContainer
             // 
             pnlTimeChartContainer.BackColor = Color.White;
@@ -839,6 +880,7 @@ namespace QuanLyVanTai.UI.UserControls
             // pnlRouteChartWrap
             // 
             pnlRouteChartWrap.BackColor = Color.White;
+            pnlRouteChartWrap.Controls.Add(btnExportRouteChart);
             pnlRouteChartWrap.Controls.Add(lblRouteChartTitle);
             pnlRouteChartWrap.Controls.Add(lblRouteChartSub);
             pnlRouteChartWrap.Controls.Add(pnlRouteChartContainer);
@@ -871,6 +913,27 @@ namespace QuanLyVanTai.UI.UserControls
             lblRouteChartSub.Size = new Size(305, 19);
             lblRouteChartSub.TabIndex = 1;
             lblRouteChartSub.Text = "Tỷ trọng doanh số (%) giữa các lộ trình khai thác";
+            // 
+            // btnExportRouteChart
+            // 
+            btnExportRouteChart.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnExportRouteChart.BackColor = Color.White;
+            btnExportRouteChart.Cursor = Cursors.Hand;
+            btnExportRouteChart.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnExportRouteChart.FlatStyle = FlatStyle.Flat;
+            btnExportRouteChart.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnExportRouteChart.ForeColor = Color.FromArgb(71, 85, 105);
+            btnExportRouteChart.IconChar = FontAwesome.Sharp.IconChar.FileImage;
+            btnExportRouteChart.IconColor = Color.FromArgb(71, 85, 105);
+            btnExportRouteChart.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnExportRouteChart.IconSize = 15;
+            btnExportRouteChart.Location = new Point(330, 8);
+            btnExportRouteChart.Name = "btnExportRouteChart";
+            btnExportRouteChart.Size = new Size(142, 28);
+            btnExportRouteChart.TabIndex = 3;
+            btnExportRouteChart.Text = " Xuất ảnh PNG";
+            btnExportRouteChart.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnExportRouteChart.UseVisualStyleBackColor = false;
             // 
             // pnlRouteChartContainer
             // 
@@ -1144,6 +1207,8 @@ namespace QuanLyVanTai.UI.UserControls
             tlpRoot.ResumeLayout(false);
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
+            flpFilterActions.ResumeLayout(false);
+            flpFilterActions.PerformLayout();
             pnlFilterBar.ResumeLayout(false);
             pnlFilterBar.PerformLayout();
             flpStatCards.ResumeLayout(false);

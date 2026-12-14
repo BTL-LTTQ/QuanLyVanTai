@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Core.Interfaces;
@@ -97,7 +97,8 @@ namespace QuanLyVanTai.DAL
                         section.TryGetProperty("DefaultConnection", out var value) &&
                         value.GetString() is { Length: > 0 } connectionString)
                     {
-                        return _resolvedConnectionString = connectionString;
+                        // Giải mã DPAPI nếu chuỗi kết nối được lưu ở dạng "ENC:..."
+                        return _resolvedConnectionString = DpapiProtector.Resolve(connectionString);
                     }
                 }
             }

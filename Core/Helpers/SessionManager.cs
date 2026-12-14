@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 
 namespace Core.Helpers
 {
@@ -18,6 +18,7 @@ namespace Core.Helpers
         public bool RememberMe { get; set; } = false;
         public string SavedUsername { get; set; } = string.Empty;
         public string Language { get; set; } = "vi-VN"; // Mặc định là Tiếng Việt
+        public Dictionary<string, string> LastDirectories { get; set; } = new();
     }
 
     public static class SessionManager
@@ -95,6 +96,19 @@ namespace Core.Helpers
             var prefs = LoadPreferences();
             prefs.RememberMe = remember;
             prefs.SavedUsername = remember ? username : string.Empty;
+            SavePreferences(prefs);
+        }
+
+        public static string? GetLastDirectory(string key)
+        {
+            var prefs = LoadPreferences();
+            return prefs.LastDirectories.TryGetValue(key, out string? dir) ? dir : null;
+        }
+
+        public static void SetLastDirectory(string key, string directory)
+        {
+            var prefs = LoadPreferences();
+            prefs.LastDirectories[key] = directory;
             SavePreferences(prefs);
         }
 
