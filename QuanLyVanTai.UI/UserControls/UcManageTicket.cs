@@ -24,6 +24,9 @@ namespace QuanLyVanTai.UI.UserControls
         private bool _isAdding = false;
         private bool _isEditing = false;
         private bool _isRefreshing = false;
+        private const int TicketPageSize = 20;
+        private int _currentPage = 1;
+        private int _totalPages = 1;
         private int? _selectedTicketId = null;
         private List<Ticket> _loadedTickets = [];
         private List<Route> _routes = [];
@@ -91,6 +94,8 @@ namespace QuanLyVanTai.UI.UserControls
             ThemeConfig.StyleButton(btnAdd, ButtonRole.Success, IconChar.Plus);
             ThemeConfig.StyleButton(btnExport, ButtonRole.Outline, IconChar.FileExcel);
             ThemeConfig.StyleButton(btnCheckInQr, ButtonRole.Outline, IconChar.Qrcode);
+            ThemeConfig.StyleButton(btnPrevPage, ButtonRole.Outline, IconChar.ChevronLeft);
+            ThemeConfig.StyleButton(btnNextPage, ButtonRole.Outline, IconChar.ChevronRight);
 
             // DataGridView setup
             if (dgvTickets.Columns.Count == 0)
@@ -196,6 +201,8 @@ namespace QuanLyVanTai.UI.UserControls
             btnAdd.Click += (s, e) => StartAdd();
             btnExport.Click += async (s, e) => await ExportAsync();
             btnCheckInQr.Click += async (s, e) => await OpenCheckInDialogAsync();
+            btnPrevPage.Click += (s, e) => ChangePage(_currentPage - 1);
+            btnNextPage.Click += (s, e) => ChangePage(_currentPage + 1);
 
             dgvTickets.SelectionChanged += DgvTickets_SelectionChanged;
             cboDetailRoute.SelectedIndexChanged += async (s, e) =>
@@ -232,6 +239,15 @@ namespace QuanLyVanTai.UI.UserControls
         }
 
         private System.Windows.Forms.Timer? _debounceTimer;
+
+        private void ChangePage(int page)
+        {
+            if (_isAdding || _isEditing) return;
+            int target = Math.Clamp(page, 1, _totalPages);
+            if (target == _currentPage) return;
+            _currentPage = target;
+            RenderPage();
+        }
 
         private void ScheduleRefresh()
         {
@@ -329,7 +345,8 @@ namespace QuanLyVanTai.UI.UserControls
                 var tickets = await _ticketService.SearchAndFilterTicketsAsync(criteria);
                 if (token.IsCancellationRequested || IsDisposed) return;
                 _loadedTickets = tickets;
-                RenderGrid(tickets);
+                _currentPage = 1;
+                RenderPage();
                 UpdateStats(tickets);
             }
             catch (OperationCanceledException)
@@ -360,6 +377,26 @@ namespace QuanLyVanTai.UI.UserControls
             {
                 MessageBox.Show($"Không thể mở giao diện Check-in: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void RenderPage()
+        {
+            int totalPages = Math.Max(1, (int)Math.Ceiling(_loadedTickets.Count / (double)TicketPageSize));
+            _currentPage = Math.Clamp(_currentPage, 1, totalPages);
+            _totalPages = totalPages;
+
+            var pageItems = _loadedTickets
+                .Skip((_currentPage - 1) * TicketPageSize)
+                .Take(TicketPageSize)
+                .ToList();
+
+            RenderGrid(pageItems);
+
+            lblPageInfo.Text = _loadedTickets.Count == 0
+                ? "Trang 1/1 • 0 bản ghi"
+                : $"Trang {_currentPage}/{_totalPages} • {_loadedTickets.Count} bản ghi";
+            btnPrevPage.Enabled = _currentPage > 1;
+            btnNextPage.Enabled = _currentPage < _totalPages;
         }
 
         private void RenderGrid(List<Ticket> tickets)
@@ -536,6 +573,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnPrintTicket.Enabled = !fieldsEnabled && _selectedTicketId.HasValue && !isCancelled;
             btnDelete.Enabled = !fieldsEnabled && _selectedTicketId.HasValue && canDelete;
             dgvTickets.Enabled = !fieldsEnabled;
+            pnlPagination.Enabled = !fieldsEnabled;
         }
 
         private void StartAdd()
@@ -720,6 +758,17 @@ namespace QuanLyVanTai.UI.UserControls
 
         private void SelectTicketRowById(int ticketId)
         {
+            int index = _loadedTickets.FindIndex(t => t.Id == ticketId);
+            if (index >= 0)
+            {
+                int targetPage = index / TicketPageSize + 1;
+                if (targetPage != _currentPage)
+                {
+                    _currentPage = targetPage;
+                    RenderPage();
+                }
+            }
+
             foreach (DataGridViewRow row in dgvTickets.Rows)
             {
                 if (Convert.ToInt32(row.Cells["colId"].Value) == ticketId)

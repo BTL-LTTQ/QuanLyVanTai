@@ -39,15 +39,18 @@ namespace QuanLyVanTai.BLL.Services
         /// <param name="filePath">Đường dẫn file đích (.xlsx).</param>
         /// <param name="progress">Báo tiến độ 0..100 cho ProgressBar ở UI.</param>
         /// <param name="cancellationToken">Cho phép hủy giữa chừng.</param>
+        /// <param name="detail">Báo dòng trạng thái chi tiết cho UI.</param>
+        /// <param name="keyword">Từ khóa lọc theo ô tìm kiếm hiện tại (null/rỗng = xuất toàn bộ).</param>
         /// <returns>Số dòng đã ghi (không tính header).</returns>
         public async Task<int> ExportRoutesAsync(
             string filePath,
             IProgress<int>? progress = null,
             CancellationToken cancellationToken = default,
-            IProgress<string>? detail = null)
+            IProgress<string>? detail = null,
+            string? keyword = null)
         {
             // ── Đọc dữ liệu (async EF) trên luồng hiện tại ────────────────────
-            var routes = await LoadRoutesAsync(cancellationToken);
+            var routes = await LoadRoutesAsync(cancellationToken, keyword);
 
             EnsureHasData(routes.Count, "Route", "Không có tuyến xe nào để xuất Excel.");
             EnsureOutputDirectory(filePath);
@@ -239,13 +242,26 @@ namespace QuanLyVanTai.BLL.Services
 
         // ── Helpers ───────────────────────────────────────────────────────────
 
-        private static async Task<List<Route>> LoadRoutesAsync(CancellationToken ct)
+        private static async Task<List<Route>> LoadRoutesAsync(CancellationToken ct, string? keyword = null)
         {
             try
             {
                 using var db = new AppDbContext();
-                return await db.Routes
+                var query = db.Routes
                     .AsNoTracking()
+                    .AsQueryable();
+
+                if (!string.IsNullOrWhiteSpace(keyword))
+                {
+                    string kw = keyword.Trim().ToLower();
+                    query = query.Where(r =>
+                        r.RouteCode.ToLower().Contains(kw) ||
+                        r.RouteName.ToLower().Contains(kw) ||
+                        r.Status.ToLower().Contains(kw) ||
+                        r.Stations.Any(s => s.StationName.ToLower().Contains(kw)));
+                }
+
+                return await query
                     .OrderBy(r => r.RouteCode)
                     .ToListAsync(ct);
             }
