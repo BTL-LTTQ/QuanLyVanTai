@@ -5,6 +5,7 @@ using Core.Configs;
 using Core.Helpers;
 using FontAwesome.Sharp;
 using QuanLyVanTai.BLL.Services;
+using QuanLyVanTai.UI.Utils;
 
 namespace QuanLyVanTai.UI.Forms
 {
@@ -20,7 +21,7 @@ namespace QuanLyVanTai.UI.Forms
                 return;
             }
 
-            _authService = new AuthService();
+            _authService = AppServices.GetRequiredService<IAuthService>();
             SetupUi();
         }
 

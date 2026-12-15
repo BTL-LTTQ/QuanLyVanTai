@@ -3,24 +3,31 @@ using Core.Configs;
 using Core.Helpers;
 using FontAwesome.Sharp;
 using QuanLyVanTai.BLL.Services;
+using QuanLyVanTai.UI.Presenters;
+using QuanLyVanTai.UI.Utils;
 
 namespace QuanLyVanTai.UI.Forms
 {
-    public partial class FrmChangePassword : Form
+    public partial class FrmChangePassword : Form, IChangePasswordView
     {
-        private readonly IAuthService? _authService;
+        private readonly ChangePasswordPresenter _presenter;
 
         public FrmChangePassword()
         {
             InitializeComponent();
             if (LicenseManager.UsageMode == LicenseUsageMode.Designtime || this.DesignMode)
             {
+                _presenter = null!;
                 return;
             }
 
-            _authService = new AuthService();
+            _presenter = new ChangePasswordPresenter(AppServices.GetRequiredService<IAuthService>(), this);
             SetupUi();
         }
+
+        public string OldPassword => txtOldPassword.Text;
+        public string NewPassword => txtNewPassword.Text;
+        public string ConfirmPassword => txtConfirmPassword.Text;
 
         private void SetupUi()
         {
@@ -32,9 +39,9 @@ namespace QuanLyVanTai.UI.Forms
             txtNewPassword.UseSystemPasswordChar = true;
             txtConfirmPassword.UseSystemPasswordChar = true;
 
-            txtOldPassword.Validating += (_, _) => ValidateOldPassword();
-            txtNewPassword.Validating += (_, _) => ValidateNewPassword();
-            txtConfirmPassword.Validating += (_, _) => ValidateConfirmPassword();
+            txtOldPassword.Validating += (_, _) => _presenter.ValidateOldPassword();
+            txtNewPassword.Validating += (_, _) => _presenter.ValidateNewPassword();
+            txtConfirmPassword.Validating += (_, _) => _presenter.ValidateConfirmPassword();
 
             txtOldPassword.TextChanged += (_, _) => errorProviderMain.SetError(txtOldPassword, string.Empty);
             txtNewPassword.TextChanged += (_, _) =>
@@ -47,7 +54,7 @@ namespace QuanLyVanTai.UI.Forms
             };
             txtConfirmPassword.TextChanged += (_, _) => errorProviderMain.SetError(txtConfirmPassword, string.Empty);
 
-            btnSave.Click += async (_, _) => await SavePasswordAsync();
+            btnSave.Click += async (_, _) => await _presenter.SubmitAsync(SessionManager.CurrentUser?.Id);
             btnCancel.Click += (_, _) =>
             {
                 DialogResult = DialogResult.Cancel;
@@ -57,136 +64,75 @@ namespace QuanLyVanTai.UI.Forms
             UiTranslator.Apply(this);
         }
 
-        private bool ValidateOldPassword()
+        public void SetFieldError(ChangePasswordField field, string message)
         {
-            if (string.IsNullOrEmpty(txtOldPassword.Text))
+            var control = field switch
             {
-                errorProviderMain.SetError(txtOldPassword, UiTranslator.Translate("Vui lòng nhập mật khẩu hiện tại"));
-                return false;
-            }
-
-            errorProviderMain.SetError(txtOldPassword, string.Empty);
-            return true;
+                ChangePasswordField.OldPassword => txtOldPassword,
+                ChangePasswordField.NewPassword => txtNewPassword,
+                ChangePasswordField.ConfirmPassword => txtConfirmPassword,
+                _ => throw new ArgumentOutOfRangeException(nameof(field))
+            };
+            errorProviderMain.SetError(control, message);
         }
 
-        private bool ValidateNewPassword()
+        public void ClearErrors() => errorProviderMain.Clear();
+
+        public void FocusField(ChangePasswordField field)
         {
-            string newPass = txtNewPassword.Text;
-            if (string.IsNullOrWhiteSpace(newPass) || newPass.Length < 6)
+            switch (field)
             {
-                errorProviderMain.SetError(txtNewPassword, UiTranslator.Translate("Mật khẩu mới phải có ít nhất 6 ký tự"));
-                return false;
+                case ChangePasswordField.OldPassword:
+                    txtOldPassword.Focus();
+                    break;
+                case ChangePasswordField.NewPassword:
+                    txtNewPassword.Focus();
+                    break;
+                case ChangePasswordField.ConfirmPassword:
+                    txtConfirmPassword.Focus();
+                    break;
             }
-
-            if (!string.IsNullOrEmpty(txtOldPassword.Text) && newPass == txtOldPassword.Text)
-            {
-                errorProviderMain.SetError(txtNewPassword, UiTranslator.Translate("Mật khẩu mới phải khác mật khẩu hiện tại"));
-                return false;
-            }
-
-            errorProviderMain.SetError(txtNewPassword, string.Empty);
-            return true;
         }
 
-        private bool ValidateConfirmPassword()
+        public void SelectFieldText(ChangePasswordField field)
         {
-            if (string.IsNullOrEmpty(txtConfirmPassword.Text) || txtConfirmPassword.Text != txtNewPassword.Text)
+            switch (field)
             {
-                errorProviderMain.SetError(txtConfirmPassword, UiTranslator.Translate("Mật khẩu nhập lại không khớp"));
-                return false;
+                case ChangePasswordField.OldPassword:
+                    txtOldPassword.SelectAll();
+                    break;
+                case ChangePasswordField.NewPassword:
+                    txtNewPassword.SelectAll();
+                    break;
+                case ChangePasswordField.ConfirmPassword:
+                    txtConfirmPassword.SelectAll();
+                    break;
             }
-
-            errorProviderMain.SetError(txtConfirmPassword, string.Empty);
-            return true;
         }
 
-        private bool ValidateForm()
+        public void SetBusy(bool isBusy)
         {
-            bool okOld = ValidateOldPassword();
-            bool okNew = ValidateNewPassword();
-            bool okConfirm = ValidateConfirmPassword();
-
-            if (!okOld)
-            {
-                txtOldPassword.Focus();
-                return false;
-            }
-
-            if (!okNew)
-            {
-                txtNewPassword.Focus();
-                return false;
-            }
-
-            if (!okConfirm)
-            {
-                txtConfirmPassword.Focus();
-                return false;
-            }
-
-            return true;
+            btnSave.Enabled = !isBusy;
+            btnCancel.Enabled = !isBusy;
         }
 
-        private async Task SavePasswordAsync()
+        public void ShowMessage(string message, string title, ChangePasswordMessageKind kind)
         {
-            if (!ValidateForm())
-                return;
-
-            var currentUser = SessionManager.CurrentUser;
-            if (currentUser == null || _authService == null)
+            var icon = kind switch
             {
-                MessageBox.Show(
-                    UiTranslator.Translate("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại."),
-                    UiTranslator.Translate("Lỗi"),
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-                Close();
-                return;
-            }
+                ChangePasswordMessageKind.Information => MessageBoxIcon.Information,
+                ChangePasswordMessageKind.Warning => MessageBoxIcon.Warning,
+                ChangePasswordMessageKind.Error => MessageBoxIcon.Error,
+                _ => MessageBoxIcon.None
+            };
+            MessageBox.Show(message, title, MessageBoxButtons.OK, icon);
+        }
 
-            btnSave.Enabled = false;
-            btnCancel.Enabled = false;
-            try
-            {
-                var result = await _authService.ChangePasswordAsync(
-                    currentUser.Id,
-                    txtOldPassword.Text,
-                    txtNewPassword.Text);
-
-                if (!result.Success)
-                {
-                    if (result.IsOldPasswordIncorrect)
-                    {
-                        errorProviderMain.SetError(txtOldPassword, UiTranslator.Translate("Mật khẩu hiện tại không đúng"));
-                        txtOldPassword.Focus();
-                        txtOldPassword.SelectAll();
-                    }
-                    else
-                    {
-                        MessageBox.Show(
-                            UiTranslator.Translate(result.Message),
-                            UiTranslator.Translate("Lỗi"),
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Warning);
-                    }
-                    return;
-                }
-
-                errorProviderMain.Clear();
-                MessageBox.Show(
-                    UiTranslator.Translate("Đổi mật khẩu thành công!"),
-                    UiTranslator.Translate("Thông báo"),
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
-
+        public void CloseWithResult(bool success)
+        {
+            if (success)
                 DialogResult = DialogResult.OK;
-                Close();
-            }
-            finally
-            {
-                btnSave.Enabled = true;
-                btnCancel.Enabled = true;
-            }
+            Close();
         }
     }
 }

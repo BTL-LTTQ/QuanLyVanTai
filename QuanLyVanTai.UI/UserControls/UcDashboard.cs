@@ -25,7 +25,7 @@ namespace QuanLyVanTai.UI.UserControls
 {
     public partial class UcDashboard : UserControl
     {
-        private readonly IDashboardService _dashboardService = new DashboardService();
+        private readonly IDashboardService _dashboardService;
         private readonly RevenueReportPdfExportService _pdfExportService = new();
         private bool _isGdiMode = false;
         private List<RevenueByDateDto> _dateRevenueData = new();
@@ -44,9 +44,11 @@ namespace QuanLyVanTai.UI.UserControls
             // 🛡️ BẢO VỆ: Chặn Visual Studio Designer thực thi kết nối CSDL hoặc gọi Service
             if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime || this.DesignMode)
             {
+                _dashboardService = null!;
                 return;
             }
 
+            _dashboardService = AppServices.GetRequiredService<IDashboardService>();
             SetupRuntimeUi();
         }
 

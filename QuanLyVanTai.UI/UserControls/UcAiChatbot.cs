@@ -326,7 +326,7 @@ namespace QuanLyVanTai.UI.UserControls
             try
             {
                 var config = ConfigReader.GetAiChatbotConfig();
-                _chatbotService = new AiChatbotService(config);
+                _chatbotService = AppServices.GetRequiredService<IAiChatbotService>();
                 _context = await BuildContextAsync();
 
                 if (this.IsHandleCreated)

@@ -3,6 +3,8 @@ using Core.Logging;
 using Core.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using QuanLyVanTai.BLL.DependencyInjection;
 using QuanLyVanTai.DAL;
 using QuanLyVanTai.UI.Forms;
 using QuanLyVanTai.UI.Utils;
@@ -106,7 +108,13 @@ namespace QuanLyVanTai.UI
                     return;
                 }
 
-                // 5. Vòng lặp xác thực người dùng (Login -> Main -> Logout -> Login)
+                // 5. Cấu hình DI container: đăng ký Repository (DAL) + Service (BLL)
+                var services = new ServiceCollection();
+                services.AddQuanLyVanTaiServices(connectionString, ConfigReader.GetAiChatbotConfig());
+                using var serviceProvider = services.BuildServiceProvider();
+                AppServices.Initialize(serviceProvider);
+
+                // 6. Vòng lặp xác thực người dùng (Login -> Main -> Logout -> Login)
                 while (true)
                 {
                     using (var authForm = new FrmAuth())

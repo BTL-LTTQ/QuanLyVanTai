@@ -23,6 +23,7 @@
     <ProjectReference Include="..\Core\Core.csproj" />
     <ProjectReference Include="..\QuanLyVanTai.DAL\QuanLyVanTai.DAL.csproj" />
     <ProjectReference Include="..\QuanLyVanTai.BLL\QuanLyVanTai.BLL.csproj" />
+    <ProjectReference Include="..\QuanLyVanTai.UI\QuanLyVanTai.UI.csproj" />
   </ItemGroup>
 
 </Project>

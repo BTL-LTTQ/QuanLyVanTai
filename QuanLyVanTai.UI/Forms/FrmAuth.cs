@@ -2,6 +2,7 @@ using Core.Configs;
 using Core.Helpers;
 using QuanLyVanTai.BLL.DTOs;
 using QuanLyVanTai.BLL.Services;
+using QuanLyVanTai.UI.Utils;
 using System.Text.RegularExpressions;
 
 namespace QuanLyVanTai.UI.Forms
@@ -14,7 +15,7 @@ namespace QuanLyVanTai.UI.Forms
         public FrmAuth()
         {
             InitializeComponent();
-            _authService = new AuthService();
+            _authService = AppServices.GetRequiredService<IAuthService>();
 
             ApplyThemeStyles();
             SetupLanguageSelector();
