@@ -38,6 +38,9 @@
             toolStripSeparator4 = new ToolStripSeparator();
             tsBtnGuide = new ToolStripButton();
             tsBtnLogout = new ToolStripButton();
+            toolStripSeparatorLanguage = new ToolStripSeparator();
+            tsLblLanguage = new ToolStripLabel();
+            tsCboLanguage = new ToolStripComboBox();
             pnlContentHost = new Panel();
             ssStatus = new StatusStrip();
             lblStatus = new ToolStripStatusLabel();
@@ -132,7 +135,7 @@
             tsMain.Font = new Font("Segoe UI", 9.5F);
             tsMain.GripStyle = ToolStripGripStyle.Hidden;
             tsMain.ImageScalingSize = new Size(20, 20);
-            tsMain.Items.AddRange(new ToolStripItem[] { tsBtnBooking, tsBtnRouteMap, tsBtnHistory, toolStripSeparator3, tsBtnRefresh, toolStripSeparator4, tsBtnGuide, tsBtnLogout });
+            tsMain.Items.AddRange(new ToolStripItem[] { tsBtnBooking, tsBtnRouteMap, tsBtnHistory, toolStripSeparator3, tsBtnRefresh, toolStripSeparator4, tsBtnGuide, tsBtnLogout, toolStripSeparatorLanguage, tsCboLanguage, tsLblLanguage });
             tsMain.Location = new Point(0, 35);
             tsMain.Name = "tsMain";
             tsMain.Padding = new Padding(12, 4, 12, 4);
@@ -213,6 +216,29 @@
             tsBtnLogout.Size = new Size(86, 25);
             tsBtnLogout.Text = "Đăng Xuất";
             tsBtnLogout.ToolTipText = "Đăng xuất khỏi hệ thống (Ctrl+L)";
+            // 
+            // toolStripSeparatorLanguage
+            // 
+            toolStripSeparatorLanguage.Alignment = ToolStripItemAlignment.Right;
+            toolStripSeparatorLanguage.Name = "toolStripSeparatorLanguage";
+            toolStripSeparatorLanguage.Size = new Size(6, 28);
+            // 
+            // tsLblLanguage
+            // 
+            tsLblLanguage.Alignment = ToolStripItemAlignment.Right;
+            tsLblLanguage.ForeColor = Color.FromArgb(71, 85, 105);
+            tsLblLanguage.Margin = new Padding(12, 1, 4, 2);
+            tsLblLanguage.Name = "tsLblLanguage";
+            tsLblLanguage.Size = new Size(104, 28);
+            tsLblLanguage.Text = "Ngôn ngữ:";
+            // 
+            // tsCboLanguage
+            // 
+            tsCboLanguage.Alignment = ToolStripItemAlignment.Right;
+            tsCboLanguage.DropDownStyle = ComboBoxStyle.DropDownList;
+            tsCboLanguage.Margin = new Padding(0, 1, 4, 2);
+            tsCboLanguage.Name = "tsCboLanguage";
+            tsCboLanguage.Size = new Size(140, 31);
             // 
             // pnlContentHost
             // 
@@ -320,6 +346,9 @@
         private ToolStripSeparator toolStripSeparator4;
         private ToolStripButton tsBtnGuide;
         private ToolStripButton tsBtnLogout;
+        private ToolStripSeparator toolStripSeparatorLanguage;
+        private ToolStripLabel tsLblLanguage;
+        private ToolStripComboBox tsCboLanguage;
         private Panel pnlContentHost;
         private StatusStrip ssStatus;
         private ToolStripStatusLabel lblStatus;

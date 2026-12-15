@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel;
 using Core.Configs;
 using Core.Helpers;
+using Core.Logging;
 using Core.Security;
 using FontAwesome.Sharp;
 using QuanLyVanTai.BLL.Services;
@@ -12,6 +13,8 @@ namespace QuanLyVanTai.UI.Forms
     {
         private readonly PermissionService _permissionService = new();
         private readonly List<Image> _navIcons = [];
+        private bool _isChangingLanguage = false;
+        private UcAiChatbot? _chatbotWidget;
         private UserControl? _currentView;
 
         public FormMain_NhanVien()
@@ -35,6 +38,8 @@ namespace QuanLyVanTai.UI.Forms
 
             ApplyNavigationIcons();
             ApplyRolePermissions();
+            SetupLanguageControls();
+            CultureHelper.CultureChanged += OnCultureChanged;
 
             lblClock.Text = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
             timerClock.Interval = 1000;
@@ -77,6 +82,7 @@ namespace QuanLyVanTai.UI.Forms
                 }
                 ApplyRolePermissions();
                 ShowBookingView();
+                InitializeChatbotWidget();
             };
 
             timerClock.Tick += (s, e) =>
@@ -154,6 +160,7 @@ namespace QuanLyVanTai.UI.Forms
                 newView.BringToFront();
                 UiTranslator.Apply(newView);
                 _currentView = newView;
+                _chatbotWidget?.BringToFront();
             }
             finally
             {
@@ -259,6 +266,7 @@ namespace QuanLyVanTai.UI.Forms
             tsBtnManageTickets.Image = NavIcon(IconChar.Tags);
             tsBtnCheckInQr.Image = NavIcon(IconChar.Qrcode);
             tsBtnRefresh.Image = NavIcon(IconChar.ArrowsRotate);
+            tsLblLanguage.Image = NavIcon(IconChar.Globe);
             tsBtnGuide.Image = NavIcon(IconChar.CircleQuestion);
             tsBtnLogout.Image = NavIcon(IconChar.RightFromBracket, ThemeConfig.DangerColor);
         }
@@ -268,6 +276,84 @@ namespace QuanLyVanTai.UI.Forms
             var bitmap = FormsIconHelper.ToBitmap(icon, (Color?)color ?? Color.FromArgb(51, 65, 85), 20, 0, FlipOrientation.Normal);
             _navIcons.Add(bitmap);
             return bitmap;
+        }
+
+        private void SetupLanguageControls()
+        {
+            tsCboLanguage.ComboBox.DisplayMember = "DisplayName";
+            tsCboLanguage.ComboBox.ValueMember = "Code";
+            tsCboLanguage.ComboBox.DataSource = CultureHelper.SupportedCultures
+                .Select(c => new { Code = c.Code, DisplayName = $"{c.Flag} {c.DisplayName}" })
+                .ToList();
+
+            string current = CultureHelper.CurrentCulture.Name;
+            var match = CultureHelper.SupportedCultures.FirstOrDefault(c => c.Code.Equals(current, StringComparison.OrdinalIgnoreCase));
+            if (!string.IsNullOrEmpty(match.Code))
+            {
+                tsCboLanguage.ComboBox.SelectedValue = match.Code;
+            }
+
+            tsCboLanguage.SelectedIndexChanged += (s, e) =>
+            {
+                if (_isChangingLanguage || tsCboLanguage.ComboBox.SelectedValue == null) return;
+                CultureHelper.SetCulture(tsCboLanguage.ComboBox.SelectedValue.ToString()!, savePreference: true);
+            };
+        }
+
+        private void OnCultureChanged()
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action(OnCultureChanged));
+                return;
+            }
+
+            _isChangingLanguage = true;
+            try
+            {
+                string current = CultureHelper.CurrentCulture.Name;
+                var match = CultureHelper.SupportedCultures.FirstOrDefault(c => c.Code.Equals(current, StringComparison.OrdinalIgnoreCase));
+                if (!string.IsNullOrEmpty(match.Code))
+                {
+                    tsCboLanguage.ComboBox.SelectedValue = match.Code;
+                }
+                ApplyRolePermissions();
+                UiTranslator.Apply(this);
+            }
+            finally
+            {
+                _isChangingLanguage = false;
+            }
+        }
+
+        private void InitializeChatbotWidget()
+        {
+            try
+            {
+                _chatbotWidget = new UcAiChatbot();
+                _chatbotWidget.ChatToggled += (s, e) => PositionChatbotWidget();
+                this.Controls.Add(_chatbotWidget);
+                _chatbotWidget.BringToFront();
+                PositionChatbotWidget();
+                this.Resize += (s, e) => PositionChatbotWidget();
+                this.Shown += (s, e) => PositionChatbotWidget();
+            }
+            catch (Exception ex)
+            {
+                LoggerService.Error(ex, "Không thể khởi tạo AI Chatbot Widget.");
+            }
+        }
+
+        private void PositionChatbotWidget()
+        {
+            if (_chatbotWidget == null) return;
+            double scale = this.DeviceDpi > 0 ? this.DeviceDpi / 96.0 : 1.0;
+            int margin = (int)Math.Round(18 * scale);
+            int bottomOffset = (int)Math.Round(156 * scale);
+            int x = this.ClientSize.Width - _chatbotWidget.Width - margin;
+            int y = this.ClientSize.Height - _chatbotWidget.Height - bottomOffset;
+            _chatbotWidget.Location = new Point(Math.Max(10, x), Math.Max(10, y));
+            _chatbotWidget.BringToFront();
         }
 
         public void SetStatus(string text, bool isLoading)
@@ -342,6 +428,10 @@ namespace QuanLyVanTai.UI.Forms
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
+            CultureHelper.CultureChanged -= OnCultureChanged;
+            _chatbotWidget?.Dispose();
+            _currentView?.Dispose();
+
             foreach (var icon in _navIcons)
                 icon.Dispose();
             _navIcons.Clear();
