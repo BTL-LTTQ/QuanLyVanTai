@@ -2,11 +2,9 @@
 using Core.DTOs;
 using Core.Helpers;
 using Core.Logging;
-using Core.Security;
 using FontAwesome.Sharp;
-using Microsoft.Extensions.Configuration;
 using QuanLyVanTai.BLL.Services;
-using QuanLyVanTai.DAL.Repositories;
+using QuanLyVanTai.UI.Utils;
 
 namespace QuanLyVanTai.UI.UserControls
 {
@@ -21,7 +19,7 @@ namespace QuanLyVanTai.UI.UserControls
         private CancellationTokenSource _cts = new();
 
         // ─────────────────────────────────────────────────────────────────────
-        //  Constructor — lấy connection string từ appsettings.json
+        //  Constructor — resolve service từ DI container (Repository → Service)
         // ─────────────────────────────────────────────────────────────────────
         public UcAdoReport()
         {
@@ -30,23 +28,14 @@ namespace QuanLyVanTai.UI.UserControls
             // Designer guard
             if (System.ComponentModel.LicenseManager.UsageMode ==
                 System.ComponentModel.LicenseUsageMode.Designtime || DesignMode)
+            {
+                _reportService = null!;
                 return;
+            }
 
             SetupUi();
 
-            // Đọc connection string giống Program.cs
-            var config = new ConfigurationBuilder()
-                .SetBasePath(AppContext.BaseDirectory)
-                .AddJsonFile("appsettings.json", optional: false)
-                .Build();
-
-            string connStr = DpapiProtector.Resolve(
-                config.GetConnectionString("DefaultConnection")
-                ?? "Server=.;Database=QuanLyVanTaiDb;Trusted_Connection=True;TrustServerCertificate=True;");
-
-            // Khởi tạo theo dependency chain: Repository → Service
-            var repo    = new ReportAdoRepository(connStr);
-            _reportService = new ReportAdoService(repo);
+            _reportService = AppServices.GetRequiredService<IReportAdoService>();
 
             // Preset: 12 tháng gần nhất
             dtpFrom.Value = DateTime.Today.AddMonths(-11).AddDays(1 - DateTime.Today.Day); // đầu tháng -11
