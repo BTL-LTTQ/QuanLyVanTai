@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Windows.Forms;
+using Core.Helpers;
 using QuanLyVanTai.BLL.DTOs;
 
 namespace QuanLyVanTai.UI.Components
@@ -170,7 +171,7 @@ namespace QuanLyVanTai.UI.Components
             {
                 using var fontEmpty = new Font("Segoe UI", 11f, FontStyle.Italic);
                 using var brushEmpty = new SolidBrush(Color.FromArgb(148, 163, 184));
-                g.DrawString("Chưa có chuyến xe được chọn hoặc sơ đồ trống.", fontEmpty, brushEmpty, 30, 40);
+                g.DrawString(UiTranslator.Translate("Chưa có chuyến xe được chọn hoặc sơ đồ trống."), fontEmpty, brushEmpty, 30, 40);
                 return;
             }
 
@@ -209,8 +210,8 @@ namespace QuanLyVanTai.UI.Components
 
                 // Tiêu đề Tầng (VD: TẦNG DƯỚI (Tầng 1) / TẦNG TRÊN (Tầng 2))
                 string floorTitle = (totalFloors > 1)
-                    ? (f == 1 ? "TẦNG 1 (DƯỚI) - DÃY A" : "TẦNG 2 (TRÊN) - DÃY B")
-                    : "KHOANG HÀNH KHÁCH";
+                    ? (f == 1 ? UiTranslator.Translate("TẦNG 1 (DƯỚI) - DÃY A") : UiTranslator.Translate("TẦNG 2 (TRÊN) - DÃY B"))
+                    : UiTranslator.Translate("KHOANG HÀNH KHÁCH");
 
                 using (var titleFont = new Font("Segoe UI", 10.5f, FontStyle.Bold))
                 using (var titleBrush = new SolidBrush(Color.FromArgb(30, 41, 59)))
@@ -268,7 +269,7 @@ namespace QuanLyVanTai.UI.Components
             g.DrawLine(penWheel, cx, cy, wheelRect.Left + 2, cy - 2);
             g.DrawLine(penWheel, cx, cy, wheelRect.Right - 2, cy - 2);
 
-            g.DrawString("Tài xế", fontLabel, textBrush, x + 26, y + 4);
+            g.DrawString(UiTranslator.Translate("Tài xế"), fontLabel, textBrush, x + 26, y + 4);
         }
 
         /// <summary>
@@ -282,7 +283,7 @@ namespace QuanLyVanTai.UI.Components
             using var textBrush = new SolidBrush(Color.FromArgb(100, 116, 139));
 
             g.DrawRectangle(penDoor, doorRect.X, doorRect.Y, doorRect.Width, doorRect.Height);
-            g.DrawString("Cửa lên", fontDoor, textBrush, x + 3, y + 2);
+            g.DrawString(UiTranslator.Translate("Cửa lên"), fontDoor, textBrush, x + 3, y + 2);
         }
 
         /// <summary>
