@@ -1,4 +1,4 @@
-namespace Core.Security
+﻿namespace Core.Security
 {
     public enum PermissionAction
     {
@@ -12,12 +12,11 @@ namespace Core.Security
 
     public static class SystemRoles
     {
-        public const string Admin = "Quản trị viên";
         public const string Manager = "Quản lý";
         public const string TicketStaff = "Nhân viên bán vé";
         public const string Customer = "Khách hàng";
 
-        public static readonly string[] AllRoles = [Admin, Manager, TicketStaff, Customer];
+        public static readonly string[] AllRoles = [Manager, TicketStaff, Customer];
     }
 
     public static class SystemMenus

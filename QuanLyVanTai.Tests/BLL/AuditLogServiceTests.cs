@@ -1,4 +1,4 @@
-using Core.Security;
+﻿using Core.Security;
 using Microsoft.EntityFrameworkCore;
 using QuanLyVanTai.BLL.Services;
 using QuanLyVanTai.DAL.Models;
@@ -15,7 +15,7 @@ namespace QuanLyVanTai.Tests.BLL
             using var db = TestDbContextFactory.Create();
             var service = new AuditLogService(db);
 
-            UserSession.Login(42, "admin_user", "Quản Trị Viên", SystemRoles.Admin);
+            UserSession.Login(42, "admin_user", "Quản Trị Viên", SystemRoles.Manager);
 
             await service.LogActionAsync(
                 action: "Thêm",
@@ -32,7 +32,7 @@ namespace QuanLyVanTai.Tests.BLL
             var log = logs[0];
             Assert.Equal(42, log.UserId);
             Assert.Equal("admin_user", log.Username);
-            Assert.Equal(SystemRoles.Admin, log.Role);
+            Assert.Equal(SystemRoles.Manager, log.Role);
             Assert.Equal("Thêm", log.Action);
             Assert.Equal("Tuyến xe", log.EntityName);
             Assert.Equal("101", log.RecordId);

@@ -289,7 +289,7 @@ namespace QuanLyVanTai.UI.UserControls
             foreach (var r in routes)
             {
                 string statusText = r.Status == "Active" ? "Đang hoạt động" : "Tạm ngừng";
-                string updatedInfo = r.CreatedBy ?? "admin";
+                string updatedInfo = r.CreatedBy ?? "quanly";
 
                 int rowIndex = dgvRoutes.Rows.Add(
                     r.Id,

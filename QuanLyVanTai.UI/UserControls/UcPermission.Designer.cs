@@ -1,4 +1,4 @@
-namespace QuanLyVanTai.UI.UserControls
+﻿namespace QuanLyVanTai.UI.UserControls
 {
     partial class UcPermission
     {
@@ -100,7 +100,7 @@ namespace QuanLyVanTai.UI.UserControls
             cboVaiTro.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             cboVaiTro.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             cboVaiTro.FormattingEnabled = true;
-            cboVaiTro.Items.AddRange(new object[] { "Quản trị viên", "Quản lý", "Nhân viên bán vé" });
+            cboVaiTro.Items.AddRange(new object[] { "Quản lý", "Nhân viên bán vé", "Khách hàng" });
             cboVaiTro.Location = new System.Drawing.Point(92, 15);
             cboVaiTro.Name = "cboVaiTro";
             cboVaiTro.Size = new System.Drawing.Size(340, 29);

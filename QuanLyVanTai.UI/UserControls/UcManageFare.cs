@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using Core.Configs;
 using Core.Helpers;
 using Core.Security;
@@ -351,7 +351,7 @@ namespace QuanLyVanTai.UI.UserControls
             {
                 btnSaveFare.Enabled = false;
                 string? status = cboDetailStatus.SelectedItem?.ToString();
-                string updatedBy = string.IsNullOrWhiteSpace(UserSession.CurrentUsername) ? "Admin" : UserSession.CurrentUsername;
+                string updatedBy = string.IsNullOrWhiteSpace(UserSession.CurrentUsername) ? "quanly" : UserSession.CurrentUsername;
 
                 var updated = await _routeService.UpdateRouteFareAsync(_selectedRouteId.Value, numBasePrice.Value, status, updatedBy);
                 errorProviderMain.Clear();

@@ -1,4 +1,4 @@
-{
+﻿{
  "&Hệ thống": "システム(&S)",
  "&Làm mới": "更新(&R)",
  "&Đăng xuất": "ログアウト(&L)",
@@ -340,7 +340,7 @@
  "Nhập địa chỉ email nhận vé điện tử (kèm tệp PDF):": "電子チケット (PDF添付) を受け取るメールアドレスを入力:",
  "Gửi Ngay": "今すぐ送信",
  "Hủy": "キャンセル",
- "TỔNG QUAN ĐIỀU HÀNH & PHÂN TÍCH DOANH THU (ADMIN)": "運営概要と売上分析 (管理者)",
+ "TỔNG QUAN ĐIỀU HÀNH & PHÂN TÍCH DOANH THU (QUẢN LÝ)": "運営概要と売上分析 (マネージャー)",
  "Thống kê biểu đồ thời gian thực dựa trên dữ liệu giao dịch vé thực tế": "実際のチケット取引データに基づくリアルタイムグラフ統計",
  "Mốc thời gian lọc:": "集計期間:",
  "Từ:": "開始:",
@@ -557,7 +557,7 @@
  "👤 Tổng tài khoản": "👤 アカウント合計",
  "✅ Đang hoạt động": "✅ 稼働中",
  "🔒 Bị khóa": "🔒 ロック中",
- "⚙️ Quản trị viên": "⚙️ 管理者",
+ "⚙️ Quản lý": "⚙️ マネージャー",
  "Tiến độ: {0}%": "進捗: {0}%",
  "{0} hành khách": "{0}名の乗客",
  "Tháng": "月",

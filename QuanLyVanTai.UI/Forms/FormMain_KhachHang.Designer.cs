@@ -1,4 +1,4 @@
-namespace QuanLyVanTai.UI.Forms
+﻿namespace QuanLyVanTai.UI.Forms
 {
     partial class FormMain_KhachHang
     {
@@ -33,8 +33,6 @@ namespace QuanLyVanTai.UI.Forms
             tsBtnBooking = new ToolStripButton();
             tsBtnRouteMap = new ToolStripButton();
             tsBtnHistory = new ToolStripButton();
-            tsBtnManageTickets = new ToolStripButton();
-            tsBtnCheckInQr = new ToolStripButton();
             toolStripSeparator3 = new ToolStripSeparator();
             tsBtnRefresh = new ToolStripButton();
             toolStripSeparator4 = new ToolStripSeparator();
@@ -134,7 +132,7 @@ namespace QuanLyVanTai.UI.Forms
             tsMain.Font = new Font("Segoe UI", 9.5F);
             tsMain.GripStyle = ToolStripGripStyle.Hidden;
             tsMain.ImageScalingSize = new Size(20, 20);
-            tsMain.Items.AddRange(new ToolStripItem[] { tsBtnBooking, tsBtnRouteMap, tsBtnHistory, tsBtnManageTickets, tsBtnCheckInQr, toolStripSeparator3, tsBtnRefresh, toolStripSeparator4, tsBtnGuide, tsBtnLogout });
+            tsMain.Items.AddRange(new ToolStripItem[] { tsBtnBooking, tsBtnRouteMap, tsBtnHistory, toolStripSeparator3, tsBtnRefresh, toolStripSeparator4, tsBtnGuide, tsBtnLogout });
             tsMain.Location = new Point(0, 35);
             tsMain.Name = "tsMain";
             tsMain.Padding = new Padding(12, 4, 12, 4);
@@ -174,28 +172,6 @@ namespace QuanLyVanTai.UI.Forms
             tsBtnHistory.Size = new Size(88, 25);
             tsBtnHistory.Text = "Vé Của Tôi";
             tsBtnHistory.ToolTipText = "Tra cứu, xem lại và in vé điện tử (Ctrl+H)";
-            // 
-            // tsBtnManageTickets
-            // 
-            tsBtnManageTickets.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-            tsBtnManageTickets.ForeColor = Color.FromArgb(124, 58, 237);
-            tsBtnManageTickets.ImageTransparentColor = Color.Magenta;
-            tsBtnManageTickets.Margin = new Padding(0, 1, 8, 2);
-            tsBtnManageTickets.Name = "tsBtnManageTickets";
-            tsBtnManageTickets.Size = new Size(93, 25);
-            tsBtnManageTickets.Text = "Quản Lý Vé";
-            tsBtnManageTickets.ToolTipText = "Quản lý vé, sửa thông tin, thu tiền và hủy vé tại quầy (Ctrl+T)";
-            // 
-            // tsBtnCheckInQr
-            // 
-            tsBtnCheckInQr.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-            tsBtnCheckInQr.ForeColor = Color.FromArgb(14, 165, 233);
-            tsBtnCheckInQr.ImageTransparentColor = Color.Magenta;
-            tsBtnCheckInQr.Margin = new Padding(0, 1, 8, 2);
-            tsBtnCheckInQr.Name = "tsBtnCheckInQr";
-            tsBtnCheckInQr.Size = new Size(142, 25);
-            tsBtnCheckInQr.Text = "Quét QR Check-in";
-            tsBtnCheckInQr.ToolTipText = "Quét mã QR Check-in hành khách lên xe (Ctrl+Q)";
             // 
             // toolStripSeparator3
             // 
@@ -339,8 +315,6 @@ namespace QuanLyVanTai.UI.Forms
         private ToolStripButton tsBtnBooking;
         private ToolStripButton tsBtnRouteMap;
         private ToolStripButton tsBtnHistory;
-        private ToolStripButton tsBtnManageTickets;
-        private ToolStripButton tsBtnCheckInQr;
         private ToolStripSeparator toolStripSeparator3;
         private ToolStripButton tsBtnRefresh;
         private ToolStripSeparator toolStripSeparator4;

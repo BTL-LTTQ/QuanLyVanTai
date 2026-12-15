@@ -1,4 +1,4 @@
-using Core.Security;
+﻿using Core.Security;
 using Microsoft.EntityFrameworkCore;
 using QuanLyVanTai.DAL;
 using QuanLyVanTai.DAL.Models;
@@ -123,7 +123,7 @@ namespace QuanLyVanTai.BLL.Services
         /// </summary>
         public async Task LoadPermissionsToUserSessionAsync(string roleName)
         {
-            if (roleName == SystemRoles.Admin)
+            if (roleName == SystemRoles.Manager)
             {
                 UserSession.SetAdminPermissions();
                 return;
@@ -146,7 +146,6 @@ namespace QuanLyVanTai.BLL.Services
         private List<RolePermission> InitializeDefaultPermissionsForRole(string roleName)
         {
             var result = new List<RolePermission>();
-            bool isAdmin = roleName == SystemRoles.Admin;
             bool isManager = roleName == SystemRoles.Manager;
             bool isTicketStaff = roleName == SystemRoles.TicketStaff;
 
@@ -158,18 +157,17 @@ namespace QuanLyVanTai.BLL.Services
                     || menu.Code == SystemMenus.Promotion;
                 bool isTicketMenu = menu.Code == SystemMenus.Ticket;
                 bool isFareMenu = menu.Code == SystemMenus.TicketFare;
-                bool isSystemMenu = menu.Code == SystemMenus.Permission || menu.Code == SystemMenus.AuditLog;
 
                 result.Add(new RolePermission
                 {
                     RoleName = roleName,
                     MenuCode = menu.Code,
                     MenuName = menu.Name,
-                    CanView = isAdmin || isManager || isTicketRelated,
-                    CanAdd = isAdmin || (isManager && !isSystemMenu) || isTicketMenu,
-                    CanEdit = isAdmin || (isManager && !isSystemMenu) || (isTicketStaff && isTicketMenu),
-                    CanDelete = isAdmin,
-                    CanExport = isAdmin || isManager || (isTicketStaff && (isTicketMenu || isFareMenu)),
+                    CanView = isManager || isTicketRelated,
+                    CanAdd = isManager || isTicketMenu,
+                    CanEdit = isManager || (isTicketStaff && isTicketMenu),
+                    CanDelete = isManager,
+                    CanExport = isManager || (isTicketStaff && (isTicketMenu || isFareMenu)),
                     UpdatedAt = DateTime.UtcNow
                 });
             }

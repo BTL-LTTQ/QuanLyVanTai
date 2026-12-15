@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Globalization;
@@ -270,7 +270,7 @@ namespace QuanLyVanTai.BLL.Services
             string period = $"Kỳ báo cáo: {report.FromDate:dd/MM/yyyy} – {report.ToDate:dd/MM/yyyy}";
             g.DrawString(period, fPeriod, white, Margin, 128);
 
-            string createdBy = string.IsNullOrWhiteSpace(report.GeneratedBy) ? "Quản trị viên" : report.GeneratedBy;
+            string createdBy = string.IsNullOrWhiteSpace(report.GeneratedBy) ? "Quản lý" : report.GeneratedBy;
             g.DrawString($"Người lập: {createdBy}", fMeta, white,
                 new RectangleF(0, 46, ImageWidth - Margin, 26), rightAlign);
             g.DrawString($"Thời điểm xuất: {report.GeneratedAt:dd/MM/yyyy HH:mm}", fMeta, white,

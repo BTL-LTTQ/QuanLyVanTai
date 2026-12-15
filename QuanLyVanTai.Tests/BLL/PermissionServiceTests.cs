@@ -1,4 +1,4 @@
-using Core.Security;
+﻿using Core.Security;
 using Microsoft.EntityFrameworkCore;
 using QuanLyVanTai.BLL.Services;
 using QuanLyVanTai.DAL.Models;
@@ -118,10 +118,10 @@ namespace QuanLyVanTai.Tests.BLL
             using var db = TestDbContextFactory.Create();
             var service = new PermissionService(db);
 
-            UserSession.Login(1, "admin", "Admin", SystemRoles.Admin);
-            await service.LoadPermissionsToUserSessionAsync(SystemRoles.Admin);
+            UserSession.Login(1, "admin", "Admin", SystemRoles.Manager);
+            await service.LoadPermissionsToUserSessionAsync(SystemRoles.Manager);
 
-            Assert.Equal(SystemRoles.Admin, UserSession.CurrentRole);
+            Assert.Equal(SystemRoles.Manager, UserSession.CurrentRole);
             Assert.True(UserSession.HasPermission(SystemMenus.Route, PermissionAction.Delete));
             Assert.True(UserSession.HasPermission(SystemMenus.Permission, PermissionAction.Edit));
         }

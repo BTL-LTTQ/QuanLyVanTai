@@ -412,7 +412,7 @@
             lblStatusUser.Name = "lblStatusUser";
             lblStatusUser.Padding = new Padding(4, 0, 4, 0);
             lblStatusUser.Size = new Size(193, 24);
-            lblStatusUser.Text = "admin (Quản trị viên)";
+            lblStatusUser.Text = "quanly (Quản lý)";
             // 
             // lblStatusVersion
             // 

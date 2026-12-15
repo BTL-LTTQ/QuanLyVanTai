@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Core.Interfaces;
 
@@ -33,7 +33,7 @@ namespace QuanLyVanTai.DAL.Models
 
         [Required]
         [MaxLength(30)]
-        public string Role { get; set; } = "Nhân viên bán vé"; // Quản trị viên, Quản lý, Nhân viên bán vé
+        public string Role { get; set; } = "Nhân viên bán vé"; // Quản lý, Nhân viên bán vé, Khách hàng
 
         [Required]
         [MaxLength(30)]

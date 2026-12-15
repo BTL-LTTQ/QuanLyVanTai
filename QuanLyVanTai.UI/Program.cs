@@ -128,15 +128,21 @@ namespace QuanLyVanTai.UI
 
                         string role = SessionManager.CurrentUser?.Role ?? string.Empty;
 
-                        // Vai trò 1 (Nhân viên bán vé / Khách hàng): Mở FormMain_KhachHang
-                        if (role.Contains("bán vé", StringComparison.OrdinalIgnoreCase) ||
+                        // Khách hàng: Mở FormMain_KhachHang (đặt vé, lịch sử vé của tôi)
+                        if (string.Equals(role, SystemRoles.Customer, StringComparison.OrdinalIgnoreCase) ||
                             role.Contains("khách hàng", StringComparison.OrdinalIgnoreCase))
                         {
                             Application.Run(new FormMain_KhachHang());
                         }
+                        // Nhân viên bán vé: Mở FormMain_NhanVien (bán vé quầy, quản lý vé, check-in QR)
+                        else if (string.Equals(role, SystemRoles.TicketStaff, StringComparison.OrdinalIgnoreCase) ||
+                                 role.Contains("bán vé", StringComparison.OrdinalIgnoreCase))
+                        {
+                            Application.Run(new FormMain_NhanVien());
+                        }
                         else
                         {
-                            // Vai trò 2 (Quản trị viên / Quản lý): Mở FormMain
+                            // Quản lý: Mở FormMain (toàn quyền theo phân quyền)
                             Application.Run(new FormMain());
                         }
 

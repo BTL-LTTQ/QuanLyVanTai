@@ -1,4 +1,4 @@
-# Hệ Thống Quản Lý Vận Tải Hành Khách (QuanLyVanTai)
+﻿# Hệ Thống Quản Lý Vận Tải Hành Khách (QuanLyVanTai)
 
 [![Build Status](https://img.shields.io/badge/Build-Passing-brightgreen?logo=githubactions&logoColor=white)](.github/workflows/build.yml)
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
@@ -77,7 +77,7 @@ QuanLyVanTai/
 │
 ├── QuanLyVanTai.UI/
 │   ├── Components/       # SeatMapControl
-│   ├── Forms/            # FrmAuth, FormMain, FormMain_KhachHang, FrmTicketDetail,
+│   ├── Forms/            # FrmAuth, FormMain, FormMain_NhanVien, FormMain_KhachHang, FrmTicketDetail,
 │   │                     # FrmTicketPrintPreview, FrmConfirmDelete, FrmErrorDialog
 │   ├── Images/           # Icon hiển thị trên menu
 │   ├── Models/           # TicketDisplayModel
@@ -129,13 +129,12 @@ Database `QuanLyVanTaiDb` gồm **10 bảng thực thể** (cộng bảng liên 
 
 ## 🔐 Phân Quyền (RBAC)
 
-Hệ thống có 4 vai trò (`Core/Security/Enums.cs`):
+Hệ thống có 3 vai trò (`Core/Security/Enums.cs`):
 
 | Vai trò | Màn hình chính | Quyền hạn |
 | --- | --- | --- |
-| Quản trị viên | `FormMain` | Toàn quyền, kể cả phân quyền & nhật ký |
-| Quản lý | `FormMain` | Quản lý tuyến – trạm – phương tiện – nhân sự – giá vé – khuyến mãi |
-| Nhân viên bán vé | `FormMain_KhachHang` | Bán vé, tra cứu vé, in vé |
+| Quản lý | `FormMain` | Toàn quyền, kể cả phân quyền & nhật ký |
+| Nhân viên bán vé | `FormMain_NhanVien` | Bán vé tại quầy, quản lý vé, check-in QR, tra cứu & in vé |
 | Khách hàng | `FormMain_KhachHang` | Đặt vé trực tuyến, xem lịch sử vé |
 
 ---
@@ -206,7 +205,6 @@ Ngoài dữ liệu mẫu về trạm, xe, tuyến, tài xế, chuyến xe và ph
 
 | Tài khoản | Mật khẩu | Vai trò |
 | --- | --- | --- |
-| `admin` | `admin123` | Quản trị viên |
 | `quanly` | `quanly123` | Quản lý |
 | `nhanvien` | `nhanvien123` | Nhân viên bán vé |
 | `khachhang` | `khachhang123` | Khách hàng |
