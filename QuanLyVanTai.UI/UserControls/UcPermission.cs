@@ -1,4 +1,4 @@
-using Core.Configs;
+﻿using Core.Configs;
 using Core.Security;
 using FontAwesome.Sharp;
 using QuanLyVanTai.BLL.Services;
@@ -140,7 +140,7 @@ namespace QuanLyVanTai.UI.UserControls
             _isLoading = true;
             try
             {
-                string vaiTro = cboVaiTro.SelectedItem?.ToString() ?? SystemRoles.Admin;
+                string vaiTro = cboVaiTro.SelectedItem?.ToString() ?? SystemRoles.Manager;
                 var perms = await _permissionService.GetPermissionsByRoleAsync(vaiTro);
 
                 dgvPhanQuyen.Rows.Clear();
@@ -148,11 +148,11 @@ namespace QuanLyVanTai.UI.UserControls
             foreach (var menu in SystemMenus.AllMenus)
             {
                 var perm = perms.FirstOrDefault(p => p.MenuCode == menu.Code);
-                bool canView = perm?.CanView ?? (vaiTro == SystemRoles.Admin);
-                bool canAdd = perm?.CanAdd ?? (vaiTro == SystemRoles.Admin);
-                bool canEdit = perm?.CanEdit ?? (vaiTro == SystemRoles.Admin);
-                bool canDelete = perm?.CanDelete ?? (vaiTro == SystemRoles.Admin);
-                bool canExport = perm?.CanExport ?? (vaiTro == SystemRoles.Admin);
+                bool canView = perm?.CanView ?? (vaiTro == SystemRoles.Manager);
+                bool canAdd = perm?.CanAdd ?? (vaiTro == SystemRoles.Manager);
+                bool canEdit = perm?.CanEdit ?? (vaiTro == SystemRoles.Manager);
+                bool canDelete = perm?.CanDelete ?? (vaiTro == SystemRoles.Manager);
+                bool canExport = perm?.CanExport ?? (vaiTro == SystemRoles.Manager);
 
                 dgvPhanQuyen.Rows.Add(
                     menu.Code,
@@ -165,8 +165,8 @@ namespace QuanLyVanTai.UI.UserControls
                 );
             }
 
-            // Quản trị viên luôn có toàn quyền và không cần sửa chính nó
-            bool isReadOnly = vaiTro == SystemRoles.Admin;
+            // Quản lý là vai trò cao nhất, luôn có toàn quyền và không cần sửa
+            bool isReadOnly = vaiTro == SystemRoles.Manager;
             foreach (DataGridViewRow row in dgvPhanQuyen.Rows)
             {
                 row.Cells["colXem"].ReadOnly = isReadOnly;

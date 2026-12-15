@@ -1,4 +1,4 @@
-using System.Net.Mail;
+﻿using System.Net.Mail;
 using System.Text.RegularExpressions;
 using Core.Configs;
 using Core.Helpers;
@@ -28,7 +28,6 @@ namespace QuanLyVanTai.UI.UserControls
         // Danh sách roles theo model Account
         private static readonly string[] Roles =
         [
-            SystemRoles.Admin,
             SystemRoles.Manager,
             SystemRoles.TicketStaff
         ];
@@ -64,7 +63,7 @@ namespace QuanLyVanTai.UI.UserControls
             var cardTotal = CreateStatCard("👤 Tổng tài khoản", "0", Color.FromArgb(59, 130, 246), 0, out lblStatTotal);
             var cardActive = CreateStatCard("✅ Đang hoạt động", "0", Color.FromArgb(16, 185, 129), 230, out lblStatActive);
             var cardLocked = CreateStatCard("🔒 Bị khóa", "0", Color.FromArgb(239, 68, 68), 460, out lblStatLocked);
-            var cardAdmin = CreateStatCard("⚙️ Quản trị viên", "0", Color.FromArgb(139, 92, 246), 690, out lblStatAdmin);
+            var cardAdmin = CreateStatCard("⚙️ Quản lý", "0", Color.FromArgb(139, 92, 246), 690, out lblStatAdmin);
             pnlStats.Controls.AddRange([cardTotal, cardActive, cardLocked, cardAdmin]);
 
             // Toolbar items
@@ -289,11 +288,9 @@ namespace QuanLyVanTai.UI.UserControls
                 statusCell.Style.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
 
                 var roleCell = row.Cells["colRole"];
-                roleCell.Style.ForeColor = a.Role == SystemRoles.Admin
+                roleCell.Style.ForeColor = a.Role == SystemRoles.Manager
                     ? Color.FromArgb(139, 92, 246)
-                    : a.Role == SystemRoles.Manager
-                        ? Color.FromArgb(59, 130, 246)
-                        : ThemeConfig.TextMain;
+                    : ThemeConfig.TextMain;
             }
         }
 
@@ -302,7 +299,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblStatTotal.Text = accounts.Count.ToString();
             lblStatActive.Text = accounts.Count(a => a.Status == "Active").ToString();
             lblStatLocked.Text = accounts.Count(a => a.Status == "Locked").ToString();
-            lblStatAdmin.Text = accounts.Count(a => a.Role == SystemRoles.Admin).ToString();
+            lblStatAdmin.Text = accounts.Count(a => a.Role == SystemRoles.Manager).ToString();
         }
 
         // ==========================================

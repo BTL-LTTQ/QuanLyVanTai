@@ -1,4 +1,4 @@
-using Core.Helpers;
+﻿using Core.Helpers;
 using Core.Security;
 using Microsoft.EntityFrameworkCore;
 using QuanLyVanTai.BLL.DTOs;
@@ -55,7 +55,7 @@ namespace QuanLyVanTai.Tests.BLL
                 FullName = "Admin Test User",
                 PasswordHash = hash,
                 PasswordSalt = salt,
-                Role = SystemRoles.Admin,
+                Role = SystemRoles.Manager,
                 Status = "Active",
                 FailedLoginAttempts = 2
             });
@@ -71,7 +71,7 @@ namespace QuanLyVanTai.Tests.BLL
             Assert.True(result.Success);
             Assert.NotNull(result.Account);
             Assert.Equal("admin_test", result.Account.Username);
-            Assert.Equal(SystemRoles.Admin, result.Account.Role);
+            Assert.Equal(SystemRoles.Manager, result.Account.Role);
 
             // Failed login attempts should be reset to 0
             var account = await db.Accounts.FirstAsync(a => a.Username == "admin_test");
@@ -211,7 +211,7 @@ namespace QuanLyVanTai.Tests.BLL
                 PhoneNumber = "0901234567",
                 PasswordHash = oldHash,
                 PasswordSalt = oldSalt,
-                Role = SystemRoles.Admin,
+                Role = SystemRoles.Manager,
                 Status = "Active",
                 FailedLoginAttempts = 0
             };
@@ -226,7 +226,7 @@ namespace QuanLyVanTai.Tests.BLL
             var updated = await db.Accounts.FirstAsync(a => a.Id == account.Id);
             Assert.NotEqual(oldSalt, updated.PasswordSalt);
             Assert.NotEqual(oldHash, updated.PasswordHash);
-            Assert.Equal(SystemRoles.Admin, updated.Role);
+            Assert.Equal(SystemRoles.Manager, updated.Role);
             Assert.Equal("Active", updated.Status);
             Assert.Equal("Admin Change Pass", updated.FullName);
 
@@ -401,7 +401,7 @@ namespace QuanLyVanTai.Tests.BLL
                 PhoneNumber = "0900000001",
                 PasswordHash = "hash",
                 PasswordSalt = "salt",
-                Role = SystemRoles.Admin,
+                Role = SystemRoles.Manager,
                 Status = "Active"
             };
             db.Accounts.Add(account);

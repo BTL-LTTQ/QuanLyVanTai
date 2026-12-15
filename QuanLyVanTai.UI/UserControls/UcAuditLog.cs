@@ -1,4 +1,4 @@
-using Core.Configs;
+﻿using Core.Configs;
 using Core.Helpers;
 using Core.Security;
 using FontAwesome.Sharp;
@@ -39,7 +39,7 @@ namespace QuanLyVanTai.UI.UserControls
             dateTimePicker2.Value = DateTime.Today;
 
             comboBox1.Items.Clear();
-            comboBox1.Items.AddRange(["Tất cả", "admin", "quanly", "nhanvien"]);
+            comboBox1.Items.AddRange(["Tất cả", "quanly", "nhanvien", "khachhang"]);
             comboBox1.DropDownStyle = ComboBoxStyle.DropDownList;
             comboBox1.SelectedIndex = 0;
 

@@ -15,7 +15,6 @@ namespace QuanLyVanTai.DAL
         // KHÔNG dùng cho tài khoản thực — tài khoản thực dùng salt ngẫu nhiên.
         // Chuỗi base64 dưới đây = SHA256("QuanLyVanTai_SeedSalt_2026") lấy 16 bytes đầu
         // =================================================================
-        private const string SeedSaltAdmin    = "seed_salt_admin_v1_2026==";
         private const string SeedSaltManager  = "seed_salt_qly_v1_2026===";
         private const string SeedSaltStaff    = "seed_salt_nv_v1_2026====";
 
@@ -42,7 +41,6 @@ namespace QuanLyVanTai.DAL
         }
 
         // Pre-compute hash + salt cho 3 tài khoản seed (static = chỉ tính 1 lần)
-        private static readonly (string Hash, string Salt) _adminCred    = HashSeedPassword("admin123",    SeedSaltAdmin);
         private static readonly (string Hash, string Salt) _managerCred  = HashSeedPassword("quanly123",   SeedSaltManager);
         private static readonly (string Hash, string Salt) _staffCred    = HashSeedPassword("nhanvien123", SeedSaltStaff);
 
@@ -135,22 +133,8 @@ namespace QuanLyVanTai.DAL
                 entity.HasQueryFilter(e => !e.IsDeleted);
 
                 // Seed data tài khoản mặc định — mật khẩu đã được băm PBKDF2 SHA-256 + salt
-                // Mật khẩu mặc định: admin=admin123 | quanly=quanly123 | nhanvien=nhanvien123
+                // Mật khẩu mặc định: quanly=quanly123 | nhanvien=nhanvien123
                 entity.HasData(
-                    new Account
-                    {
-                        Id = 1,
-                        Username = "admin",
-                        PasswordHash = _adminCred.Hash,
-                        PasswordSalt = _adminCred.Salt,
-                        FullName = "Quản trị hệ thống",
-                        Email = "admin@vantai.com",
-                        PhoneNumber = "0988888888",
-                        Role = SystemRoles.Admin,
-                        Status = "Active",
-                        CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
-                        CreatedBy = "System"
-                    },
                     new Account
                     {
                         Id = 2,
@@ -291,15 +275,16 @@ namespace QuanLyVanTai.DAL
 
                 // Seed permissions
                 var seedData = new List<RolePermission>();
-                int permId = 1;
+                // Giữ dải Id 11-20 cho Quản lý (Id 1-10 trước đây thuộc vai trò Quản trị viên đã gộp bỏ)
+                int permId = 11;
 
-                // 1. Quản trị viên (Toàn quyền mọi chức năng)
+                // 1. Quản lý (Toàn quyền mọi chức năng)
                 foreach (var menu in SystemMenus.AllMenus)
                 {
                     seedData.Add(new RolePermission
                     {
                         Id = permId++,
-                        RoleName = SystemRoles.Admin,
+                        RoleName = SystemRoles.Manager,
                         MenuCode = menu.Code,
                         MenuName = menu.Name,
                         CanView = true,
@@ -311,26 +296,7 @@ namespace QuanLyVanTai.DAL
                     });
                 }
 
-                // 2. Quản lý
-                foreach (var menu in SystemMenus.AllMenus)
-                {
-                    bool isSystemMenu = menu.Code == SystemMenus.Permission || menu.Code == SystemMenus.AuditLog;
-                    seedData.Add(new RolePermission
-                    {
-                        Id = permId++,
-                        RoleName = SystemRoles.Manager,
-                        MenuCode = menu.Code,
-                        MenuName = menu.Name,
-                        CanView = true,
-                        CanAdd = !isSystemMenu,
-                        CanEdit = !isSystemMenu,
-                        CanDelete = false, // Quản lý không được xóa dữ liệu
-                        CanExport = true,
-                        UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
-                    });
-                }
-
-                // 3. Nhân viên bán vé
+                // 2. Nhân viên bán vé
                 foreach (var menu in SystemMenus.AllMenus)
                 {
                     bool isTicketRelated = menu.Code == SystemMenus.Ticket

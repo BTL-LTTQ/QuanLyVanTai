@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Sockets;
 
 namespace Core.Security
@@ -16,9 +16,9 @@ namespace Core.Security
     public static class UserSession
     {
         public static int CurrentUserId { get; private set; } = 1;
-        public static string CurrentUsername { get; private set; } = "admin";
+        public static string CurrentUsername { get; private set; } = "quanly";
         public static string CurrentFullName { get; private set; } = "Quản trị hệ thống";
-        public static string CurrentRole { get; private set; } = SystemRoles.Admin;
+        public static string CurrentRole { get; private set; } = SystemRoles.Manager;
         public static string CurrentIpAddress { get; private set; } = GetLocalIpAddress();
 
         private static readonly Dictionary<string, UserPermissionItem> _permissions = new(StringComparer.OrdinalIgnoreCase);
@@ -27,7 +27,7 @@ namespace Core.Security
 
         static UserSession()
         {
-            // Default initialization for Admin: all permissions
+            // Default initialization for Quản lý: all permissions
             SetAdminPermissions();
         }
 
@@ -68,7 +68,7 @@ namespace Core.Security
             {
                 SetPermissions(permissions);
             }
-            else if (role == SystemRoles.Admin)
+            else if (role == SystemRoles.Manager)
             {
                 SetAdminPermissions();
             }
@@ -91,8 +91,8 @@ namespace Core.Security
 
         public static bool HasPermission(string menuCode, PermissionAction action)
         {
-            // Admin role has full access
-            if (CurrentRole == SystemRoles.Admin)
+            // Vai trò Quản lý có toàn quyền
+            if (CurrentRole == SystemRoles.Manager)
                 return true;
 
             if (!_permissions.TryGetValue(menuCode, out var item))
@@ -111,7 +111,7 @@ namespace Core.Security
 
         public static UserPermissionItem? GetPermission(string menuCode)
         {
-            if (CurrentRole == SystemRoles.Admin)
+            if (CurrentRole == SystemRoles.Manager)
             {
                 return new UserPermissionItem
                 {

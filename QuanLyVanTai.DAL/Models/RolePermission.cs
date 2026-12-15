@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace QuanLyVanTai.DAL.Models
@@ -12,7 +12,7 @@ namespace QuanLyVanTai.DAL.Models
 
         [Required]
         [MaxLength(50)]
-        public string RoleName { get; set; } = string.Empty; // Quản trị viên, Quản lý, Nhân viên bán vé
+        public string RoleName { get; set; } = string.Empty; // Quản lý, Nhân viên bán vé, Khách hàng
 
         [Required]
         [MaxLength(50)]

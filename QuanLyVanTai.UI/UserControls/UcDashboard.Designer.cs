@@ -259,7 +259,7 @@
             lblDashboardTitle.Name = "lblDashboardTitle";
             lblDashboardTitle.Size = new Size(739, 35);
             lblDashboardTitle.TabIndex = 0;
-            lblDashboardTitle.Text = "TỔNG QUAN ĐIỀU HÀNH & PHÂN TÍCH DOANH THU (ADMIN)";
+            lblDashboardTitle.Text = "TỔNG QUAN ĐIỀU HÀNH & PHÂN TÍCH DOANH THU (QUẢN LÝ)";
             // 
             // lblDashboardDate
             // 

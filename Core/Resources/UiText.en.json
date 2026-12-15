@@ -1,4 +1,4 @@
-{
+﻿{
  "&Hệ thống": "&System",
  "&Làm mới": "&Refresh",
  "&Đăng xuất": "&Log out",
@@ -340,7 +340,7 @@
  "Nhập địa chỉ email nhận vé điện tử (kèm tệp PDF):": "Enter the email address to receive the e-ticket (with PDF attachment):",
  "Gửi Ngay": "Send Now",
  "Hủy": "Cancel",
- "TỔNG QUAN ĐIỀU HÀNH & PHÂN TÍCH DOANH THU (ADMIN)": "OPERATIONS OVERVIEW & REVENUE ANALYTICS (ADMIN)",
+ "TỔNG QUAN ĐIỀU HÀNH & PHÂN TÍCH DOANH THU (QUẢN LÝ)": "OPERATIONS OVERVIEW & REVENUE ANALYTICS (MANAGER)",
  "Thống kê biểu đồ thời gian thực dựa trên dữ liệu giao dịch vé thực tế": "Real-time chart statistics based on actual ticket transaction data",
  "Mốc thời gian lọc:": "Filter period:",
  "Từ:": "From:",
@@ -557,7 +557,7 @@
  "👤 Tổng tài khoản": "👤 Total accounts",
  "✅ Đang hoạt động": "✅ Active",
  "🔒 Bị khóa": "🔒 Locked",
- "⚙️ Quản trị viên": "⚙️ Administrators",
+ "⚙️ Quản lý": "⚙️ Manager",
  "Tiến độ: {0}%": "Progress: {0}%",
  "{0} hành khách": "{0} passengers",
  "Tháng": "Month",
