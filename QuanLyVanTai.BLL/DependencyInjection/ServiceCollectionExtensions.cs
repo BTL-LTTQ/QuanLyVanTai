@@ -61,8 +61,26 @@ namespace QuanLyVanTai.BLL.DependencyInjection
                 new AiChatbotService(chatbotConfig ?? new AiChatbotConfig { Provider = "Gemini", ApiKey = "offline" }));
 
             // Hai cổng thanh toán cùng implement IPaymentGatewayService -> phân biệt bằng key
-            services.AddKeyedTransient<IPaymentGatewayService>("VNPay", (_, _) => new VnPayGatewayService());
-            services.AddKeyedTransient<IPaymentGatewayService>("MoMo", (_, _) => new MoMoGatewayService());
+            services.AddKeyedSingleton("VNPay", (_, _) =>
+            {
+                var config = new VnPayConfig();
+                return HttpClientHelper.GetSharedGatewayHelper("VNPay", config.QueryUrl);
+            });
+            services.AddKeyedSingleton("MoMo", (_, _) =>
+            {
+                var config = new MoMoConfig();
+                return HttpClientHelper.GetSharedGatewayHelper("MoMo", config.BaseUrl);
+            });
+            services.AddKeyedTransient<IPaymentGatewayService>("VNPay", (sp, _) =>
+                new VnPayGatewayService(
+                    new VnPayConfig(),
+                    null,
+                    sp.GetRequiredKeyedService<HttpClientHelper>("VNPay")));
+            services.AddKeyedTransient<IPaymentGatewayService>("MoMo", (sp, _) =>
+                new MoMoGatewayService(
+                    new MoMoConfig(),
+                    null,
+                    sp.GetRequiredKeyedService<HttpClientHelper>("MoMo")));
 
             // Các service nghiệp vụ cụ thể
             services.AddTransient<AccountService>();
