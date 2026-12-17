@@ -21,6 +21,74 @@ namespace QuanLyVanTai.BLL.Services
         private const int PdfHeaderLength = 15;
 
         /// <summary>
+        /// Đọc ảnh logo từ Stream và tạo bản sao Bitmap độc lập trong bộ nhớ
+        /// (không giữ khóa Stream hay file gốc sau khi hàm trả về).
+        /// </summary>
+        public static Bitmap LoadLogo(Stream stream)
+        {
+            ArgumentNullException.ThrowIfNull(stream);
+            using var loaded = Image.FromStream(stream, useEmbeddedColorManagement: false, validateImageData: true);
+            return new Bitmap(loaded);
+        }
+
+        /// <summary>
+        /// Thử đọc ảnh logo từ Stream; trả về null nếu stream rỗng hoặc dữ liệu ảnh không hợp lệ.
+        /// </summary>
+        public static Bitmap? TryLoadLogoFromStream(Stream? stream)
+        {
+            if (stream == null || (stream.CanSeek && stream.Length == 0))
+                return null;
+
+            try
+            {
+                return LoadLogo(stream);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Thử đọc ảnh logo từ đường dẫn file; trả về null nếu đường dẫn trống,
+        /// file không tồn tại hoặc nội dung không phải ảnh hợp lệ.
+        /// </summary>
+        public static Bitmap? TryLoadLogo(string? filePath)
+        {
+            if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+                return null;
+
+            try
+            {
+                byte[] bytes = File.ReadAllBytes(filePath);
+                using var ms = new MemoryStream(bytes, writable: false);
+                return LoadLogo(ms);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Tính khung hình chữ nhật căn giữa giữ nguyên tỷ lệ khung hình (aspect ratio)
+        /// khi đặt ảnh kích thước (sourceWidth × sourceHeight) vào trong vùng đích bounds.
+        /// </summary>
+        public static Rectangle FitRectangle(Rectangle bounds, int sourceWidth, int sourceHeight)
+        {
+            if (bounds.Width <= 0 || bounds.Height <= 0 || sourceWidth <= 0 || sourceHeight <= 0)
+                return bounds;
+
+            double scale = Math.Min((double)bounds.Width / sourceWidth, (double)bounds.Height / sourceHeight);
+            int drawW = Math.Max(1, (int)Math.Round(sourceWidth * scale));
+            int drawH = Math.Max(1, (int)Math.Round(sourceHeight * scale));
+            int drawX = bounds.X + (bounds.Width - drawW) / 2;
+            int drawY = bounds.Y + (bounds.Height - drawH) / 2;
+
+            return new Rectangle(drawX, drawY, drawW, drawH);
+        }
+
+        /// <summary>
         /// Mã hóa một Bitmap thành JPEG trong bộ nhớ với chất lượng cho trước.
         /// </summary>
         /// <param name="bitmap">Ảnh nguồn (không bị Dispose bởi hàm này).</param>

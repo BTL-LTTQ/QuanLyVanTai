@@ -11,7 +11,7 @@
         private System.Windows.Forms.Label lblDashboardDate;
 
         // Filter Bar
-        private System.Windows.Forms.Panel pnlFilterBar;
+        private System.Windows.Forms.FlowLayoutPanel pnlFilterBar;
         private System.Windows.Forms.Label lblFilterRange;
         private System.Windows.Forms.ComboBox cboDateFilter;
         private System.Windows.Forms.Label lblFromDate;
@@ -20,6 +20,7 @@
         private System.Windows.Forms.DateTimePicker dtpToDate;
         private FontAwesome.Sharp.IconButton btnApplyFilter;
         private FontAwesome.Sharp.IconButton btnRefresh;
+        private FontAwesome.Sharp.IconButton btnPrintPreview;
         private FontAwesome.Sharp.IconButton btnExportPdf;
         private FontAwesome.Sharp.IconButton btnToggleMode;
         private System.Windows.Forms.FlowLayoutPanel flpFilterActions;
@@ -119,7 +120,7 @@
             pnlHeader = new Panel();
             lblDashboardTitle = new Label();
             lblDashboardDate = new Label();
-            pnlFilterBar = new Panel();
+            pnlFilterBar = new FlowLayoutPanel();
             lblFilterRange = new Label();
             cboDateFilter = new ComboBox();
             lblFromDate = new Label();
@@ -128,6 +129,7 @@
             dtpToDate = new DateTimePicker();
             btnApplyFilter = new FontAwesome.Sharp.IconButton();
             btnRefresh = new FontAwesome.Sharp.IconButton();
+            btnPrintPreview = new FontAwesome.Sharp.IconButton();
             btnExportPdf = new FontAwesome.Sharp.IconButton();
             btnToggleMode = new FontAwesome.Sharp.IconButton();
             flpFilterActions = new FlowLayoutPanel();
@@ -230,7 +232,7 @@
             tlpRoot.Name = "tlpRoot";
             tlpRoot.RowCount = 5;
             tlpRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 68F));
-            tlpRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
+            tlpRoot.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             tlpRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 106F));
             tlpRoot.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             tlpRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
@@ -275,18 +277,22 @@
             // flpFilterActions
             // 
             flpFilterActions.AutoSize = true;
-            flpFilterActions.Controls.Add(btnToggleMode);
+            flpFilterActions.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            flpFilterActions.Controls.Add(btnPrintPreview);
             flpFilterActions.Controls.Add(btnExportPdf);
-            flpFilterActions.Dock = DockStyle.Right;
-            flpFilterActions.FlowDirection = FlowDirection.RightToLeft;
-            flpFilterActions.Location = new Point(853, 8);
+            flpFilterActions.Controls.Add(btnToggleMode);
+            flpFilterActions.FlowDirection = FlowDirection.LeftToRight;
+            flpFilterActions.Location = new Point(828, 8);
+            flpFilterActions.Margin = new Padding(4, 0, 0, 4);
             flpFilterActions.Name = "flpFilterActions";
-            flpFilterActions.Size = new Size(387, 38);
+            flpFilterActions.Size = new Size(512, 38);
             flpFilterActions.TabIndex = 8;
             flpFilterActions.WrapContents = false;
             // 
             // pnlFilterBar
             // 
+            pnlFilterBar.AutoSize = true;
+            pnlFilterBar.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             pnlFilterBar.BackColor = Color.White;
             pnlFilterBar.Controls.Add(lblFilterRange);
             pnlFilterBar.Controls.Add(cboDateFilter);
@@ -301,16 +307,18 @@
             pnlFilterBar.Location = new Point(0, 68);
             pnlFilterBar.Margin = new Padding(0);
             pnlFilterBar.Name = "pnlFilterBar";
-            pnlFilterBar.Padding = new Padding(20, 8, 20, 8);
-            pnlFilterBar.Size = new Size(1260, 56);
+            pnlFilterBar.Padding = new Padding(18, 8, 18, 6);
+            pnlFilterBar.Size = new Size(1260, 96);
             pnlFilterBar.TabIndex = 1;
+            pnlFilterBar.WrapContents = true;
             // 
             // lblFilterRange
             // 
             lblFilterRange.AutoSize = true;
             lblFilterRange.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblFilterRange.ForeColor = Color.FromArgb(51, 65, 85);
-            lblFilterRange.Location = new Point(18, 18);
+            lblFilterRange.Location = new Point(0, 9);
+            lblFilterRange.Margin = new Padding(0, 9, 6, 4);
             lblFilterRange.Name = "lblFilterRange";
             lblFilterRange.Size = new Size(133, 20);
             lblFilterRange.TabIndex = 0;
@@ -322,9 +330,10 @@
             cboDateFilter.Font = new Font("Segoe UI", 9F);
             cboDateFilter.FormattingEnabled = true;
             cboDateFilter.Items.AddRange(new object[] { "7 ngày gần nhất", "30 ngày gần nhất", "Tháng này", "Tùy chọn ngày" });
-            cboDateFilter.Location = new Point(152, 14);
+            cboDateFilter.Location = new Point(139, 5);
+            cboDateFilter.Margin = new Padding(0, 5, 8, 4);
             cboDateFilter.Name = "cboDateFilter";
-            cboDateFilter.Size = new Size(145, 28);
+            cboDateFilter.Size = new Size(140, 28);
             cboDateFilter.TabIndex = 1;
             // 
             // lblFromDate
@@ -332,7 +341,8 @@
             lblFromDate.AutoSize = true;
             lblFromDate.Font = new Font("Segoe UI", 9F);
             lblFromDate.ForeColor = Color.FromArgb(100, 116, 139);
-            lblFromDate.Location = new Point(310, 18);
+            lblFromDate.Location = new Point(287, 9);
+            lblFromDate.Margin = new Padding(0, 9, 4, 4);
             lblFromDate.Name = "lblFromDate";
             lblFromDate.Size = new Size(29, 20);
             lblFromDate.TabIndex = 2;
@@ -343,9 +353,10 @@
             dtpFromDate.CustomFormat = "dd/MM/yyyy";
             dtpFromDate.Font = new Font("Segoe UI", 9F);
             dtpFromDate.Format = DateTimePickerFormat.Custom;
-            dtpFromDate.Location = new Point(344, 14);
+            dtpFromDate.Location = new Point(320, 5);
+            dtpFromDate.Margin = new Padding(0, 5, 8, 4);
             dtpFromDate.Name = "dtpFromDate";
-            dtpFromDate.Size = new Size(120, 27);
+            dtpFromDate.Size = new Size(112, 27);
             dtpFromDate.TabIndex = 3;
             // 
             // lblToDate
@@ -353,7 +364,8 @@
             lblToDate.AutoSize = true;
             lblToDate.Font = new Font("Segoe UI", 9F);
             lblToDate.ForeColor = Color.FromArgb(100, 116, 139);
-            lblToDate.Location = new Point(474, 18);
+            lblToDate.Location = new Point(440, 9);
+            lblToDate.Margin = new Padding(0, 9, 4, 4);
             lblToDate.Name = "lblToDate";
             lblToDate.Size = new Size(39, 20);
             lblToDate.TabIndex = 4;
@@ -364,9 +376,10 @@
             dtpToDate.CustomFormat = "dd/MM/yyyy";
             dtpToDate.Font = new Font("Segoe UI", 9F);
             dtpToDate.Format = DateTimePickerFormat.Custom;
-            dtpToDate.Location = new Point(516, 14);
+            dtpToDate.Location = new Point(483, 5);
+            dtpToDate.Margin = new Padding(0, 5, 8, 4);
             dtpToDate.Name = "dtpToDate";
-            dtpToDate.Size = new Size(120, 27);
+            dtpToDate.Size = new Size(112, 27);
             dtpToDate.TabIndex = 5;
             // 
             // btnApplyFilter
@@ -381,10 +394,11 @@
             btnApplyFilter.IconColor = Color.White;
             btnApplyFilter.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnApplyFilter.IconSize = 18;
-            btnApplyFilter.Location = new Point(648, 9);
+            btnApplyFilter.Location = new Point(603, 0);
+            btnApplyFilter.Margin = new Padding(0, 0, 6, 4);
             btnApplyFilter.Name = "btnApplyFilter";
             btnApplyFilter.Padding = new Padding(8, 0, 10, 0);
-            btnApplyFilter.Size = new Size(96, 38);
+            btnApplyFilter.Size = new Size(88, 38);
             btnApplyFilter.TabIndex = 6;
             btnApplyFilter.Text = " Lọc";
             btnApplyFilter.TextImageRelation = TextImageRelation.ImageBeforeText;
@@ -402,14 +416,37 @@
             btnRefresh.IconColor = Color.FromArgb(71, 85, 105);
             btnRefresh.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnRefresh.IconSize = 18;
-            btnRefresh.Location = new Point(750, 9);
+            btnRefresh.Location = new Point(697, 0);
+            btnRefresh.Margin = new Padding(0, 0, 6, 4);
             btnRefresh.Name = "btnRefresh";
             btnRefresh.Padding = new Padding(8, 0, 10, 0);
-            btnRefresh.Size = new Size(120, 38);
+            btnRefresh.Size = new Size(112, 38);
             btnRefresh.TabIndex = 7;
             btnRefresh.Text = " Làm mới";
             btnRefresh.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnRefresh.UseVisualStyleBackColor = false;
+            // 
+            // btnPrintPreview
+            // 
+            btnPrintPreview.BackColor = Color.White;
+            btnPrintPreview.Cursor = Cursors.Hand;
+            btnPrintPreview.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnPrintPreview.FlatStyle = FlatStyle.Flat;
+            btnPrintPreview.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnPrintPreview.ForeColor = Color.FromArgb(37, 99, 235);
+            btnPrintPreview.IconChar = FontAwesome.Sharp.IconChar.Print;
+            btnPrintPreview.IconColor = Color.FromArgb(37, 99, 235);
+            btnPrintPreview.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnPrintPreview.IconSize = 18;
+            btnPrintPreview.Location = new Point(0, 0);
+            btnPrintPreview.Margin = new Padding(0, 0, 6, 0);
+            btnPrintPreview.Name = "btnPrintPreview";
+            btnPrintPreview.Padding = new Padding(8, 0, 10, 0);
+            btnPrintPreview.Size = new Size(162, 38);
+            btnPrintPreview.TabIndex = 8;
+            btnPrintPreview.Text = " Xem trước khi in";
+            btnPrintPreview.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnPrintPreview.UseVisualStyleBackColor = false;
             // 
             // btnExportPdf
             // 
@@ -423,11 +460,11 @@
             btnExportPdf.IconColor = Color.FromArgb(37, 99, 235);
             btnExportPdf.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnExportPdf.IconSize = 18;
-            btnExportPdf.Location = new Point(8, 0);
-            btnExportPdf.Margin = new Padding(8, 0, 0, 0);
+            btnExportPdf.Location = new Point(168, 0);
+            btnExportPdf.Margin = new Padding(0, 0, 6, 0);
             btnExportPdf.Name = "btnExportPdf";
             btnExportPdf.Padding = new Padding(8, 0, 10, 0);
-            btnExportPdf.Size = new Size(90, 38);
+            btnExportPdf.Size = new Size(88, 38);
             btnExportPdf.TabIndex = 9;
             btnExportPdf.Text = " PDF";
             btnExportPdf.TextImageRelation = TextImageRelation.ImageBeforeText;
@@ -445,12 +482,12 @@
             btnToggleMode.IconColor = Color.FromArgb(37, 99, 235);
             btnToggleMode.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnToggleMode.IconSize = 18;
-            btnToggleMode.Location = new Point(289, 0);
-            btnToggleMode.Margin = new Padding(8, 0, 0, 0);
+            btnToggleMode.Location = new Point(262, 0);
+            btnToggleMode.Margin = new Padding(0);
             btnToggleMode.Name = "btnToggleMode";
             btnToggleMode.Padding = new Padding(8, 0, 10, 0);
-            btnToggleMode.Size = new Size(281, 38);
-            btnToggleMode.TabIndex = 8;
+            btnToggleMode.Size = new Size(250, 38);
+            btnToggleMode.TabIndex = 10;
             btnToggleMode.Text = " Chế độ: LiveCharts2 (Hiện đại)";
             btnToggleMode.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnToggleMode.UseVisualStyleBackColor = false;

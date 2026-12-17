@@ -15,8 +15,11 @@ using QuanLyVanTai.UI.Utils;
 using SkiaSharp;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Printing;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -26,7 +29,7 @@ namespace QuanLyVanTai.UI.UserControls
     public partial class UcDashboard : UserControl
     {
         private readonly IDashboardService _dashboardService;
-        private readonly RevenueReportPdfExportService _pdfExportService = new();
+        private readonly RevenueReportPdfExportService _pdfExportService;
         private bool _isGdiMode = false;
         private List<RevenueByDateDto> _dateRevenueData = new();
         private List<RevenueByRouteDto> _routeRevenueData = new();
@@ -42,13 +45,15 @@ namespace QuanLyVanTai.UI.UserControls
             InitializeComponent();
 
             // 🛡️ BẢO VỆ: Chặn Visual Studio Designer thực thi kết nối CSDL hoặc gọi Service
-            if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime || this.DesignMode)
+            if (LicenseManager.UsageMode == LicenseUsageMode.Designtime || this.DesignMode)
             {
                 _dashboardService = null!;
+                _pdfExportService = null!;
                 return;
             }
 
             _dashboardService = AppServices.GetRequiredService<IDashboardService>();
+            _pdfExportService = AppServices.GetRequiredService<RevenueReportPdfExportService>();
             SetupRuntimeUi();
         }
 
@@ -59,6 +64,7 @@ namespace QuanLyVanTai.UI.UserControls
 
             ThemeConfig.StyleButton(btnApplyFilter, ButtonRole.Primary, IconChar.Filter);
             ThemeConfig.StyleButton(btnRefresh, ButtonRole.Secondary, IconChar.Rotate);
+            ThemeConfig.StyleButton(btnPrintPreview, ButtonRole.Outline, IconChar.Print);
             ThemeConfig.StyleButton(btnExportPdf, ButtonRole.Outline, IconChar.FilePdf);
             ThemeConfig.StyleButton(btnToggleMode, ButtonRole.Outline, IconChar.ChartLine);
             ThemeConfig.StyleButton(btnExportTimeChart, ButtonRole.Outline, IconChar.FileImage);
@@ -105,6 +111,7 @@ namespace QuanLyVanTai.UI.UserControls
             cboDateFilter.SelectedIndexChanged += CboDateFilter_SelectedIndexChanged;
             btnApplyFilter.Click += async (_, _) => await LoadDashboardDataAsync();
             btnRefresh.Click += async (_, _) => await LoadDashboardDataAsync();
+            btnPrintPreview.Click += async (_, _) => await PreviewRevenueReportAsync();
             btnExportPdf.Click += async (_, _) => await ExportRevenueReportPdfAsync();
             btnToggleMode.Click += BtnToggleMode_Click;
             btnExportTimeChart.Click += (_, _) => ExportChartImage(isTimeChart: true);
@@ -274,6 +281,158 @@ namespace QuanLyVanTai.UI.UserControls
         }
 
         /// <summary>
+        /// Đảm bảo dữ liệu thống kê trên Dashboard đồng bộ đúng với khoảng ngày đang chọn
+        /// trước khi dựng báo cáo (tránh lệch số liệu nếu người dùng đổi ngày mà chưa bấm Lọc).
+        /// </summary>
+        private async Task<bool> EnsureReportSnapshotSyncedAsync()
+        {
+            DateTime selectedFrom = dtpFromDate.Value.Date;
+            DateTime selectedTo = dtpToDate.Value.Date;
+
+            if (selectedFrom > selectedTo)
+            {
+                MessageBox.Show(
+                    "Ngày bắt đầu không được lớn hơn ngày kết thúc. Vui lòng chọn lại khoảng thời gian hợp lệ.",
+                    "Khoảng thời gian không hợp lệ",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return false;
+            }
+
+            if (selectedFrom != _lastFromDate || selectedTo != _lastToDate)
+            {
+                await LoadDashboardDataAsync();
+            }
+
+            return true;
+        }
+
+        private RevenueReportDto BuildCurrentRevenueReportSnapshot()
+        {
+            return new RevenueReportDto
+            {
+                FromDate = _lastFromDate,
+                ToDate = _lastToDate,
+                GeneratedBy = string.IsNullOrWhiteSpace(UserSession.CurrentFullName)
+                    ? UserSession.CurrentUsername
+                    : UserSession.CurrentFullName,
+                GeneratedAt = DateTime.Now,
+                Summary = _summary,
+                DailyRevenue = _dateRevenueData.ToList(),
+                RouteRevenue = _routeRevenueData.ToList()
+            };
+        }
+
+        /// <summary>
+        /// Tải ảnh logo báo cáo từ thư mục Images/bus.png hoặc resource nhúng trong UcDashboard.resx,
+        /// sau đó truyền Bitmap sang tầng BLL (BLL không phụ thuộc trực tiếp vào đường dẫn UI).
+        /// </summary>
+        private static Bitmap? LoadReportLogoBitmap()
+        {
+            string baseDir = AppContext.BaseDirectory;
+            string? currentDir = baseDir;
+            for (int depth = 0; depth < 5 && !string.IsNullOrEmpty(currentDir); depth++)
+            {
+                string directCandidate = Path.Combine(currentDir, "Images", "bus.png");
+                Bitmap? fromDirect = PdfImageDocumentBuilder.TryLoadLogo(directCandidate);
+                if (fromDirect != null)
+                    return fromDirect;
+
+                string uiProjectCandidate = Path.Combine(currentDir, "QuanLyVanTai.UI", "Images", "bus.png");
+                Bitmap? fromUiDir = PdfImageDocumentBuilder.TryLoadLogo(uiProjectCandidate);
+                if (fromUiDir != null)
+                    return fromUiDir;
+
+                currentDir = Directory.GetParent(currentDir)?.FullName;
+            }
+
+            try
+            {
+                var resources = new ComponentResourceManager(typeof(UcDashboard));
+                string? base64 = resources.GetString("ReportLogoPngBase64");
+                if (!string.IsNullOrWhiteSpace(base64))
+                {
+                    byte[] pngBytes = Convert.FromBase64String(base64.Trim());
+                    using var ms = new MemoryStream(pngBytes, writable: false);
+                    return PdfImageDocumentBuilder.TryLoadLogoFromStream(ms);
+                }
+            }
+            catch (Exception ex)
+            {
+                LoggerService.Error(ex, "Không đọc được logo báo cáo từ resource nhúng.");
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Xem trước báo cáo doanh thu trước khi in bằng PrintDocument + PrintPreviewDialog,
+        /// tái sử dụng cùng pipeline dựng trang có logo của RevenueReportPdfExportService trên Task.Run.
+        /// </summary>
+        private async Task PreviewRevenueReportAsync()
+        {
+            if (!AuthorizationGuard.CheckAccess(SystemMenus.Route, PermissionAction.Export))
+                return;
+
+            if (!await EnsureReportSnapshotSyncedAsync())
+                return;
+
+            var report = BuildCurrentRevenueReportSnapshot();
+
+            btnPrintPreview.Enabled = false;
+            btnExportPdf.Enabled = false;
+            string prevStatus = lblFooterStatus.Text;
+            Color prevColor = lblFooterStatus.ForeColor;
+            lblFooterStatus.Text = UiTranslator.Translate("⏳ Đang dựng trang xem trước báo cáo doanh thu...");
+            lblFooterStatus.ForeColor = Color.FromArgb(59, 130, 246);
+
+            Bitmap? logo = null;
+            List<Bitmap>? renderedPages = null;
+            try
+            {
+                logo = LoadReportLogoBitmap();
+                renderedPages = await Task.Run(() => _pdfExportService.RenderReportPages(report, logo));
+
+                lblFooterStatus.Text = prevStatus;
+                lblFooterStatus.ForeColor = prevColor;
+
+                string docName = $"BaoCaoDoanhThu_{report.FromDate:yyyyMMdd}_{report.ToDate:yyyyMMdd}";
+                using PrintDocument printDoc = _pdfExportService.CreatePrintDocument(renderedPages, docName);
+                using PrintPreviewDialog previewDialog = new()
+                {
+                    Document = printDoc,
+                    Text = $"Xem trước khi in — Báo cáo doanh thu ({report.FromDate:dd/MM/yyyy} – {report.ToDate:dd/MM/yyyy})",
+                    StartPosition = FormStartPosition.CenterParent,
+                    ClientSize = new Size(1180, 780),
+                    MinimumSize = new Size(900, 600),
+                    UseAntiAlias = true,
+                    ShowIcon = false
+                };
+                previewDialog.PrintPreviewControl.AutoZoom = true;
+                previewDialog.ShowDialog(FindForm() ?? (IWin32Window)this);
+            }
+            catch (Exception ex)
+            {
+                LoggerService.Error(ex, "Lỗi mở xem trước báo cáo doanh thu.");
+                MessageBox.Show($"Lỗi xem trước báo cáo doanh thu: {ex.Message}", "Lỗi",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                if (renderedPages != null)
+                {
+                    foreach (var bmp in renderedPages)
+                        bmp.Dispose();
+                }
+                logo?.Dispose();
+                lblFooterStatus.Text = prevStatus;
+                lblFooterStatus.ForeColor = prevColor;
+                btnPrintPreview.Enabled = true;
+                btnExportPdf.Enabled = true;
+            }
+        }
+
+        /// <summary>
         /// Xuất báo cáo doanh thu PDF (khổ A4 ngang) đúng theo khoảng thời gian
         /// và số liệu đang hiển thị. Việc render trang + đóng gói PDF chạy trong
         /// Task.Run để không đơ giao diện.
@@ -281,6 +440,9 @@ namespace QuanLyVanTai.UI.UserControls
         private async Task ExportRevenueReportPdfAsync()
         {
             if (!AuthorizationGuard.CheckAccess(SystemMenus.Route, PermissionAction.Export))
+                return;
+
+            if (!await EnsureReportSnapshotSyncedAsync())
                 return;
 
             using SaveFileDialog sfd = new()
@@ -295,24 +457,16 @@ namespace QuanLyVanTai.UI.UserControls
                 return;
             FileDialogHelper.RememberDirectory("dashboard_pdf", sfd.FileName);
 
-            var report = new RevenueReportDto
-            {
-                FromDate = _lastFromDate,
-                ToDate = _lastToDate,
-                GeneratedBy = string.IsNullOrWhiteSpace(UserSession.CurrentFullName)
-                    ? UserSession.CurrentUsername
-                    : UserSession.CurrentFullName,
-                GeneratedAt = DateTime.Now,
-                Summary = _summary,
-                DailyRevenue = _dateRevenueData.ToList(),
-                RouteRevenue = _routeRevenueData.ToList()
-            };
+            var report = BuildCurrentRevenueReportSnapshot();
 
             btnExportPdf.Enabled = false;
+            btnPrintPreview.Enabled = false;
+            Bitmap? logo = null;
             try
             {
                 string filePath = sfd.FileName;
-                await Task.Run(() => _pdfExportService.SaveReportPdf(report, filePath));
+                logo = LoadReportLogoBitmap();
+                await Task.Run(() => _pdfExportService.SaveReportPdf(report, filePath, logo));
 
                 DialogResult open = MessageBox.Show(
                     $"Đã xuất báo cáo doanh thu ra file:\n{filePath}\n\nBạn có muốn mở file ngay bây giờ không?",
@@ -333,7 +487,9 @@ namespace QuanLyVanTai.UI.UserControls
             }
             finally
             {
+                logo?.Dispose();
                 btnExportPdf.Enabled = true;
+                btnPrintPreview.Enabled = true;
             }
         }
 
