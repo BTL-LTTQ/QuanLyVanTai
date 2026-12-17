@@ -1,5 +1,6 @@
 ﻿using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Printing;
 using System.Drawing.Text;
 using System.Globalization;
 using QuanLyVanTai.BLL.DTOs;
@@ -68,116 +69,160 @@ namespace QuanLyVanTai.BLL.Services
         // ── PUBLIC API ────────────────────────────────────────────────────────
 
         /// <summary>
-        /// Sinh nội dung file PDF báo cáo doanh thu từ dữ liệu Dashboard.
+        /// Dựng toàn bộ các trang báo cáo doanh thu dưới dạng Bitmap độ phân giải cao (1684×1190 px).
+        /// Dùng chung cho cả xuất PDF và xem trước khi in (PrintDocument / PrintPreviewDialog).
+        /// Người gọi chịu trách nhiệm Dispose từng Bitmap trong danh sách trả về.
         /// </summary>
-        public byte[] GeneratePdf(RevenueReportDto report)
+        /// <param name="report">Dữ liệu báo cáo doanh thu từ Dashboard.</param>
+        /// <param name="logo">Ảnh logo tùy chọn vẽ vào header mỗi trang (không bị Dispose bởi hàm này).</param>
+        public List<Bitmap> RenderReportPages(RevenueReportDto report, Image? logo = null)
         {
             ArgumentNullException.ThrowIfNull(report);
 
             var pages = new List<ReportPage>();
-            ReportPage current = StartPage(report, pages, firstPage: true);
-
-            // ── Bảng 1: Doanh thu theo ngày ──
-            current.Y = DrawSectionTitle(current.Graphics, current.Y, "1. DOANH THU THEO NGÀY");
-            current.Y += 10;
-            DrawTableHeader(current.Graphics, current.Y, DailyTitles, DailyColumns);
-            current.Y += TableHeaderHeight;
-
-            decimal dailyTotal = report.DailyRevenue.Sum(d => d.Revenue);
-
-            if (report.DailyRevenue.Count == 0)
+            try
             {
-                DrawEmptyRow(current.Graphics, current.Y, "Không phát sinh doanh thu trong khoảng thời gian đã chọn.");
-                current.Y += RowHeight;
-            }
-            else
-            {
-                for (int i = 0; i < report.DailyRevenue.Count; i++)
-                {
-                    if (current.Y + RowHeight > ContentBottom)
-                    {
-                        current = ContinueSection(report, pages, "1. DOANH THU THEO NGÀY (tiếp theo)", DailyTitles, DailyColumns);
-                    }
-                    DrawDailyRow(current.Graphics, current.Y, report.DailyRevenue[i], dailyTotal, i);
-                    current.Y += RowHeight;
-                }
+                ReportPage current = StartPage(report, pages, firstPage: true, logo);
 
-                if (current.Y + RowHeight > ContentBottom)
-                {
-                    current = ContinueSection(report, pages, "1. DOANH THU THEO NGÀY (tiếp theo)", DailyTitles, DailyColumns);
-                }
-                DrawDailyTotalRow(current.Graphics, current.Y, report.DailyRevenue, dailyTotal);
-                current.Y += RowHeight;
-            }
-
-            current.Y += 24;
-
-            // ── Bảng 2: Doanh thu theo tuyến xe ──
-            const int SectionTwoHeaderCost = 56; // tiêu đề mục + khoảng đệm
-            if (current.Y + SectionTwoHeaderCost + TableHeaderHeight + RowHeight > ContentBottom)
-            {
-                current = ContinueSection(report, pages, "2. DOANH THU THEO TUYẾN XE", RouteTitles, RouteColumns);
-            }
-            else
-            {
-                current.Y = DrawSectionTitle(current.Graphics, current.Y, "2. DOANH THU THEO TUYẾN XE");
+                // ── Bảng 1: Doanh thu theo ngày ──
+                current.Y = DrawSectionTitle(current.Graphics, current.Y, "1. DOANH THU THEO NGÀY");
                 current.Y += 10;
-                DrawTableHeader(current.Graphics, current.Y, RouteTitles, RouteColumns);
+                DrawTableHeader(current.Graphics, current.Y, DailyTitles, DailyColumns);
                 current.Y += TableHeaderHeight;
-            }
 
-            decimal routeTotal = report.RouteRevenue.Sum(r => r.Revenue);
+                decimal dailyTotal = report.DailyRevenue.Sum(d => d.Revenue);
 
-            if (report.RouteRevenue.Count == 0)
-            {
-                DrawEmptyRow(current.Graphics, current.Y, "Chưa có tuyến xe nào phát sinh doanh thu trong kỳ.");
-                current.Y += RowHeight;
-            }
-            else
-            {
-                for (int i = 0; i < report.RouteRevenue.Count; i++)
+                if (report.DailyRevenue.Count == 0)
                 {
+                    DrawEmptyRow(current.Graphics, current.Y, "Không phát sinh doanh thu trong khoảng thời gian đã chọn.");
+                    current.Y += RowHeight;
+                }
+                else
+                {
+                    for (int i = 0; i < report.DailyRevenue.Count; i++)
+                    {
+                        if (current.Y + RowHeight > ContentBottom)
+                        {
+                            current = ContinueSection(report, pages, "1. DOANH THU THEO NGÀY (tiếp theo)", DailyTitles, DailyColumns, logo);
+                        }
+                        DrawDailyRow(current.Graphics, current.Y, report.DailyRevenue[i], dailyTotal, i);
+                        current.Y += RowHeight;
+                    }
+
                     if (current.Y + RowHeight > ContentBottom)
                     {
-                        current = ContinueSection(report, pages, "2. DOANH THU THEO TUYẾN XE (tiếp theo)", RouteTitles, RouteColumns);
+                        current = ContinueSection(report, pages, "1. DOANH THU THEO NGÀY (tiếp theo)", DailyTitles, DailyColumns, logo);
                     }
-                    DrawRouteRow(current.Graphics, current.Y, report.RouteRevenue[i], routeTotal, i);
+                    DrawDailyTotalRow(current.Graphics, current.Y, report.DailyRevenue, dailyTotal);
                     current.Y += RowHeight;
                 }
 
-                if (current.Y + RowHeight > ContentBottom)
+                current.Y += 24;
+
+                // ── Bảng 2: Doanh thu theo tuyến xe ──
+                const int SectionTwoHeaderCost = 56; // tiêu đề mục + khoảng đệm
+                if (current.Y + SectionTwoHeaderCost + TableHeaderHeight + RowHeight > ContentBottom)
                 {
-                    current = ContinueSection(report, pages, "2. DOANH THU THEO TUYẾN XE (tiếp theo)", RouteTitles, RouteColumns);
+                    current = ContinueSection(report, pages, "2. DOANH THU THEO TUYẾN XE", RouteTitles, RouteColumns, logo);
                 }
-                DrawRouteTotalRow(current.Graphics, current.Y, report.RouteRevenue, routeTotal);
-                current.Y += RowHeight;
+                else
+                {
+                    current.Y = DrawSectionTitle(current.Graphics, current.Y, "2. DOANH THU THEO TUYẾN XE");
+                    current.Y += 10;
+                    DrawTableHeader(current.Graphics, current.Y, RouteTitles, RouteColumns);
+                    current.Y += TableHeaderHeight;
+                }
+
+                decimal routeTotal = report.RouteRevenue.Sum(r => r.Revenue);
+
+                if (report.RouteRevenue.Count == 0)
+                {
+                    DrawEmptyRow(current.Graphics, current.Y, "Chưa có tuyến xe nào phát sinh doanh thu trong kỳ.");
+                    current.Y += RowHeight;
+                }
+                else
+                {
+                    for (int i = 0; i < report.RouteRevenue.Count; i++)
+                    {
+                        if (current.Y + RowHeight > ContentBottom)
+                        {
+                            current = ContinueSection(report, pages, "2. DOANH THU THEO TUYẾN XE (tiếp theo)", RouteTitles, RouteColumns, logo);
+                        }
+                        DrawRouteRow(current.Graphics, current.Y, report.RouteRevenue[i], routeTotal, i);
+                        current.Y += RowHeight;
+                    }
+
+                    if (current.Y + RowHeight > ContentBottom)
+                    {
+                        current = ContinueSection(report, pages, "2. DOANH THU THEO TUYẾN XE (tiếp theo)", RouteTitles, RouteColumns, logo);
+                    }
+                    DrawRouteTotalRow(current.Graphics, current.Y, report.RouteRevenue, routeTotal);
+                    current.Y += RowHeight;
+                }
+
+                // ── Chân trang trên mọi trang ──
+                int totalPages = pages.Count;
+                var bitmaps = new List<Bitmap>(totalPages);
+                for (int i = 0; i < totalPages; i++)
+                {
+                    DrawFooter(pages[i].Graphics, report, i + 1, totalPages);
+                    bitmaps.Add(pages[i].DetachBitmap());
+                }
+
+                return bitmaps;
             }
-
-            // ── Chân trang + đóng gói PDF ──
-            int totalPages = pages.Count;
-            for (int i = 0; i < totalPages; i++)
-                DrawFooter(pages[i].Graphics, report, i + 1, totalPages);
-
-            var jpegPages = new List<byte[]>(totalPages);
-            foreach (var page in pages)
+            catch
             {
-                jpegPages.Add(PdfImageDocumentBuilder.EncodeJpeg(page.Bitmap));
-                page.Dispose();
+                foreach (var page in pages)
+                    page.Dispose();
+                throw;
             }
+        }
 
-            return PdfImageDocumentBuilder.BuildPdf(
-                jpegPages, ImageWidth, ImageHeight, PageWidthPoints, PageHeightPoints);
+        /// <summary>
+        /// Sinh nội dung file PDF báo cáo doanh thu từ dữ liệu Dashboard.
+        /// </summary>
+        public byte[] GeneratePdf(RevenueReportDto report, Image? logo = null)
+        {
+            ArgumentNullException.ThrowIfNull(report);
+
+            List<Bitmap> pageBitmaps = RenderReportPages(report, logo);
+            try
+            {
+                var jpegPages = new List<byte[]>(pageBitmaps.Count);
+                foreach (var bmp in pageBitmaps)
+                {
+                    jpegPages.Add(PdfImageDocumentBuilder.EncodeJpeg(bmp));
+                }
+
+                return PdfImageDocumentBuilder.BuildPdf(
+                    jpegPages, ImageWidth, ImageHeight, PageWidthPoints, PageHeightPoints);
+            }
+            finally
+            {
+                foreach (var bmp in pageBitmaps)
+                    bmp.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// Sinh nội dung file PDF báo cáo doanh thu kèm logo đọc từ đường dẫn file ảnh.
+        /// </summary>
+        public byte[] GeneratePdfFromLogoPath(RevenueReportDto report, string? logoPath)
+        {
+            using Bitmap? logo = PdfImageDocumentBuilder.TryLoadLogo(logoPath);
+            return GeneratePdf(report, logo);
         }
 
         /// <summary>
         /// Sinh và lưu báo cáo doanh thu trực tiếp thành file PDF trên đĩa.
         /// </summary>
-        public void SaveReportPdf(RevenueReportDto report, string filePath)
+        public void SaveReportPdf(RevenueReportDto report, string filePath, Image? logo = null)
         {
             if (string.IsNullOrWhiteSpace(filePath))
                 throw new ArgumentException("Đường dẫn file PDF không hợp lệ.", nameof(filePath));
 
-            byte[] bytes = GeneratePdf(report);
+            byte[] bytes = GeneratePdf(report, logo);
 
             string? dir = Path.GetDirectoryName(filePath);
             if (!string.IsNullOrWhiteSpace(dir) && !Directory.Exists(dir))
@@ -186,13 +231,94 @@ namespace QuanLyVanTai.BLL.Services
             File.WriteAllBytes(filePath, bytes);
         }
 
+        /// <summary>
+        /// Tạo đối tượng PrintDocument (khổ A4 ngang) từ danh sách trang Bitmap đã dựng sẵn.
+        /// Cho phép dựng trang ở luồng nền (Task.Run) rồi gắn vào PrintPreviewDialog trên UI thread
+        /// mà không gây đơ giao diện.
+        /// </summary>
+        public PrintDocument CreatePrintDocument(IReadOnlyList<Bitmap> renderedPages, string? documentName = null)
+        {
+            ArgumentNullException.ThrowIfNull(renderedPages);
+            if (renderedPages.Count == 0)
+                throw new ArgumentException("Danh sách trang báo cáo không được rỗng.", nameof(renderedPages));
+
+            var doc = new PrintDocument
+            {
+                DocumentName = string.IsNullOrWhiteSpace(documentName)
+                    ? "Báo cáo doanh thu vận tải"
+                    : documentName
+            };
+
+            // A4: 210×297 mm ≈ 827×1169 (1/100 inch); xoay ngang (Landscape = true) -> 1169×827
+            doc.DefaultPageSettings.Landscape = true;
+            doc.DefaultPageSettings.PaperSize = new PaperSize("A4", 827, 1169);
+            doc.DefaultPageSettings.Margins = new Margins(0, 0, 0, 0);
+            doc.OriginAtMargins = false;
+
+            int currentPageIndex = 0;
+
+            doc.BeginPrint += (_, _) =>
+            {
+                currentPageIndex = 0;
+            };
+
+            doc.QueryPageSettings += (_, e) =>
+            {
+                e.PageSettings.Landscape = true;
+                e.PageSettings.Margins = new Margins(0, 0, 0, 0);
+            };
+
+            doc.PrintPage += (_, e) =>
+            {
+                if (e.Graphics == null || currentPageIndex >= renderedPages.Count)
+                {
+                    e.HasMorePages = false;
+                    return;
+                }
+
+                Bitmap page = renderedPages[currentPageIndex];
+                Rectangle targetBounds = e.PageBounds;
+                if (targetBounds.Width <= 0 || targetBounds.Height <= 0)
+                    targetBounds = new Rectangle(0, 0, 1169, 827);
+
+                e.Graphics.Clear(Color.White);
+                e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                e.Graphics.SmoothingMode = SmoothingMode.HighQuality;
+                e.Graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
+
+                Rectangle destRect = PdfImageDocumentBuilder.FitRectangle(targetBounds, page.Width, page.Height);
+                e.Graphics.DrawImage(page, destRect);
+
+                currentPageIndex++;
+                e.HasMorePages = currentPageIndex < renderedPages.Count;
+            };
+
+            return doc;
+        }
+
+        /// <summary>
+        /// Tạo PrintDocument trực tiếp từ dữ liệu báo cáo doanh thu và tự giải phóng Bitmap khi PrintDocument bị Dispose.
+        /// </summary>
+        public PrintDocument CreatePrintDocument(RevenueReportDto report, Image? logo = null, string? documentName = null)
+        {
+            List<Bitmap> pages = RenderReportPages(report, logo);
+            PrintDocument doc = CreatePrintDocument(pages, documentName);
+            doc.Disposed += (_, _) =>
+            {
+                foreach (var bmp in pages)
+                    bmp.Dispose();
+            };
+            return doc;
+        }
+
         // ── TRANG ─────────────────────────────────────────────────────────────
 
         private sealed class ReportPage : IDisposable
         {
-            public Bitmap Bitmap { get; }
+            public Bitmap Bitmap { get; private set; }
             public Graphics Graphics { get; }
             public int Y { get; set; }
+            private bool _bitmapDetached;
 
             public ReportPage()
             {
@@ -204,19 +330,27 @@ namespace QuanLyVanTai.BLL.Services
                 Graphics.Clear(Color.White);
             }
 
+            public Bitmap DetachBitmap()
+            {
+                _bitmapDetached = true;
+                Graphics.Dispose();
+                return Bitmap;
+            }
+
             public void Dispose()
             {
                 Graphics.Dispose();
-                Bitmap.Dispose();
+                if (!_bitmapDetached)
+                    Bitmap.Dispose();
             }
         }
 
-        private static ReportPage StartPage(RevenueReportDto report, List<ReportPage> pages, bool firstPage)
+        private static ReportPage StartPage(RevenueReportDto report, List<ReportPage> pages, bool firstPage, Image? logo)
         {
             var page = new ReportPage();
             pages.Add(page);
 
-            DrawPageHeader(page.Graphics, report);
+            DrawPageHeader(page.Graphics, report, logo);
             if (firstPage)
                 DrawKpiCards(page.Graphics, report.Summary);
 
@@ -230,9 +364,10 @@ namespace QuanLyVanTai.BLL.Services
             List<ReportPage> pages,
             string sectionTitle,
             string[] titles,
-            (int X, int W, bool Right)[] columns)
+            (int X, int W, bool Right)[] columns,
+            Image? logo)
         {
-            var page = StartPage(report, pages, firstPage: false);
+            var page = StartPage(report, pages, firstPage: false, logo);
             page.Y = DrawSectionTitle(page.Graphics, page.Y, sectionTitle);
             page.Y += 10;
             DrawTableHeader(page.Graphics, page.Y, titles, columns);
@@ -242,7 +377,7 @@ namespace QuanLyVanTai.BLL.Services
 
         // ── HEADER / KPI / FOOTER ────────────────────────────────────────────
 
-        private static void DrawPageHeader(Graphics g, RevenueReportDto report)
+        private static void DrawPageHeader(Graphics g, RevenueReportDto report, Image? logo = null)
         {
             using (var gradient = new LinearGradientBrush(
                 new Rectangle(0, 0, ImageWidth, HeaderHeight),
@@ -255,6 +390,36 @@ namespace QuanLyVanTai.BLL.Services
                 g.FillRectangle(accentBar, 0, HeaderHeight - 6, ImageWidth, 6);
             }
 
+            int textLeft = Margin;
+            if (logo != null && logo.Width > 0 && logo.Height > 0)
+            {
+                const int badgeSize = 116;
+                const int badgeY = 32;
+                const int badgePadding = 14;
+                const int badgeCornerRadius = 22;
+
+                var badgeRect = new Rectangle(Margin, badgeY, badgeSize, badgeSize);
+                using (GraphicsPath badgePath = CreateRoundedRectanglePath(badgeRect, badgeCornerRadius))
+                using (var badgeFill = new SolidBrush(Color.White))
+                using (var badgeBorder = new Pen(Color.FromArgb(191, 219, 254), 2f))
+                {
+                    g.FillPath(badgeFill, badgePath);
+                    g.DrawPath(badgeBorder, badgePath);
+                }
+
+                var innerLogoBounds = new Rectangle(
+                    badgeRect.X + badgePadding,
+                    badgeRect.Y + badgePadding,
+                    badgeRect.Width - badgePadding * 2,
+                    badgeRect.Height - badgePadding * 2);
+
+                Rectangle destLogoRect = PdfImageDocumentBuilder.FitRectangle(
+                    innerLogoBounds, logo.Width, logo.Height);
+                g.DrawImage(logo, destLogoRect);
+
+                textLeft = Margin + badgeSize + 26;
+            }
+
             using var white = new SolidBrush(Color.White);
             using var softWhite = new SolidBrush(Color.FromArgb(219, 234, 254));
             using var fBrand = FontOf(19, FontStyle.Bold);
@@ -264,11 +429,11 @@ namespace QuanLyVanTai.BLL.Services
             using var rightAlign = new StringFormat { Alignment = StringAlignment.Far };
 
             g.DrawString("QLVT BUS LINES  •  HỆ THỐNG QUẢN LÝ VẬN TẢI HÀNH KHÁCH",
-                fBrand, softWhite, Margin, 30);
-            g.DrawString("BÁO CÁO DOANH THU VẬN TẢI", fTitle, white, Margin - 2, 62);
+                fBrand, softWhite, textLeft, 30);
+            g.DrawString("BÁO CÁO DOANH THU VẬN TẢI", fTitle, white, textLeft - 2, 62);
 
             string period = $"Kỳ báo cáo: {report.FromDate:dd/MM/yyyy} – {report.ToDate:dd/MM/yyyy}";
-            g.DrawString(period, fPeriod, white, Margin, 128);
+            g.DrawString(period, fPeriod, white, textLeft, 128);
 
             string createdBy = string.IsNullOrWhiteSpace(report.GeneratedBy) ? "Quản lý" : report.GeneratedBy;
             g.DrawString($"Người lập: {createdBy}", fMeta, white,
@@ -277,6 +442,28 @@ namespace QuanLyVanTai.BLL.Services
                 new RectangleF(0, 76, ImageWidth - Margin, 26), rightAlign);
             g.DrawString($"Số ngày có doanh thu: {report.DailyRevenue.Count(d => d.Revenue > 0)}", fMeta, white,
                 new RectangleF(0, 106, ImageWidth - Margin, 26), rightAlign);
+        }
+
+        private static GraphicsPath CreateRoundedRectanglePath(Rectangle rect, int radius)
+        {
+            var path = new GraphicsPath();
+            int diameter = Math.Min(radius * 2, Math.Min(rect.Width, rect.Height));
+            if (diameter <= 0)
+            {
+                path.AddRectangle(rect);
+                return path;
+            }
+
+            var arc = new Rectangle(rect.Location, new Size(diameter, diameter));
+            path.AddArc(arc, 180, 90);
+            arc.X = rect.Right - diameter;
+            path.AddArc(arc, 270, 90);
+            arc.Y = rect.Bottom - diameter;
+            path.AddArc(arc, 0, 90);
+            arc.X = rect.Left;
+            path.AddArc(arc, 90, 90);
+            path.CloseFigure();
+            return path;
         }
 
         private static void DrawKpiCards(Graphics g, DashboardSummaryDto summary)

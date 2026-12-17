@@ -1,257 +1,363 @@
-﻿# Hệ Thống Quản Lý Vận Tải Hành Khách (QuanLyVanTai)
+﻿# Hệ Thống Quản Lý Vận Tải Hành Khách Liên Tỉnh (QuanLyVanTai)
 
 [![Build Status](https://img.shields.io/badge/Build-Passing-brightgreen?logo=githubactions&logoColor=white)](.github/workflows/build.yml)
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20Forms%20x64-0078D6?logo=windows&logoColor=white)](#)
+[![Version](https://img.shields.io/badge/Version-1.2.0-blue)](version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **Bài tập lớn môn Lập trình trực quan (LTTQ)**
-> Ứng dụng desktop Windows Forms quản lý hệ thống vận tải hành khách liên tỉnh: bán vé, điều độ chuyến xe, phân công tài xế, quản lý tuyến – trạm – phương tiện – nhân sự, phân quyền và nhật ký hoạt động.
+> **Đồ án môn học: Lập trình trực quan (LTTQ)**  
+> Ứng dụng Desktop **Windows Forms (.NET 10)** quản lý toàn diện hoạt động vận tải hành khách liên tỉnh: điều hành tuyến xe – bến trạm – đội xe – tài xế, điều độ lịch trình chống xung đột, bán vé tại quầy & đặt vé trực tuyến theo sơ đồ ghế trực quan, thanh toán điện tử (VNPay/MoMo), bản đồ lộ trình tương tác (Geocoding + Marker Clustering), trợ lý ảo AI Chatbot, xuất báo cáo Excel/PDF kèm xem trước bản in và bộ cài đặt ClickOnce chuyên nghiệp.
 
 ---
 
-## 📌 Công Nghệ Sử Dụng
+## 📑 Mục Lục
 
-| Thành phần | Công nghệ |
+1. [Giới Thiệu & Kiến Trúc Hệ Thống](#-1-giới-thiệu--kiến-trúc-hệ-thống)
+2. [Công Nghệ & Thư Viện NuGet](#-2-công-nghệ--thư-viện-nuget)
+3. [Danh Sách Tính Năng Nổi Bật](#-3-danh-sách-tính-năng-nổi-bật)
+4. [Hình Ảnh Giao Diện Thực Tế](#-4-hình-ảnh-giao-diện-thực-tế)
+5. [Tài Khoản Mẫu & Phân Quyền (RBAC)](#-5-tài-khoản-mẫu--phân-quyền-rbac)
+6. [Hướng Dẫn Cài Đặt Từ Bộ Cài (ClickOnce & Self-Contained)](#-6-hướng-dẫn-cài-đặt-từ-bộ-cài-clickonce--self-contained)
+7. [Khởi Tạo Cơ Sở Dữ Liệu Bằng Script SQL](#-7-khởi-tạo-cơ-sở-dữ-liệu-bằng-script-sql)
+8. [Cấu Hình `appsettings.json` & Bảo Mật DPAPI](#-8-cấu-hình-appsettingsjson--bảo-mật-dpapi)
+9. [Tự Động Kiểm Tra Phiên Bản & Nâng Cấp Migration](#-9-tự-động-kiểm-tra-phiên-bản--nâng-cấp-migration)
+10. [Hướng Dẫn Build & Kiểm Thử Dành Cho Nhà Phát Triển](#-10-hướng-dẫn-build--kiểm-thử-dành-cho-nhà-phát-triển)
+11. [Xử Lý Lỗi Thường Gặp (Troubleshooting)](#-11-xử-lý-lỗi-thường-gặp-troubleshooting)
+12. [Cấu Trúc Thư Mục & Phân Công Nhóm](#-12-cấu-trúc-thư-mục--phân-công-nhóm)
+
+---
+
+## 🏛️ 1. Giới Thiệu & Kiến Trúc Hệ Thống
+
+Dự án được thiết kế theo **Kiến trúc 3 tầng (3-Tier Architecture)** kết hợp **Dependency Injection (`Microsoft.Extensions.DependencyInjection`)**, **Repository Pattern** và mô hình tách biệt giao diện theo hướng **MVP / View-Service**, đảm bảo **100% Form & UserControl mở trực quan (WYSIWYG)** trong Visual Studio WinForms Designer.
+
+```mermaid
+flowchart LR
+    subgraph UI["Tầng Giao Diện (QuanLyVanTai.UI)"]
+        Forms["Forms & UserControls\n(WinForms Designer + ErrorProvider)"]
+        AppSvc["AppServices (DI Locator)\n& GlobalExceptionHandler"]
+    end
+
+    subgraph BLL["Tầng Nghiệp Vụ (QuanLyVanTai.BLL)"]
+        Services["Business Services & DTOs\n(Booking, Schedule, PDF, Map, AI, UpdateCheck)"]
+    end
+
+    subgraph DAL["Tầng Dữ Liệu (QuanLyVanTai.DAL)"]
+        EFCore["EF Core 10 (AppDbContext + Migrations)"]
+        AdoNet["ADO.NET Thuần (Báo cáo thống kê nhanh)"]
+        Repos["Generic & Specific Repositories"]
+    end
+
+    subgraph Core["Thư Viện Nền Tảng (Core)"]
+        Shared["Security (PBKDF2, DPAPI, RBAC)\nSerilog, Localization (vi/en/ja)"]
+    end
+
+    DB[("SQL Server\nQuanLyVanTaiDb")]
+
+    Forms --> AppSvc --> Services
+    Services --> Repos --> EFCore --> DB
+    Services --> AdoNet --> DB
+    UI -.-> Shared
+    BLL -.-> Shared
+    DAL -.-> Shared
+```
+
+| Tầng / Project | Trách nhiệm chính |
 | --- | --- |
-| Ngôn ngữ | C# (.NET 10.0) |
-| Giao diện | Windows Forms (WinForms) |
-| Kiến trúc | 3 lớp + thư viện dùng chung (`Core`) |
-| ORM | Entity Framework Core 10 (Code-First + Migrations) |
-| Hệ quản trị CSDL | Microsoft SQL Server |
-| Thư viện hỗ trợ | ClosedXML (Excel), QRCoder (mã QR vé), FontAwesome.Sharp (icon) |
-| Ghi log | Serilog (Console + File) |
-| Kiểm thử | xUnit + EF Core InMemory |
+| **`QuanLyVanTai.UI`** | Giao diện WinForms chuẩn Desktop (`MenuStrip`, `ToolStrip`, `StatusStrip`, `ErrorProvider`), điều hướng đa vai trò (`FormMain`, `FormMain_NhanVien`, `FormMain_KhachHang`), biểu đồ `LiveCharts2`, bản đồ `WebView2`, hộp thoại xem trước khi in `PrintPreviewDialog`. |
+| **`QuanLyVanTai.BLL`** | Xử lý quy tắc nghiệp vụ, kiểm tra xung đột lịch trình, tính giá vé/khuyến mãi, kết xuất PDF có logo & mã QR, geocoding bản đồ có bộ nhớ đệm, tích hợp AI Chatbot, thanh toán VNPay/MoMo, gửi Email/SMS và kiểm tra cập nhật phiên bản (`UpdateCheckService`). |
+| **`QuanLyVanTai.DAL`** | Quản lý kết nối SQL Server qua `AppDbContext` (EF Core Code-First, 16 bản Migration), truy vấn `ADO.NET` tối ưu hiệu năng cho báo cáo tổng hợp, hệ thống Repository, Soft-Delete (`ISoftDelete`) và Audit (`IAuditable`). |
+| **`Core`** | Mã hóa mật khẩu `PBKDF2 HMAC-SHA256` (100.000 vòng lặp), mã hóa cấu hình nhạy cảm bằng `Windows DPAPI`, kiểm soát phiên & phân quyền (`AuthorizationGuard`), ghi log `Serilog` và đa ngôn ngữ (`vi-VN`, `en-US`, `ja-JP`). |
+| **`QuanLyVanTai.Tests`** | Hơn **300 bài kiểm thử đơn vị (xUnit)** kiểm chứng toàn diện logic nghiệp vụ, repository, xuất báo cáo PDF, bản đồ geocoding/cluster và kiểm tra phiên bản mới. |
 
 ---
 
-## 🗂️ Cấu Trúc Solution
+## 📌 2. Công Nghệ & Thư Viện NuGet
 
-Solution gồm 5 project (`QuanLyVanTai.slnx`) với quan hệ phụ thuộc một chiều:
-
-```
-QuanLyVanTai.UI  ──►  QuanLyVanTai.BLL  ──►  QuanLyVanTai.DAL  ──►  Core
-        │                    │                      │                  ▲
-        └────────────────────┴──────────────────────┴──────────────────┘
-QuanLyVanTai.Tests ──►  (Core + DAL + BLL)
-```
-
-| Project | Vai trò |
-| --- | --- |
-| `Core` | Thư viện dùng chung: helper (`SecurityHelper`, `SessionManager`, `DataExportHelper`, `CultureHelper`), logging (`LoggerService`), interfaces (`ISoftDelete`, `IAuditable`), phân quyền (`AuthorizationGuard`, `UserSession`, `SystemRoles`) và tài nguyên đa ngôn ngữ (`Resources`). |
-| `QuanLyVanTai.DAL` | Tầng truy cập dữ liệu: `AppDbContext`, các entity (`Models`), repository (`Repositories`) và Migrations. |
-| `QuanLyVanTai.BLL` | Tầng nghiệp vụ: các service (`Services`) và DTO (`DTOs`), xử lý Excel và xuất PDF vé. |
-| `QuanLyVanTai.UI` | Giao diện WinForms: `Forms`, `UserControls`, `Components`, cấu hình `appsettings.json`. |
-| `QuanLyVanTai.Tests` | Kiểm thử đơn vị (xUnit) cho BLL và DAL. |
-
-### Cây thư mục
-
-```
-QuanLyVanTai/
-├── Core/
-│   ├── Configs/          # ThemeConfig
-│   ├── Helpers/          # SecurityHelper, SessionManager, DataExportHelper, CultureHelper, ...
-│   ├── Interfaces/       # IAuditable, ISoftDelete
-│   ├── Logging/          # LoggerService (Serilog)
-│   ├── Resources/        # AppResources (vi / en / ja)
-│   └── Security/         # AuthorizationGuard, Enums (SystemRoles), UserSession
-│
-├── QuanLyVanTai.DAL/
-│   ├── Migrations/       # 10 migration Code-First
-│   ├── Models/           # 11 entity
-│   ├── Repositories/     # BaseRepository + Route/Schedule/Station/Vehicle/Driver
-│   ├── AppDbContext.cs    # DbContext + Fluent API + seed tài khoản mặc định
-│   └── DatabaseSeeder.cs  # Dữ liệu mẫu runtime
-│
-├── QuanLyVanTai.BLL/
-│   ├── DTOs/             # Auth, Route, Schedule, SeatMap, Ticket, Vehicle, Station, Booking, AiChatbot
-│   ├── Exceptions/       # BusStationException (BusinessRuleViolationException...)
-│   └── Services/
-│       ├── AuthService / AccountService / PermissionService
-│       ├── RouteManagementService / RouteExcelService / RouteJsonExportService
-│       ├── StationManagementService / VehicleManagementService
-│       ├── ScheduleService / CustomerBookingService / SeatMapService
-│       ├── TicketService / TicketPdfExportService
-│       ├── RevenueReportPdfExportService / PdfImageDocumentBuilder
-│       ├── AuditLogService / AiChatbotService
-│       └── DatabaseInitializer
-│
-├── QuanLyVanTai.UI/
-│   ├── Components/       # SeatMapControl
-│   ├── Forms/            # FrmAuth, FormMain, FormMain_NhanVien, FormMain_KhachHang, FrmTicketDetail,
-│   │                     # FrmTicketPrintPreview, FrmConfirmDelete, FrmErrorDialog
-│   ├── Images/           # Icon hiển thị trên menu
-│   ├── Models/           # TicketDisplayModel
-│   ├── Properties/       # Resources
-│   ├── UserControls/     # UcDashboard, UcManageRoute, UcManageVehicleAndStation,
-│   │                     # UcManageStaff, UcManageService, UcManageTicket, UcManagePromotion,
-│   │                     # UcPermission, UcAuditLog, UcCustomerBooking, UcCustomerTicketHistory,
-│   │                     # UcAiChatbot
-│   ├── Utils/            # ConfigReader, GlobalExceptionHandler
-│   ├── Program.cs        # Điểm khởi động
-│   └── appsettings.json  # Chuỗi kết nối + cấu hình AI Chatbot + Logging
-│
-├── QuanLyVanTai.Tests/
-│   ├── BLL/              # Kiểm thử các service nghiệp vụ
-│   ├── DAL/              # Kiểm thử repository
-│   └── Helpers/          # TestDbContextFactory, SeedData
-│
-├── .github/workflows/    # CI: build + test trên GitHub Actions
-├── LICENSE
-└── README.md
-```
-
----
-
-## 🏛️ Thiết Kế Cơ Sở Dữ Liệu
-
-Database `QuanLyVanTaiDb` gồm **10 bảng thực thể** (cộng bảng liên kết `RouteStations` do EF Core sinh tự động cho quan hệ N–N):
-
-| # | Bảng | Mô tả |
+| Nhóm chức năng | Công nghệ / Gói NuGet | Phiên bản |
 | --- | --- | --- |
-| 1 | `Accounts` | Tài khoản đăng nhập & nhân sự. Unique index trên `Username`, `Email`. Hỗ trợ băm mật khẩu, khoá tài khoản, câu hỏi bảo mật, soft-delete. |
-| 2 | `Vehicles` | Phương tiện: biển số (unique), loại xe, tổng số ghế, hãng sản xuất, trạng thái (`Ready` / `InTransit` / `Maintenance`). |
-| 3 | `Stations` | Trạm dừng / bến xe: mã trạm (unique), tên, địa chỉ, tỉnh/thành, trạng thái. |
-| 4 | `Routes` | Tuyến xe: mã tuyến (unique), tên tuyến, cự ly (km), thời gian dự kiến (giờ), giá cước cơ bản, trạng thái (`Active` / `Suspended`). |
-| 5 | `Tickets` | Vé xe: mã vé (unique), hành khách, số ghế, giá vé, giờ khởi hành, trạng thái thanh toán & trạng thái vé. |
-| 6 | `Drivers` | Tài xế: mã tài xế, họ tên, GPLX (unique), hạng bằng, ngày hết hạn, trạng thái (`Active` / `OnLeave` / `Inactive`). |
-| 7 | `Schedules` | Chuyến xe: mã chuyến (unique), tuyến, xe, giờ khởi hành / đến dự kiến / đến thực tế, trạng thái (`Scheduled` / `InProgress` / `Completed` / `Cancelled` / `Delayed`). |
-| 8 | `DriverAssignments` | Phân công tài xế cho chuyến (junction `Schedule` – `Driver`): vai trò (`Primary` / `Secondary`), trạng thái phân công. |
-| 9 | `AuditLogs` | Nhật ký hoạt động: người dùng, hành động, đối tượng, giá trị cũ/mới (JSON), IP, thời điểm. |
-| 10 | `RolePermissions` | Ma trận phân quyền theo vai trò × menu (`CanView`, `CanAdd`, `CanEdit`, `CanDelete`, `CanExport`). |
-
-**Quan hệ chính:**
-- `Routes` ↔ `Stations`: N–N (bảng liên kết `RouteStations` do EF Core sinh tự động).
-- `Routes` 1–N `Vehicles`, `Routes` 1–N `Tickets`, `Vehicles` 1–N `Tickets`.
-- `Accounts` 1–N `Tickets` (nhân viên lập vé).
-- `Schedules` 1–N `DriverAssignments` N–1 `Drivers` (N–N giữa chuyến và tài xế).
+| Nền tảng & Giao diện | C# 13, .NET 10 (`net10.0-windows`), Windows Forms (`PerMonitorV2` High-DPI) | `10.0` |
+| Truy cập dữ liệu | `Microsoft.EntityFrameworkCore.SqlServer`, `Microsoft.Data.SqlClient` (ADO.NET) | `10.0.12` |
+| Dependency Injection & Config | `Microsoft.Extensions.DependencyInjection`, `Microsoft.Extensions.Configuration.Json` | `10.0.12` |
+| Biểu đồ trực quan | `LiveChartsCore.SkiaSharpView.WinForms` + GDI+ Custom Painting | `2.0.0-rc4.5` |
+| Bản đồ tương tác | `Microsoft.Web.WebView2` + Leaflet.js + `Leaflet.markercluster` + Nominatim Geocoding | `1.0.4258.31` |
+| Xuất Excel & Mã QR | `ClosedXML` (Nhập/Xuất Excel `.xlsx`), `QRCoder` (Sinh QR vé điện tử) | `0.105.0` / `1.8.0` |
+| Quét QR Camera & Icon | `FlashCap` (Quét mã QR check-in qua webcam), `FontAwesome.Sharp` | `1.13.0` / `6.6.0` |
+| Ghi nhật ký hệ thống | `Serilog`, `Serilog.Sinks.File`, `Serilog.Sinks.Console` | `4.4.0` / `7.0.0` |
+| Kiểm thử tự động | `xunit`, `Microsoft.EntityFrameworkCore.InMemory` | `2.9.3` / `10.0.12` |
 
 ---
 
-## 🔐 Phân Quyền (RBAC)
+## ✨ 3. Danh Sách Tính Năng Nổi Bật
 
-Hệ thống có 3 vai trò (`Core/Security/Enums.cs`):
-
-| Vai trò | Màn hình chính | Quyền hạn |
-| --- | --- | --- |
-| Quản lý | `FormMain` | Toàn quyền, kể cả phân quyền & nhật ký |
-| Nhân viên bán vé | `FormMain_NhanVien` | Bán vé tại quầy, quản lý vé, check-in QR, tra cứu & in vé |
-| Khách hàng | `FormMain_KhachHang` | Đặt vé trực tuyến, xem lịch sử vé |
-
----
-
-## ✨ Chức Năng Chính
-
-- **Tổng quan (Dashboard)**: thống kê nhanh tình trạng vận hành.
-- **Quản lý Tuyến xe**: thêm/sửa/xóa, nhập – xuất Excel (ClosedXML).
-- **Quản lý Trạm dừng & Phương tiện**: quản lý bến xe và đội xe.
-- **Điều độ chuyến xe (`ScheduleService`)**: kiểm tra chồng lấn thời gian nghiêm ngặt theo công thức `StartA < EndB AND EndA > StartB`, kèm thời gian đệm xoay vòng xe (30 phút) và nghỉ ngơi tài xế (15 phút).
-- **Phân công tài xế**: lái chính / lái phụ, chỉ chọn tài xế đang `Active` và GPLX còn hạn.
-- **Bán vé & Sơ đồ ghế (`SeatMapControl`)**: chọn ghế trực quan, in vé kèm mã QR.
-- **Đặt vé khách hàng & Lịch sử vé**: dành cho vai trò Khách hàng.
-- **Quản lý Nhân sự / Dịch vụ / Giá vé / Khuyến mãi**.
-- **Phân quyền & Nhật ký hoạt động**: ghi vết thao tác Thêm/Sửa/Xóa/Xuất file.
-- **Trợ lý AI (`AiChatbotService`)**: hỗ trợ hỏi đáp nghiệp vụ qua API Gemini/OpenAI (cấu hình trong `appsettings.json`).
+- **Dashboard Tổng quan & Báo cáo Doanh thu PDF**: Thống kê KPI thời gian thực (doanh thu, số vé bán, chuyến đang chạy, tỷ lệ lấp đầy), biểu đồ doanh thu & phân bổ tuyến bằng `LiveCharts2`, **xuất báo cáo PDF có chèn Logo trên header mọi trang** và **Xem trước khi in (`PrintDocument` + `PrintPreviewDialog`)** ngay trên giao diện.
+- **Quản lý Danh mục Vận tải**: Quản lý Tuyến xe (nhập/xuất Excel kèm thanh tiến trình `ProgressBar` bất đồng bộ), Trạm dừng/Bến xe (kiểm tra ràng buộc tọa độ GPS bằng `ErrorProvider`), Đội xe và Nhân sự/Tài xế.
+- **Điều độ Lịch trình & Phân công Tài xế**: Kiểm tra chồng lấn thời gian chặt chẽ (`StartA < EndB AND EndA > StartB`) cộng thời gian đệm xoay vòng xe (30 phút) và nghỉ ngơi tài xế (15 phút); hỗ trợ tạo lịch chạy định kỳ.
+- **Bán vé tại Quầy, Sơ đồ Ghế & Check-in QR**: Chọn ghế trực quan theo trạng thái màu (`SeatMapControl`), áp mã khuyến mãi tự động, xuất vé PDF kèm mã QR và quét mã QR check-in hành khách bằng camera.
+- **Cổng Khách hàng & Thanh toán Trực tuyến**: Tra cứu chuyến xe, đặt ghế, thanh toán qua **VNPay / MoMo Sandbox** (bắt callback tự động qua local listener), gửi vé điện tử qua Email (`SMTP` / `SendGrid`) và quản lý lịch sử vé.
+- **Bản đồ Lộ trình Khách hàng (G2)**: Tự động **Geocoding bất đồng bộ** các trạm chưa có tọa độ GPS (có cache theo địa chỉ và chế độ fallback khi mất mạng), **gom cụm trạm dừng (`MarkerCluster`)** theo mức thu phóng, chuyển đổi lớp bản đồ Đường phố / Vệ tinh / Địa hình và **Xuất ảnh bản đồ PNG**.
+- **Trợ lý ảo AI Chatbot**: Widget chat nổi thông minh góc dưới màn hình, tích hợp **Google Gemini / OpenAI API** tư vấn tra cứu tuyến xe, giá vé và hướng dẫn nghiệp vụ.
+- **Đóng gói, Tự động Cập nhật & Bảo mật**: Bộ cài đặt **ClickOnce** kèm bản chạy độc lập **Single-File**, kiểm tra phiên bản mới chạy nền (`UpdateCheckService`), tự động đồng bộ `EF Core Migration` khi nâng cấp không mất dữ liệu, và mã hóa khóa bí mật trong `appsettings.json` bằng **Windows DPAPI**.
 
 ---
 
-## 🚀 Hướng Dẫn Cài Đặt & Chạy Dự Án
+## 🖼️ 4. Hình Ảnh Giao Diện Thực Tế
 
-### 1. Yêu cầu hệ thống
-- [.NET 10.0 SDK](https://dotnet.microsoft.com/)
-- [Visual Studio 2022 / 2025](https://visualstudio.microsoft.com/) (workload **.NET Desktop Development**)
-- **Microsoft SQL Server** (SQL Server Developer / Express / LocalDB)
+### 4.1. Màn hình Đăng nhập & Xác thực
+![Màn hình Đăng nhập](docs/images/login.png)
 
-### 2. Cấu hình chuỗi kết nối
-Mở [appsettings.json](QuanLyVanTai.UI/appsettings.json) và chỉnh chuỗi kết nối cho phù hợp với máy của bạn:
+### 4.2. Tổng quan Dashboard Quản lý
+![Màn hình Tổng quan Dashboard](docs/images/dashboard.png)
+
+### 4.3. Báo cáo Doanh thu PDF (Có Logo Header) & Xem Trước Khi In
+![Xem trước khi in báo cáo doanh thu PDF](docs/images/revenue-pdf-preview.png)
+
+### 4.4. Quản lý Tuyến xe & Quản lý Vé xe
+![Màn hình Quản lý Tuyến xe](docs/images/manage-route.png)
+
+![Màn hình Quản lý Vé xe](docs/images/manage-ticket.png)
+
+### 4.5. Đặt vé Trực tuyến & Sơ đồ Ghế (Vai trò Khách hàng)
+![Màn hình Đặt vé Khách hàng](docs/images/customer-booking.png)
+
+### 4.6. Bản đồ Lộ trình Tương tác (Tự động Geocoding, Marker Cluster & Xuất PNG)
+![Bản đồ Lộ trình Khách hàng](docs/images/route-map.png)
+
+### 4.7. Trợ lý ảo AI Chatbot Nghiệp vụ
+![Trợ lý ảo AI Chatbot](docs/images/ai-chatbot.png)
+
+---
+
+## 🔑 5. Tài Khoản Mẫu & Phân Quyền (RBAC)
+
+Hệ thống phân quyền theo **3 vai trò chuẩn** (sau khi hợp nhất vai trò Quản trị viên vào Quản lý):
+
+| Tài khoản | Mật khẩu | Vai trò | Giao diện chính | Quyền hạn |
+| --- | --- | --- | --- | --- |
+| **`quanly`** | `quanly123` | **Quản lý** | `FormMain` | Toàn quyền quản trị hệ thống: Dashboard, tuyến xe, trạm dừng, phương tiện, lịch trình, nhân sự, giá vé, khuyến mãi, phân quyền RBAC & nhật ký hoạt động (`AuditLogs`). |
+| **`nhanvien`** | `nhanvien123` | **Nhân viên bán vé** | `FormMain_NhanVien` | Bán vé tại quầy, tra cứu chuyến & bảng giá, quản lý vé, in vé QR và quét mã QR check-in hành khách. |
+| **`khachhang`** | `khachhang123` | **Khách hàng** | `FormMain_KhachHang` | Tra cứu chuyến xe, xem bản đồ lộ trình tương tác, đặt vé & thanh toán trực tuyến, quản lý lịch sử vé cá nhân. |
+
+> **Lưu ý quan trọng:** Tài khoản `admin` ở các phiên bản đầu đã được **xóa và gộp quyền hoàn toàn sang vai trò `Quản lý` (`quanly` / `quanly123`)** thông qua migration `20261215110342_MergeAdminIntoManager`. Toàn bộ mật khẩu được băm an toàn bằng **PBKDF2 HMAC-SHA256** (100.000 vòng lặp + Salt ngẫu nhiên 128-bit).
+
+---
+
+## 📦 6. Hướng Dẫn Cài Đặt Từ Bộ Cài (ClickOnce & Self-Contained)
+
+### 6.1. Yêu cầu môi trường trên máy cài đặt (Máy đích)
+- **Hệ điều hành**: Windows 10 (1809+) hoặc Windows 11 (64-bit / `win-x64`).
+- **Cơ sở dữ liệu**: Microsoft SQL Server (Developer / Express / LocalDB — khuyến nghị SQL Server 2019/2022).
+- **WebView2 Runtime**: Microsoft Edge WebView2 Evergreen Runtime (đã tích hợp sẵn trên Windows 11 và các máy Windows 10 có Microsoft Edge; dùng để hiển thị bản đồ lộ trình).
+- **Không cần cài đặt .NET 10 SDK hay Visual Studio** (cả bộ cài ClickOnce và bản Self-Contained đều đã đóng gói kèm .NET 10 Windows Desktop Runtime).
+
+### 6.2. Phương án 1: Đóng gói & Cài đặt bằng Bộ cài ClickOnce (`setup.exe`)
+Từ thư mục gốc của repository (trên máy build có .NET 10 SDK và Visual Studio 2022/2026 workload *.NET Desktop Development*), chạy lệnh:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\publish-installer.ps1
+```
+
+Bộ cài đặt được sinh tại `QuanLyVanTai.UI\bin\Release\net10.0-windows\win-x64\app.publish\`:
+- `setup.exe` — Trình cài đặt Bootstrapper chuẩn Windows.
+- `QuanLyVanTai.UI.application` — Manifest triển khai ClickOnce (phiên bản `1.2.0.0`).
+- `Application Files\QuanLyVanTai.UI_1_2_0_0\` — Toàn bộ gói thực thi, runtime `.NET 10` và tệp cấu hình `appsettings.json.deploy`.
+
+**Cách cài đặt trên máy sạch:**
+1. Sao chép toàn bộ thư mục `app.publish` sang máy đích.
+2.(Tùy chọn) Mở `Application Files\QuanLyVanTai.UI_1_2_0_0\appsettings.json.deploy` để trỏ `DefaultConnection` tới SQL Server của máy đích nếu dùng instance khác `Server=.`.
+3. Chạy **`setup.exe`** (hoặc `QuanLyVanTai.UI.application`) → nhấn **Install**. Hệ thống tự động cài đặt ứng dụng, tạo lối tắt **Quản Lý Vận Tải Hành Khách** trên Desktop & Start Menu và khởi chạy ứng dụng.
+
+### 6.3. Phương án 2: Bản chạy độc lập Single-File (`WinX64SelfContained`)
+Nếu muốn đóng gói gọn thành **1 file `.exe` duy nhất** không cần qua trình cài đặt:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\publish.ps1
+```
+*(Hoặc thêm cờ `-IncludeInstaller` để xuất đồng thời cả bản Single-File lẫn bộ cài ClickOnce).*
+
+Kết quả xuất ra tại `QuanLyVanTai.UI\bin\Release\net10.0-windows\publish\win-x64\` gồm `QuanLyVanTai.UI.exe` và `appsettings.json`. Chỉ cần chép thư mục này sang máy đích, chỉnh `appsettings.json` và chạy trực tiếp `QuanLyVanTai.UI.exe`.
+
+---
+
+## 🗄️ 7. Khởi Tạo Cơ Sở Dữ Liệu Bằng Script SQL
+
+Ứng dụng hỗ trợ **2 cách** khởi tạo CSDL:
+1. **Tự động 100% khi chạy app**: Khi mở `QuanLyVanTai.UI.exe`, hệ thống tự động gọi `db.Database.Migrate()` và `DatabaseSeeder.SeedSampleData(db)` để tạo DB `QuanLyVanTaiDb` và dữ liệu mẫu.
+2. **Chạy thủ công bằng bộ script `.sql` chuẩn (Idempotent)** trong thư mục [`Database/`](Database):
+
+| Thứ tự | Tệp Script | Nội dung | Đặc tính |
+| --- | --- | --- | --- |
+| **Bước 1** | [`Database/QuanLyVanTaiDb.sql`](Database/QuanLyVanTaiDb.sql) | Sinh từ `dotnet ef migrations script --idempotent` gồm đủ 16 bản Migration, toàn bộ bảng, khóa ngoại, chỉ mục và bảng lịch sử `__EFMigrationsHistory`. | **Idempotent** — chạy lại nhiều lần không lỗi. |
+| **Bước 2** | [`Database/QuanLyVanTai_Data.sql`](Database/QuanLyVanTai_Data.sql) | Nạp 3 tài khoản mẫu (`quanly`, `nhanvien`, `khachhang`), 20 dòng phân quyền RBAC, 12 trạm dừng có tọa độ GPS, 5 tuyến xe, 5 phương tiện, 5 tài xế, 6 lịch trình, khuyến mãi và vé mẫu. | **Idempotent** (`IF NOT EXISTS`) — chạy lại lần 2 không trùng khóa. |
+
+**Lệnh chạy nhanh bằng `sqlcmd` (hoặc mở trong SSMS và bấm Execute theo thứ tự):**
+
+```powershell
+sqlcmd -S . -C -Q "IF DB_ID(N'QuanLyVanTaiDb') IS NULL CREATE DATABASE [QuanLyVanTaiDb];"
+sqlcmd -S . -C -d QuanLyVanTaiDb -i .\Database\QuanLyVanTaiDb.sql
+sqlcmd -S . -C -d QuanLyVanTaiDb -i .\Database\QuanLyVanTai_Data.sql
+```
+*(Thay `-S .` bằng `-S .\SQLEXPRESS` hoặc `-S (localdb)\MSSQLLocalDB` tùy instance SQL Server trên máy).*
+
+---
+
+## ⚙️ 8. Cấu Hình `appsettings.json` & Bảo Mật DPAPI
+
+Tệp `QuanLyVanTai.UI/appsettings.json` được loại khỏi Git (`.gitignore`) để bảo vệ khóa cá nhân. Khi mới clone dự án, hãy sao chép từ tệp mẫu [`QuanLyVanTai.UI/appsettings.example.json`](QuanLyVanTai.UI/appsettings.example.json):
+
+```powershell
+Copy-Item .\QuanLyVanTai.UI\appsettings.example.json .\QuanLyVanTai.UI\appsettings.json
+```
+
+*(Các script `publish.ps1` và `publish-installer.ps1` cũng tự động khởi tạo `appsettings.json` từ `appsettings.example.json` nếu máy chưa có).*
+
+### Các mục cấu hình chính trong `appsettings.json`:
 
 ```json
 {
   "ConnectionStrings": {
     "DefaultConnection": "Server=.;Database=QuanLyVanTaiDb;Trusted_Connection=True;TrustServerCertificate=True;"
+  },
+  "UpdateCheck": {
+    "Enabled": true,
+    "VersionSource": "https://raw.githubusercontent.com/BTL-LTTQ/QuanLyVanTai/main/version.json",
+    "TimeoutSeconds": 4
+  },
+  "AiChatbot": {
+    "Provider": "Gemini",
+    "ApiKey": "YOUR_GEMINI_API_KEY_HERE",
+    "Model": "gemini-1.5-flash"
+  },
+  "Logging": {
+    "LogDirectory": "Logs"
   }
 }
 ```
 
-- `Server=.` → dùng instance SQL Server mặc định (`MSSQLSERVER`).
-- Nếu dùng SQL Server Express, đổi thành `Server=.\SQLEXPRESS`.
-- Nếu dùng LocalDB, đổi thành `Server=(localdb)\MSSQLLocalDB`.
-- `TrustServerCertificate=True` là bắt buộc với SQL Server local (mặc định driver bật `Encrypt=True`).
-
-> Chuỗi kết nối được đọc tập trung từ `appsettings.json` cho cả tầng UI lẫn `AppDbContext`, đảm bảo Migration và ứng dụng luôn trỏ về **cùng một database**.
-
-### 3. Chạy dự án (tự động sinh Database)
-1. Mở solution `QuanLyVanTai.slnx` bằng Visual Studio.
-2. Đặt `QuanLyVanTai.UI` làm **Startup Project**.
-3. Nhấn **F5**.
-4. Hệ thống gọi `db.Database.Migrate()` để tạo database `QuanLyVanTaiDb` cùng toàn bộ bảng, sau đó nạp dữ liệu mẫu qua `DatabaseSeeder`.
-
-Hoặc chạy bằng dòng lệnh:
+### Mã hóa chuỗi kết nối & API Key bằng Windows DPAPI
+Ứng dụng tích hợp sẵn công cụ mã hóa các trường nhạy cảm (`DefaultConnection`, `ApiKey`, `VNPay:HashSecret`, `MoMo:SecretKey`) bằng **Windows DPAPI (`CurrentUser`)** với tiền tố `ENC:`:
 
 ```powershell
-dotnet run --project QuanLyVanTai.UI
-```
+# Mã hóa toàn bộ chuỗi kết nối & khóa bí mật trong appsettings.json
+.\QuanLyVanTai.UI.exe --protect-config
 
-### 4. Chạy kiểm thử
-
-```powershell
-dotnet test
+# Giải mã về dạng văn bản rõ khi cần chỉnh sửa
+.\QuanLyVanTai.UI.exe --unprotect-config
 ```
 
 ---
 
-## 🔑 Tài Khoản Mặc Định (Seed Data)
+## 🔄 9. Tự Động Kiểm Tra Phiên Bản & Nâng Cấp Migration
 
-Ngoài dữ liệu mẫu về trạm, xe, tuyến, tài xế, chuyến xe và phân công, hệ thống tạo sẵn các tài khoản sau:
+### 9.1. Tự động kiểm tra phiên bản mới (`UpdateCheckService`)
+- Ngay sau khi màn hình đăng nhập hiển thị, `Program.cs` kích hoạt `UpdateCheckService` chạy nền bất đồng bộ (timeout mặc định `4 giây`), **không làm chậm quá trình khởi động hay đăng nhập**.
+- `UpdateCheck:VersionSource` hỗ trợ cả **URL HTTP/HTTPS** lẫn **đường dẫn tệp JSON cục bộ/LAN** (định dạng như [`version.json`](version.json) ở gốc repository), hoặc ghi đè nhanh qua biến môi trường `QLVT_UPDATE_SOURCE`.
+- **Khi có bản mới hơn** (`latestVersion > currentVersion`): Hiển thị hộp thoại thông báo thân thiện kèm số phiên bản hiện tại, phiên bản mới, ghi chú phát hành và đường dẫn tải về.
+- **Khi đang dùng bản mới nhất hoặc mất kết nối mạng**: Tự động bỏ qua trong im lặng, ghi nhận vào file log `Logs/log-YYYYMMDD.txt` và không làm phiền người dùng.
 
-| Tài khoản | Mật khẩu | Vai trò |
+### 9.2. Cơ chế tự cập nhật Migration khi nâng cấp phiên bản
+- Ứng dụng sử dụng nhất quán `db.Database.Migrate()` (tuyệt đối không dùng `EnsureCreated()`), đối chiếu bảng `[__EFMigrationsHistory]` mỗi lần khởi động.
+- Khi cài đè bản mới lên cơ sở dữ liệu của bản cũ, hệ thống tự động phát hiện danh sách Migration còn thiếu, ghi log chi tiết (`Phát hiện N bản cập nhật lược đồ CSDL...`) và nâng cấp cấu trúc bảng mà **giữ nguyên 100% dữ liệu nghiệp vụ hiện có**.
+
+**Quy trình kiểm chứng nâng cấp từ phiên bản cũ:**
+```powershell
+# 1. Đưa một DB thử nghiệm về mốc Migration cũ (trước 2 bản cập nhật gần nhất)
+dotnet ef database update 20261209001920_AddPromotionCodeAndLimits --project QuanLyVanTai.DAL --startup-project QuanLyVanTai.UI
+
+# 2. Khởi chạy ứng dụng bản mới v1.2.0 -> App tự động áp dụng các Migration mới
+dotnet run --project QuanLyVanTai.UI -c Release
+```
+Kiểm tra tệp `Logs/log-*.txt` sẽ thấy log xác nhận áp dụng các migration mới và đồng bộ hoàn tất trên toàn bộ 16 migration.
+
+---
+
+## 💻 10. Hướng Dẫn Build & Kiểm Thử Dành Cho Nhà Phát Triển
+
+```powershell
+# 1. Khôi phục gói NuGet và biên dịch chế độ Release
+dotnet build QuanLyVanTai.slnx -c Release
+
+# 2. Chạy toàn bộ bộ kiểm thử đơn vị xUnit (>300 unit tests)
+dotnet test QuanLyVanTai.slnx -c Release
+
+# 3. Chạy ứng dụng trực tiếp từ mã nguồn
+dotnet run --project QuanLyVanTai.UI -c Release
+```
+
+---
+
+## 🛠️ 11. Xử Lý Lỗi Thường Gặp (Troubleshooting)
+
+| Triệu chứng / Thông báo lỗi | Nguyên nhân | Cách khắc phục |
 | --- | --- | --- |
-| `quanly` | `quanly123` | Quản lý |
-| `nhanvien` | `nhanvien123` | Nhân viên bán vé |
-| `khachhang` | `khachhang123` | Khách hàng |
-
-> Mật khẩu được băm bằng **PBKDF2 SHA-256** (100.000 vòng lặp, salt 16 byte, key 32 byte) qua `SecurityHelper`.
+| `Không thể khởi tạo hoặc kết nối CSDL SQL Server` / `A network-related or instance-specific error` | Dịch vụ SQL Server chưa chạy hoặc sai tên `Server` trong `appsettings.json`. | Mở **SQL Server Configuration Manager** bật dịch vụ `SQL Server`; kiểm tra lại tên instance (`Server=.`, `Server=.\SQLEXPRESS`, hoặc `Server=(localdb)\MSSQLLocalDB`). |
+| `A connection was successfully established with the server, but then an error occurred during the login process (SSL Provider)` | Driver `Microsoft.Data.SqlClient` mặc định bật `Encrypt=True` với chứng chỉ tự ký local. | Đảm bảo trong `DefaultConnection` có tham số `TrustServerCertificate=True;`. |
+| Đăng nhập tài khoản `admin` báo *Tài khoản không tồn tại* | Vai trò Quản trị viên cũ đã được gộp vào vai trò **Quản lý**. | Sử dụng tài khoản **`quanly`** / mật khẩu **`quanly123`**. |
+| Khung Bản đồ lộ trình trắng hoặc báo thiếu WebView2 | Máy Windows 10 cũ chưa có **Microsoft Edge WebView2 Runtime**. | Cài đặt [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) từ Microsoft. |
+| AI Chatbot phản hồi ở chế độ hướng dẫn ngoại tuyến | Chưa điền khóa API thật vào `AiChatbot:ApiKey`. | Thay `YOUR_GEMINI_API_KEY_HERE` trong `appsettings.json` bằng Gemini API Key hợp lệ (hoặc chuyển `Provider` sang `OpenAI`). |
+| Giải mã cấu hình `ENC:...` thất bại khi chép `appsettings.json` sang máy khác | DPAPI mã hóa theo khóa bảo mật của từng tài khoản Windows (`CurrentUser`). | Chạy `QuanLyVanTai.UI.exe --unprotect-config` trước khi chép sang máy mới, sau đó chạy `--protect-config` trên máy đích. |
 
 ---
 
-## 📦 Đóng Gói & Triển Khai (Publish)
+## 🗂️ 12. Cấu Trúc Thư Mục & Phân Công Nhóm
 
-Dự án có sẵn profile **`WinX64SelfContained`** để đóng gói ứng dụng thành bản chạy độc lập
-(self-contained, single-file) cho Windows x64 — máy đích **không cần cài .NET SDK/Visual Studio**.
+### 12.1. Cấu trúc thư mục dự án
 
-### Cách 1: Chạy script một lần
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\publish.ps1
+```text
+QuanLyVanTai/
+├── Core/                                  # Thư viện nền tảng dùng chung
+│   ├── Configs/                           # ThemeConfig (bảng màu, typography chuẩn)
+│   ├── Helpers/                           # SecurityHelper (PBKDF2), DpapiProtector, CultureHelper, UiTranslator
+│   ├── Interfaces/                        # IAuditable, ISoftDelete
+│   ├── Logging/                           # LoggerService (Serilog Console + Rolling File)
+│   ├── Resources/                         # Tài nguyên đa ngôn ngữ (vi / en / ja)
+│   └── Security/                          # AuthorizationGuard, UserSession, SystemRoles
+│
+├── QuanLyVanTai.DAL/                      # Tầng truy cập dữ liệu (Data Access Layer)
+│   ├── Migrations/                        # 16 bản EF Core Code-First Migrations
+│   ├── Models/                            # Các thực thể CSDL (Account, Route, Station, Vehicle, Ticket, Schedule...)
+│   ├── Repositories/                      # BaseRepository & các Repository chuyên biệt + truy vấn ADO.NET
+│   ├── AppDbContext.cs                    # Cấu hình Fluent API & Seed dữ liệu nền
+│   └── DatabaseSeeder.cs                  # Khởi tạo dữ liệu mẫu an toàn khi chạy lần đầu
+│
+├── QuanLyVanTai.BLL/                      # Tầng xử lý nghiệp vụ (Business Logic Layer)
+│   ├── DependencyInjection/               # Đăng ký DI Container (ServiceCollectionExtensions)
+│   ├── DTOs/                              # Các đối tượng truyền tải dữ liệu giữa UI và BLL
+│   ├── Exceptions/                        # Hệ thống ngoại lệ nghiệp vụ
+│   └── Services/                          # Toàn bộ dịch vụ nghiệp vụ, PDF, Excel, Map, Chatbot, Payment, UpdateCheck
+│
+├── QuanLyVanTai.UI/                       # Tầng giao diện người dùng (Presentation Layer - WinForms)
+│   ├── Components/                        # SeatMapControl (Sơ đồ ghế tương tác)
+│   ├── Forms/                             # FrmAuth, FormMain, FormMain_NhanVien, FormMain_KhachHang, FrmPaymentCheckout...
+│   ├── Images/                            # Biểu tượng & Logo ứng dụng (bus.png...)
+│   ├── Properties/PublishProfiles/        # WinX64SelfContained.pubxml & ClickOnceProfile.pubxml
+│   ├── UserControls/                      # Các phân hệ chức năng (UcDashboard, UcCustomerRouteMap, UcAiChatbot...)
+│   ├── Utils/                             # AppServices, ConfigReader, GlobalExceptionHandler, TrayNotificationService
+│   ├── Program.cs                         # Điểm vào ứng dụng, Auto-Migration, DPAPI CLI & Hook UpdateCheckService
+│   └── appsettings.example.json           # Tệp cấu hình mẫu chuẩn
+│
+├── QuanLyVanTai.Tests/                    # Dự án kiểm thử đơn vị (xUnit - 307 tests)
+├── Database/                              # Bộ kịch bản SQL khởi tạo DB sạch (Idempotent)
+│   ├── QuanLyVanTaiDb.sql                 # Script cấu trúc bảng & __EFMigrationsHistory
+│   └── QuanLyVanTai_Data.sql              # Script dữ liệu mẫu chuẩn
+├── docs/images/                           # Ảnh chụp màn hình thực tế của ứng dụng
+├── publish.ps1                            # Script đóng gói bản chạy độc lập Single-File (win-x64)
+├── publish-installer.ps1                  # Script đóng gói bộ cài đặt ClickOnce (setup.exe)
+├── version.json                           # Manifest phiên bản phục vụ UpdateCheckService
+└── QuanLyVanTai.slnx                      # Tệp Solution .NET 10
 ```
 
-### Cách 2: Dùng profile trong Visual Studio
+### 12.2. Phân công thực hiện nhóm
 
-1. Chuột phải project `QuanLyVanTai.UI` → **Publish**.
-2. Chọn profile **WinX64SelfContained** → **Publish**.
-
-### Cách 3: Dòng lệnh
-
-```powershell
-dotnet publish QuanLyVanTai.UI -c Release -p:PublishProfile=WinX64SelfContained
-```
-
-Kết quả tại `QuanLyVanTai.UI\bin\Release\net10.0-windows\publish\win-x64\`:
-
-| Tệp | Mô tả |
+| Thành viên / Nhóm phụ trách | Hạng mục & Phân hệ đảm nhận |
 | --- | --- |
-| `QuanLyVanTai.UI.exe` | Ứng dụng single-file, mang theo .NET 10 runtime |
-| `appsettings.json` | Chuỗi kết nối + cấu hình (chỉnh theo máy đích) |
-| `logs\` | Serilog tự tạo khi ứng dụng chạy |
-
-**Yêu cầu trên máy đích:** SQL Server (Developer/Express/LocalDB) chứa database `QuanLyVanTaiDb`,
-và **WebView2 Evergreen Runtime** (có sẵn trên Windows 11 hoặc khi đã cài Microsoft Edge).
-Lần chạy đầu, ứng dụng tự gọi `Database.Migrate()` + seed dữ liệu mẫu như khi chạy từ Visual Studio.
-
-> Profile đặt `PublishTrimmed=false` vì WinForms, EF Core và LiveCharts dùng reflection —
-> trimming sẽ làm hỏng binding và biểu đồ.
+| **Thành viên A** | • Báo cáo Doanh thu PDF chèn Logo Header mọi trang & Xem trước khi in (`PrintPreviewDialog` - F1)<br>• Bản đồ lộ trình tương tác: Tự động Geocoding có cache, Marker Clustering & Xuất ảnh bản đồ PNG (G2)<br>• Kiểm tra dữ liệu nhập `ErrorProvider` (Phương tiện & Trạm dừng GPS)<br>• Đóng gói bộ cài ClickOnce, `UpdateCheckService`, kiểm chứng Auto-Migration, bộ script SQL & tài liệu `README.md` (H3) |
+| **Thành viên B** | • Kiến trúc Dependency Injection (`ServiceCollectionExtensions`), tích hợp cổng thanh toán trực tuyến VNPay / MoMo Sandbox (G1), thông báo Email (`SMTP` / `SendGrid`), SMS & khay hệ thống (`TrayNotificationService` - G5) |
+| **Thành viên C** | • Xác thực & Bảo mật (`PBKDF2`, `DPAPI`, phân quyền RBAC 3 vai trò, hợp nhất vai trò Quản lý), Điều độ lịch trình & Phân công tài xế, Sơ đồ ghế bán vé & Check-in QR, Trợ lý ảo AI Chatbot (`Gemini` / `OpenAI` - G4) & Báo cáo ADO.NET |
 
 ---
 
 ## 📄 Giấy Phép (License)
 
-Dự án được phát hành theo giấy phép [MIT License](LICENSE).
+Dự án được phát hành theo giấy phép [MIT License](LICENSE) phục vụ mục đích học tập và nghiên cứu môn **Lập trình trực quan**.

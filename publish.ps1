@@ -1,19 +1,29 @@
 ﻿# =============================================================================
-#  publish.ps1 — Đóng gói QLVT thành bản chạy độc lập Windows x64 (self-contained)
+#  publish.ps1 — Đóng gói QLVT (Self-Contained single-file hoặc kèm ClickOnce)
 # =============================================================================
 #  Chạy MỘT LẦN từ thư mục gốc solution:
 #      powershell -ExecutionPolicy Bypass -File .\publish.ps1
+#      powershell -ExecutionPolicy Bypass -File .\publish.ps1 -IncludeInstaller
 #
-#  Kết quả:
+#  Kết quả mặc định (WinX64SelfContained):
 #      QuanLyVanTai.UI\bin\Release\net10.0-windows\publish\win-x64\
 #          QuanLyVanTai.UI.exe        <- bản single-file, chạy ngay
 #          appsettings.json           <- chuỗi kết nối + cấu hình (sửa theo máy đích)
 #          logs\                      <- Serilog tự tạo khi chạy
 #
+#  Khi thêm cờ -IncludeInstaller (hoặc chạy .\publish-installer.ps1):
+#      QuanLyVanTai.UI\bin\Release\net10.0-windows\win-x64\app.publish\
+#          setup.exe + QuanLyVanTai.UI.application (bộ cài đặt ClickOnce)
+#
 #  Máy đích KHÔNG cần cài .NET 10 SDK. Chỉ cần:
 #      • SQL Server cung cấp QuanLyVanTaiDb (xem README) và
 #      • WebView2 Evergreen Runtime (có sẵn trên Windows 11 / Edge cập nhật).
 # =============================================================================
+
+[CmdletBinding()]
+param(
+    [switch]$IncludeInstaller
+)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -21,6 +31,13 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $project = Join-Path $root 'QuanLyVanTai.UI\QuanLyVanTai.UI.csproj'
 $profile = 'WinX64SelfContained'
+
+$appConfig = Join-Path $root 'QuanLyVanTai.UI\appsettings.json'
+$exampleConfig = Join-Path $root 'QuanLyVanTai.UI\appsettings.example.json'
+if ((-not (Test-Path $appConfig)) -and (Test-Path $exampleConfig)) {
+    Copy-Item -Path $exampleConfig -Destination $appConfig
+    Write-Host 'Đã khởi tạo QuanLyVanTai.UI\appsettings.json từ appsettings.example.json.' -ForegroundColor DarkYellow
+}
 
 Write-Host '=========================================================' -ForegroundColor Cyan
 Write-Host ' QLVT - Publish self-contained (win-x64, single-file)'   -ForegroundColor Cyan
@@ -50,5 +67,11 @@ if (Test-Path $configPath) {
     Write-Warning "Thiếu appsettings.json trong thư mục publish — ứng dụng sẽ không đọc được cấu hình."
 }
 
-Write-Host "`nHoàn tất. Chép cả thư mục sau sang máy đích:" -ForegroundColor Cyan
+Write-Host "`nHoàn tất bản self-contained. Thư mục phát hành:" -ForegroundColor Cyan
 Write-Host "  $outDir" -ForegroundColor White
+
+if ($IncludeInstaller) {
+    $installerScript = Join-Path $root 'publish-installer.ps1'
+    Write-Host "`nTiếp tục đóng gói bộ cài ClickOnce ..." -ForegroundColor Cyan
+    & $installerScript
+}
