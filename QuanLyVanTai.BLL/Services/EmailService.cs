@@ -17,18 +17,36 @@ namespace QuanLyVanTai.BLL.Services
 
         public EmailSettingsDto Settings => _settings;
 
-        public EmailService(EmailSettingsDto? settings = null)
+        public EmailService(EmailSettingsDto? settings = null, INotificationHistoryService? historyService = null)
         {
             _settings = settings ?? LoadSettings();
 
             if (string.Equals(_settings.Provider, "SendGrid", StringComparison.OrdinalIgnoreCase))
             {
-                _providerService = new SendGridEmailService(_settings.SendGrid, _settings);
+                _providerService = new SendGridEmailService(_settings.SendGrid, _settings, historyService);
             }
             else
             {
-                _providerService = new SmtpEmailService(_settings.Smtp, _settings);
+                _providerService = new SmtpEmailService(_settings.Smtp, _settings, historyService);
             }
+        }
+
+        internal static string SummarizeMessage(EmailMessageDto message)
+        {
+            if (!string.IsNullOrWhiteSpace(message.BodyText))
+            {
+                string clean = message.BodyText.Trim();
+                return clean.Length <= 400 ? clean : clean[..400];
+            }
+
+            if (!string.IsNullOrWhiteSpace(message.BodyHtml))
+            {
+                string stripped = System.Text.RegularExpressions.Regex.Replace(message.BodyHtml, "<[^>]+>", " ");
+                stripped = System.Text.RegularExpressions.Regex.Replace(stripped, @"\s+", " ").Trim();
+                return stripped.Length <= 400 ? stripped : stripped[..400];
+            }
+
+            return message.Subject;
         }
 
         public static EmailSettingsDto LoadSettings()

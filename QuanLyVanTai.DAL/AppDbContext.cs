@@ -67,6 +67,7 @@ namespace QuanLyVanTai.DAL
         public virtual DbSet<Driver> Drivers { get; set; } = null!;
         public virtual DbSet<Schedule> Schedules { get; set; } = null!;
         public virtual DbSet<DriverAssignment> DriverAssignments { get; set; } = null!;
+        public virtual DbSet<NotificationHistory> NotificationHistories { get; set; } = null!;
 
         // Chuỗi kết nối mặc định, chỉ dùng khi không đọc được appsettings.json
         // (ví dụ khi chạy Migration từ Package Manager Console hoặc .NET CLI)
@@ -389,6 +390,18 @@ namespace QuanLyVanTai.DAL
                       .WithMany(d => d.Assignments)
                       .HasForeignKey(a => a.DriverId)
                       .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // ==========================================
+            // 11. Cấu hình NotificationHistory (Lịch sử gửi Email / SMS)
+            // ==========================================
+            modelBuilder.Entity<NotificationHistory>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.Channel);
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.SentAt);
+                entity.Property(e => e.SentAt).HasDefaultValueSql("GETUTCDATE()");
             });
         }
 

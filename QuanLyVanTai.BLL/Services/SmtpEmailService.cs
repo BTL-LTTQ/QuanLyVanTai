@@ -14,11 +14,16 @@ namespace QuanLyVanTai.BLL.Services
     {
         private readonly SmtpConfigDto _config;
         private readonly EmailSettingsDto _settings;
+        private readonly INotificationHistoryService? _historyService;
 
-        public SmtpEmailService(SmtpConfigDto? config = null, EmailSettingsDto? settings = null)
+        public SmtpEmailService(
+            SmtpConfigDto? config = null,
+            EmailSettingsDto? settings = null,
+            INotificationHistoryService? historyService = null)
         {
             _config = config ?? new SmtpConfigDto();
             _settings = settings ?? new EmailSettingsDto { Smtp = _config };
+            _historyService = historyService;
         }
 
         public async Task<EmailSendResultDto> SendEmailAsync(EmailMessageDto message, CancellationToken cancellationToken = default)
@@ -32,6 +37,7 @@ namespace QuanLyVanTai.BLL.Services
             {
                 result.Success = false;
                 result.ErrorMessage = "Địa chỉ email người nhận không được để trống.";
+                await LogHistoryAsync(message, result, "Smtp", cancellationToken).ConfigureAwait(false);
                 return result;
             }
 
@@ -51,12 +57,15 @@ namespace QuanLyVanTai.BLL.Services
                     result.SavedCopyPath = savedPath;
                     result.Success = true;
                     result.Message = $"Email vé điện tử đã được tạo và lưu thành công tại:\n{savedPath}";
+                    NotificationEventBus.Publish("Gửi Email (Mô phỏng)", $"Đã lưu email tới {message.ToEmail}");
                 }
                 else
                 {
                     result.Success = false;
                     result.ErrorMessage = demoMsg;
                 }
+
+                await LogHistoryAsync(message, result, "SmtpMock", cancellationToken).ConfigureAwait(false);
                 return result;
             }
 
@@ -144,7 +153,39 @@ namespace QuanLyVanTai.BLL.Services
                 }
             }
 
+            if (result.Success)
+            {
+                NotificationEventBus.Publish("Gửi Email thành công", $"Đã gửi email tới {message.ToEmail}");
+            }
+            else
+            {
+                NotificationEventBus.Publish("Gửi Email thất bại", $"Không gửi được email tới {message.ToEmail}", isError: true);
+            }
+
+            await LogHistoryAsync(message, result, "Smtp", cancellationToken).ConfigureAwait(false);
             return result;
+        }
+
+        private async Task LogHistoryAsync(
+            EmailMessageDto message,
+            EmailSendResultDto result,
+            string provider,
+            CancellationToken cancellationToken)
+        {
+            if (_historyService == null)
+                return;
+
+            await _historyService.LogAsync(new NotificationLogEntryDto
+            {
+                Channel = "Email",
+                Recipient = message.ToEmail,
+                Subject = message.Subject,
+                ContentSummary = EmailService.SummarizeMessage(message),
+                Status = result.Success ? "Success" : "Failed",
+                ErrorMessage = result.ErrorMessage,
+                Provider = provider,
+                SentAt = result.SentAt
+            }, cancellationToken).ConfigureAwait(false);
         }
 
         public async Task<EmailSendResultDto> SendTicketEmailAsync(

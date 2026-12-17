@@ -53,10 +53,24 @@ namespace QuanLyVanTai.BLL.DependencyInjection
             EmailSettingsDto? emailSettings)
         {
             // Các service có interface nghiệp vụ
-            services.AddTransient<IAuthService>(sp => new AuthService(sp.GetRequiredService<AppDbContext>()));
+            services.AddTransient<INotificationHistoryService>(sp =>
+                new NotificationHistoryService(() => sp.GetRequiredService<AppDbContext>()));
+            services.AddTransient<ISmsSenderService>(sp =>
+                new SmsSenderService(
+                    SmsSenderService.LoadSettings(),
+                    null,
+                    sp.GetRequiredService<INotificationHistoryService>()));
+            services.AddTransient<IEmailService>(sp =>
+                new EmailService(
+                    emailSettings ?? EmailService.LoadSettings(),
+                    sp.GetRequiredService<INotificationHistoryService>()));
+            services.AddTransient<IAuthService>(sp =>
+                new AuthService(
+                    sp.GetRequiredService<AppDbContext>(),
+                    sp.GetRequiredService<IEmailService>(),
+                    sp.GetRequiredService<ISmsSenderService>()));
             services.AddTransient<IDashboardService>(sp => new DashboardService(() => sp.GetRequiredService<AppDbContext>()));
             services.AddTransient<IReportAdoService>(sp => new ReportAdoService(sp.GetRequiredService<IReportAdoRepository>()));
-            services.AddTransient<IEmailService>(sp => new EmailService(emailSettings ?? EmailService.LoadSettings()));
             services.AddTransient<IAiChatbotService>(_ =>
                 new AiChatbotService(chatbotConfig ?? new AiChatbotConfig { Provider = "Gemini", ApiKey = "offline" }));
 

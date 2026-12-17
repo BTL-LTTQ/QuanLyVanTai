@@ -6,6 +6,7 @@ using Core.Security;
 using FontAwesome.Sharp;
 using QuanLyVanTai.BLL.Services;
 using QuanLyVanTai.UI.UserControls;
+using QuanLyVanTai.UI.Utils;
 
 namespace QuanLyVanTai.UI.Forms
 {
@@ -15,6 +16,7 @@ namespace QuanLyVanTai.UI.Forms
         private readonly List<Image> _navIcons = [];
         private bool _isChangingLanguage = false;
         private UcAiChatbot? _chatbotWidget;
+        private TrayNotificationService? _trayService;
         private UserControl? _currentView;
 
         public FormMain_NhanVien()
@@ -83,6 +85,7 @@ namespace QuanLyVanTai.UI.Forms
                 ApplyRolePermissions();
                 ShowBookingView();
                 InitializeChatbotWidget();
+                _trayService ??= new TrayNotificationService(this, "Nhân viên bán vé");
             };
 
             timerClock.Tick += (s, e) =>
@@ -429,6 +432,8 @@ namespace QuanLyVanTai.UI.Forms
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             CultureHelper.CultureChanged -= OnCultureChanged;
+            _trayService?.Dispose();
+            _trayService = null;
             _chatbotWidget?.Dispose();
             _currentView?.Dispose();
 

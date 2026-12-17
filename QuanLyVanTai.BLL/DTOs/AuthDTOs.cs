@@ -43,6 +43,11 @@ namespace QuanLyVanTai.BLL.DTOs
         public bool Success { get; set; }
         public string Message { get; set; } = string.Empty;
         public string? GeneratedOtp { get; set; } // Giúp hiển thị popup test môi trường dev
+        public bool EmailSent { get; set; }
+        public bool SmsSent { get; set; }
+        public bool SmsSimulated { get; set; }
+        public string? SmsStatusMessage { get; set; }
+        public int RemainingOtpAttempts { get; set; }
     }
 
     public class SecurityQuestionResultDto
