@@ -31,6 +31,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnDatVeTuyenNay = new FontAwesome.Sharp.IconButton();
             btnMoGoogleMaps = new FontAwesome.Sharp.IconButton();
             btnFitBounds = new FontAwesome.Sharp.IconButton();
+            btnExportMapImage = new FontAwesome.Sharp.IconButton();
             grpRouteInfo = new GroupBox();
             tlpRouteInfo = new TableLayoutPanel();
             lblRouteTitle = new Label();
@@ -214,6 +215,7 @@ namespace QuanLyVanTai.UI.UserControls
             flpLeftActions.Controls.Add(btnDatVeTuyenNay);
             flpLeftActions.Controls.Add(btnMoGoogleMaps);
             flpLeftActions.Controls.Add(btnFitBounds);
+            flpLeftActions.Controls.Add(btnExportMapImage);
             flpLeftActions.Dock = DockStyle.Bottom;
             flpLeftActions.FlowDirection = FlowDirection.RightToLeft;
             flpLeftActions.Location = new Point(12, 736);
@@ -288,6 +290,28 @@ namespace QuanLyVanTai.UI.UserControls
             btnFitBounds.Text = " Vừa Khung";
             btnFitBounds.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnFitBounds.UseVisualStyleBackColor = false;
+            // 
+            // btnExportMapImage
+            // 
+            btnExportMapImage.BackColor = Color.White;
+            btnExportMapImage.Cursor = Cursors.Hand;
+            btnExportMapImage.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnExportMapImage.FlatStyle = FlatStyle.Flat;
+            btnExportMapImage.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnExportMapImage.ForeColor = Color.FromArgb(37, 99, 235);
+            btnExportMapImage.IconChar = FontAwesome.Sharp.IconChar.Camera;
+            btnExportMapImage.IconColor = Color.FromArgb(37, 99, 235);
+            btnExportMapImage.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnExportMapImage.IconSize = 18;
+            btnExportMapImage.Location = new Point(13, 54);
+            btnExportMapImage.Margin = new Padding(4, 2, 4, 2);
+            btnExportMapImage.Name = "btnExportMapImage";
+            btnExportMapImage.Padding = new Padding(8, 0, 10, 0);
+            btnExportMapImage.Size = new Size(191, 38);
+            btnExportMapImage.TabIndex = 3;
+            btnExportMapImage.Text = " Xuất ảnh bản đồ";
+            btnExportMapImage.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnExportMapImage.UseVisualStyleBackColor = false;
             // 
             // grpRouteInfo
             // 
@@ -733,6 +757,7 @@ namespace QuanLyVanTai.UI.UserControls
         private FlowLayoutPanel flpLeftActions;
         private FontAwesome.Sharp.IconButton btnDatVeTuyenNay;
         private FontAwesome.Sharp.IconButton btnFitBounds;
+        private FontAwesome.Sharp.IconButton btnExportMapImage;
         private FontAwesome.Sharp.IconButton btnMoGoogleMaps;
         private Panel pnlRightMap;
         private Panel pnlRightToolbar;
