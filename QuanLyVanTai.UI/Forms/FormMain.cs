@@ -6,6 +6,7 @@ using FontAwesome.Sharp;
 using QuanLyVanTai.BLL.Services;
 using QuanLyVanTai.DAL;
 using QuanLyVanTai.UI.UserControls;
+using QuanLyVanTai.UI.Utils;
 using UserSession = Core.Security.UserSession;
 
 namespace QuanLyVanTai.UI
@@ -17,6 +18,7 @@ namespace QuanLyVanTai.UI
         private readonly List<Image> _navIcons = [];
         private bool _isChangingLanguage = false;
         private UcAiChatbot? _chatbotWidget;
+        private TrayNotificationService? _trayService;
         private UserControl? _currentView;
         private string? _statusPrefix;
         private string? _currentModuleTitle;
@@ -78,6 +80,9 @@ namespace QuanLyVanTai.UI
 
             // Khởi tạo AI Chatbot Widget nổi ở góc dưới phải
             InitializeChatbotWidget();
+
+            // Khởi tạo thông báo System Tray
+            _trayService ??= new TrayNotificationService(this, "Quản lý");
         }
 
         private void OnSessionChanged()
@@ -612,6 +617,8 @@ namespace QuanLyVanTai.UI
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             CultureHelper.CultureChanged -= OnCultureChanged;
+            _trayService?.Dispose();
+            _trayService = null;
             _chatbotWidget?.Dispose();
             _currentView?.Dispose();
 

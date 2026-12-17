@@ -12,14 +12,57 @@ namespace QuanLyVanTai.BLL.Services
     public class VnPayGatewayService : IPaymentGatewayService
     {
         private readonly VnPayConfig _config;
-        private readonly HttpClient _httpClient;
+        private readonly HttpClientHelper _httpHelper;
 
         public string GatewayName => "VNPay";
+        public Uri? BaseAddress => _httpHelper.BaseAddress;
 
         public VnPayGatewayService(VnPayConfig? config = null, HttpClient? httpClient = null)
+            : this(config, httpClient, null)
+        {
+        }
+
+        public VnPayGatewayService(VnPayConfig? config, HttpClient? httpClient, HttpClientHelper? httpHelper)
         {
             _config = config ?? new VnPayConfig();
-            _httpClient = httpClient ?? new HttpClient();
+
+            if (httpHelper != null)
+            {
+                _httpHelper = httpHelper;
+                EnsureBaseAddress(_httpHelper.Client);
+            }
+            else if (httpClient != null)
+            {
+                EnsureBaseAddress(httpClient);
+                _httpHelper = new HttpClientHelper(httpClient);
+            }
+            else
+            {
+                string configuredUrl = !string.IsNullOrWhiteSpace(_config.QueryUrl)
+                    ? _config.QueryUrl
+                    : _config.BaseUrl;
+                _httpHelper = HttpClientHelper.GetSharedGatewayHelper(GatewayName, configuredUrl);
+            }
+        }
+
+        private void EnsureBaseAddress(HttpClient client)
+        {
+            if (client.BaseAddress != null)
+                return;
+
+            string? normalized = HttpClientHelper.NormalizeBaseAddress(
+                !string.IsNullOrWhiteSpace(_config.QueryUrl) ? _config.QueryUrl : _config.BaseUrl);
+            if (!string.IsNullOrEmpty(normalized))
+            {
+                try
+                {
+                    client.BaseAddress = new Uri(normalized, UriKind.Absolute);
+                }
+                catch (InvalidOperationException)
+                {
+                    // HttpClient đã được gửi request trước đó nên không đổi được BaseAddress
+                }
+            }
         }
 
         /// <summary>
@@ -169,62 +212,96 @@ namespace QuanLyVanTai.BLL.Services
         }
 
         /// <summary>
-        /// Truy vấn trạng thái giao dịch từ VNPay API bằng HttpClient
+        /// Truy vấn trạng thái giao dịch từ VNPay API bằng HttpClientHelper (có retry và cache)
         /// </summary>
-        public async Task<PaymentCallbackResultDto> QueryTransactionStatusAsync(string orderCode, string transactionCode)
+        public Task<PaymentCallbackResultDto> QueryTransactionStatusAsync(string orderCode, string transactionCode)
+            => QueryTransactionStatusAsync(orderCode, transactionCode, bypassCache: false, CancellationToken.None);
+
+        /// <summary>
+        /// Truy vấn trạng thái giao dịch từ VNPay API với tùy chọn bỏ qua cache và CancellationToken
+        /// </summary>
+        public Task<PaymentCallbackResultDto> QueryTransactionStatusAsync(
+            string orderCode,
+            string transactionCode,
+            bool bypassCache,
+            CancellationToken cancellationToken = default)
         {
-            try
-            {
-                var queryData = new
+            string cacheKey = $"{GatewayName}:{orderCode}:{transactionCode}";
+
+            return _httpHelper.GetOrExecuteCachedAsync(
+                cacheKey,
+                async ct =>
                 {
-                    vnp_RequestId = Guid.NewGuid().ToString(),
-                    vnp_Version = _config.Version,
-                    vnp_Command = "querydr",
-                    vnp_TmnCode = _config.TmnCode,
-                    vnp_TxnRef = orderCode,
-                    vnp_OrderInfo = $"Truy van don hang {orderCode}",
-                    vnp_TransactionDate = DateTime.Now.ToString("yyyyMMddHHmmss"),
-                    vnp_CreateDate = DateTime.Now.ToString("yyyyMMddHHmmss"),
-                    vnp_IpAddr = "127.0.0.1"
-                };
-
-                // Gọi REST API Sandbox bằng HttpClient
-                using var requestMsg = new HttpRequestMessage(HttpMethod.Post, _config.QueryUrl);
-                string jsonPayload = System.Text.Json.JsonSerializer.Serialize(queryData);
-                requestMsg.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
-
-                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-                var httpResponse = await _httpClient.SendAsync(requestMsg, cts.Token);
-
-                if (httpResponse.IsSuccessStatusCode)
-                {
-                    string content = await httpResponse.Content.ReadAsStringAsync();
-                    return new PaymentCallbackResultDto
+                    var queryData = new
                     {
-                        Success = true,
-                        Gateway = GatewayName,
-                        OrderCode = orderCode,
-                        TransactionCode = transactionCode,
-                        ResponseCode = "00",
-                        Message = "Truy vấn trạng thái giao dịch VNPay thành công.",
-                        RawData = content
+                        vnp_RequestId = Guid.NewGuid().ToString(),
+                        vnp_Version = _config.Version,
+                        vnp_Command = "querydr",
+                        vnp_TmnCode = _config.TmnCode,
+                        vnp_TxnRef = orderCode,
+                        vnp_OrderInfo = $"Truy van don hang {orderCode}",
+                        vnp_TransactionDate = DateTime.Now.ToString("yyyyMMddHHmmss"),
+                        vnp_CreateDate = DateTime.Now.ToString("yyyyMMddHHmmss"),
+                        vnp_IpAddr = "127.0.0.1"
                     };
-                }
-            }
-            catch
-            {
-                // Sandbox network offline fallback
-            }
 
-            return new PaymentCallbackResultDto
-            {
-                Success = true,
-                Gateway = GatewayName,
-                OrderCode = orderCode,
-                TransactionCode = transactionCode,
-                ResponseCode = "00",
-                Message = "Giao dịch hợp lệ trên cổng VNPay Sandbox."
-            };
+                    string jsonPayload = System.Text.Json.JsonSerializer.Serialize(queryData);
+                    Uri targetUri = _httpHelper.ResolveRequestUri(_config.QueryUrl);
+
+                    try
+                    {
+                        using var httpResponse = await _httpHelper.SendWithRetryAsync(() => new HttpRequestMessage(HttpMethod.Post, targetUri)
+                        {
+                            Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json")
+                        }, ct).ConfigureAwait(false);
+
+                        string content = await httpResponse.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+
+                        if (httpResponse.IsSuccessStatusCode)
+                        {
+                            return (new PaymentCallbackResultDto
+                            {
+                                Success = true,
+                                Gateway = GatewayName,
+                                OrderCode = orderCode,
+                                TransactionCode = transactionCode,
+                                ResponseCode = "00",
+                                Message = "Truy vấn trạng thái giao dịch VNPay thành công.",
+                                RawData = content
+                            }, true);
+                        }
+
+                        int statusCode = (int)httpResponse.StatusCode;
+                        return (new PaymentCallbackResultDto
+                        {
+                            Success = false,
+                            Gateway = GatewayName,
+                            OrderCode = orderCode,
+                            TransactionCode = transactionCode,
+                            ResponseCode = statusCode.ToString(CultureInfo.InvariantCulture),
+                            Message = $"Lỗi truy vấn VNPay (HTTP {statusCode}).",
+                            RawData = content
+                        }, false);
+                    }
+                    catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                    {
+                        throw;
+                    }
+                    catch (Exception ex)
+                    {
+                        return (new PaymentCallbackResultDto
+                        {
+                            Success = false,
+                            Gateway = GatewayName,
+                            OrderCode = orderCode,
+                            TransactionCode = transactionCode,
+                            ResponseCode = ex is TimeoutException ? "TIMEOUT" : "NETWORK_ERROR",
+                            Message = $"Không thể truy vấn trạng thái giao dịch VNPay: {ex.Message}"
+                        }, false);
+                    }
+                },
+                bypassCache: bypassCache,
+                cancellationToken: cancellationToken);
         }
 
         public static string ComputeHmacSha512(string key, string inputData)

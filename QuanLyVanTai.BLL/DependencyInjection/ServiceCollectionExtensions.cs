@@ -53,16 +53,48 @@ namespace QuanLyVanTai.BLL.DependencyInjection
             EmailSettingsDto? emailSettings)
         {
             // Các service có interface nghiệp vụ
-            services.AddTransient<IAuthService>(sp => new AuthService(sp.GetRequiredService<AppDbContext>()));
+            services.AddTransient<INotificationHistoryService>(sp =>
+                new NotificationHistoryService(() => sp.GetRequiredService<AppDbContext>()));
+            services.AddTransient<ISmsSenderService>(sp =>
+                new SmsSenderService(
+                    SmsSenderService.LoadSettings(),
+                    null,
+                    sp.GetRequiredService<INotificationHistoryService>()));
+            services.AddTransient<IEmailService>(sp =>
+                new EmailService(
+                    emailSettings ?? EmailService.LoadSettings(),
+                    sp.GetRequiredService<INotificationHistoryService>()));
+            services.AddTransient<IAuthService>(sp =>
+                new AuthService(
+                    sp.GetRequiredService<AppDbContext>(),
+                    sp.GetRequiredService<IEmailService>(),
+                    sp.GetRequiredService<ISmsSenderService>()));
             services.AddTransient<IDashboardService>(sp => new DashboardService(() => sp.GetRequiredService<AppDbContext>()));
             services.AddTransient<IReportAdoService>(sp => new ReportAdoService(sp.GetRequiredService<IReportAdoRepository>()));
-            services.AddTransient<IEmailService>(sp => new EmailService(emailSettings ?? EmailService.LoadSettings()));
             services.AddTransient<IAiChatbotService>(_ =>
                 new AiChatbotService(chatbotConfig ?? new AiChatbotConfig { Provider = "Gemini", ApiKey = "offline" }));
 
             // Hai cổng thanh toán cùng implement IPaymentGatewayService -> phân biệt bằng key
-            services.AddKeyedTransient<IPaymentGatewayService>("VNPay", (_, _) => new VnPayGatewayService());
-            services.AddKeyedTransient<IPaymentGatewayService>("MoMo", (_, _) => new MoMoGatewayService());
+            services.AddKeyedSingleton("VNPay", (_, _) =>
+            {
+                var config = new VnPayConfig();
+                return HttpClientHelper.GetSharedGatewayHelper("VNPay", config.QueryUrl);
+            });
+            services.AddKeyedSingleton("MoMo", (_, _) =>
+            {
+                var config = new MoMoConfig();
+                return HttpClientHelper.GetSharedGatewayHelper("MoMo", config.BaseUrl);
+            });
+            services.AddKeyedTransient<IPaymentGatewayService>("VNPay", (sp, _) =>
+                new VnPayGatewayService(
+                    new VnPayConfig(),
+                    null,
+                    sp.GetRequiredKeyedService<HttpClientHelper>("VNPay")));
+            services.AddKeyedTransient<IPaymentGatewayService>("MoMo", (sp, _) =>
+                new MoMoGatewayService(
+                    new MoMoConfig(),
+                    null,
+                    sp.GetRequiredKeyedService<HttpClientHelper>("MoMo")));
 
             // Các service nghiệp vụ cụ thể
             services.AddTransient<AccountService>();

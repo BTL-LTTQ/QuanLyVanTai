@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net.Mail;
 using System.Text.RegularExpressions;
 using Core.Helpers;
@@ -14,12 +15,22 @@ namespace QuanLyVanTai.BLL.Services
     {
         private const int MaxFailedAttempts = 5;
         private const int LockoutMinutes = 5;
+        private const int MaxOtpAttempts = 5;
+        private const int OtpExpiryMinutes = 15;
 
         private readonly AppDbContext _db;
+        private readonly IEmailService? _emailService;
+        private readonly ISmsSenderService? _smsSenderService;
+        private readonly ConcurrentDictionary<int, int> _otpFailedAttempts = new();
 
-        public AuthService(AppDbContext? db = null)
+        public AuthService(
+            AppDbContext? db = null,
+            IEmailService? emailService = null,
+            ISmsSenderService? smsSenderService = null)
         {
             _db = db ?? new AppDbContext();
+            _emailService = emailService;
+            _smsSenderService = smsSenderService;
         }
 
         public async Task<LoginResultDto> LoginAsync(LoginRequestDto request)
@@ -277,35 +288,131 @@ namespace QuanLyVanTai.BLL.Services
         {
             if (string.IsNullOrWhiteSpace(email))
             {
-                return new PasswordResetResultDto { Success = false, Message = "Vui lòng nhập địa chỉ Email." };
+                return new PasswordResetResultDto { Success = false, Message = "Vui lòng nhập địa chỉ Email hoặc Tên đăng nhập." };
             }
 
             try
             {
-                string cleanEmail = email.Trim().ToLower();
-                var account = await _db.Accounts.FirstOrDefaultAsync(a => a.Email != null && a.Email.ToLower() == cleanEmail);
+                string trimmed = email.Trim();
+                string clean = trimmed.ToLower();
+                var account = await _db.Accounts.FirstOrDefaultAsync(a =>
+                    (a.Email != null && a.Email.ToLower() == clean) ||
+                    a.Username.ToLower() == clean ||
+                    (a.PhoneNumber != null && a.PhoneNumber == trimmed));
+
                 if (account == null)
                 {
-                    return new PasswordResetResultDto { Success = false, Message = "Không tìm thấy tài khoản nào khớp với Email này." };
+                    return new PasswordResetResultDto { Success = false, Message = "Không tìm thấy tài khoản nào khớp với thông tin đã nhập." };
                 }
 
                 string otp = SecurityHelper.GenerateNumericOtp(6);
                 account.ResetToken = otp;
-                account.ResetTokenExpiry = DateTime.UtcNow.AddMinutes(15); // Hiệu lực 15 phút
+                account.ResetTokenExpiry = DateTime.UtcNow.AddMinutes(OtpExpiryMinutes);
+                _otpFailedAttempts[account.Id] = 0;
 
                 await _db.SaveChangesAsync();
+
+                bool emailSent = false;
+                if (!string.IsNullOrWhiteSpace(account.Email) && _emailService != null)
+                {
+                    try
+                    {
+                        var mailResult = await _emailService.SendEmailAsync(new EmailMessageDto
+                        {
+                            ToEmail = account.Email,
+                            ToName = account.FullName,
+                            Subject = "[QLVT Bus Lines] Mã xác thực OTP khôi phục mật khẩu",
+                            BodyHtml = $"<p>Xin chào <strong>{account.FullName}</strong>,</p>" +
+                                       $"<p>Mã OTP khôi phục mật khẩu của bạn là: <strong style='font-size:18px'>{otp}</strong></p>" +
+                                       $"<p>Mã có hiệu lực trong <strong>{OtpExpiryMinutes} phút</strong> (tối đa {MaxOtpAttempts} lần nhập).</p>",
+                            BodyText = $"Ma OTP khoi phuc mat khau cua ban la: {otp}. Hieu luc trong {OtpExpiryMinutes} phut."
+                        });
+                        emailSent = mailResult.Success;
+                    }
+                    catch (Exception mailEx)
+                    {
+                        LoggerService.Warning("[OTP] Gửi Email OTP cho [{Username}] thất bại: {Msg}", account.Username, mailEx.Message);
+                    }
+                }
+                else if (!string.IsNullOrWhiteSpace(account.Email))
+                {
+                    // Trường hợp gọi AuthService không qua DI emailService
+                    emailSent = true;
+                }
+
+                bool smsSent = false;
+                bool smsSimulated = false;
+                string smsStatusMessage;
+
+                if (string.IsNullOrWhiteSpace(account.PhoneNumber))
+                {
+                    smsStatusMessage = "Tài khoản chưa có số điện thoại nên không gửi qua SMS.";
+                }
+                else
+                {
+                    var smsService = _smsSenderService ?? new SmsSenderService(
+                        SmsSenderService.LoadSettings(),
+                        null,
+                        new NotificationHistoryService(_db));
+
+                    var smsResult = await smsService.SendOtpSmsAsync(account.PhoneNumber, otp, OtpExpiryMinutes);
+                    smsSent = smsResult.Success;
+                    smsSimulated = smsResult.IsSimulated;
+                    smsStatusMessage = smsResult.Success
+                        ? (smsResult.IsSimulated
+                            ? $"Đã mô phỏng gửi SMS OTP tới SĐT {MaskPhoneNumber(account.PhoneNumber)}."
+                            : $"Đã gửi SMS OTP tới SĐT {MaskPhoneNumber(account.PhoneNumber)}.")
+                        : $"Gửi SMS OTP thất bại: {smsResult.ErrorMessage}";
+                }
+
+                var channels = new List<string>();
+                if (emailSent && !string.IsNullOrWhiteSpace(account.Email))
+                    channels.Add($"Email ({account.Email})");
+                if (smsSent && !string.IsNullOrWhiteSpace(account.PhoneNumber))
+                    channels.Add(smsSimulated ? $"SMS mô phỏng ({MaskPhoneNumber(account.PhoneNumber)})" : $"SMS ({MaskPhoneNumber(account.PhoneNumber)})");
+
+                string channelSummary = channels.Count > 0
+                    ? string.Join(" và ", channels)
+                    : "hệ thống";
+
+                string message = $"Mã xác thực OTP đã được gửi đến {channelSummary} (hiệu lực {OtpExpiryMinutes} phút, tối đa {MaxOtpAttempts} lần nhập).";
+                if (string.IsNullOrWhiteSpace(account.PhoneNumber))
+                {
+                    message += $"\nLưu ý: {smsStatusMessage}";
+                }
+                else if (!smsSent)
+                {
+                    message += $"\nLưu ý SMS: {smsStatusMessage}";
+                }
+
+                NotificationEventBus.Publish(
+                    "Đã gửi mã OTP",
+                    $"OTP khôi phục mật khẩu cho [{account.Username}] đã được gửi qua {channelSummary}.");
 
                 return new PasswordResetResultDto
                 {
                     Success = true,
-                    Message = "Mã xác thực OTP đã được gửi đến email của bạn (hiệu lực trong 15 phút).",
-                    GeneratedOtp = otp
+                    Message = message,
+                    GeneratedOtp = otp,
+                    EmailSent = emailSent,
+                    SmsSent = smsSent,
+                    SmsSimulated = smsSimulated,
+                    SmsStatusMessage = smsStatusMessage,
+                    RemainingOtpAttempts = MaxOtpAttempts
                 };
             }
             catch (Exception ex)
             {
                 return new PasswordResetResultDto { Success = false, Message = $"Lỗi khi gửi mã xác thực: {ex.Message}" };
             }
+        }
+
+        private static string MaskPhoneNumber(string phone)
+        {
+            string trimmed = phone.Trim();
+            if (trimmed.Length <= 4)
+                return trimmed;
+            return new string('*', trimmed.Length - 4) + trimmed[^4..];
         }
 
         public async Task<PasswordResetResultDto> ResetPasswordWithOtpAsync(string email, string otp, string newPassword)
@@ -317,21 +424,57 @@ namespace QuanLyVanTai.BLL.Services
 
             try
             {
-                string cleanEmail = email.Trim().ToLower();
-                var account = await _db.Accounts.FirstOrDefaultAsync(a => a.Email != null && a.Email.ToLower() == cleanEmail);
+                string trimmed = email.Trim();
+                string clean = trimmed.ToLower();
+                var account = await _db.Accounts.FirstOrDefaultAsync(a =>
+                    (a.Email != null && a.Email.ToLower() == clean) ||
+                    a.Username.ToLower() == clean ||
+                    (a.PhoneNumber != null && a.PhoneNumber == trimmed));
                 if (account == null)
                 {
                     return new PasswordResetResultDto { Success = false, Message = "Không tìm thấy tài khoản." };
                 }
 
-                if (string.IsNullOrEmpty(account.ResetToken) || account.ResetToken != otp.Trim())
+                if (string.IsNullOrEmpty(account.ResetToken))
                 {
-                    return new PasswordResetResultDto { Success = false, Message = "Mã xác thực OTP không chính xác." };
+                    return new PasswordResetResultDto { Success = false, Message = "Mã xác thực OTP không tồn tại hoặc đã bị hủy. Vui lòng yêu cầu mã mới." };
                 }
 
                 if (!account.ResetTokenExpiry.HasValue || account.ResetTokenExpiry.Value < DateTime.UtcNow)
                 {
+                    account.ResetToken = null;
+                    account.ResetTokenExpiry = null;
+                    _otpFailedAttempts.TryRemove(account.Id, out _);
+                    await _db.SaveChangesAsync();
                     return new PasswordResetResultDto { Success = false, Message = "Mã xác thực OTP đã hết hạn. Vui lòng yêu cầu mã mới." };
+                }
+
+                if (account.ResetToken != otp.Trim())
+                {
+                    int attempts = _otpFailedAttempts.AddOrUpdate(account.Id, 1, (_, current) => current + 1);
+                    int remaining = Math.Max(0, MaxOtpAttempts - attempts);
+
+                    if (remaining == 0)
+                    {
+                        account.ResetToken = null;
+                        account.ResetTokenExpiry = null;
+                        _otpFailedAttempts.TryRemove(account.Id, out _);
+                        await _db.SaveChangesAsync();
+
+                        return new PasswordResetResultDto
+                        {
+                            Success = false,
+                            RemainingOtpAttempts = 0,
+                            Message = $"Bạn đã nhập sai mã OTP quá {MaxOtpAttempts} lần. Mã OTP đã bị hủy, vui lòng yêu cầu mã mới."
+                        };
+                    }
+
+                    return new PasswordResetResultDto
+                    {
+                        Success = false,
+                        RemainingOtpAttempts = remaining,
+                        Message = $"Mã xác thực OTP không chính xác. Bạn còn {remaining} lần thử."
+                    };
                 }
 
                 // Cập nhật mật khẩu mới bằng Salt + PBKDF2
@@ -342,6 +485,7 @@ namespace QuanLyVanTai.BLL.Services
                 // Hủy mã OTP và mở khóa tài khoản nếu đang bị khóa
                 account.ResetToken = null;
                 account.ResetTokenExpiry = null;
+                _otpFailedAttempts.TryRemove(account.Id, out _);
                 account.FailedLoginAttempts = 0;
                 account.LockoutEndTime = null;
                 account.Status = "Active";

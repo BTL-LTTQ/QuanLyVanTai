@@ -12,14 +12,57 @@ namespace QuanLyVanTai.BLL.Services
     public class MoMoGatewayService : IPaymentGatewayService
     {
         private readonly MoMoConfig _config;
-        private readonly HttpClient _httpClient;
+        private readonly HttpClientHelper _httpHelper;
 
         public string GatewayName => "MoMo";
+        public Uri? BaseAddress => _httpHelper.BaseAddress;
 
         public MoMoGatewayService(MoMoConfig? config = null, HttpClient? httpClient = null)
+            : this(config, httpClient, null)
+        {
+        }
+
+        public MoMoGatewayService(MoMoConfig? config, HttpClient? httpClient, HttpClientHelper? httpHelper)
         {
             _config = config ?? new MoMoConfig();
-            _httpClient = httpClient ?? new HttpClient();
+
+            if (httpHelper != null)
+            {
+                _httpHelper = httpHelper;
+                EnsureBaseAddress(_httpHelper.Client);
+            }
+            else if (httpClient != null)
+            {
+                EnsureBaseAddress(httpClient);
+                _httpHelper = new HttpClientHelper(httpClient);
+            }
+            else
+            {
+                string configuredUrl = !string.IsNullOrWhiteSpace(_config.BaseUrl)
+                    ? _config.BaseUrl
+                    : _config.QueryUrl;
+                _httpHelper = HttpClientHelper.GetSharedGatewayHelper(GatewayName, configuredUrl);
+            }
+        }
+
+        private void EnsureBaseAddress(HttpClient client)
+        {
+            if (client.BaseAddress != null)
+                return;
+
+            string? normalized = HttpClientHelper.NormalizeBaseAddress(
+                !string.IsNullOrWhiteSpace(_config.BaseUrl) ? _config.BaseUrl : _config.QueryUrl);
+            if (!string.IsNullOrEmpty(normalized))
+            {
+                try
+                {
+                    client.BaseAddress = new Uri(normalized, UriKind.Absolute);
+                }
+                catch (InvalidOperationException)
+                {
+                    // HttpClient đã được gửi request trước đó nên không đổi được BaseAddress
+                }
+            }
         }
 
         /// <summary>
@@ -68,18 +111,20 @@ namespace QuanLyVanTai.BLL.Services
 
             try
             {
-                using var requestMsg = new HttpRequestMessage(HttpMethod.Post, _config.BaseUrl)
+                Uri targetUri = _httpHelper.ResolveRequestUri(_config.BaseUrl);
+                using var response = await _httpHelper.SendWithRetryAsync(() =>
                 {
-                    Content = new StringContent(jsonBody, Encoding.UTF8, "application/json")
-                };
-                requestMsg.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-
-                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(8));
-                var response = await _httpClient.SendAsync(requestMsg, cts.Token);
+                    var requestMsg = new HttpRequestMessage(HttpMethod.Post, targetUri)
+                    {
+                        Content = new StringContent(jsonBody, Encoding.UTF8, "application/json")
+                    };
+                    requestMsg.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    return requestMsg;
+                }).ConfigureAwait(false);
 
                 if (response.IsSuccessStatusCode)
                 {
-                    string responseContent = await response.Content.ReadAsStringAsync();
+                    string responseContent = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
                     using var doc = JsonDocument.Parse(responseContent);
                     var root = doc.RootElement;
 
@@ -196,65 +241,99 @@ namespace QuanLyVanTai.BLL.Services
         }
 
         /// <summary>
-        /// Truy vấn trạng thái giao dịch từ MoMo API bằng HttpClient
+        /// Truy vấn trạng thái giao dịch từ MoMo API bằng HttpClientHelper (có retry và cache)
         /// </summary>
-        public async Task<PaymentCallbackResultDto> QueryTransactionStatusAsync(string orderCode, string transactionCode)
+        public Task<PaymentCallbackResultDto> QueryTransactionStatusAsync(string orderCode, string transactionCode)
+            => QueryTransactionStatusAsync(orderCode, transactionCode, bypassCache: false, CancellationToken.None);
+
+        /// <summary>
+        /// Truy vấn trạng thái giao dịch từ MoMo API với tùy chọn bỏ qua cache và CancellationToken
+        /// </summary>
+        public Task<PaymentCallbackResultDto> QueryTransactionStatusAsync(
+            string orderCode,
+            string transactionCode,
+            bool bypassCache,
+            CancellationToken cancellationToken = default)
         {
-            try
-            {
-                string requestId = Guid.NewGuid().ToString();
-                string rawSig = $"accessKey={_config.AccessKey}&orderId={orderCode}&partnerCode={_config.PartnerCode}&requestId={requestId}";
-                string signature = ComputeHmacSha256(_config.SecretKey, rawSig);
+            string cacheKey = $"{GatewayName}:{orderCode}:{transactionCode}";
 
-                var queryPayload = new
+            return _httpHelper.GetOrExecuteCachedAsync(
+                cacheKey,
+                async ct =>
                 {
-                    partnerCode = _config.PartnerCode,
-                    requestId = requestId,
-                    orderId = orderCode,
-                    lang = "vi",
-                    signature = signature
-                };
+                    string requestId = Guid.NewGuid().ToString();
+                    string rawSig = $"accessKey={_config.AccessKey}&orderId={orderCode}&partnerCode={_config.PartnerCode}&requestId={requestId}";
+                    string signature = ComputeHmacSha256(_config.SecretKey, rawSig);
 
-                using var requestMsg = new HttpRequestMessage(HttpMethod.Post, _config.QueryUrl)
-                {
-                    Content = new StringContent(JsonSerializer.Serialize(queryPayload), Encoding.UTF8, "application/json")
-                };
-
-                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-                var response = await _httpClient.SendAsync(requestMsg, cts.Token);
-
-                if (response.IsSuccessStatusCode)
-                {
-                    string content = await response.Content.ReadAsStringAsync();
-                    using var doc = JsonDocument.Parse(content);
-                    int rc = doc.RootElement.TryGetProperty("resultCode", out var r) ? r.GetInt32() : -1;
-
-                    return new PaymentCallbackResultDto
+                    var queryPayload = new
                     {
-                        Success = rc == 0,
-                        Gateway = GatewayName,
-                        OrderCode = orderCode,
-                        TransactionCode = transactionCode,
-                        ResponseCode = rc.ToString(),
-                        Message = rc == 0 ? "Giao dịch MoMo đã thanh toán thành công." : "Giao dịch MoMo chưa hoàn tất hoặc thất bại.",
-                        RawData = content
+                        partnerCode = _config.PartnerCode,
+                        requestId = requestId,
+                        orderId = orderCode,
+                        lang = "vi",
+                        signature = signature
                     };
-                }
-            }
-            catch
-            {
-                // Sandbox network offline fallback
-            }
 
-            return new PaymentCallbackResultDto
-            {
-                Success = true,
-                Gateway = GatewayName,
-                OrderCode = orderCode,
-                TransactionCode = transactionCode,
-                ResponseCode = "0",
-                Message = "Giao dịch MoMo Sandbox hợp lệ."
-            };
+                    string jsonPayload = JsonSerializer.Serialize(queryPayload);
+                    Uri targetUri = _httpHelper.ResolveRequestUri(_config.QueryUrl);
+
+                    try
+                    {
+                        using var response = await _httpHelper.SendWithRetryAsync(() => new HttpRequestMessage(HttpMethod.Post, targetUri)
+                        {
+                            Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json")
+                        }, ct).ConfigureAwait(false);
+
+                        string content = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+
+                        if (response.IsSuccessStatusCode)
+                        {
+                            using var doc = JsonDocument.Parse(content);
+                            int rc = doc.RootElement.TryGetProperty("resultCode", out var r) ? r.GetInt32() : -1;
+
+                            return (new PaymentCallbackResultDto
+                            {
+                                Success = rc == 0,
+                                Gateway = GatewayName,
+                                OrderCode = orderCode,
+                                TransactionCode = transactionCode,
+                                ResponseCode = rc.ToString(),
+                                Message = rc == 0 ? "Giao dịch MoMo đã thanh toán thành công." : "Giao dịch MoMo chưa hoàn tất hoặc thất bại.",
+                                RawData = content
+                            }, true);
+                        }
+
+                        int statusCode = (int)response.StatusCode;
+                        return (new PaymentCallbackResultDto
+                        {
+                            Success = false,
+                            Gateway = GatewayName,
+                            OrderCode = orderCode,
+                            TransactionCode = transactionCode,
+                            ResponseCode = statusCode.ToString(),
+                            Message = $"Lỗi truy vấn MoMo (HTTP {statusCode}).",
+                            RawData = content
+                        }, false);
+                    }
+                    catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                    {
+                        throw;
+                    }
+                    catch (Exception ex)
+                    {
+                        return (new PaymentCallbackResultDto
+                        {
+                            Success = false,
+                            Gateway = GatewayName,
+                            OrderCode = orderCode,
+                            TransactionCode = transactionCode,
+                            ResponseCode = ex is TimeoutException ? "TIMEOUT" : "NETWORK_ERROR",
+                            Message = $"Không thể truy vấn trạng thái giao dịch MoMo: {ex.Message}"
+                        }, false);
+                    }
+                },
+                bypassCache: bypassCache,
+                cancellationToken: cancellationToken);
         }
 
         public static string ComputeHmacSha256(string key, string inputData)
