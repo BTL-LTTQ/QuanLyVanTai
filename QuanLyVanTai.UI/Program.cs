@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using QuanLyVanTai.BLL.DependencyInjection;
+using QuanLyVanTai.BLL.Services;
 using QuanLyVanTai.DAL;
 using QuanLyVanTai.UI.Forms;
 using QuanLyVanTai.UI.Utils;
@@ -90,7 +91,24 @@ namespace QuanLyVanTai.UI
                 {
                     using (var db = new AppDbContext(options))
                     {
+                        var pendingMigrations = db.Database.GetPendingMigrations().ToList();
+                        if (pendingMigrations.Count > 0)
+                        {
+                            LoggerService.Info(
+                                "Phát hiện {Count} bản cập nhật lược đồ CSDL (Migration) cần áp dụng cho v{Version}: {Migrations}",
+                                pendingMigrations.Count,
+                                UpdateCheckService.GetCurrentApplicationVersion(typeof(Program).Assembly),
+                                string.Join(", ", pendingMigrations));
+                        }
+
                         db.Database.Migrate();
+
+                        var appliedMigrations = db.Database.GetAppliedMigrations().ToList();
+                        LoggerService.Info(
+                            "Đồng bộ Migration hoàn tất ({AppliedCount} migration đã áp dụng; bản hiện hành: {LatestMigration}).",
+                            appliedMigrations.Count,
+                            appliedMigrations.LastOrDefault() ?? "None");
+
                         DatabaseSeeder.SeedSampleData(db);
                     }
 
@@ -115,10 +133,17 @@ namespace QuanLyVanTai.UI
                 AppServices.Initialize(serviceProvider);
 
                 // 6. Vòng lặp xác thực người dùng (Login -> Main -> Logout -> Login)
+                bool updateCheckStarted = false;
                 while (true)
                 {
                     using (var authForm = new FrmAuth())
                     {
+                        if (!updateCheckStarted)
+                        {
+                            updateCheckStarted = true;
+                            authForm.Shown += (_, _) => StartBackgroundUpdateCheck(configuration);
+                        }
+
                         var authResult = authForm.ShowDialog();
                         if (authResult != DialogResult.OK)
                         {
@@ -259,6 +284,70 @@ namespace QuanLyVanTai.UI
             parent = current;
             key = path[^1];
             return current.ContainsKey(key);
+        }
+
+        /// <summary>
+        /// Kiểm tra phiên bản mới chạy nền sau khi màn hình đăng nhập đã hiển thị,
+        /// tuyệt đối không làm chậm khởi động và chỉ thông báo khi có bản mới hơn.
+        /// </summary>
+        private static void StartBackgroundUpdateCheck(IConfiguration configuration)
+        {
+            _ = RunBackgroundUpdateCheckAsync(configuration);
+        }
+
+        private static async Task RunBackgroundUpdateCheckAsync(IConfiguration configuration)
+        {
+            try
+            {
+                var section = configuration.GetSection("UpdateCheck");
+                bool enabled = !bool.TryParse(section["Enabled"], out bool parsedEnabled) || parsedEnabled;
+                int timeoutSeconds = int.TryParse(section["TimeoutSeconds"], out int parsedTimeout) && parsedTimeout > 0
+                    ? parsedTimeout
+                    : 4;
+                string? source = section["VersionSource"] ?? section["VersionUrl"];
+                if (string.IsNullOrWhiteSpace(source))
+                {
+                    source = UpdateCheckOptions.DefaultVersionSourceUrl;
+                }
+
+                var options = new UpdateCheckOptions
+                {
+                    Enabled = enabled,
+                    VersionSource = source,
+                    TimeoutSeconds = timeoutSeconds
+                };
+
+                string currentAppVersion = UpdateCheckService.GetCurrentApplicationVersion(typeof(Program).Assembly);
+                var result = await Task.Run(() => new UpdateCheckService().CheckForUpdateAsync(currentAppVersion, options))
+                    .ConfigureAwait(false);
+
+                if (!result.IsUpdateAvailable)
+                    return;
+
+                var targetForm = Application.OpenForms
+                    .Cast<Form>()
+                    .FirstOrDefault(f => f.IsHandleCreated && !f.IsDisposed);
+
+                if (targetForm == null)
+                    return;
+
+                targetForm.BeginInvoke(new Action(() =>
+                {
+                    if (targetForm.IsDisposed)
+                        return;
+
+                    MessageBox.Show(
+                        targetForm,
+                        result.BuildUserNotificationMessage(),
+                        "Thông Báo Cập Nhật Phiên Bản Mới",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                }));
+            }
+            catch (Exception ex)
+            {
+                LoggerService.Info("Bỏ qua kiểm tra phiên bản mới chạy nền: {Reason}", ex.Message);
+            }
         }
     }
 }
