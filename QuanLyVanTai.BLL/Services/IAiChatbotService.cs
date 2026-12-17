@@ -22,6 +22,20 @@ namespace QuanLyVanTai.BLL.Services
             CancellationToken cancellationToken = default);
 
         /// <summary>
+        /// Gửi tin nhắn tới AI và nhận phản hồi dạng streaming (trả dần từng đoạn văn bản)
+        /// </summary>
+        IAsyncEnumerable<string> SendMessageStreamAsync(
+            string userMessage,
+            List<ChatMessageDto>? conversationHistory = null,
+            string? contextInfo = null,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Cho biết phản hồi gần nhất có dùng chế độ fallback ngoại tuyến hay không
+        /// </summary>
+        bool LastResponseUsedFallback { get; }
+
+        /// <summary>
         /// Kiểm tra cấu hình và kết nối tới AI API
         /// </summary>
         Task<bool> TestConnectionAsync();

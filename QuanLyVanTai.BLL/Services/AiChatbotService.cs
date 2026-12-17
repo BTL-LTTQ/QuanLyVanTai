@@ -1,32 +1,47 @@
 using System.Net.Http.Headers;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Core.Logging;
 using QuanLyVanTai.BLL.DTOs;
 
 namespace QuanLyVanTai.BLL.Services
 {
     /// <summary>
-    /// Dịch vụ AI Chatbot hỗ trợ khách hàng - gọi Gemini API và OpenAI API bất đồng bộ.
+    /// Dịch vụ AI Chatbot hỗ trợ khách hàng - gọi Gemini API và OpenAI API bất đồng bộ (hỗ trợ cả streaming SSE).
     /// Tự động fallback về câu trả lời nội bộ nếu API không khả dụng.
     /// </summary>
     public class AiChatbotService : IAiChatbotService
     {
-        private static readonly HttpClient _httpClient;
-        private readonly AiChatbotConfig _config;
-
-        static AiChatbotService()
+        private static readonly HttpClient DefaultHttpClient = new()
         {
-            _httpClient = new HttpClient();
-            _httpClient.Timeout = TimeSpan.FromSeconds(30);
-        }
+            Timeout = TimeSpan.FromSeconds(30)
+        };
+
+        private readonly HttpClient _httpClient;
+        private readonly AiChatbotConfig _config;
+        private readonly TimeSpan _streamTimeout;
 
         public string CurrentProvider => _config.Provider;
+        public bool LastResponseUsedFallback { get; private set; }
 
         public AiChatbotService(AiChatbotConfig config)
+            : this(config, null, null)
+        {
+        }
+
+        public AiChatbotService(AiChatbotConfig config, HttpClient? httpClient, TimeSpan? streamTimeout = null)
         {
             _config = config ?? throw new ArgumentNullException(nameof(config));
+            _httpClient = httpClient ?? DefaultHttpClient;
+            _streamTimeout = streamTimeout ?? TimeSpan.FromSeconds(30);
+        }
+
+        private static bool IsApiKeyUnconfigured(string? apiKey)
+        {
+            return string.IsNullOrWhiteSpace(apiKey) ||
+                   apiKey.StartsWith("YOUR_", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(apiKey.Trim(), "offline", StringComparison.OrdinalIgnoreCase);
         }
 
         // ====================================================================================
@@ -41,21 +56,30 @@ namespace QuanLyVanTai.BLL.Services
             if (string.IsNullOrWhiteSpace(userMessage))
                 return new AiChatbotResponse { Success = false, ErrorMessage = "Tin nhắn không được để trống." };
 
-            if (string.IsNullOrWhiteSpace(_config.ApiKey) || _config.ApiKey.StartsWith("YOUR_"))
+            if (IsApiKeyUnconfigured(_config.ApiKey))
             {
                 LoggerService.Warning("AI Chatbot: API Key chưa được cấu hình. Sử dụng chế độ demo ngoại tuyến.");
+                LastResponseUsedFallback = true;
                 return GetOfflineFallbackResponse(userMessage, null, contextInfo);
             }
 
             try
             {
-                return _config.Provider.Equals("OpenAI", StringComparison.OrdinalIgnoreCase)
+                var response = _config.Provider.Equals("OpenAI", StringComparison.OrdinalIgnoreCase)
                     ? await CallOpenAiAsync(userMessage, conversationHistory, contextInfo, cancellationToken)
                     : await CallGeminiAsync(userMessage, conversationHistory, contextInfo, cancellationToken);
+
+                LastResponseUsedFallback = response.IsFallback;
+                return response;
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
             }
             catch (TaskCanceledException)
             {
                 LoggerService.Warning("AI Chatbot: Request bị hủy do timeout sau 30 giây.");
+                LastResponseUsedFallback = true;
                 return new AiChatbotResponse
                 {
                     Success = false,
@@ -67,38 +91,368 @@ namespace QuanLyVanTai.BLL.Services
             catch (Exception ex)
             {
                 LoggerService.Error(ex, "AI Chatbot: Lỗi khi gọi {Provider} API.", _config.Provider);
+                LastResponseUsedFallback = true;
                 return GetOfflineFallbackResponse(userMessage, ex.Message, contextInfo);
+            }
+        }
+
+        // ====================================================================================
+        // HÀM STREAMING: Trả phản hồi dần từng đoạn qua SSE
+        // ====================================================================================
+        public async IAsyncEnumerable<string> SendMessageStreamAsync(
+            string userMessage,
+            List<ChatMessageDto>? conversationHistory = null,
+            string? contextInfo = null,
+            [EnumeratorCancellation] CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(userMessage))
+                yield break;
+
+            if (IsApiKeyUnconfigured(_config.ApiKey))
+            {
+                LoggerService.Warning("AI Chatbot (Stream): API Key chưa được cấu hình. Sử dụng chế độ demo ngoại tuyến.");
+                LastResponseUsedFallback = true;
+                var fallback = GetOfflineFallbackResponse(userMessage, null, contextInfo);
+                foreach (var chunk in SplitIntoStreamChunks(fallback.ResponseText))
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    yield return chunk;
+                }
+                yield break;
+            }
+
+            LastResponseUsedFallback = false;
+            bool isOpenAi = _config.Provider.Equals("OpenAI", StringComparison.OrdinalIgnoreCase);
+            bool emittedAnyChunk = false;
+
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            if (_streamTimeout > TimeSpan.Zero && _streamTimeout != Timeout.InfiniteTimeSpan)
+            {
+                timeoutCts.CancelAfter(_streamTimeout);
+            }
+
+            HttpResponseMessage? response = null;
+            AiChatbotResponse? fallbackBeforeStream = null;
+
+            try
+            {
+                using var request = isOpenAi
+                    ? BuildOpenAiRequest(userMessage, conversationHistory, contextInfo, stream: true)
+                    : BuildGeminiRequest(userMessage, conversationHistory, contextInfo, stream: true);
+
+                response = await _httpClient.SendAsync(
+                    request,
+                    HttpCompletionOption.ResponseHeadersRead,
+                    timeoutCts.Token).ConfigureAwait(false);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    string errorBody = await response.Content.ReadAsStringAsync(timeoutCts.Token).ConfigureAwait(false);
+                    LoggerService.Warning("{Provider} Stream API trả về lỗi HTTP {StatusCode}: {Body}",
+                        _config.Provider, (int)response.StatusCode, errorBody);
+                    LastResponseUsedFallback = true;
+                    fallbackBeforeStream = GetOfflineFallbackResponse(userMessage, $"Lỗi HTTP {(int)response.StatusCode}", contextInfo);
+                }
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                response?.Dispose();
+                throw;
+            }
+            catch (OperationCanceledException ex)
+            {
+                response?.Dispose();
+                LoggerService.Warning("AI Chatbot (Stream): Quá thời gian chờ khi kết nối tới {Provider}.", _config.Provider);
+                throw new TimeoutException("Yêu cầu tới AI bị quá thời gian (timeout).", ex);
+            }
+            catch (Exception ex)
+            {
+                response?.Dispose();
+                LoggerService.Error(ex, "AI Chatbot (Stream): Lỗi kết nối tới {Provider} API.", _config.Provider);
+                LastResponseUsedFallback = true;
+                fallbackBeforeStream = GetOfflineFallbackResponse(userMessage, ex.Message, contextInfo);
+            }
+
+            if (fallbackBeforeStream != null)
+            {
+                response?.Dispose();
+                foreach (var chunk in SplitIntoStreamChunks(fallbackBeforeStream.ResponseText))
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    yield return chunk;
+                }
+                yield break;
+            }
+
+            using (response)
+            {
+                await using var stream = await response!.Content.ReadAsStreamAsync(timeoutCts.Token).ConfigureAwait(false);
+                using var reader = new StreamReader(stream, Encoding.UTF8);
+
+                while (true)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+
+                    string? line;
+                    try
+                    {
+                        line = await reader.ReadLineAsync(timeoutCts.Token).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                    {
+                        throw;
+                    }
+                    catch (OperationCanceledException ex)
+                    {
+                        LoggerService.Warning("AI Chatbot (Stream): Quá thời gian đọc luồng SSE.");
+                        throw new TimeoutException("Luồng phản hồi AI bị quá thời gian (timeout).", ex);
+                    }
+                    catch (Exception ex)
+                    {
+                        LoggerService.Error(ex, "AI Chatbot (Stream): Lỗi đọc luồng SSE từ {Provider}.", _config.Provider);
+                        if (emittedAnyChunk)
+                        {
+                            throw new IOException($"Luồng phản hồi AI bị gián đoạn: {ex.Message}", ex);
+                        }
+
+                        LastResponseUsedFallback = true;
+                        fallbackBeforeStream = GetOfflineFallbackResponse(userMessage, ex.Message, contextInfo);
+                        break;
+                    }
+
+                    if (line == null)
+                        break;
+
+                    if (string.IsNullOrWhiteSpace(line) || line.StartsWith(':'))
+                        continue;
+
+                    if (!line.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    string dataPayload = line.Substring(5).Trim();
+                    if (string.IsNullOrEmpty(dataPayload))
+                        continue;
+
+                    if (string.Equals(dataPayload, "[DONE]", StringComparison.OrdinalIgnoreCase))
+                        break;
+
+                    if (TryExtractSseText(dataPayload, isOpenAi, out string chunkText, out string? streamError, out bool malformed))
+                    {
+                        if (!string.IsNullOrEmpty(streamError))
+                        {
+                            LoggerService.Warning("AI Chatbot (Stream): Nhận được thông báo lỗi trong SSE: {Error}", streamError);
+                            if (emittedAnyChunk)
+                            {
+                                throw new InvalidOperationException($"AI API báo lỗi giữa luồng: {streamError}");
+                            }
+
+                            LastResponseUsedFallback = true;
+                            fallbackBeforeStream = GetOfflineFallbackResponse(userMessage, streamError, contextInfo);
+                            break;
+                        }
+
+                        if (!string.IsNullOrEmpty(chunkText))
+                        {
+                            emittedAnyChunk = true;
+                            yield return chunkText;
+                        }
+                    }
+                    else if (malformed)
+                    {
+                        LoggerService.Warning("AI Chatbot (Stream): Bỏ qua SSE chunk JSON không hợp lệ: {Payload}", dataPayload);
+                    }
+                }
+            }
+
+            if (fallbackBeforeStream != null)
+            {
+                foreach (var chunk in SplitIntoStreamChunks(fallbackBeforeStream.ResponseText))
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    yield return chunk;
+                }
+                yield break;
+            }
+
+            if (!emittedAnyChunk)
+            {
+                LastResponseUsedFallback = true;
+                var emptyFallback = GetOfflineFallbackResponse(userMessage, "Không nhận được nội dung từ luồng AI.", contextInfo);
+                foreach (var chunk in SplitIntoStreamChunks(emptyFallback.ResponseText))
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    yield return chunk;
+                }
+            }
+            else
+            {
+                LoggerService.Info("AI Chatbot [{Provider}]: Streaming hoàn tất.", _config.Provider);
+            }
+        }
+
+        internal static bool TryExtractSseText(
+            string jsonPayload,
+            bool isOpenAi,
+            out string text,
+            out string? errorMessage,
+            out bool malformed)
+        {
+            text = string.Empty;
+            errorMessage = null;
+            malformed = false;
+
+            try
+            {
+                using var doc = JsonDocument.Parse(jsonPayload);
+                var root = doc.RootElement;
+
+                if (root.ValueKind != JsonValueKind.Object)
+                    return false;
+
+                if (root.TryGetProperty("error", out var errorEl))
+                {
+                    if (errorEl.ValueKind == JsonValueKind.Object &&
+                        errorEl.TryGetProperty("message", out var msgEl))
+                    {
+                        errorMessage = msgEl.GetString() ?? "Lỗi không xác định từ AI API.";
+                    }
+                    else
+                    {
+                        errorMessage = errorEl.ToString();
+                    }
+                    return true;
+                }
+
+                if (isOpenAi)
+                {
+                    if (root.TryGetProperty("choices", out var choices) &&
+                        choices.ValueKind == JsonValueKind.Array &&
+                        choices.GetArrayLength() > 0)
+                    {
+                        var firstChoice = choices[0];
+                        if (firstChoice.TryGetProperty("delta", out var delta) &&
+                            delta.ValueKind == JsonValueKind.Object &&
+                            delta.TryGetProperty("content", out var contentEl) &&
+                            contentEl.ValueKind == JsonValueKind.String)
+                        {
+                            text = contentEl.GetString() ?? string.Empty;
+                            return true;
+                        }
+
+                        if (firstChoice.TryGetProperty("message", out var msgObj) &&
+                            msgObj.ValueKind == JsonValueKind.Object &&
+                            msgObj.TryGetProperty("content", out var msgContentEl) &&
+                            msgContentEl.ValueKind == JsonValueKind.String)
+                        {
+                            text = msgContentEl.GetString() ?? string.Empty;
+                            return true;
+                        }
+                    }
+
+                    return false;
+                }
+
+                if (root.TryGetProperty("candidates", out var candidates) &&
+                    candidates.ValueKind == JsonValueKind.Array &&
+                    candidates.GetArrayLength() > 0)
+                {
+                    var firstCandidate = candidates[0];
+                    if (firstCandidate.TryGetProperty("content", out var contentPart) &&
+                        contentPart.ValueKind == JsonValueKind.Object &&
+                        contentPart.TryGetProperty("parts", out var parts) &&
+                        parts.ValueKind == JsonValueKind.Array &&
+                        parts.GetArrayLength() > 0)
+                    {
+                        var sb = new StringBuilder();
+                        foreach (var part in parts.EnumerateArray())
+                        {
+                            if (part.TryGetProperty("text", out var textEl) &&
+                                textEl.ValueKind == JsonValueKind.String)
+                            {
+                                sb.Append(textEl.GetString());
+                            }
+                        }
+
+                        text = sb.ToString();
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+            catch (JsonException)
+            {
+                malformed = true;
+                return false;
+            }
+        }
+
+        private static IEnumerable<string> SplitIntoStreamChunks(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                yield break;
+
+            // Tách theo dòng để fallback cũng hiển thị mượt mà dần theo từng đoạn
+            int index = 0;
+            while (index < text.Length)
+            {
+                int nextNewLine = text.IndexOf('\n', index);
+                if (nextNewLine < 0)
+                {
+                    yield return text[index..];
+                    yield break;
+                }
+
+                int end = nextNewLine + 1;
+                yield return text[index..end];
+                index = end;
             }
         }
 
         // ====================================================================================
         // GEMINI API (Google AI Studio)
         // Endpoint: https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent
+        // Streaming: ...:streamGenerateContent?alt=sse
         // ====================================================================================
-        private async Task<AiChatbotResponse> CallGeminiAsync(
+        private HttpRequestMessage BuildGeminiRequest(
             string userMessage,
             List<ChatMessageDto>? history,
             string? contextInfo,
-            CancellationToken ct)
+            bool stream)
         {
             string model = string.IsNullOrWhiteSpace(_config.Model) ? "gemini-1.5-flash" : _config.Model;
-            string endpoint = $"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={_config.ApiKey}";
+            string endpoint;
+
+            if (!string.IsNullOrWhiteSpace(_config.CustomApiUrl))
+            {
+                endpoint = _config.CustomApiUrl;
+                if (stream && !endpoint.Contains("alt=sse", StringComparison.OrdinalIgnoreCase))
+                {
+                    endpoint += endpoint.Contains('?') ? "&alt=sse" : "?alt=sse";
+                }
+            }
+            else
+            {
+                string action = stream ? "streamGenerateContent?alt=sse&" : "generateContent?";
+                endpoint = $"https://generativelanguage.googleapis.com/v1beta/models/{model}:{action}key={_config.ApiKey}";
+            }
 
             // Xây dựng danh sách turn (contents) - bỏ qua system role vì Gemini dùng systemInstruction
             var contents = new List<object>();
 
-            // Thêm lịch sử hội thoại vào contents
             if (history != null)
             {
                 foreach (var msg in history)
                 {
-                    if (msg.Role == "system") continue; // bỏ system, sẽ đưa vào systemInstruction
-                    string geminiRole = msg.Role == "assistant" ? "model" : "user";
+                    if (msg.Role == "system") continue;
+                    string geminiRole = (string.Equals(msg.Role, "assistant", StringComparison.OrdinalIgnoreCase) ||
+                                         string.Equals(msg.Role, "model", StringComparison.OrdinalIgnoreCase))
+                        ? "model"
+                        : "user";
                     contents.Add(new { role = geminiRole, parts = new[] { new { text = msg.Content } } });
                 }
             }
 
-            // Thêm tin nhắn mới nhất của người dùng
             contents.Add(new { role = "user", parts = new[] { new { text = userMessage } } });
 
             string systemPrompt = BuildSystemPrompt(contextInfo);
@@ -121,15 +475,26 @@ namespace QuanLyVanTai.BLL.Services
             };
 
             var json = JsonSerializer.Serialize(requestBody);
-            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            return new HttpRequestMessage(HttpMethod.Post, endpoint)
+            {
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
+            };
+        }
 
-            var response = await _httpClient.PostAsync(endpoint, content, ct);
+        private async Task<AiChatbotResponse> CallGeminiAsync(
+            string userMessage,
+            List<ChatMessageDto>? history,
+            string? contextInfo,
+            CancellationToken ct)
+        {
+            using var request = BuildGeminiRequest(userMessage, history, contextInfo, stream: false);
+            var response = await _httpClient.SendAsync(request, ct);
             var responseBody = await response.Content.ReadAsStringAsync(ct);
 
             if (!response.IsSuccessStatusCode)
             {
                 LoggerService.Warning("Gemini API trả về lỗi HTTP {StatusCode}: {Body}", (int)response.StatusCode, responseBody);
-                return GetOfflineFallbackResponse(userMessage, $"Lỗi HTTP {(int)response.StatusCode}");
+                return GetOfflineFallbackResponse(userMessage, $"Lỗi HTTP {(int)response.StatusCode}", contextInfo);
             }
 
             // Parse phản hồi JSON của Gemini
@@ -149,18 +514,18 @@ namespace QuanLyVanTai.BLL.Services
                 }
             }
 
-            return GetOfflineFallbackResponse(userMessage, "Không parse được phản hồi từ Gemini.");
+            return GetOfflineFallbackResponse(userMessage, "Không parse được phản hồi từ Gemini.", contextInfo);
         }
 
         // ====================================================================================
         // OPENAI API (gpt-4o-mini, gpt-3.5-turbo...)
         // Endpoint: https://api.openai.com/v1/chat/completions
         // ====================================================================================
-        private async Task<AiChatbotResponse> CallOpenAiAsync(
+        private HttpRequestMessage BuildOpenAiRequest(
             string userMessage,
             List<ChatMessageDto>? history,
             string? contextInfo,
-            CancellationToken ct)
+            bool stream)
         {
             string endpoint = !string.IsNullOrWhiteSpace(_config.CustomApiUrl)
                 ? _config.CustomApiUrl
@@ -168,7 +533,6 @@ namespace QuanLyVanTai.BLL.Services
 
             string model = string.IsNullOrWhiteSpace(_config.Model) ? "gpt-4o-mini" : _config.Model;
 
-            // Xây dựng danh sách messages
             var messages = new List<object>
             {
                 new { role = "system", content = BuildSystemPrompt(contextInfo) }
@@ -190,21 +554,31 @@ namespace QuanLyVanTai.BLL.Services
                 model = model,
                 messages = messages,
                 temperature = _config.Temperature,
-                max_tokens = _config.MaxTokens
+                max_tokens = _config.MaxTokens,
+                stream = stream
             };
 
             var json = JsonSerializer.Serialize(requestBody);
             var request = new HttpRequestMessage(HttpMethod.Post, endpoint);
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _config.ApiKey);
             request.Content = new StringContent(json, Encoding.UTF8, "application/json");
+            return request;
+        }
 
+        private async Task<AiChatbotResponse> CallOpenAiAsync(
+            string userMessage,
+            List<ChatMessageDto>? history,
+            string? contextInfo,
+            CancellationToken ct)
+        {
+            using var request = BuildOpenAiRequest(userMessage, history, contextInfo, stream: false);
             var response = await _httpClient.SendAsync(request, ct);
             var responseBody = await response.Content.ReadAsStringAsync(ct);
 
             if (!response.IsSuccessStatusCode)
             {
                 LoggerService.Warning("OpenAI API trả về lỗi HTTP {StatusCode}: {Body}", (int)response.StatusCode, responseBody);
-                return GetOfflineFallbackResponse(userMessage, $"Lỗi HTTP {(int)response.StatusCode}");
+                return GetOfflineFallbackResponse(userMessage, $"Lỗi HTTP {(int)response.StatusCode}", contextInfo);
             }
 
             using var doc = JsonDocument.Parse(responseBody);
@@ -222,7 +596,7 @@ namespace QuanLyVanTai.BLL.Services
                 }
             }
 
-            return GetOfflineFallbackResponse(userMessage, "Không parse được phản hồi từ OpenAI.");
+            return GetOfflineFallbackResponse(userMessage, "Không parse được phản hồi từ OpenAI.", contextInfo);
         }
 
         // ====================================================================================

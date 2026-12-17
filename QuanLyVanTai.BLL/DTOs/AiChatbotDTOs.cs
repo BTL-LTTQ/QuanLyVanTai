@@ -25,4 +25,11 @@ namespace QuanLyVanTai.BLL.DTOs
         public bool IsFallback { get; set; } = false;
         public string? ErrorMessage { get; set; }
     }
+
+    public class AiChatStreamChunk
+    {
+        public string Text { get; set; } = string.Empty;
+        public string ProviderUsed { get; set; } = "Gemini";
+        public bool IsFallback { get; set; } = false;
+    }
 }

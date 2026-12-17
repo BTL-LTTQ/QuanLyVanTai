@@ -38,6 +38,7 @@ namespace QuanLyVanTai.UI.UserControls
         private Panel pnlInput = null!;
         private TextBox txtInput = null!;
         private IconButton btnSend = null!;
+        private IconButton btnStop = null!;
         private IconButton btnFab = null!;
         private Label lblStatus = null!;
         private Label lblTyping = null!;
@@ -288,7 +289,20 @@ namespace QuanLyVanTai.UI.UserControls
             btnSend.Click += async (s, e) => await SendAsync();
             toolTip.SetToolTip(btnSend, "Gửi tin nhắn");
 
-            pnlInput.Controls.AddRange(new Control[] { pnlInputDivider, txtInput, btnSend });
+            btnStop = new IconButton
+            {
+                Location = new Point(ChatW - 48, 9),
+                Size = new Size(38, ThemeConfig.ButtonHeight),
+                Text = string.Empty,
+                Visible = false
+            };
+            ThemeConfig.StyleButton(btnStop, ButtonRole.Danger, IconChar.Stop);
+            btnStop.ImageAlign = ContentAlignment.MiddleCenter;
+            btnStop.Padding = new Padding(0);
+            btnStop.Click += (s, e) => StopStreaming();
+            toolTip.SetToolTip(btnStop, "Dừng phản hồi");
+
+            pnlInput.Controls.AddRange(new Control[] { pnlInputDivider, txtInput, btnSend, btnStop });
 
             pnlChat.Controls.AddRange(new Control[] { pnlHeader, pnlBody, pbLoading, lblTyping, pnlInput });
             this.Controls.Add(pnlChat);
@@ -329,28 +343,24 @@ namespace QuanLyVanTai.UI.UserControls
                 _chatbotService = AppServices.GetRequiredService<IAiChatbotService>();
                 _context = await BuildContextAsync();
 
-                if (this.IsHandleCreated)
+                RunOnUiThread(() =>
                 {
-                    this.Invoke(() =>
-                    {
-                        bool isOffline = string.IsNullOrEmpty(config.ApiKey) || config.ApiKey.StartsWith("YOUR_");
-                        lblStatus.Text = isOffline ? "● Sẵn sàng (Ngoại tuyến)" : $"● Sẵn sàng ({config.Provider})";
-                        lblStatus.ForeColor = isOffline ? Color.FromArgb(253, 186, 116) : Color.FromArgb(134, 239, 172);
-                    });
-                }
+                    bool isOffline = string.IsNullOrEmpty(config.ApiKey) ||
+                                     config.ApiKey.StartsWith("YOUR_", StringComparison.OrdinalIgnoreCase) ||
+                                     string.Equals(config.ApiKey, "offline", StringComparison.OrdinalIgnoreCase);
+                    lblStatus.Text = isOffline ? "● Sẵn sàng (Ngoại tuyến)" : $"● Sẵn sàng ({config.Provider})";
+                    lblStatus.ForeColor = isOffline ? Color.FromArgb(253, 186, 116) : Color.FromArgb(134, 239, 172);
+                });
             }
             catch (Exception ex)
             {
                 LoggerService.Warning("UcAiChatbot: Init service thất bại - {Msg}", ex.Message);
                 _chatbotService = new AiChatbotService(new AiChatbotConfig { Provider = "Gemini", ApiKey = "offline" });
-                if (this.IsHandleCreated)
+                RunOnUiThread(() =>
                 {
-                    this.Invoke(() =>
-                    {
-                        lblStatus.Text = "● Ngoại tuyến";
-                        lblStatus.ForeColor = Color.FromArgb(253, 186, 116);
-                    });
-                }
+                    lblStatus.Text = "● Ngoại tuyến";
+                    lblStatus.ForeColor = Color.FromArgb(253, 186, 116);
+                });
             }
         }
 
@@ -439,7 +449,7 @@ namespace QuanLyVanTai.UI.UserControls
         }
 
         // ===================================================================
-        // GỬI TIN NHẮN
+        // GỬI TIN NHẮN (STREAMING)
         // ===================================================================
         private async Task SendAsync()
         {
@@ -447,47 +457,176 @@ namespace QuanLyVanTai.UI.UserControls
             string msg = txtInput.Text.Trim();
             if (string.IsNullOrEmpty(msg)) return;
 
+            var historySnapshot = new List<ChatMessageDto>(_history);
+
             txtInput.Clear();
             AddUserMessage(msg);
-            _history.Add(new ChatMessageDto { Role = "user", Content = msg });
-            if (_history.Count > 20) _history.RemoveAt(0);
+            AppendToHistory("user", msg);
 
             SetWaiting(true);
+            StreamingBubbleHandle? botBubble = null;
+            var fullReply = new System.Text.StringBuilder();
+
+            _cts?.Cancel();
+            _cts?.Dispose();
+            _cts = new CancellationTokenSource();
+            var token = _cts.Token;
+
             try
             {
-                _cts?.Cancel();
-                _cts = new CancellationTokenSource();
+                botBubble = CreateStreamingBotBubble();
 
-                var resp = await _chatbotService.SendMessageAsync(
-                    msg, new List<ChatMessageDto>(_history), _context, _cts.Token);
-
-                _history.Add(new ChatMessageDto
+                await foreach (string chunk in _chatbotService.SendMessageStreamAsync(
+                    msg, historySnapshot, _context, token))
                 {
-                    Role = resp.ProviderUsed.Contains("OpenAI") ? "assistant" : "model",
-                    Content = resp.ResponseText
+                    if (string.IsNullOrEmpty(chunk))
+                        continue;
+
+                    fullReply.Append(chunk);
+                    string currentText = fullReply.ToString();
+                    RunOnUiThread(() => UpdateStreamingBubbleText(botBubble, currentText));
+                }
+
+                string finalText = fullReply.ToString().Trim();
+                if (string.IsNullOrEmpty(finalText))
+                {
+                    RunOnUiThread(() => RemoveStreamingBubble(botBubble));
+                    return;
+                }
+
+                RunOnUiThread(() =>
+                {
+                    UpdateStreamingBubbleText(botBubble, finalText);
+                    if (!_chatbotService.LastResponseUsedFallback)
+                    {
+                        AddProviderTag(_chatbotService.CurrentProvider);
+                    }
+                    ScrollBottom();
                 });
 
-                AddBotMessage(resp.ResponseText, resp.ProviderUsed);
+                AppendToHistory(GetAssistantRole(), finalText);
             }
-            catch (OperationCanceledException) { }
+            catch (OperationCanceledException)
+            {
+                string partialText = fullReply.ToString().Trim();
+                RunOnUiThread(() =>
+                {
+                    if (string.IsNullOrEmpty(partialText))
+                    {
+                        RemoveStreamingBubble(botBubble);
+                    }
+                    else
+                    {
+                        UpdateStreamingBubbleText(botBubble, partialText);
+                        AppendToHistory(GetAssistantRole(), partialText);
+                    }
+                });
+            }
             catch (Exception ex)
             {
                 LoggerService.Error(ex, "UcAiChatbot: Lỗi gửi tin nhắn.");
-                AddBotMessage("⚠ Có lỗi kết nối tới hệ thống AI. Vui lòng thử lại sau.", isError: true);
+                string partialText = fullReply.ToString().Trim();
+                RunOnUiThread(() =>
+                {
+                    if (string.IsNullOrEmpty(partialText))
+                    {
+                        RemoveStreamingBubble(botBubble);
+                    }
+                    else
+                    {
+                        UpdateStreamingBubbleText(botBubble, partialText);
+                    }
+                    AddBotMessage("⚠ Có lỗi kết nối tới hệ thống AI. Vui lòng thử lại sau.", isError: true);
+                });
             }
             finally
             {
                 SetWaiting(false);
+                RunOnUiThread(() =>
+                {
+                    if (!txtInput.IsDisposed && txtInput.Enabled)
+                    {
+                        txtInput.Focus();
+                    }
+                });
+            }
+        }
+
+        private void StopStreaming()
+        {
+            try
+            {
+                _cts?.Cancel();
+            }
+            catch (ObjectDisposedException) { }
+        }
+
+        private string GetAssistantRole()
+            => _chatbotService != null &&
+               _chatbotService.CurrentProvider.Contains("OpenAI", StringComparison.OrdinalIgnoreCase)
+                ? "assistant"
+                : "model";
+
+        private void AppendToHistory(string role, string content)
+        {
+            _history.Add(new ChatMessageDto { Role = role, Content = content });
+            while (_history.Count > 20)
+            {
+                _history.RemoveAt(0);
             }
         }
 
         // ===================================================================
         // HIỂN THỊ BUBBLE TIN NHẮN
         // ===================================================================
+        private sealed record StreamingBubbleHandle(FlowLayoutPanel Row, Panel Bubble, Label TextLabel);
+
         private void AddUserMessage(string text) => AddBubble(text, isUser: true);
 
         private void AddBotMessage(string text, string? provider = null, bool isError = false)
             => AddBubble(text, isUser: false, provider: provider, isError: isError);
+
+        private StreamingBubbleHandle CreateStreamingBotBubble()
+        {
+            if (InvokeRequired)
+            {
+                return Invoke(CreateStreamingBotBubble);
+            }
+
+            var handle = BuildBubbleRow(string.Empty, isUser: false, isError: false);
+            flowMsgs.Controls.Add(handle.Row);
+            ScrollBottom();
+            return handle;
+        }
+
+        private void UpdateStreamingBubbleText(StreamingBubbleHandle? handle, string text)
+        {
+            if (handle == null || IsDisposed || Disposing || handle.TextLabel.IsDisposed)
+                return;
+
+            flowMsgs.SuspendLayout();
+            try
+            {
+                handle.TextLabel.Text = text;
+            }
+            finally
+            {
+                flowMsgs.ResumeLayout(true);
+            }
+            ScrollBottom();
+        }
+
+        private void RemoveStreamingBubble(StreamingBubbleHandle? handle)
+        {
+            if (handle == null || IsDisposed || Disposing || flowMsgs.IsDisposed)
+                return;
+
+            if (flowMsgs.Controls.Contains(handle.Row))
+            {
+                flowMsgs.Controls.Remove(handle.Row);
+                handle.Row.Dispose();
+            }
+        }
 
         private void AddBubble(string text, bool isUser, string? provider = null, bool isError = false)
         {
@@ -497,6 +636,20 @@ namespace QuanLyVanTai.UI.UserControls
                 return;
             }
 
+            var handle = BuildBubbleRow(text, isUser, isError);
+            flowMsgs.Controls.Add(handle.Row);
+
+            // Tag hiển thị nguồn trả lời (Gemini / OpenAI)
+            if (!isUser && !string.IsNullOrEmpty(provider) && !provider.Contains("Offline") && !provider.Contains("Fallback"))
+            {
+                AddProviderTag(provider);
+            }
+
+            ScrollBottom();
+        }
+
+        private StreamingBubbleHandle BuildBubbleRow(string text, bool isUser, bool isError)
+        {
             int containerWidth = flowMsgs.Width - flowMsgs.Padding.Horizontal - 24;
             if (containerWidth < 200) containerWidth = 310;
             int bubbleMax = (int)(containerWidth * 0.82);
@@ -546,27 +699,28 @@ namespace QuanLyVanTai.UI.UserControls
             };
             row.Controls.Add(bubble);
 
-            flowMsgs.Controls.Add(row);
+            return new StreamingBubbleHandle(row, bubble, lbl);
+        }
 
-            // Tag hiển thị nguồn trả lời (Gemini / OpenAI)
-            if (!isUser && !string.IsNullOrEmpty(provider) && !provider.Contains("Offline") && !provider.Contains("Fallback"))
+        private void AddProviderTag(string provider)
+        {
+            if (string.IsNullOrWhiteSpace(provider) || provider.Contains("Offline") || provider.Contains("Fallback"))
+                return;
+
+            var lblTag = new Label
             {
-                var lblTag = new Label
-                {
-                    Text = $"✨ {provider}",
-                    Font = new Font("Segoe UI", 7.5F, FontStyle.Italic),
-                    ForeColor = Color.FromArgb(148, 163, 184),
-                    AutoSize = true,
-                    Margin = new Padding(4, 0, 0, 4)
-                };
-                flowMsgs.Controls.Add(lblTag);
-            }
-
-            ScrollBottom();
+                Text = $"✨ {provider}",
+                Font = new Font("Segoe UI", 7.5F, FontStyle.Italic),
+                ForeColor = Color.FromArgb(148, 163, 184),
+                AutoSize = true,
+                Margin = new Padding(4, 0, 0, 4)
+            };
+            flowMsgs.Controls.Add(lblTag);
         }
 
         private void ClearHistory(object? s, EventArgs e)
         {
+            StopStreaming();
             flowMsgs.Controls.Clear();
             _history.Clear();
             AddBotMessage("🔄 Cuộc hội thoại đã được đặt lại. Bạn cần nhà xe tư vấn gì ạ?");
@@ -577,14 +731,48 @@ namespace QuanLyVanTai.UI.UserControls
         // ===================================================================
         private void SetWaiting(bool on)
         {
-            if (InvokeRequired) { Invoke(() => SetWaiting(on)); return; }
+            if (IsDisposed || Disposing) return;
+            if (InvokeRequired)
+            {
+                RunOnUiThread(() => SetWaiting(on));
+                return;
+            }
             _waiting = on;
             btnSend.Enabled = !on;
+            btnSend.Visible = !on;
+            btnStop.Visible = on;
+            btnStop.Enabled = on;
             txtInput.Enabled = !on;
             pbLoading.Visible = on;
             lblTyping.Visible = on;
             if (on) { _dotCount = 0; StartDotTimer(); }
             else { StopDotTimer(); lblTyping.Text = string.Empty; }
+        }
+
+        private void RunOnUiThread(Action action)
+        {
+            if (IsDisposed || Disposing || !IsHandleCreated)
+                return;
+
+            if (InvokeRequired)
+            {
+                try
+                {
+                    BeginInvoke(() =>
+                    {
+                        if (!IsDisposed && !Disposing)
+                        {
+                            action();
+                        }
+                    });
+                }
+                catch (ObjectDisposedException) { }
+                catch (InvalidOperationException) { }
+            }
+            else
+            {
+                action();
+            }
         }
 
         private void StartDotTimer()
@@ -608,7 +796,7 @@ namespace QuanLyVanTai.UI.UserControls
 
         private void ScrollBottom()
         {
-            if (flowMsgs.Controls.Count > 0)
+            if (!flowMsgs.IsDisposed && flowMsgs.Controls.Count > 0)
             {
                 flowMsgs.ScrollControlIntoView(flowMsgs.Controls[flowMsgs.Controls.Count - 1]);
             }
