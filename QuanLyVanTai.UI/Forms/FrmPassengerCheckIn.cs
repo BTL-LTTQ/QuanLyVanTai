@@ -124,7 +124,7 @@ namespace QuanLyVanTai.UI.Forms
                 DataPropertyName = "CheckInProgressText",
                 FillWeight = 80,
                 MinimumWidth = 80,
-                DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 9F, FontStyle.Bold), ForeColor = Color.FromArgb(37, 99, 235) }
+                DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 9F, FontStyle.Bold), ForeColor = Color.FromArgb(234, 88, 12) }
             });
 
             ThemeConfig.StyleDataGridView(dgvTripStats, rowHeight: 32, headerHeight: 36, headerFontSize: 8.5F, cellFontSize: 9F, headerWrap: false);

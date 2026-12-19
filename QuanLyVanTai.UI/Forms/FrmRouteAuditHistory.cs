@@ -102,7 +102,7 @@ namespace QuanLyVanTai.UI.Forms
         private static Color GetActionColor(string action) => action switch
         {
             "Thêm" => Color.FromArgb(16, 185, 129),
-            "Sửa" => Color.FromArgb(59, 130, 246),
+            "Sửa" => Color.FromArgb(234, 88, 12),
             _ when action.StartsWith("Xóa", StringComparison.Ordinal) => Color.FromArgb(239, 68, 68),
             _ => Color.FromArgb(71, 85, 105)
         };

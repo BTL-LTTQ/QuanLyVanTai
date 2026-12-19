@@ -527,7 +527,7 @@ namespace QuanLyVanTai.UI.Forms
             //
             // btnScanCamera
             //
-            btnScanCamera.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            btnScanCamera.BackColor = System.Drawing.Color.FromArgb(234, 88, 12);
             btnScanCamera.Cursor = System.Windows.Forms.Cursors.Hand;
             btnScanCamera.FlatAppearance.BorderSize = 0;
             btnScanCamera.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -743,9 +743,9 @@ namespace QuanLyVanTai.UI.Forms
             // lblCountBadge
             // 
             lblCountBadge.AutoSize = true;
-            lblCountBadge.BackColor = System.Drawing.Color.FromArgb(238, 242, 255);
+            lblCountBadge.BackColor = System.Drawing.Color.FromArgb(255, 247, 237);
             lblCountBadge.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold);
-            lblCountBadge.ForeColor = System.Drawing.Color.FromArgb(79, 70, 229);
+            lblCountBadge.ForeColor = System.Drawing.Color.FromArgb(194, 65, 12);
             lblCountBadge.Location = new System.Drawing.Point(175, 13);
             lblCountBadge.Name = "lblCountBadge";
             lblCountBadge.Padding = new System.Windows.Forms.Padding(6, 2, 6, 2);

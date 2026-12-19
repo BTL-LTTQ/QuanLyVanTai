@@ -120,7 +120,7 @@ namespace Core.Helpers
             sb.AppendLine("  <Style ss:ID=\"HeaderStyle\">");
             sb.AppendLine("   <Alignment ss:Horizontal=\"Center\" ss:Vertical=\"Center\"/>");
             sb.AppendLine("   <Font ss:FontName=\"Segoe UI\" ss:Size=\"11\" ss:Bold=\"1\" ss:Color=\"#FFFFFF\"/>");
-            sb.AppendLine("   <Interior ss:Color=\"#2563EB\" ss:Pattern=\"Solid\"/>");
+            sb.AppendLine("   <Interior ss:Color=\"#EA580C\" ss:Pattern=\"Solid\"/>");
             sb.AppendLine("  </Style>");
             sb.AppendLine("  <Style ss:ID=\"DataCenter\">");
             sb.AppendLine("   <Alignment ss:Horizontal=\"Center\" ss:Vertical=\"Center\"/>");
@@ -302,7 +302,7 @@ namespace Core.Helpers
             sb.AppendLine("  <Style ss:ID=\"HeaderStyle\">");
             sb.AppendLine("   <Alignment ss:Horizontal=\"Center\" ss:Vertical=\"Center\"/>");
             sb.AppendLine("   <Font ss:FontName=\"Segoe UI\" ss:Size=\"11\" ss:Bold=\"1\" ss:Color=\"#FFFFFF\"/>");
-            sb.AppendLine("   <Interior ss:Color=\"#2563EB\" ss:Pattern=\"Solid\"/>");
+            sb.AppendLine("   <Interior ss:Color=\"#EA580C\" ss:Pattern=\"Solid\"/>");
             sb.AppendLine("  </Style>");
             sb.AppendLine(" </Styles>");
             sb.AppendLine($" <Worksheet ss:Name=\"{System.Security.SecurityElement.Escape(sheetName)}\">");

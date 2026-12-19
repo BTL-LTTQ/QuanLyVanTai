@@ -213,7 +213,7 @@ namespace QuanLyVanTai.UI.Forms
             // 
             // btnSelect
             // 
-            btnSelect.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            btnSelect.BackColor = System.Drawing.Color.FromArgb(234, 88, 12);
             btnSelect.Cursor = System.Windows.Forms.Cursors.Hand;
             btnSelect.FlatAppearance.BorderSize = 0;
             btnSelect.FlatStyle = System.Windows.Forms.FlatStyle.Flat;

@@ -143,7 +143,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // btnTimKiem
             // 
-            btnTimKiem.BackColor = Color.FromArgb(37, 99, 235);
+            btnTimKiem.BackColor = Color.FromArgb(234, 88, 12);
             btnTimKiem.Cursor = Cursors.Hand;
             btnTimKiem.FlatAppearance.BorderSize = 0;
             btnTimKiem.FlatStyle = FlatStyle.Flat;
@@ -196,7 +196,7 @@ namespace QuanLyVanTai.UI.UserControls
             dgvAuditLog.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgvAuditLog.Columns.AddRange(new DataGridViewColumn[] { colThoiGian, colNguoiDung, colVaiTro, colHanhDong, colDoiTuong, colDiaChiIP });
             dgvAuditLog.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
-            dgvAuditLog.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
+            dgvAuditLog.DefaultCellStyle.SelectionBackColor = Color.FromArgb(255, 237, 213);
             dgvAuditLog.DefaultCellStyle.SelectionForeColor = Color.FromArgb(15, 23, 42);
             dgvAuditLog.Dock = DockStyle.Fill;
             dgvAuditLog.EnableHeadersVisualStyles = false;
@@ -271,13 +271,13 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             btnXuat.BackColor = Color.White;
             btnXuat.Cursor = Cursors.Hand;
-            btnXuat.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnXuat.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnXuat.FlatAppearance.BorderSize = 1;
             btnXuat.FlatStyle = FlatStyle.Flat;
             btnXuat.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnXuat.ForeColor = Color.FromArgb(37, 99, 235);
+            btnXuat.ForeColor = Color.FromArgb(234, 88, 12);
             btnXuat.IconChar = FontAwesome.Sharp.IconChar.FileExport;
-            btnXuat.IconColor = Color.FromArgb(37, 99, 235);
+            btnXuat.IconColor = Color.FromArgb(234, 88, 12);
             btnXuat.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnXuat.IconSize = 18;
             btnXuat.ImageAlign = ContentAlignment.MiddleCenter;

@@ -158,12 +158,12 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             btnExport.BackColor = Color.White;
             btnExport.Cursor = Cursors.Hand;
-            btnExport.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnExport.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnExport.FlatStyle = FlatStyle.Flat;
             btnExport.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnExport.ForeColor = Color.FromArgb(37, 99, 235);
+            btnExport.ForeColor = Color.FromArgb(234, 88, 12);
             btnExport.IconChar = FontAwesome.Sharp.IconChar.FileExcel;
-            btnExport.IconColor = Color.FromArgb(37, 99, 235);
+            btnExport.IconColor = Color.FromArgb(234, 88, 12);
             btnExport.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnExport.IconSize = 18;
             btnExport.Location = new Point(9, 0);
@@ -283,7 +283,7 @@ namespace QuanLyVanTai.UI.UserControls
             dataGridViewCellStyle3.Font = new Font("Segoe UI", 9.5F);
             dataGridViewCellStyle3.ForeColor = Color.FromArgb(15, 23, 42);
             dataGridViewCellStyle3.Padding = new Padding(6, 4, 6, 4);
-            dataGridViewCellStyle3.SelectionBackColor = Color.FromArgb(219, 234, 254);
+            dataGridViewCellStyle3.SelectionBackColor = Color.FromArgb(255, 237, 213);
             dataGridViewCellStyle3.SelectionForeColor = Color.FromArgb(15, 23, 42);
             dataGridViewCellStyle3.WrapMode = DataGridViewTriState.False;
             dgvFares.DefaultCellStyle = dataGridViewCellStyle3;
@@ -483,7 +483,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             lblDetailTitle.AutoSize = true;
             lblDetailTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            lblDetailTitle.ForeColor = Color.FromArgb(37, 99, 235);
+            lblDetailTitle.ForeColor = Color.FromArgb(234, 88, 12);
             lblDetailTitle.Location = new Point(21, 19);
             lblDetailTitle.Name = "lblDetailTitle";
             lblDetailTitle.Size = new Size(240, 25);
@@ -507,7 +507,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // btnSaveFare
             // 
-            btnSaveFare.BackColor = Color.FromArgb(37, 99, 235);
+            btnSaveFare.BackColor = Color.FromArgb(234, 88, 12);
             btnSaveFare.Cursor = Cursors.Hand;
             btnSaveFare.Enabled = false;
             btnSaveFare.FlatAppearance.BorderSize = 0;

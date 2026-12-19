@@ -207,12 +207,12 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             btnCheckInQr.BackColor = Color.White;
             btnCheckInQr.Cursor = Cursors.Hand;
-            btnCheckInQr.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnCheckInQr.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnCheckInQr.FlatStyle = FlatStyle.Flat;
             btnCheckInQr.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnCheckInQr.ForeColor = Color.FromArgb(37, 99, 235);
+            btnCheckInQr.ForeColor = Color.FromArgb(234, 88, 12);
             btnCheckInQr.IconChar = FontAwesome.Sharp.IconChar.Qrcode;
-            btnCheckInQr.IconColor = Color.FromArgb(37, 99, 235);
+            btnCheckInQr.IconColor = Color.FromArgb(234, 88, 12);
             btnCheckInQr.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnCheckInQr.IconSize = 18;
             btnCheckInQr.Location = new Point(828, 40);
@@ -228,12 +228,12 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             btnExport.BackColor = Color.White;
             btnExport.Cursor = Cursors.Hand;
-            btnExport.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnExport.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnExport.FlatStyle = FlatStyle.Flat;
             btnExport.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnExport.ForeColor = Color.FromArgb(37, 99, 235);
+            btnExport.ForeColor = Color.FromArgb(234, 88, 12);
             btnExport.IconChar = FontAwesome.Sharp.IconChar.FileExcel;
-            btnExport.IconColor = Color.FromArgb(37, 99, 235);
+            btnExport.IconColor = Color.FromArgb(234, 88, 12);
             btnExport.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnExport.IconSize = 18;
             btnExport.Location = new Point(670, 40);
@@ -731,7 +731,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             lblDetailTitle.AutoSize = true;
             lblDetailTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            lblDetailTitle.ForeColor = Color.FromArgb(37, 99, 235);
+            lblDetailTitle.ForeColor = Color.FromArgb(234, 88, 12);
             lblDetailTitle.Location = new Point(18, 15);
             lblDetailTitle.Name = "lblDetailTitle";
             lblDetailTitle.Size = new Size(143, 25);
@@ -759,7 +759,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // btnSave
             // 
-            btnSave.BackColor = Color.FromArgb(37, 99, 235);
+            btnSave.BackColor = Color.FromArgb(234, 88, 12);
             btnSave.Cursor = Cursors.Hand;
             btnSave.FlatAppearance.BorderSize = 0;
             btnSave.FlatStyle = FlatStyle.Flat;
@@ -827,12 +827,12 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             btnPrintTicket.BackColor = Color.White;
             btnPrintTicket.Cursor = Cursors.Hand;
-            btnPrintTicket.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnPrintTicket.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnPrintTicket.FlatStyle = FlatStyle.Flat;
             btnPrintTicket.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnPrintTicket.ForeColor = Color.FromArgb(37, 99, 235);
+            btnPrintTicket.ForeColor = Color.FromArgb(234, 88, 12);
             btnPrintTicket.IconChar = FontAwesome.Sharp.IconChar.Print;
-            btnPrintTicket.IconColor = Color.FromArgb(37, 99, 235);
+            btnPrintTicket.IconColor = Color.FromArgb(234, 88, 12);
             btnPrintTicket.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnPrintTicket.IconSize = 18;
             btnPrintTicket.Location = new Point(566, 10);

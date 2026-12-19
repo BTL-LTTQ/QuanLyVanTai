@@ -641,7 +641,7 @@ namespace QuanLyVanTai.BLL.Services
         }
         .route-badge {
             display: inline-block;
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            background: linear-gradient(135deg, #ea580c, #c2410c);
             color: #ffffff;
             font-size: 11px;
             font-weight: 700;
@@ -717,7 +717,7 @@ namespace QuanLyVanTai.BLL.Services
             font-weight: 800;
             font-size: 14px;
             border: 3px solid #ffffff;
-            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.35), 0 0 0 5px rgba(37, 99, 235, 0.25);
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.35), 0 0 0 5px rgba(234, 88, 12, 0.25);
             cursor: pointer;
             transition: transform 0.2s ease;
         }
@@ -725,7 +725,7 @@ namespace QuanLyVanTai.BLL.Services
             transform: scale(1.12);
         }
         .station-cluster.cluster-sm {
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            background: linear-gradient(135deg, #ea580c, #c2410c);
         }
         .station-cluster.cluster-md {
             background: linear-gradient(135deg, #f59e0b, #d97706);
@@ -1015,7 +1015,7 @@ namespace QuanLyVanTai.BLL.Services
         if (latLngs.length > 1) {
             // Lớp viền phát sáng ngoài
             L.polyline(latLngs, {
-                color: '#2563eb',
+                color: '#ea580c',
                 weight: 8,
                 opacity: 0.35,
                 lineCap: 'round',
@@ -1024,7 +1024,7 @@ namespace QuanLyVanTai.BLL.Services
 
             // Lớp tim đường chính
             const polyline = L.polyline(latLngs, {
-                color: '#1d4ed8',
+                color: '#c2410c',
                 weight: 4,
                 opacity: 0.9,
                 dashArray: '8, 8',

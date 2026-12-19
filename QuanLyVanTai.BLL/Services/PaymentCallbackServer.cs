@@ -263,7 +263,7 @@ namespace QuanLyVanTai.BLL.Services
             color: #1E293B;
         }}
         .amount-highlight {{
-            color: #2563EB;
+            color: #EA580C;
             font-size: 16px;
             font-weight: 700;
         }}
@@ -275,7 +275,7 @@ namespace QuanLyVanTai.BLL.Services
         }}
         .btn {{
             display: inline-block;
-            background: #2563EB;
+            background: #EA580C;
             color: #ffffff;
             padding: 12px 28px;
             border-radius: 8px;
@@ -287,7 +287,7 @@ namespace QuanLyVanTai.BLL.Services
             transition: background 0.2s;
         }}
         .btn:hover {{
-            background: #1D4ED8;
+            background: #C2410C;
         }}
         .footer-hint {{
             margin-top: 18px;

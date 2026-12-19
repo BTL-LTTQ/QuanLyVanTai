@@ -158,12 +158,12 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             btnExport.BackColor = Color.White;
             btnExport.Cursor = Cursors.Hand;
-            btnExport.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnExport.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnExport.FlatStyle = FlatStyle.Flat;
             btnExport.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnExport.ForeColor = Color.FromArgb(37, 99, 235);
+            btnExport.ForeColor = Color.FromArgb(234, 88, 12);
             btnExport.IconChar = FontAwesome.Sharp.IconChar.FileExcel;
-            btnExport.IconColor = Color.FromArgb(37, 99, 235);
+            btnExport.IconColor = Color.FromArgb(234, 88, 12);
             btnExport.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnExport.IconSize = 18;
             btnExport.Location = new Point(658, 10);
@@ -481,7 +481,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             lblDetailTitle.AutoSize = true;
             lblDetailTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            lblDetailTitle.ForeColor = Color.FromArgb(37, 99, 235);
+            lblDetailTitle.ForeColor = Color.FromArgb(234, 88, 12);
             lblDetailTitle.Location = new Point(18, 15);
             lblDetailTitle.Name = "lblDetailTitle";
             lblDetailTitle.Size = new Size(196, 25);
@@ -490,7 +490,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // btnSave
             // 
-            btnSave.BackColor = Color.FromArgb(37, 99, 235);
+            btnSave.BackColor = Color.FromArgb(234, 88, 12);
             btnSave.Cursor = Cursors.Hand;
             btnSave.FlatAppearance.BorderSize = 0;
             btnSave.FlatStyle = FlatStyle.Flat;
@@ -559,12 +559,12 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             btnResetPwd.BackColor = Color.White;
             btnResetPwd.Cursor = Cursors.Hand;
-            btnResetPwd.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnResetPwd.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnResetPwd.FlatStyle = FlatStyle.Flat;
             btnResetPwd.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnResetPwd.ForeColor = Color.FromArgb(37, 99, 235);
+            btnResetPwd.ForeColor = Color.FromArgb(234, 88, 12);
             btnResetPwd.IconChar = FontAwesome.Sharp.IconChar.Key;
-            btnResetPwd.IconColor = Color.FromArgb(37, 99, 235);
+            btnResetPwd.IconColor = Color.FromArgb(234, 88, 12);
             btnResetPwd.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnResetPwd.IconSize = 18;
             btnResetPwd.Location = new Point(701, 10);

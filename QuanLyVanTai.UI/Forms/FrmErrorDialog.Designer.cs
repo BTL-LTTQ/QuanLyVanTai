@@ -133,7 +133,7 @@ namespace QuanLyVanTai.UI.Forms
             // 
             // btnContinue
             // 
-            btnContinue.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            btnContinue.BackColor = System.Drawing.Color.FromArgb(234, 88, 12);
             btnContinue.Cursor = System.Windows.Forms.Cursors.Hand;
             btnContinue.FlatAppearance.BorderSize = 0;
             btnContinue.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -156,13 +156,13 @@ namespace QuanLyVanTai.UI.Forms
             // 
             btnOpenLogs.BackColor = System.Drawing.Color.White;
             btnOpenLogs.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnOpenLogs.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(147, 197, 253);
+            btnOpenLogs.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(253, 186, 116);
             btnOpenLogs.FlatAppearance.BorderSize = 1;
             btnOpenLogs.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnOpenLogs.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            btnOpenLogs.ForeColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            btnOpenLogs.ForeColor = System.Drawing.Color.FromArgb(234, 88, 12);
             btnOpenLogs.IconChar = FontAwesome.Sharp.IconChar.FolderOpen;
-            btnOpenLogs.IconColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            btnOpenLogs.IconColor = System.Drawing.Color.FromArgb(234, 88, 12);
             btnOpenLogs.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnOpenLogs.IconSize = 18;
             btnOpenLogs.Location = new System.Drawing.Point(270, 10);

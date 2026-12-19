@@ -112,8 +112,8 @@ namespace QuanLyVanTai.UI.UserControls
             dataGridViewCellStyle5.Font = new Font("Segoe UI", 9.5F);
             dataGridViewCellStyle5.ForeColor = Color.FromArgb(15, 23, 42);
             dataGridViewCellStyle5.Padding = new Padding(6, 4, 6, 4);
-            dataGridViewCellStyle5.SelectionBackColor = Color.FromArgb(238, 242, 255);
-            dataGridViewCellStyle5.SelectionForeColor = Color.FromArgb(37, 99, 235);
+            dataGridViewCellStyle5.SelectionBackColor = Color.FromArgb(255, 237, 213);
+            dataGridViewCellStyle5.SelectionForeColor = Color.FromArgb(234, 88, 12);
             dataGridViewCellStyle5.WrapMode = DataGridViewTriState.False;
             dgvTickets.DefaultCellStyle = dataGridViewCellStyle5;
             dgvTickets.Dock = DockStyle.Fill;
@@ -219,7 +219,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // btnChiTiet
             // 
-            btnChiTiet.BackColor = Color.FromArgb(37, 99, 235);
+            btnChiTiet.BackColor = Color.FromArgb(234, 88, 12);
             btnChiTiet.Cursor = Cursors.Hand;
             btnChiTiet.FlatAppearance.BorderSize = 0;
             btnChiTiet.FlatStyle = FlatStyle.Flat;
@@ -243,12 +243,12 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             btnInVe.BackColor = Color.White;
             btnInVe.Cursor = Cursors.Hand;
-            btnInVe.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnInVe.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnInVe.FlatStyle = FlatStyle.Flat;
             btnInVe.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnInVe.ForeColor = Color.FromArgb(37, 99, 235);
+            btnInVe.ForeColor = Color.FromArgb(234, 88, 12);
             btnInVe.IconChar = FontAwesome.Sharp.IconChar.Print;
-            btnInVe.IconColor = Color.FromArgb(37, 99, 235);
+            btnInVe.IconColor = Color.FromArgb(234, 88, 12);
             btnInVe.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnInVe.IconSize = 18;
             btnInVe.Location = new Point(27, 48);
@@ -265,12 +265,12 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             btnGuiEmail.BackColor = Color.White;
             btnGuiEmail.Cursor = Cursors.Hand;
-            btnGuiEmail.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnGuiEmail.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnGuiEmail.FlatStyle = FlatStyle.Flat;
             btnGuiEmail.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnGuiEmail.ForeColor = Color.FromArgb(37, 99, 235);
+            btnGuiEmail.ForeColor = Color.FromArgb(234, 88, 12);
             btnGuiEmail.IconChar = FontAwesome.Sharp.IconChar.Envelope;
-            btnGuiEmail.IconColor = Color.FromArgb(37, 99, 235);
+            btnGuiEmail.IconColor = Color.FromArgb(234, 88, 12);
             btnGuiEmail.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnGuiEmail.IconSize = 18;
             btnGuiEmail.Location = new Point(12, 86);
@@ -424,7 +424,7 @@ namespace QuanLyVanTai.UI.UserControls
             // btnTimKiem
             // 
             btnTimKiem.Anchor = AnchorStyles.None;
-            btnTimKiem.BackColor = Color.FromArgb(37, 99, 235);
+            btnTimKiem.BackColor = Color.FromArgb(234, 88, 12);
             btnTimKiem.Cursor = Cursors.Hand;
             btnTimKiem.FlatAppearance.BorderSize = 0;
             btnTimKiem.FlatStyle = FlatStyle.Flat;

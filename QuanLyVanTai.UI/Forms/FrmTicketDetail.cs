@@ -160,8 +160,8 @@ namespace QuanLyVanTai.UI.Forms
                     break;
                 case "Completed":
                     lblStatusBadge.Text = "HOÀN TẤT";
-                    lblStatusBadge.BackColor = Color.FromArgb(219, 234, 254);
-                    lblStatusBadge.ForeColor = Color.FromArgb(29, 78, 216);
+                    lblStatusBadge.BackColor = Color.FromArgb(255, 237, 213);
+                    lblStatusBadge.ForeColor = Color.FromArgb(194, 65, 12);
                     break;
                 default:
                     lblStatusBadge.Text = status.ToUpper();

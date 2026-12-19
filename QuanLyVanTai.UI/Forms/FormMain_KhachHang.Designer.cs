@@ -168,7 +168,7 @@
             // tsBtnHistory
             // 
             tsBtnHistory.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-            tsBtnHistory.ForeColor = Color.FromArgb(37, 99, 235);
+            tsBtnHistory.ForeColor = Color.FromArgb(234, 88, 12);
             tsBtnHistory.ImageTransparentColor = Color.Magenta;
             tsBtnHistory.Margin = new Padding(0, 1, 8, 2);
             tsBtnHistory.Name = "tsBtnHistory";
@@ -265,7 +265,7 @@
             // lblStatus
             // 
             lblStatus.Font = new Font("Segoe UI Semibold", 9F);
-            lblStatus.ForeColor = Color.FromArgb(37, 99, 235);
+            lblStatus.ForeColor = Color.FromArgb(234, 88, 12);
             lblStatus.Name = "lblStatus";
             lblStatus.Size = new Size(70, 24);
             lblStatus.Text = "Sẵn sàng";

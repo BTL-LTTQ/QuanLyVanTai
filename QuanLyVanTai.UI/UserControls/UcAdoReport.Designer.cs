@@ -142,7 +142,7 @@
             // 
             // btnLoad
             // 
-            btnLoad.BackColor = Color.FromArgb(37, 99, 235);
+            btnLoad.BackColor = Color.FromArgb(234, 88, 12);
             btnLoad.Cursor = Cursors.Hand;
             btnLoad.FlatAppearance.BorderSize = 0;
             btnLoad.FlatStyle = FlatStyle.Flat;

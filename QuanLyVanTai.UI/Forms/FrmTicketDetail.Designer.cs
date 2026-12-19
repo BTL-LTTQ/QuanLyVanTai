@@ -184,7 +184,7 @@ namespace QuanLyVanTai.UI.Forms
             lblTuyenDuong.AutoSize = true;
             tlpThongTinXe.SetColumnSpan(lblTuyenDuong, 3);
             lblTuyenDuong.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
-            lblTuyenDuong.ForeColor = Color.FromArgb(37, 99, 235);
+            lblTuyenDuong.ForeColor = Color.FromArgb(234, 88, 12);
             lblTuyenDuong.Location = new Point(113, 9);
             lblTuyenDuong.Name = "lblTuyenDuong";
             lblTuyenDuong.Size = new Size(508, 23);
@@ -328,7 +328,7 @@ namespace QuanLyVanTai.UI.Forms
             lblViTriGhe.Anchor = AnchorStyles.Left;
             lblViTriGhe.AutoSize = true;
             lblViTriGhe.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            lblViTriGhe.ForeColor = Color.FromArgb(37, 99, 235);
+            lblViTriGhe.ForeColor = Color.FromArgb(234, 88, 12);
             lblViTriGhe.Location = new Point(425, 135);
             lblViTriGhe.Name = "lblViTriGhe";
             lblViTriGhe.Size = new Size(119, 28);
@@ -582,13 +582,13 @@ namespace QuanLyVanTai.UI.Forms
             // 
             btnInVe.BackColor = Color.White;
             btnInVe.Cursor = Cursors.Hand;
-            btnInVe.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnInVe.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnInVe.FlatAppearance.BorderSize = 1;
             btnInVe.FlatStyle = FlatStyle.Flat;
             btnInVe.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnInVe.ForeColor = Color.FromArgb(37, 99, 235);
+            btnInVe.ForeColor = Color.FromArgb(234, 88, 12);
             btnInVe.IconChar = FontAwesome.Sharp.IconChar.Print;
-            btnInVe.IconColor = Color.FromArgb(37, 99, 235);
+            btnInVe.IconColor = Color.FromArgb(234, 88, 12);
             btnInVe.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnInVe.IconSize = 18;
             btnInVe.Margin = new Padding(0);
