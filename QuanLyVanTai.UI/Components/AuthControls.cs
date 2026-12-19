@@ -99,7 +99,9 @@ namespace QuanLyVanTai.UI.Components
             button.UseVisualStyleBackColor = false;
             button.Cursor = Cursors.Hand;
             button.TextImageRelation = TextImageRelation.ImageBeforeText;
-            button.ImageAlign = ContentAlignment.MiddleCenter;
+            // WinForms Button đẩy cả cụm icon + chữ sang trái khi ImageAlign = MiddleCenter;
+            // MiddleRight + TextAlign MiddleCenter mới ra đúng giữa ô nút.
+            button.ImageAlign = ContentAlignment.MiddleRight;
             button.TextAlign = ContentAlignment.MiddleCenter;
             button.Padding = new Padding(4, 0, 4, 0);
             ApplyRoundRegion(button, 8);
@@ -114,6 +116,8 @@ namespace QuanLyVanTai.UI.Components
             button.ForeColor = ink;
             button.IconColor = ink;
             button.IconFont = IconFont.Auto;
+            // IconChar.None vẫn tạo bitmap trong suốt; bỏ hẳn ảnh để chữ khỏi bị đẩy lệch phải
+            if (button.IconChar == IconChar.None) button.Image = null;
             button.Font = accent ? AuthPalette.Button : AuthPalette.Link;
             button.FlatStyle = FlatStyle.Flat;
             button.FlatAppearance.BorderSize = 0;
@@ -122,7 +126,7 @@ namespace QuanLyVanTai.UI.Components
             button.UseVisualStyleBackColor = false;
             button.Cursor = Cursors.Hand;
             button.TextImageRelation = TextImageRelation.ImageBeforeText;
-            button.ImageAlign = ContentAlignment.MiddleCenter;
+            button.ImageAlign = ContentAlignment.MiddleRight;
             button.TextAlign = ContentAlignment.MiddleCenter;
             button.Padding = new Padding(4, 0, 4, 0);
             button.Paint += (s, e) =>

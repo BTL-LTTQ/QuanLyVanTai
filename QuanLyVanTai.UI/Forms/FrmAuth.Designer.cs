@@ -979,7 +979,7 @@ namespace QuanLyVanTai.UI.Forms
             inpForgotOtp.Placeholder = "Nhập 6 chữ số";
             inpForgotOtp.ShowErrorBadge = false;
             inpForgotOtp.Size = new Size(380, 42);
-            inpForgotOtp.TabIndex = 1;
+            inpForgotOtp.TabIndex = 3;
 
             btnResendOtp.BackColor = Color.White;
             btnResendOtp.Cursor = Cursors.Hand;
@@ -992,7 +992,7 @@ namespace QuanLyVanTai.UI.Forms
             btnResendOtp.Location = new Point(254, 183);
             btnResendOtp.Name = "btnResendOtp";
             btnResendOtp.Size = new Size(126, 36);
-            btnResendOtp.TabIndex = 2;
+            btnResendOtp.TabIndex = 4;
             btnResendOtp.Text = "Gửi lại mã";
             btnResendOtp.TextAlign = ContentAlignment.MiddleCenter;
 
@@ -1020,7 +1020,7 @@ namespace QuanLyVanTai.UI.Forms
             inpForgotNewPass.Name = "inpForgotNewPass";
             inpForgotNewPass.Placeholder = "Tối thiểu 6 ký tự";
             inpForgotNewPass.Size = new Size(380, 42);
-            inpForgotNewPass.TabIndex = 2;
+            inpForgotNewPass.TabIndex = 1;
 
             lblOtpNewPassHint.AutoSize = false;
             lblOtpNewPassHint.BackColor = Color.Transparent;
@@ -1055,7 +1055,7 @@ namespace QuanLyVanTai.UI.Forms
             inpForgotConfirmPass.Name = "inpForgotConfirmPass";
             inpForgotConfirmPass.Placeholder = "Nhập lại mật khẩu mới";
             inpForgotConfirmPass.Size = new Size(380, 42);
-            inpForgotConfirmPass.TabIndex = 3;
+            inpForgotConfirmPass.TabIndex = 2;
 
             lblOtpConfirmErr.AutoSize = false;
             lblOtpConfirmErr.BackColor = Color.Transparent;
@@ -1072,7 +1072,7 @@ namespace QuanLyVanTai.UI.Forms
             btnResetPasswordOtp.Location = new Point(0, 388);
             btnResetPasswordOtp.Name = "btnResetPasswordOtp";
             btnResetPasswordOtp.Size = new Size(380, 44);
-            btnResetPasswordOtp.TabIndex = 4;
+            btnResetPasswordOtp.TabIndex = 5;
             btnResetPasswordOtp.Text = "Đặt lại mật khẩu";
 
             btnBackToLogin2.BackColor = Color.White;
@@ -1086,7 +1086,7 @@ namespace QuanLyVanTai.UI.Forms
             btnBackToLogin2.Location = new Point(0, 450);
             btnBackToLogin2.Name = "btnBackToLogin2";
             btnBackToLogin2.Size = new Size(380, 40);
-            btnBackToLogin2.TabIndex = 5;
+            btnBackToLogin2.TabIndex = 6;
             btnBackToLogin2.Text = "Quay lại Đăng nhập";
             btnBackToLogin2.TextAlign = ContentAlignment.MiddleCenter;
 
