@@ -35,9 +35,9 @@ namespace QuanLyVanTai.UI.Forms
         private AuthTextBox inpLoginPass;
         private Label lblLoginPassErr;
         private AuthCheckBox chkRememberMe;
-        private LinkLabel lnkForgotPassword;
+        private IconButton btnForgotPassword;
         private IconButton btnSubmitLogin;
-        private LinkLabel lnkGoToRegister;
+        private IconButton btnGoToRegister;
 
         // Register view
         private Panel pnlViewRegister;
@@ -70,7 +70,7 @@ namespace QuanLyVanTai.UI.Forms
         private AuthTextBox inpRegAnswer;
         private Label lblRegAnswerErr;
         private IconButton btnSubmitRegister;
-        private LinkLabel lnkGoToLogin;
+        private IconButton btnGoToLogin;
 
         // Forgot view (2 steps)
         private Panel pnlViewForgot;
@@ -85,7 +85,7 @@ namespace QuanLyVanTai.UI.Forms
         private AuthOptionRow optMethodOtp;
         private AuthOptionRow optMethodQuestion;
         private IconButton btnForgotContinue;
-        private LinkLabel lnkBackToLogin1;
+        private IconButton btnBackToLogin1;
 
         private Panel pnlForgotStep2Otp;
         private AuthStepper stepIndicator2;
@@ -94,6 +94,7 @@ namespace QuanLyVanTai.UI.Forms
         private AuthBanner pnlOtpBanner;
         private Label lblOtpCode;
         private AuthTextBox inpForgotOtp;
+        private IconButton btnResendOtp;
         private Label lblOtpErr;
         private Label lblOtpNewPass;
         private AuthTextBox inpForgotNewPass;
@@ -103,7 +104,7 @@ namespace QuanLyVanTai.UI.Forms
         private AuthTextBox inpForgotConfirmPass;
         private Label lblOtpConfirmErr;
         private IconButton btnResetPasswordOtp;
-        private LinkLabel lnkBackToLogin2;
+        private IconButton btnBackToLogin2;
 
         private Panel pnlForgotStep2Question;
         private AuthStepper stepIndicator3;
@@ -124,7 +125,7 @@ namespace QuanLyVanTai.UI.Forms
         private AuthTextBox inpForgotConfirmPassQ;
         private Label lblQConfirmErr;
         private IconButton btnResetPasswordQuestion;
-        private LinkLabel lnkBackToLogin3;
+        private IconButton btnBackToLogin3;
 
         // Providers
         private ErrorProvider epErrors;
@@ -171,9 +172,9 @@ namespace QuanLyVanTai.UI.Forms
             inpLoginPass = new AuthTextBox();
             lblLoginPassErr = new Label();
             chkRememberMe = new AuthCheckBox();
-            lnkForgotPassword = new LinkLabel();
+            btnForgotPassword = new IconButton();
             btnSubmitLogin = new IconButton();
-            lnkGoToRegister = new LinkLabel();
+            btnGoToRegister = new IconButton();
 
             // Register
             lblRegTitle = new Label();
@@ -205,7 +206,7 @@ namespace QuanLyVanTai.UI.Forms
             inpRegAnswer = new AuthTextBox();
             lblRegAnswerErr = new Label();
             btnSubmitRegister = new IconButton();
-            lnkGoToLogin = new LinkLabel();
+            btnGoToLogin = new IconButton();
 
             // Forgot step 1
             pnlForgotStep1 = new Panel();
@@ -219,7 +220,7 @@ namespace QuanLyVanTai.UI.Forms
             optMethodOtp = new AuthOptionRow();
             optMethodQuestion = new AuthOptionRow();
             btnForgotContinue = new IconButton();
-            lnkBackToLogin1 = new LinkLabel();
+            btnBackToLogin1 = new IconButton();
 
             // Forgot step 2 - OTP
             pnlForgotStep2Otp = new Panel();
@@ -229,6 +230,7 @@ namespace QuanLyVanTai.UI.Forms
             pnlOtpBanner = new AuthBanner();
             lblOtpCode = new Label();
             inpForgotOtp = new AuthTextBox();
+            btnResendOtp = new IconButton();
             lblOtpErr = new Label();
             lblOtpNewPass = new Label();
             inpForgotNewPass = new AuthTextBox();
@@ -238,7 +240,7 @@ namespace QuanLyVanTai.UI.Forms
             inpForgotConfirmPass = new AuthTextBox();
             lblOtpConfirmErr = new Label();
             btnResetPasswordOtp = new IconButton();
-            lnkBackToLogin2 = new LinkLabel();
+            btnBackToLogin2 = new IconButton();
 
             // Forgot step 2 - Security question
             pnlForgotStep2Question = new Panel();
@@ -260,7 +262,7 @@ namespace QuanLyVanTai.UI.Forms
             inpForgotConfirmPassQ = new AuthTextBox();
             lblQConfirmErr = new Label();
             btnResetPasswordQuestion = new IconButton();
-            lnkBackToLogin3 = new LinkLabel();
+            btnBackToLogin3 = new IconButton();
 
             ((System.ComponentModel.ISupportInitialize)epErrors).BeginInit();
             ((System.ComponentModel.ISupportInitialize)picBrandLogo).BeginInit();
@@ -357,9 +359,9 @@ namespace QuanLyVanTai.UI.Forms
             pnlViewLogin.Controls.Add(inpLoginPass);
             pnlViewLogin.Controls.Add(lblLoginPassErr);
             pnlViewLogin.Controls.Add(chkRememberMe);
-            pnlViewLogin.Controls.Add(lnkForgotPassword);
+            pnlViewLogin.Controls.Add(btnForgotPassword);
             pnlViewLogin.Controls.Add(btnSubmitLogin);
-            pnlViewLogin.Controls.Add(lnkGoToRegister);
+            pnlViewLogin.Controls.Add(btnGoToRegister);
             pnlViewLogin.Location = new Point(36, 88);
             pnlViewLogin.Name = "pnlViewLogin";
             pnlViewLogin.Size = new Size(380, 430);
@@ -448,18 +450,20 @@ namespace QuanLyVanTai.UI.Forms
             chkRememberMe.TabIndex = 3;
             chkRememberMe.Text = "Ghi nhớ đăng nhập";
 
-            lnkForgotPassword.AutoSize = true;
-            lnkForgotPassword.BackColor = Color.Transparent;
-            lnkForgotPassword.Font = AuthPalette.Link;
-            lnkForgotPassword.LinkBehavior = LinkBehavior.HoverUnderline;
-            lnkForgotPassword.LinkColor = AuthPalette.Accent;
-            lnkForgotPassword.ActiveLinkColor = AuthPalette.AccentHover;
-            lnkForgotPassword.VisitedLinkColor = AuthPalette.Accent;
-            lnkForgotPassword.Location = new Point(282, 240);
-            lnkForgotPassword.Name = "lnkForgotPassword";
-            lnkForgotPassword.TabIndex = 4;
-            lnkForgotPassword.TabStop = true;
-            lnkForgotPassword.Text = "Quên mật khẩu?";
+            btnForgotPassword.BackColor = Color.White;
+            btnForgotPassword.Cursor = Cursors.Hand;
+            btnForgotPassword.FlatStyle = FlatStyle.Flat;
+            btnForgotPassword.Font = AuthPalette.Link;
+            btnForgotPassword.ForeColor = AuthPalette.Ink;
+            btnForgotPassword.IconChar = IconChar.None;
+            btnForgotPassword.IconColor = AuthPalette.Ink;
+            btnForgotPassword.IconSize = 12;
+            btnForgotPassword.Location = new Point(262, 237);
+            btnForgotPassword.Name = "btnForgotPassword";
+            btnForgotPassword.Size = new Size(118, 36);
+            btnForgotPassword.TabIndex = 4;
+            btnForgotPassword.Text = "Quên mật khẩu";
+            btnForgotPassword.TextAlign = ContentAlignment.MiddleCenter;
 
             btnSubmitLogin.IconChar = IconChar.RightToBracket;
             btnSubmitLogin.IconFont = IconFont.Auto;
@@ -470,21 +474,20 @@ namespace QuanLyVanTai.UI.Forms
             btnSubmitLogin.TabIndex = 5;
             btnSubmitLogin.Text = "Đăng nhập";
 
-            lnkGoToRegister.AutoSize = false;
-            lnkGoToRegister.BackColor = Color.Transparent;
-            lnkGoToRegister.Font = AuthPalette.Subtitle;
-            lnkGoToRegister.ForeColor = AuthPalette.Muted;
-            lnkGoToRegister.LinkBehavior = LinkBehavior.HoverUnderline;
-            lnkGoToRegister.LinkColor = AuthPalette.Accent;
-            lnkGoToRegister.ActiveLinkColor = AuthPalette.AccentHover;
-            lnkGoToRegister.VisitedLinkColor = AuthPalette.Accent;
-            lnkGoToRegister.Location = new Point(0, 343);
-            lnkGoToRegister.Name = "lnkGoToRegister";
-            lnkGoToRegister.Size = new Size(380, 22);
-            lnkGoToRegister.TabIndex = 6;
-            lnkGoToRegister.TabStop = true;
-            lnkGoToRegister.Text = "Chưa có tài khoản? Đăng ký ngay";
-            lnkGoToRegister.TextAlign = ContentAlignment.MiddleCenter;
+            btnGoToRegister.BackColor = Color.White;
+            btnGoToRegister.Cursor = Cursors.Hand;
+            btnGoToRegister.FlatStyle = FlatStyle.Flat;
+            btnGoToRegister.Font = AuthPalette.Button;
+            btnGoToRegister.ForeColor = AuthPalette.Accent;
+            btnGoToRegister.IconChar = IconChar.None;
+            btnGoToRegister.IconColor = AuthPalette.Accent;
+            btnGoToRegister.IconSize = 14;
+            btnGoToRegister.Location = new Point(0, 343);
+            btnGoToRegister.Name = "btnGoToRegister";
+            btnGoToRegister.Size = new Size(380, 44);
+            btnGoToRegister.TabIndex = 6;
+            btnGoToRegister.Text = "Đăng ký tài khoản";
+            btnGoToRegister.TextAlign = ContentAlignment.MiddleCenter;
 
             // ============================================================
             // REGISTER VIEW
@@ -519,7 +522,7 @@ namespace QuanLyVanTai.UI.Forms
             pnlViewRegister.Controls.Add(inpRegAnswer);
             pnlViewRegister.Controls.Add(lblRegAnswerErr);
             pnlViewRegister.Controls.Add(btnSubmitRegister);
-            pnlViewRegister.Controls.Add(lnkGoToLogin);
+            pnlViewRegister.Controls.Add(btnGoToLogin);
             pnlViewRegister.Location = new Point(36, 88);
             pnlViewRegister.Name = "pnlViewRegister";
             pnlViewRegister.Size = new Size(588, 520);
@@ -768,21 +771,20 @@ namespace QuanLyVanTai.UI.Forms
             btnSubmitRegister.TabIndex = 9;
             btnSubmitRegister.Text = "Đăng ký tài khoản";
 
-            lnkGoToLogin.AutoSize = false;
-            lnkGoToLogin.BackColor = Color.Transparent;
-            lnkGoToLogin.Font = AuthPalette.Subtitle;
-            lnkGoToLogin.ForeColor = AuthPalette.Muted;
-            lnkGoToLogin.LinkBehavior = LinkBehavior.HoverUnderline;
-            lnkGoToLogin.LinkColor = AuthPalette.Accent;
-            lnkGoToLogin.ActiveLinkColor = AuthPalette.AccentHover;
-            lnkGoToLogin.VisitedLinkColor = AuthPalette.Accent;
-            lnkGoToLogin.Location = new Point(0, 492);
-            lnkGoToLogin.Name = "lnkGoToLogin";
-            lnkGoToLogin.Size = new Size(588, 22);
-            lnkGoToLogin.TabIndex = 10;
-            lnkGoToLogin.TabStop = true;
-            lnkGoToLogin.Text = "Đã có tài khoản? Đăng nhập ngay";
-            lnkGoToLogin.TextAlign = ContentAlignment.MiddleCenter;
+            btnGoToLogin.BackColor = Color.White;
+            btnGoToLogin.Cursor = Cursors.Hand;
+            btnGoToLogin.FlatStyle = FlatStyle.Flat;
+            btnGoToLogin.Font = AuthPalette.Button;
+            btnGoToLogin.ForeColor = AuthPalette.Accent;
+            btnGoToLogin.IconChar = IconChar.None;
+            btnGoToLogin.IconColor = AuthPalette.Accent;
+            btnGoToLogin.IconSize = 14;
+            btnGoToLogin.Location = new Point(0, 492);
+            btnGoToLogin.Name = "btnGoToLogin";
+            btnGoToLogin.Size = new Size(588, 44);
+            btnGoToLogin.TabIndex = 10;
+            btnGoToLogin.Text = "Đã có tài khoản? Đăng nhập ngay";
+            btnGoToLogin.TextAlign = ContentAlignment.MiddleCenter;
 
             // ============================================================
             // FORGOT VIEW (contains 3 sub-panels)
@@ -808,7 +810,7 @@ namespace QuanLyVanTai.UI.Forms
             pnlForgotStep1.Controls.Add(optMethodOtp);
             pnlForgotStep1.Controls.Add(optMethodQuestion);
             pnlForgotStep1.Controls.Add(btnForgotContinue);
-            pnlForgotStep1.Controls.Add(lnkBackToLogin1);
+            pnlForgotStep1.Controls.Add(btnBackToLogin1);
             pnlForgotStep1.Location = new Point(0, 0);
             pnlForgotStep1.Name = "pnlForgotStep1";
             pnlForgotStep1.Size = new Size(380, 500);
@@ -893,21 +895,20 @@ namespace QuanLyVanTai.UI.Forms
             btnForgotContinue.TabIndex = 4;
             btnForgotContinue.Text = "Tiếp tục";
 
-            lnkBackToLogin1.AutoSize = false;
-            lnkBackToLogin1.BackColor = Color.Transparent;
-            lnkBackToLogin1.Font = AuthPalette.Subtitle;
-            lnkBackToLogin1.ForeColor = AuthPalette.Muted;
-            lnkBackToLogin1.LinkBehavior = LinkBehavior.HoverUnderline;
-            lnkBackToLogin1.LinkColor = AuthPalette.Accent;
-            lnkBackToLogin1.ActiveLinkColor = AuthPalette.AccentHover;
-            lnkBackToLogin1.VisitedLinkColor = AuthPalette.Accent;
-            lnkBackToLogin1.Location = new Point(0, 426);
-            lnkBackToLogin1.Name = "lnkBackToLogin1";
-            lnkBackToLogin1.Size = new Size(380, 22);
-            lnkBackToLogin1.TabIndex = 5;
-            lnkBackToLogin1.TabStop = true;
-            lnkBackToLogin1.Text = "← Quay lại đăng nhập";
-            lnkBackToLogin1.TextAlign = ContentAlignment.MiddleCenter;
+            btnBackToLogin1.BackColor = Color.White;
+            btnBackToLogin1.Cursor = Cursors.Hand;
+            btnBackToLogin1.FlatStyle = FlatStyle.Flat;
+            btnBackToLogin1.Font = AuthPalette.Link;
+            btnBackToLogin1.ForeColor = AuthPalette.Ink;
+            btnBackToLogin1.IconChar = IconChar.ArrowLeft;
+            btnBackToLogin1.IconColor = AuthPalette.Ink;
+            btnBackToLogin1.IconSize = 12;
+            btnBackToLogin1.Location = new Point(0, 426);
+            btnBackToLogin1.Name = "btnBackToLogin1";
+            btnBackToLogin1.Size = new Size(380, 40);
+            btnBackToLogin1.TabIndex = 5;
+            btnBackToLogin1.Text = "Quay lại Đăng nhập";
+            btnBackToLogin1.TextAlign = ContentAlignment.MiddleCenter;
 
             // --- Step 2 (OTP): OTP + new password ---
             pnlForgotStep2Otp.BackColor = Color.White;
@@ -917,6 +918,7 @@ namespace QuanLyVanTai.UI.Forms
             pnlForgotStep2Otp.Controls.Add(pnlOtpBanner);
             pnlForgotStep2Otp.Controls.Add(lblOtpCode);
             pnlForgotStep2Otp.Controls.Add(inpForgotOtp);
+            pnlForgotStep2Otp.Controls.Add(btnResendOtp);
             pnlForgotStep2Otp.Controls.Add(lblOtpErr);
             pnlForgotStep2Otp.Controls.Add(lblOtpNewPass);
             pnlForgotStep2Otp.Controls.Add(inpForgotNewPass);
@@ -926,7 +928,7 @@ namespace QuanLyVanTai.UI.Forms
             pnlForgotStep2Otp.Controls.Add(inpForgotConfirmPass);
             pnlForgotStep2Otp.Controls.Add(lblOtpConfirmErr);
             pnlForgotStep2Otp.Controls.Add(btnResetPasswordOtp);
-            pnlForgotStep2Otp.Controls.Add(lnkBackToLogin2);
+            pnlForgotStep2Otp.Controls.Add(btnBackToLogin2);
             pnlForgotStep2Otp.Location = new Point(0, 0);
             pnlForgotStep2Otp.Name = "pnlForgotStep2Otp";
             pnlForgotStep2Otp.Size = new Size(380, 560);
@@ -978,7 +980,21 @@ namespace QuanLyVanTai.UI.Forms
             inpForgotOtp.ShowErrorBadge = false;
             inpForgotOtp.Size = new Size(380, 42);
             inpForgotOtp.TabIndex = 1;
-            inpForgotOtp.TrailingLinkText = "Gửi lại mã";
+
+            btnResendOtp.BackColor = Color.White;
+            btnResendOtp.Cursor = Cursors.Hand;
+            btnResendOtp.FlatStyle = FlatStyle.Flat;
+            btnResendOtp.Font = AuthPalette.Link;
+            btnResendOtp.ForeColor = AuthPalette.Accent;
+            btnResendOtp.IconChar = IconChar.ArrowsRotate;
+            btnResendOtp.IconColor = AuthPalette.Accent;
+            btnResendOtp.IconSize = 12;
+            btnResendOtp.Location = new Point(254, 183);
+            btnResendOtp.Name = "btnResendOtp";
+            btnResendOtp.Size = new Size(126, 36);
+            btnResendOtp.TabIndex = 2;
+            btnResendOtp.Text = "Gửi lại mã";
+            btnResendOtp.TextAlign = ContentAlignment.MiddleCenter;
 
             lblOtpErr.AutoSize = false;
             lblOtpErr.BackColor = Color.Transparent;
@@ -1059,21 +1075,20 @@ namespace QuanLyVanTai.UI.Forms
             btnResetPasswordOtp.TabIndex = 4;
             btnResetPasswordOtp.Text = "Đặt lại mật khẩu";
 
-            lnkBackToLogin2.AutoSize = false;
-            lnkBackToLogin2.BackColor = Color.Transparent;
-            lnkBackToLogin2.Font = AuthPalette.Subtitle;
-            lnkBackToLogin2.ForeColor = AuthPalette.Muted;
-            lnkBackToLogin2.LinkBehavior = LinkBehavior.HoverUnderline;
-            lnkBackToLogin2.LinkColor = AuthPalette.Accent;
-            lnkBackToLogin2.ActiveLinkColor = AuthPalette.AccentHover;
-            lnkBackToLogin2.VisitedLinkColor = AuthPalette.Accent;
-            lnkBackToLogin2.Location = new Point(0, 450);
-            lnkBackToLogin2.Name = "lnkBackToLogin2";
-            lnkBackToLogin2.Size = new Size(380, 22);
-            lnkBackToLogin2.TabIndex = 5;
-            lnkBackToLogin2.TabStop = true;
-            lnkBackToLogin2.Text = "← Quay lại đăng nhập";
-            lnkBackToLogin2.TextAlign = ContentAlignment.MiddleCenter;
+            btnBackToLogin2.BackColor = Color.White;
+            btnBackToLogin2.Cursor = Cursors.Hand;
+            btnBackToLogin2.FlatStyle = FlatStyle.Flat;
+            btnBackToLogin2.Font = AuthPalette.Link;
+            btnBackToLogin2.ForeColor = AuthPalette.Ink;
+            btnBackToLogin2.IconChar = IconChar.ArrowLeft;
+            btnBackToLogin2.IconColor = AuthPalette.Ink;
+            btnBackToLogin2.IconSize = 12;
+            btnBackToLogin2.Location = new Point(0, 450);
+            btnBackToLogin2.Name = "btnBackToLogin2";
+            btnBackToLogin2.Size = new Size(380, 40);
+            btnBackToLogin2.TabIndex = 5;
+            btnBackToLogin2.Text = "Quay lại Đăng nhập";
+            btnBackToLogin2.TextAlign = ContentAlignment.MiddleCenter;
 
             // --- Step 2 (Security question): question box + answer + new password ---
             pnlForgotStep2Question.BackColor = Color.White;
@@ -1093,7 +1108,7 @@ namespace QuanLyVanTai.UI.Forms
             pnlForgotStep2Question.Controls.Add(inpForgotConfirmPassQ);
             pnlForgotStep2Question.Controls.Add(lblQConfirmErr);
             pnlForgotStep2Question.Controls.Add(btnResetPasswordQuestion);
-            pnlForgotStep2Question.Controls.Add(lnkBackToLogin3);
+            pnlForgotStep2Question.Controls.Add(btnBackToLogin3);
             pnlForgotStep2Question.Location = new Point(0, 0);
             pnlForgotStep2Question.Name = "pnlForgotStep2Question";
             pnlForgotStep2Question.Size = new Size(380, 560);
@@ -1252,21 +1267,20 @@ namespace QuanLyVanTai.UI.Forms
             btnResetPasswordQuestion.TabIndex = 4;
             btnResetPasswordQuestion.Text = "Đặt lại mật khẩu";
 
-            lnkBackToLogin3.AutoSize = false;
-            lnkBackToLogin3.BackColor = Color.Transparent;
-            lnkBackToLogin3.Font = AuthPalette.Subtitle;
-            lnkBackToLogin3.ForeColor = AuthPalette.Muted;
-            lnkBackToLogin3.LinkBehavior = LinkBehavior.HoverUnderline;
-            lnkBackToLogin3.LinkColor = AuthPalette.Accent;
-            lnkBackToLogin3.ActiveLinkColor = AuthPalette.AccentHover;
-            lnkBackToLogin3.VisitedLinkColor = AuthPalette.Accent;
-            lnkBackToLogin3.Location = new Point(0, 518);
-            lnkBackToLogin3.Name = "lnkBackToLogin3";
-            lnkBackToLogin3.Size = new Size(380, 22);
-            lnkBackToLogin3.TabIndex = 5;
-            lnkBackToLogin3.TabStop = true;
-            lnkBackToLogin3.Text = "← Quay lại đăng nhập";
-            lnkBackToLogin3.TextAlign = ContentAlignment.MiddleCenter;
+            btnBackToLogin3.BackColor = Color.White;
+            btnBackToLogin3.Cursor = Cursors.Hand;
+            btnBackToLogin3.FlatStyle = FlatStyle.Flat;
+            btnBackToLogin3.Font = AuthPalette.Link;
+            btnBackToLogin3.ForeColor = AuthPalette.Ink;
+            btnBackToLogin3.IconChar = IconChar.ArrowLeft;
+            btnBackToLogin3.IconColor = AuthPalette.Ink;
+            btnBackToLogin3.IconSize = 12;
+            btnBackToLogin3.Location = new Point(0, 518);
+            btnBackToLogin3.Name = "btnBackToLogin3";
+            btnBackToLogin3.Size = new Size(380, 40);
+            btnBackToLogin3.TabIndex = 5;
+            btnBackToLogin3.Text = "Quay lại Đăng nhập";
+            btnBackToLogin3.TextAlign = ContentAlignment.MiddleCenter;
 
             // ============================================================
             // FOOTER

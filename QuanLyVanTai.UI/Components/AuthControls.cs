@@ -16,6 +16,8 @@ namespace QuanLyVanTai.UI.Components
         public static readonly Color Accent = ColorTranslator.FromHtml("#EA580C");
         public static readonly Color AccentHover = ColorTranslator.FromHtml("#C2410C");
         public static readonly Color AccentSoft = ColorTranslator.FromHtml("#FFF7ED");
+        public static readonly Color AccentLine = ColorTranslator.FromHtml("#FDBA74");
+        public static readonly Color OutlineHover = ColorTranslator.FromHtml("#F1F5F9");
         public static readonly Color Ink = ColorTranslator.FromHtml("#0F172A");
         public static readonly Color LabelInk = ColorTranslator.FromHtml("#334155");
         public static readonly Color Muted = ColorTranslator.FromHtml("#64748B");
@@ -100,6 +102,38 @@ namespace QuanLyVanTai.UI.Components
             button.ImageAlign = ContentAlignment.MiddleCenter;
             button.TextAlign = ContentAlignment.MiddleCenter;
             button.Padding = new Padding(4, 0, 4, 0);
+            ApplyRoundRegion(button, 8);
+        }
+
+        public static void ApplyOutlineButton(IconButton button, bool accent = true)
+        {
+            Color border = accent ? AuthPalette.AccentLine : AuthPalette.FieldLine;
+            Color ink = accent ? AuthPalette.Accent : AuthPalette.Ink;
+            Color hover = accent ? AuthPalette.AccentSoft : AuthPalette.OutlineHover;
+            button.BackColor = Color.White;
+            button.ForeColor = ink;
+            button.IconColor = ink;
+            button.IconFont = IconFont.Auto;
+            button.Font = accent ? AuthPalette.Button : AuthPalette.Link;
+            button.FlatStyle = FlatStyle.Flat;
+            button.FlatAppearance.BorderSize = 0;
+            button.FlatAppearance.MouseOverBackColor = hover;
+            button.FlatAppearance.MouseDownBackColor = hover;
+            button.UseVisualStyleBackColor = false;
+            button.Cursor = Cursors.Hand;
+            button.TextImageRelation = TextImageRelation.ImageBeforeText;
+            button.ImageAlign = ContentAlignment.MiddleCenter;
+            button.TextAlign = ContentAlignment.MiddleCenter;
+            button.Padding = new Padding(4, 0, 4, 0);
+            button.Paint += (s, e) =>
+            {
+                if (button.Width <= 0 || button.Height <= 0) return;
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                float r = 8f * AuthPalette.UiScale(button);
+                using var path = AuthPalette.RoundRect(new RectangleF(0.5f, 0.5f, button.Width - 1f, button.Height - 1f), r);
+                using var pen = new Pen(border, 1f);
+                e.Graphics.DrawPath(pen, path);
+            };
             ApplyRoundRegion(button, 8);
         }
 

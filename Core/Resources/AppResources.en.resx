@@ -95,7 +95,7 @@
     <value>Remember me</value>
   </data>
   <data name="ForgotPasswordLink" xml:space="preserve">
-    <value>Forgot password?</value>
+    <value>Forgot password</value>
   </data>
   <data name="BtnLogin" xml:space="preserve">
     <value>SIGN IN</value>
