@@ -147,7 +147,7 @@ namespace QuanLyVanTai.UI.Forms
             dgvHistory.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgvHistory.Columns.AddRange(new DataGridViewColumn[] { colTime, colUser, colRole, colAction, colChanges, colIp });
             dgvHistory.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
-            dgvHistory.DefaultCellStyle.SelectionBackColor = Color.FromArgb(225, 235, 255);
+            dgvHistory.DefaultCellStyle.SelectionBackColor = Color.FromArgb(255, 237, 213);
             dgvHistory.DefaultCellStyle.SelectionForeColor = Color.Black;
             dgvHistory.Dock = DockStyle.Fill;
             dgvHistory.EnableHeadersVisualStyles = false;

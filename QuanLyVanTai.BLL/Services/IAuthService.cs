@@ -5,7 +5,7 @@ namespace QuanLyVanTai.BLL.Services
     public interface IAuthService
     {
         Task<LoginResultDto> LoginAsync(LoginRequestDto request);
-        Task<PasswordResetResultDto> RequestRegistrationOtpAsync(string email);
+        Task<PasswordResetResultDto> RequestRegistrationOtpAsync(string email, string? username = null);
         Task<RegisterResultDto> RegisterAsync(RegisterRequestDto request);
         Task<PasswordResetResultDto> RequestPasswordResetOtpAsync(string email);
         Task<PasswordResetResultDto> VerifyPasswordResetOtpAsync(string email, string otp);

@@ -69,7 +69,7 @@ namespace QuanLyVanTai.UI.Forms
             // 
             lblTitle.Dock = DockStyle.Top;
             lblTitle.Font = new Font("Segoe UI", 12.5F, FontStyle.Bold);
-            lblTitle.ForeColor = Color.FromArgb(37, 99, 235);
+            lblTitle.ForeColor = Color.FromArgb(234, 88, 12);
             lblTitle.Location = new Point(24, 16);
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(436, 28);
@@ -282,7 +282,7 @@ namespace QuanLyVanTai.UI.Forms
             // 
             // btnSave
             // 
-            btnSave.BackColor = Color.FromArgb(37, 99, 235);
+            btnSave.BackColor = Color.FromArgb(234, 88, 12);
             btnSave.Cursor = Cursors.Hand;
             btnSave.FlatAppearance.BorderSize = 0;
             btnSave.FlatStyle = FlatStyle.Flat;

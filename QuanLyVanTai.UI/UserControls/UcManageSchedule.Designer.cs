@@ -286,7 +286,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             lblCard1Val.AutoSize = true;
             lblCard1Val.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
-            lblCard1Val.ForeColor = Color.FromArgb(59, 130, 246);
+            lblCard1Val.ForeColor = Color.FromArgb(234, 88, 12);
             lblCard1Val.Location = new Point(25, 38);
             lblCard1Val.Name = "lblCard1Val";
             lblCard1Val.Size = new Size(35, 41);
@@ -306,7 +306,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // barCard1
             // 
-            barCard1.BackColor = Color.FromArgb(59, 130, 246);
+            barCard1.BackColor = Color.FromArgb(234, 88, 12);
             barCard1.Dock = DockStyle.Left;
             barCard1.Location = new Point(15, 12);
             barCard1.Name = "barCard1";
@@ -484,7 +484,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // btnSave
             // 
-            btnSave.BackColor = Color.FromArgb(37, 99, 235);
+            btnSave.BackColor = Color.FromArgb(234, 88, 12);
             btnSave.Cursor = Cursors.Hand;
             btnSave.Enabled = false;
             btnSave.FlatAppearance.BorderSize = 0;
@@ -851,7 +851,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             chkLapHangNgay.AutoSize = true;
             chkLapHangNgay.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            chkLapHangNgay.ForeColor = Color.FromArgb(37, 99, 235);
+            chkLapHangNgay.ForeColor = Color.FromArgb(234, 88, 12);
             chkLapHangNgay.Location = new Point(18, 446);
             chkLapHangNgay.Name = "chkLapHangNgay";
             chkLapHangNgay.Size = new Size(153, 24);
@@ -1032,7 +1032,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             lblDetailTitle.AutoSize = true;
             lblDetailTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            lblDetailTitle.ForeColor = Color.FromArgb(59, 130, 246);
+            lblDetailTitle.ForeColor = Color.FromArgb(234, 88, 12);
             lblDetailTitle.Location = new Point(18, 15);
             lblDetailTitle.Name = "lblDetailTitle";
             lblDetailTitle.Size = new Size(384, 25);

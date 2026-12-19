@@ -81,7 +81,7 @@ namespace QuanLyVanTai.UI.UserControls
             {
                 btn.BackColor = ThemeConfig.PrimaryLight;
                 btn.ForeColor = ThemeConfig.PrimaryColor;
-                btn.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+                btn.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
                 btn.IconColor = ThemeConfig.PrimaryColor;
             }
             else
@@ -648,8 +648,8 @@ namespace QuanLyVanTai.UI.UserControls
             // Nền bản đồ sáng dịu
             using (var bgBrush = new LinearGradientBrush(
                 new Rectangle(0, 0, width, height),
-                Color.FromArgb(239, 246, 255),
-                Color.FromArgb(224, 242, 254),
+                Color.FromArgb(255, 247, 237),
+                Color.FromArgb(255, 237, 213),
                 LinearGradientMode.ForwardDiagonal))
             {
                 g.FillRectangle(bgBrush, 0, 0, width, height);
@@ -689,7 +689,7 @@ namespace QuanLyVanTai.UI.UserControls
 
             if (points.Length > 1)
             {
-                using var glowPen = new Pen(Color.FromArgb(90, 37, 99, 235), 10f)
+                using var glowPen = new Pen(Color.FromArgb(90, 234, 88, 12), 10f)
                 {
                     StartCap = LineCap.Round,
                     EndCap = LineCap.Round,
@@ -697,7 +697,7 @@ namespace QuanLyVanTai.UI.UserControls
                 };
                 g.DrawLines(glowPen, points);
 
-                using var mainPen = new Pen(Color.FromArgb(29, 78, 216), 4f)
+                using var mainPen = new Pen(Color.FromArgb(194, 65, 12), 4f)
                 {
                     DashStyle = DashStyle.Dash,
                     StartCap = LineCap.Round,
@@ -749,7 +749,7 @@ namespace QuanLyVanTai.UI.UserControls
 
             using var titleFont = new Font("Segoe UI", 14F, FontStyle.Bold);
             using var metaFont = new Font("Segoe UI", 10F);
-            using var primaryBrush = new SolidBrush(Color.FromArgb(37, 99, 235));
+            using var primaryBrush = new SolidBrush(Color.FromArgb(234, 88, 12));
             using var mutedBrush = new SolidBrush(Color.FromArgb(71, 85, 105));
 
             g.DrawString($"{routeMap.RouteCode} — {routeMap.RouteName}", titleFont, primaryBrush, 40, 38);

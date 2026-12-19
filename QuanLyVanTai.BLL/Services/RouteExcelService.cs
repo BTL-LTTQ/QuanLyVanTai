@@ -84,7 +84,7 @@ namespace QuanLyVanTai.BLL.Services
                     var cell = ws.Cell(1, c + 1);
                     cell.Value = ExcelColumns[c];
                     cell.Style.Font.Bold = true;
-                    cell.Style.Fill.BackgroundColor = XLColor.FromHtml("#2563EB");
+                    cell.Style.Fill.BackgroundColor = XLColor.FromHtml("#EA580C");
                     cell.Style.Font.FontColor = XLColor.White;
                     cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                     cell.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;

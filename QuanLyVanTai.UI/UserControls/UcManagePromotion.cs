@@ -84,7 +84,7 @@ namespace QuanLyVanTai.UI.UserControls
         private void BuildStatCards()
         {
             pnlStats.Controls.Clear();
-            pnlStats.Controls.Add(CreateStatCard("🎁 Tổng chương trình", "0", Color.FromArgb(59, 130, 246), 0, out lblStatTotal));
+            pnlStats.Controls.Add(CreateStatCard("🎁 Tổng chương trình", "0", Color.FromArgb(234, 88, 12), 0, out lblStatTotal));
             pnlStats.Controls.Add(CreateStatCard("✅ Đang áp dụng", "0", Color.FromArgb(16, 185, 129), 230, out lblStatActive));
             pnlStats.Controls.Add(CreateStatCard("⛔ Đã kết thúc", "0", Color.FromArgb(239, 68, 68), 460, out lblStatEnded));
         }

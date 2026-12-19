@@ -69,7 +69,7 @@ namespace QuanLyVanTai.UI.Forms
             // 
             // pnlHeader
             // 
-            pnlHeader.BackColor = Color.FromArgb(37, 99, 235);
+            pnlHeader.BackColor = Color.FromArgb(234, 88, 12);
             pnlHeader.Controls.Add(lblHeaderSub);
             pnlHeader.Controls.Add(lblHeaderTitle);
             pnlHeader.Dock = DockStyle.Top;
@@ -83,7 +83,7 @@ namespace QuanLyVanTai.UI.Forms
             // 
             lblHeaderSub.AutoSize = true;
             lblHeaderSub.Font = new Font("Segoe UI", 9F);
-            lblHeaderSub.ForeColor = Color.FromArgb(219, 234, 254);
+            lblHeaderSub.ForeColor = Color.FromArgb(255, 237, 213);
             lblHeaderSub.Location = new Point(20, 42);
             lblHeaderSub.Name = "lblHeaderSub";
             lblHeaderSub.Size = new Size(477, 20);
@@ -273,7 +273,7 @@ namespace QuanLyVanTai.UI.Forms
             lblGhe.Anchor = AnchorStyles.Left;
             lblGhe.AutoSize = true;
             lblGhe.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-            lblGhe.ForeColor = Color.FromArgb(37, 99, 235);
+            lblGhe.ForeColor = Color.FromArgb(234, 88, 12);
             lblGhe.Location = new Point(133, 101);
             lblGhe.Name = "lblGhe";
             lblGhe.Size = new Size(73, 21);
@@ -418,7 +418,7 @@ namespace QuanLyVanTai.UI.Forms
             // 
             lblTrangThai.Dock = DockStyle.Bottom;
             lblTrangThai.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
-            lblTrangThai.ForeColor = Color.FromArgb(37, 99, 235);
+            lblTrangThai.ForeColor = Color.FromArgb(234, 88, 12);
             lblTrangThai.Location = new Point(14, 371);
             lblTrangThai.Name = "lblTrangThai";
             lblTrangThai.Size = new Size(350, 34);
@@ -453,7 +453,7 @@ namespace QuanLyVanTai.UI.Forms
             // 
             // btnMoTrinhDuyet
             // 
-            btnMoTrinhDuyet.BackColor = Color.FromArgb(37, 99, 235);
+            btnMoTrinhDuyet.BackColor = Color.FromArgb(234, 88, 12);
             btnMoTrinhDuyet.Cursor = Cursors.Hand;
             btnMoTrinhDuyet.FlatAppearance.BorderSize = 0;
             btnMoTrinhDuyet.FlatStyle = FlatStyle.Flat;

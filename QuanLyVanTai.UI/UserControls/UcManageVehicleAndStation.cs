@@ -297,7 +297,7 @@ namespace QuanLyVanTai.UI.UserControls
                     statusCell.Style.ForeColor = v.Status switch
                     {
                         "Ready"     => Color.FromArgb(16, 185, 129),
-                        "InTransit" => Color.FromArgb(59, 130, 246),
+                        "InTransit" => Color.FromArgb(234, 88, 12),
                         _           => Color.FromArgb(239, 68, 68)
                     };
                     statusCell.Style.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);

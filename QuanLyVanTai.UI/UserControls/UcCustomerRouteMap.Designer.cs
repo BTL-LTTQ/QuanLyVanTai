@@ -157,8 +157,8 @@ namespace QuanLyVanTai.UI.UserControls
             dataGridViewCellStyle2.BackColor = Color.White;
             dataGridViewCellStyle2.Font = new Font("Segoe UI", 9F);
             dataGridViewCellStyle2.ForeColor = Color.FromArgb(15, 23, 42);
-            dataGridViewCellStyle2.SelectionBackColor = Color.FromArgb(224, 231, 255);
-            dataGridViewCellStyle2.SelectionForeColor = Color.FromArgb(30, 27, 75);
+            dataGridViewCellStyle2.SelectionBackColor = Color.FromArgb(255, 237, 213);
+            dataGridViewCellStyle2.SelectionForeColor = Color.FromArgb(124, 45, 18);
             dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
             dgvStations.DefaultCellStyle = dataGridViewCellStyle2;
             dgvStations.Dock = DockStyle.Fill;
@@ -251,12 +251,12 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             btnMoGoogleMaps.BackColor = Color.White;
             btnMoGoogleMaps.Cursor = Cursors.Hand;
-            btnMoGoogleMaps.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnMoGoogleMaps.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnMoGoogleMaps.FlatStyle = FlatStyle.Flat;
             btnMoGoogleMaps.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnMoGoogleMaps.ForeColor = Color.FromArgb(37, 99, 235);
+            btnMoGoogleMaps.ForeColor = Color.FromArgb(234, 88, 12);
             btnMoGoogleMaps.IconChar = FontAwesome.Sharp.IconChar.ArrowUpRightFromSquare;
-            btnMoGoogleMaps.IconColor = Color.FromArgb(37, 99, 235);
+            btnMoGoogleMaps.IconColor = Color.FromArgb(234, 88, 12);
             btnMoGoogleMaps.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnMoGoogleMaps.IconSize = 18;
             btnMoGoogleMaps.Location = new Point(13, 12);
@@ -295,12 +295,12 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             btnExportMapImage.BackColor = Color.White;
             btnExportMapImage.Cursor = Cursors.Hand;
-            btnExportMapImage.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnExportMapImage.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnExportMapImage.FlatStyle = FlatStyle.Flat;
             btnExportMapImage.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnExportMapImage.ForeColor = Color.FromArgb(37, 99, 235);
+            btnExportMapImage.ForeColor = Color.FromArgb(234, 88, 12);
             btnExportMapImage.IconChar = FontAwesome.Sharp.IconChar.Camera;
-            btnExportMapImage.IconColor = Color.FromArgb(37, 99, 235);
+            btnExportMapImage.IconColor = Color.FromArgb(234, 88, 12);
             btnExportMapImage.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnExportMapImage.IconSize = 18;
             btnExportMapImage.Location = new Point(13, 54);
@@ -615,14 +615,14 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // btnLayerStreet
             // 
-            btnLayerStreet.BackColor = Color.FromArgb(219, 234, 254);
+            btnLayerStreet.BackColor = Color.FromArgb(255, 237, 213);
             btnLayerStreet.Cursor = Cursors.Hand;
-            btnLayerStreet.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnLayerStreet.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnLayerStreet.FlatStyle = FlatStyle.Flat;
             btnLayerStreet.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnLayerStreet.ForeColor = Color.FromArgb(37, 99, 235);
+            btnLayerStreet.ForeColor = Color.FromArgb(234, 88, 12);
             btnLayerStreet.IconChar = FontAwesome.Sharp.IconChar.Map;
-            btnLayerStreet.IconColor = Color.FromArgb(37, 99, 235);
+            btnLayerStreet.IconColor = Color.FromArgb(234, 88, 12);
             btnLayerStreet.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnLayerStreet.IconSize = 16;
             btnLayerStreet.Location = new Point(3, 2);

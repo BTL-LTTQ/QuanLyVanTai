@@ -35,14 +35,14 @@ namespace QuanLyVanTai.BLL.Services
         private const int RowHeight = 38;
 
         // ── Bảng màu đồng bộ với Dashboard ──
-        private static readonly Color Primary = Color.FromArgb(37, 99, 235);
+        private static readonly Color Primary = Color.FromArgb(234, 88, 12);
         private static readonly Color Accent = Color.FromArgb(16, 185, 129);
         private static readonly Color Warm = Color.FromArgb(245, 158, 11);
         private static readonly Color Purple = Color.FromArgb(139, 92, 246);
         private static readonly Color Dark = Color.FromArgb(15, 23, 42);
         private static readonly Color Muted = Color.FromArgb(100, 116, 139);
         private static readonly Color RowAlt = Color.FromArgb(248, 250, 252);
-        private static readonly Color TotalsRow = Color.FromArgb(239, 246, 255);
+        private static readonly Color TotalsRow = Color.FromArgb(255, 247, 237);
         private static readonly Color Line = Color.FromArgb(226, 232, 240);
 
         private static readonly CultureInfo Vi = CultureInfo.GetCultureInfo("vi-VN");
@@ -381,7 +381,7 @@ namespace QuanLyVanTai.BLL.Services
         {
             using (var gradient = new LinearGradientBrush(
                 new Rectangle(0, 0, ImageWidth, HeaderHeight),
-                Color.FromArgb(30, 64, 175), Primary, LinearGradientMode.Horizontal))
+                Color.FromArgb(154, 52, 18), Primary, LinearGradientMode.Horizontal))
             {
                 g.FillRectangle(gradient, 0, 0, ImageWidth, HeaderHeight);
             }
@@ -401,7 +401,7 @@ namespace QuanLyVanTai.BLL.Services
                 var badgeRect = new Rectangle(Margin, badgeY, badgeSize, badgeSize);
                 using (GraphicsPath badgePath = CreateRoundedRectanglePath(badgeRect, badgeCornerRadius))
                 using (var badgeFill = new SolidBrush(Color.White))
-                using (var badgeBorder = new Pen(Color.FromArgb(191, 219, 254), 2f))
+                using (var badgeBorder = new Pen(Color.FromArgb(254, 215, 170), 2f))
                 {
                     g.FillPath(badgeFill, badgePath);
                     g.DrawPath(badgeBorder, badgePath);
@@ -421,7 +421,7 @@ namespace QuanLyVanTai.BLL.Services
             }
 
             using var white = new SolidBrush(Color.White);
-            using var softWhite = new SolidBrush(Color.FromArgb(219, 234, 254));
+            using var softWhite = new SolidBrush(Color.FromArgb(255, 237, 213));
             using var fBrand = FontOf(19, FontStyle.Bold);
             using var fTitle = FontOf(42, FontStyle.Bold);
             using var fPeriod = FontOf(23, FontStyle.Bold);

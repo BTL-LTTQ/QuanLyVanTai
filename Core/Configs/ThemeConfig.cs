@@ -10,19 +10,19 @@ namespace Core.Configs
     /// </summary>
     public enum ButtonRole
     {
-        Primary,    // Lưu, Xác nhận, Tìm kiếm, Tiếp tục        → Xanh dương #2563EB
+        Primary,    // Lưu, Xác nhận, Tìm kiếm, Tiếp tục        → Cam       #EA580C
         Success,    // Thêm mới, Thanh toán, Đặt vé             → Xanh lá   #10B981
-        Warning,    // Sửa / Cập nhật                           → Cam       #F59E0B
+        Warning,    // Sửa / Cập nhật                           → Vàng cam  #F59E0B
         Danger,     // Xóa, Hủy vé                              → Đỏ        #EF4444
         Secondary,  // Hủy bỏ, Đóng, Quay lại, Làm mới, Bỏ chọn → Nền trắng viền xám
-        Outline     // Tiện ích: Nhập/Xuất Excel, In, Lịch sử, Bản đồ → Nền trắng viền xanh
+        Outline     // Tiện ích: Nhập/Xuất Excel, In, Lịch sử, Bản đồ → Nền trắng viền cam
     }
 
     public static class ThemeConfig
     {
         // Bảng màu (Color Palette)
-        public static Color PrimaryColor = ColorTranslator.FromHtml("#2563EB"); // Xanh dương đậm
-        public static Color PrimaryLight = ColorTranslator.FromHtml("#DBEAFE"); // Xanh dương nhạt (nền chọn)
+        public static Color PrimaryColor = ColorTranslator.FromHtml("#EA580C"); // Cam chủ đạo
+        public static Color PrimaryLight = ColorTranslator.FromHtml("#FFEDD5"); // Cam nhạt (nền chọn)
         public static Color SecondaryColor = ColorTranslator.FromHtml("#64748B"); // Xám nhạt
         public static Color BackgroundColor = ColorTranslator.FromHtml("#F8FAFC"); // Trắng xám
         public static Color PanelBackgroundColor = Color.White;
@@ -31,7 +31,7 @@ namespace Core.Configs
         public static Color TextMuted = ColorTranslator.FromHtml("#475569"); // Chữ phụ / nhãn
         public static Color DangerColor = ColorTranslator.FromHtml("#EF4444"); // Đỏ (Nút xóa, cảnh báo)
         public static Color SuccessColor = ColorTranslator.FromHtml("#10B981"); // Xanh lá
-        public static Color WarningColor = ColorTranslator.FromHtml("#F59E0B"); // Cam
+        public static Color WarningColor = ColorTranslator.FromHtml("#F59E0B"); // Vàng cam
 
         // Kích thước chuẩn của nút / thanh tác vụ
         public const int ButtonHeight = 38;
@@ -151,7 +151,7 @@ namespace Core.Configs
             ButtonRole.Warning   => (WarningColor, Color.White, Color.Empty),
             ButtonRole.Danger    => (DangerColor, Color.White, Color.Empty),
             ButtonRole.Secondary => (Color.White, TextMuted, BorderColor),
-            ButtonRole.Outline   => (Color.White, PrimaryColor, ColorTranslator.FromHtml("#93C5FD")),
+            ButtonRole.Outline   => (Color.White, PrimaryColor, ColorTranslator.FromHtml("#FDBA74")),
             _ => (PrimaryColor, Color.White, Color.Empty)
         };
 
@@ -256,7 +256,7 @@ namespace Core.Configs
                 ? dgv.DefaultCellStyle.Alignment
                 : DataGridViewContentAlignment.MiddleLeft;
 
-            var rowSelectionBack = Color.FromArgb(219, 234, 254);
+            var rowSelectionBack = Color.FromArgb(255, 237, 213);
             var rowSelectionFore = Color.FromArgb(15, 23, 42);
 
             dgv.DefaultCellStyle = new DataGridViewCellStyle

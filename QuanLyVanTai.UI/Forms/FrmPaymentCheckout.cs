@@ -219,7 +219,7 @@ namespace QuanLyVanTai.UI.Forms
         private async Task GeneratePaymentSessionAsync()
         {
             prgTienTrinh.Visible = true;
-            lblTrangThai.ForeColor = Color.FromArgb(37, 99, 235);
+            lblTrangThai.ForeColor = Color.FromArgb(234, 88, 12);
             lblTrangThai.Text = $"Đang gọi API khởi tạo phiên thanh toán {_gateway} Sandbox qua HttpClient...";
 
             try

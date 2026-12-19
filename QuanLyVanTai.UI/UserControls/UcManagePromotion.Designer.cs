@@ -314,7 +314,7 @@
             // 
             // btnSua
             // 
-            btnSua.BackColor = Color.FromArgb(59, 130, 246);
+            btnSua.BackColor = Color.FromArgb(234, 88, 12);
             btnSua.Cursor = Cursors.Hand;
             btnSua.FlatAppearance.BorderSize = 0;
             btnSua.FlatStyle = FlatStyle.Flat;
@@ -335,7 +335,7 @@
             // 
             // btnLuu
             // 
-            btnLuu.BackColor = Color.FromArgb(37, 99, 235);
+            btnLuu.BackColor = Color.FromArgb(234, 88, 12);
             btnLuu.Cursor = Cursors.Hand;
             btnLuu.FlatAppearance.BorderSize = 0;
             btnLuu.FlatStyle = FlatStyle.Flat;

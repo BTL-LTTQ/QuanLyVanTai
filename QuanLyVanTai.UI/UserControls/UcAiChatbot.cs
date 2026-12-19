@@ -1,4 +1,4 @@
-using System.Drawing.Drawing2D;
+﻿using System.Drawing.Drawing2D;
 using Core.Configs;
 using Core.Logging;
 using FontAwesome.Sharp;
@@ -24,74 +24,136 @@ namespace QuanLyVanTai.UI.UserControls
         private readonly List<ChatMessageDto> _history = new();
         private CancellationTokenSource? _cts;
 
-        // === Kích thước cố định ===
+        // === Kích thước cố định (đơn vị 96 DPI, nhân _scale khi dựng) ===
         private const int FabSize = 56;
         private const int ChatW = 360;
-        private const int ChatH = 430;
-        private const int ChatSpacing = 6;
+        private const int ChatH = 480;
+        private const int HeaderH = 58;
+        private const int TabsH = 42;
+        private const int InputH = 58;
+        private const int LoadingH = 3;
+
+        // === Màu theo bộ nhận diện cam ===
+        private static readonly Color Primary = Color.FromArgb(234, 88, 12);
+        private static readonly Color PrimaryHover = Color.FromArgb(194, 65, 12);
+        private static readonly Color PrimaryDown = Color.FromArgb(154, 52, 18);
+        private static readonly Color PrimarySoft = Color.FromArgb(255, 237, 213);
+        private static readonly Color PrimaryLighter = Color.FromArgb(255, 247, 237);
+        private static readonly Color OutlineBorder = Color.FromArgb(253, 186, 116);
+        private static readonly Color Surface = Color.FromArgb(248, 250, 252);
+        private static readonly Color BorderLight = Color.FromArgb(226, 232, 240);
+        private static readonly Color InputBorder = Color.FromArgb(203, 213, 225);
+        private static readonly Color TextMain = Color.FromArgb(30, 41, 59);
+        private static readonly Color NoteText = Color.FromArgb(154, 52, 18);
+        private static readonly Color Danger = Color.FromArgb(239, 68, 68);
+        private static readonly Color DangerHover = Color.FromArgb(220, 38, 38);
+        private static readonly Color DangerBg = Color.FromArgb(254, 226, 226);
+        private static readonly Color DangerBorder = Color.FromArgb(252, 165, 165);
+        private static readonly Color DangerText = Color.FromArgb(185, 28, 28);
 
         // === UI Controls ===
         private Panel pnlChat = null!;
         private Panel pnlHeader = null!;
+        private Panel pnlTabs = null!;
+        private Panel pnlInput = null!;
+        private Panel pnlInputBox = null!;
         private FlowLayoutPanel flowMsgs = null!;
         private FlowLayoutPanel pnlSuggestions = null!;
-        private Panel pnlInput = null!;
         private TextBox txtInput = null!;
+        private Label lblPlaceholder = null!;
         private IconButton btnSend = null!;
         private IconButton btnStop = null!;
         private IconButton btnFab = null!;
+        private IconButton btnClear = null!;
+        private IconButton btnClose = null!;
         private Label lblStatus = null!;
-        private Label lblTyping = null!;
         private ProgressBar pbLoading = null!;
         private ToolTip toolTip = null!;
 
+        // === Font ===
+        private Font _fontMsg = null!;
+        private Font _fontMsgBold = null!;
+        private Font _fontChip = null!;
+        private Font _fontAvatar = null!;
+        private Font _fontTag = null!;
+
+        private float _scale = 1f;
+        private bool _uiBuilt;
+        private bool _layingOut;
         private bool _isOpen = false;
         private bool _waiting = false;
         private string? _context;
-        private System.Windows.Forms.Timer? _dotTimer;
-        private int _dotCount = 0;
+        private readonly List<MessageRow> _rows = new();
 
         public bool IsOpen => _isOpen;
 
         public UcAiChatbot()
         {
+            AutoScaleMode = AutoScaleMode.None;
             this.BackColor = Color.Transparent;
             toolTip = new ToolTip();
 
-            BuildUI();
-
-            // Mặc định ban đầu ở trạng thái thu gọn (chỉ hiển thị nút FAB)
-            UpdateLayoutState(false);
-
-            if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime || this.DesignMode)
+            if (DesignMode || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
             {
-                return;
+                EnsureUi();
             }
-
-            Task.Run(InitServiceAsync);
         }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            EnsureUi();
+
+            if (System.ComponentModel.LicenseManager.UsageMode != System.ComponentModel.LicenseUsageMode.Designtime && !DesignMode)
+            {
+                Task.Run(InitServiceAsync);
+            }
+        }
+
+        private void EnsureUi()
+        {
+            if (_uiBuilt) return;
+            _uiBuilt = true;
+            _scale = DeviceDpi > 0 ? DeviceDpi / 96f : 1f;
+            BuildUI();
+            UpdateLayoutState(false);
+        }
+
+        private int Dp(int v) => (int)Math.Round(v * _scale);
 
         // ===================================================================
         // XÂY DỰNG GIAO DIỆN
         // ===================================================================
         private void BuildUI()
         {
-            // ---------- FAB (Floating Action Button) ----------
+            _fontMsg = new Font("Segoe UI", 9.25F);
+            _fontMsgBold = new Font("Segoe UI", 9.25F, FontStyle.Bold);
+            _fontChip = new Font("Segoe UI", 8F, FontStyle.Bold);
+            _fontAvatar = new Font("Segoe UI", 7.5F, FontStyle.Bold);
+            _fontTag = new Font("Segoe UI", 7.5F, FontStyle.Italic);
+
+            BuildFab();
+            BuildChatPanel();
+        }
+
+        private void BuildFab()
+        {
             btnFab = new IconButton
             {
-                Size = new Size(FabSize, FabSize),
+                Name = "btnChatFab",
+                Size = new Size(Dp(FabSize), Dp(FabSize)),
                 IconChar = IconChar.CommentDots,
                 IconColor = Color.White,
-                IconSize = 28,
-                BackColor = ThemeConfig.PrimaryColor, // Xanh dương thương hiệu
+                IconSize = Dp(26),
+                BackColor = Primary,
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand,
                 Text = string.Empty,
                 TabStop = false
             };
             btnFab.FlatAppearance.BorderSize = 0;
-            btnFab.FlatAppearance.MouseOverBackColor = Color.FromArgb(29, 78, 216);
-            btnFab.FlatAppearance.MouseDownBackColor = Color.FromArgb(30, 64, 175);
+            btnFab.FlatAppearance.MouseOverBackColor = PrimaryHover;
+            btnFab.FlatAppearance.MouseDownBackColor = PrimaryDown;
 
             ApplyCircleRegion(btnFab);
             btnFab.SizeChanged += (s, e) => ApplyCircleRegion(btnFab);
@@ -99,39 +161,71 @@ namespace QuanLyVanTai.UI.UserControls
 
             toolTip.SetToolTip(btnFab, "Chatbot AI - Tư vấn lịch trình & giá vé nhà xe");
             this.Controls.Add(btnFab);
+        }
 
-            // ---------- Panel Chat ----------
+        private void BuildChatPanel()
+        {
             pnlChat = new Panel
             {
-                Size = new Size(ChatW, ChatH),
-                Location = new Point(0, 0),
+                Size = new Size(Dp(ChatW), Dp(ChatH)),
+                Location = Point.Empty,
                 BackColor = Color.White,
-                BorderStyle = BorderStyle.None,
                 Visible = false
             };
-
-            // Viền panel chat
             pnlChat.Paint += (s, e) =>
             {
-                using var pen = new Pen(Color.FromArgb(203, 213, 225), 1.5f);
+                using var pen = new Pen(BorderLight, Math.Max(1f, _scale));
                 e.Graphics.DrawRectangle(pen, 0, 0, pnlChat.Width - 1, pnlChat.Height - 1);
             };
 
-            // --- Header ---
+            var tbl = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 5,
+                Margin = Padding.Empty,
+                Padding = Padding.Empty,
+                BackColor = Color.White
+            };
+            tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, Dp(HeaderH)));
+            tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, Dp(TabsH)));
+            tbl.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+            tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, Dp(LoadingH)));
+            tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, Dp(InputH)));
+
+            BuildHeader();
+            BuildTabs();
+            BuildMessageArea();
+            BuildLoadingBar();
+            BuildInputBar();
+
+            tbl.Controls.Add(pnlHeader, 0, 0);
+            tbl.Controls.Add(pnlTabs, 0, 1);
+            tbl.Controls.Add(flowMsgs, 0, 2);
+            tbl.Controls.Add(pbLoading, 0, 3);
+            tbl.Controls.Add(pnlInput, 0, 4);
+
+            pnlChat.Controls.Add(tbl);
+            this.Controls.Add(pnlChat);
+        }
+
+        private void BuildHeader()
+        {
             pnlHeader = new Panel
             {
-                Dock = DockStyle.Top,
-                Height = 56,
-                BackColor = ThemeConfig.PrimaryColor
+                Dock = DockStyle.Fill,
+                Margin = Padding.Empty,
+                BackColor = Primary
             };
 
             var picRobot = new IconPictureBox
             {
                 IconChar = IconChar.Robot,
                 IconColor = Color.White,
-                IconSize = 26,
-                Size = new Size(32, 32),
-                Location = new Point(12, 12),
+                IconSize = Dp(24),
+                Size = new Size(Dp(30), Dp(30)),
+                Location = new Point(Dp(12), Dp(14)),
                 BackColor = Color.Transparent
             };
 
@@ -140,134 +234,183 @@ namespace QuanLyVanTai.UI.UserControls
                 Text = "Trợ Lý Ảo VanTai",
                 Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
                 ForeColor = Color.White,
+                BackColor = Color.Transparent,
                 AutoSize = true,
-                Location = new Point(48, 8)
+                Location = new Point(Dp(48), Dp(9))
             };
 
             lblStatus = new Label
             {
                 Text = "● Đang chuẩn bị...",
                 Font = new Font("Segoe UI", 8F, FontStyle.Italic),
-                ForeColor = Color.FromArgb(186, 230, 253),
+                ForeColor = PrimarySoft,
+                BackColor = Color.Transparent,
                 AutoSize = true,
-                Location = new Point(50, 30)
+                Location = new Point(Dp(50), Dp(32))
             };
 
-            var btnClose = new IconButton
+            btnClear = MakeHeaderButton(IconChar.RotateLeft, 14, "Xóa lịch sử hội thoại", ClearHistory);
+            btnClose = MakeHeaderButton(IconChar.Xmark, 16, "Đóng khung chat", (s, e) => ToggleChat());
+
+            pnlHeader.Controls.AddRange(new Control[] { picRobot, lblTitle, lblStatus, btnClear, btnClose });
+            pnlHeader.Resize += (s, e) =>
             {
-                IconChar = IconChar.Xmark,
+                int sz = Dp(28);
+                btnClose.Location = new Point(pnlHeader.Width - sz - Dp(10), Dp(15));
+                btnClear.Location = new Point(btnClose.Left - sz - Dp(4), Dp(15));
+            };
+        }
+
+        private IconButton MakeHeaderButton(IconChar icon, int iconSize, string tip, EventHandler onClick)
+        {
+            var b = new IconButton
+            {
+                Name = "btnChat" + icon,
+                IconChar = icon,
                 IconColor = Color.White,
-                IconSize = 16,
-                Size = new Size(28, 28),
-                Location = new Point(ChatW - 36, 14),
+                IconSize = Dp(iconSize),
+                Size = new Size(Dp(28), Dp(28)),
                 BackColor = Color.Transparent,
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand,
-                Text = string.Empty
+                Text = string.Empty,
+                TabStop = false
             };
-            btnClose.FlatAppearance.BorderSize = 0;
-            btnClose.FlatAppearance.MouseOverBackColor = Color.FromArgb(40, 255, 255, 255);
-            btnClose.Click += (s, e) => ToggleChat();
-            toolTip.SetToolTip(btnClose, "Đóng khung chat");
+            b.FlatAppearance.BorderSize = 0;
+            b.FlatAppearance.MouseOverBackColor = Color.FromArgb(50, 255, 255, 255);
+            b.FlatAppearance.MouseDownBackColor = Color.FromArgb(80, 255, 255, 255);
+            b.Click += onClick;
+            toolTip.SetToolTip(b, tip);
+            return b;
+        }
 
-            var btnClear = new IconButton
+        private void BuildTabs()
+        {
+            pnlTabs = new Panel
             {
-                IconChar = IconChar.RotateLeft,
-                IconColor = Color.White,
-                IconSize = 14,
-                Size = new Size(28, 28),
-                Location = new Point(ChatW - 68, 14),
-                BackColor = Color.Transparent,
-                FlatStyle = FlatStyle.Flat,
-                Cursor = Cursors.Hand,
-                Text = string.Empty
+                Dock = DockStyle.Fill,
+                Margin = Padding.Empty,
+                BackColor = Color.White
             };
-            btnClear.FlatAppearance.BorderSize = 0;
-            btnClear.FlatAppearance.MouseOverBackColor = Color.FromArgb(40, 255, 255, 255);
-            btnClear.Click += ClearHistory;
-            toolTip.SetToolTip(btnClear, "Xóa lịch sử hội thoại");
 
-            pnlHeader.Controls.AddRange(new Control[] { picRobot, lblTitle, lblStatus, btnClose, btnClear });
-
-            // --- Vùng gợi ý câu hỏi nhanh (Suggestion Chips) ---
             pnlSuggestions = new FlowLayoutPanel
             {
-                Dock = DockStyle.Top,
-                Height = 36,
-                BackColor = Color.FromArgb(241, 245, 249),
-                Padding = new Padding(6, 4, 6, 2),
+                Dock = DockStyle.Fill,
+                Padding = new Padding(Dp(8), Dp(7), Dp(8), Dp(6)),
                 WrapContents = false,
-                AutoScroll = true
+                AutoScroll = false,
+                BackColor = Color.White
             };
-            AddSuggestionChip("🎫 Giá vé");
-            AddSuggestionChip("🕐 Lịch trình");
-            AddSuggestionChip("📍 Điểm đón");
-            AddSuggestionChip("🚌 Loại xe");
+            pnlTabs.Controls.Add(pnlSuggestions);
 
-            // --- Vùng hiển thị tin nhắn ---
+            AddSuggestionChip("🎫 Giá vé", "Giá vé");
+            AddSuggestionChip("🕐 Lịch trình", "Lịch trình");
+            AddSuggestionChip("📍 Điểm đón", "Điểm đón");
+            AddSuggestionChip("🚌 Loại xe", "Loại xe");
+        }
+
+        private void AddSuggestionChip(string display, string query)
+        {
+            int textWidth = TextRenderer.MeasureText(display, _fontChip, new Size(1000, 100), TextFormatFlags.NoPadding).Width;
+            var btn = new Button
+            {
+                Name = "btnChatChip",
+                Text = display,
+                Width = textWidth + Dp(18),
+                Height = Dp(27),
+                Font = _fontChip,
+                BackColor = Color.White,
+                ForeColor = Primary,
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand,
+                Margin = new Padding(0, 0, Dp(5), 0),
+                TabStop = false,
+                Tag = query
+            };
+            btn.FlatAppearance.BorderColor = OutlineBorder;
+            btn.FlatAppearance.MouseOverBackColor = PrimaryLighter;
+            btn.FlatAppearance.MouseDownBackColor = PrimarySoft;
+            btn.Click += (s, e) =>
+            {
+                txtInput.Text = query;
+                _ = SendAsync();
+            };
+            pnlSuggestions.Controls.Add(btn);
+        }
+
+        private void BuildMessageArea()
+        {
             flowMsgs = new FlowLayoutPanel
             {
+                Name = "flowChatMessages",
                 Dock = DockStyle.Fill,
                 FlowDirection = FlowDirection.TopDown,
                 WrapContents = false,
                 AutoScroll = true,
-                BackColor = Color.FromArgb(248, 250, 252),
-                Padding = new Padding(8, 6, 8, 6)
+                BackColor = Surface,
+                Padding = new Padding(Dp(10), Dp(10), Dp(10), Dp(6)),
+                Margin = Padding.Empty
             };
-
-            var pnlBody = new Panel
+            flowMsgs.ClientSizeChanged += (s, e) =>
             {
-                Location = new Point(1, 56),
-                Size = new Size(ChatW - 2, ChatH - 56 - 56),
-                BackColor = ThemeConfig.BackgroundColor
+                if (_layingOut) return;
+                foreach (var row in _rows)
+                    UpdateRowLayout(row);
             };
-            pnlBody.Controls.Add(flowMsgs);
-            pnlBody.Controls.Add(pnlSuggestions);
+        }
 
-            // Typing label & Progress bar
+        private void BuildLoadingBar()
+        {
             pbLoading = new ProgressBar
             {
+                Name = "pbChatLoading",
+                Dock = DockStyle.Fill,
+                Margin = Padding.Empty,
                 Style = ProgressBarStyle.Marquee,
                 MarqueeAnimationSpeed = 25,
-                Location = new Point(1, ChatH - 58),
-                Size = new Size(ChatW - 2, 2),
                 Visible = false
             };
+        }
 
-            lblTyping = new Label
-            {
-                Text = string.Empty,
-                Font = new Font("Segoe UI", 8F, FontStyle.Italic),
-                ForeColor = Color.FromArgb(100, 116, 139),
-                Location = new Point(10, ChatH - 56 - 18),
-                Size = new Size(240, 16),
-                Visible = false
-            };
-
-            // --- Khu vực nhập tin nhắn ---
+        private void BuildInputBar()
+        {
             pnlInput = new Panel
             {
-                Location = new Point(1, ChatH - 56),
-                Size = new Size(ChatW - 2, 55),
+                Dock = DockStyle.Fill,
+                Margin = Padding.Empty,
                 BackColor = Color.White
             };
-
-            var pnlInputDivider = new Panel
+            pnlInput.Paint += (s, e) =>
             {
-                Dock = DockStyle.Top,
-                Height = 1,
-                BackColor = Color.FromArgb(226, 232, 240)
+                using var pen = new Pen(BorderLight, 1f);
+                e.Graphics.DrawLine(pen, 0, 0, pnlInput.Width, 0);
+            };
+
+            pnlInputBox = new Panel { BackColor = Color.White };
+            pnlInputBox.Paint += (s, e) =>
+            {
+                using var path = RoundedRect(new Rectangle(0, 0, pnlInputBox.Width - 1, pnlInputBox.Height - 1), Dp(8));
+                using var pen = new Pen(InputBorder, 1f);
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                e.Graphics.DrawPath(pen, path);
+            };
+            pnlInputBox.Resize += (s, e) =>
+            {
+                using var path = RoundedRect(new Rectangle(0, 0, pnlInputBox.Width, pnlInputBox.Height), Dp(8));
+                var old = pnlInputBox.Region;
+                pnlInputBox.Region = new Region(path);
+                old?.Dispose();
             };
 
             txtInput = new TextBox
             {
-                Location = new Point(8, 12),
-                Size = new Size(ChatW - 60, 32),
+                Name = "txtChatInput",
+                BorderStyle = BorderStyle.None,
                 Font = new Font("Segoe UI", 9.5F),
-                BorderStyle = BorderStyle.FixedSingle,
-                BackColor = ThemeConfig.BackgroundColor,
-                PlaceholderText = "Nhập câu hỏi... (Enter gửi)"
+                BackColor = Color.White,
+                ForeColor = TextMain
             };
+            txtInput.TextChanged += (s, e) => lblPlaceholder.Visible = txtInput.TextLength == 0;
             txtInput.KeyDown += (s, e) =>
             {
                 if (e.KeyCode == Keys.Enter)
@@ -276,60 +419,83 @@ namespace QuanLyVanTai.UI.UserControls
                     _ = SendAsync();
                 }
             };
+            lblPlaceholder = new Label
+            {
+                Name = "lblChatPlaceholder",
+                Text = "Nhập câu hỏi... (Enter gửi)",
+                Font = txtInput.Font,
+                ForeColor = Color.FromArgb(148, 163, 184),
+                BackColor = Color.White,
+                TextAlign = ContentAlignment.MiddleLeft,
+                AutoSize = false,
+                UseMnemonic = false,
+                Cursor = Cursors.IBeam
+            };
+            lblPlaceholder.MouseDown += (s, e) => txtInput.Focus();
+            pnlInputBox.Controls.Add(txtInput);
+            pnlInputBox.Controls.Add(lblPlaceholder);
+            lblPlaceholder.BringToFront();
+            pnlInputBox.Resize += (s, e) =>
+            {
+                int th = txtInput.PreferredHeight;
+                int ty = Math.Max(0, (pnlInputBox.Height - th) / 2);
+                int tx = Dp(10);
+                int tw = Math.Max(Dp(40), pnlInputBox.Width - Dp(20));
+                txtInput.SetBounds(tx, ty, tw, th);
+                lblPlaceholder.SetBounds(tx + 1, ty + Dp(1), tw - 2, th - Dp(2));
+            };
 
             btnSend = new IconButton
             {
-                Location = new Point(ChatW - 48, 9),
-                Size = new Size(38, ThemeConfig.ButtonHeight),
-                Text = string.Empty
+                Name = "btnChatSend",
+                IconChar = IconChar.PaperPlane,
+                IconColor = Color.White,
+                IconSize = Dp(16),
+                BackColor = Primary,
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand,
+                Text = string.Empty,
+                TabStop = false
             };
-            ThemeConfig.StyleButton(btnSend, ButtonRole.Primary, IconChar.PaperPlane);
-            btnSend.ImageAlign = ContentAlignment.MiddleCenter;
-            btnSend.Padding = new Padding(0);
+            btnSend.FlatAppearance.BorderSize = 0;
+            btnSend.FlatAppearance.MouseOverBackColor = PrimaryHover;
+            btnSend.FlatAppearance.MouseDownBackColor = PrimaryDown;
+            btnSend.Resize += (s, e) => ApplyRoundedRegion(btnSend, Dp(8));
             btnSend.Click += async (s, e) => await SendAsync();
             toolTip.SetToolTip(btnSend, "Gửi tin nhắn");
 
             btnStop = new IconButton
             {
-                Location = new Point(ChatW - 48, 9),
-                Size = new Size(38, ThemeConfig.ButtonHeight),
+                Name = "btnChatStop",
+                IconChar = IconChar.Stop,
+                IconColor = Color.White,
+                IconSize = Dp(14),
+                BackColor = Danger,
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand,
                 Text = string.Empty,
+                TabStop = false,
                 Visible = false
             };
-            ThemeConfig.StyleButton(btnStop, ButtonRole.Danger, IconChar.Stop);
-            btnStop.ImageAlign = ContentAlignment.MiddleCenter;
-            btnStop.Padding = new Padding(0);
+            btnStop.FlatAppearance.BorderSize = 0;
+            btnStop.FlatAppearance.MouseOverBackColor = DangerHover;
+            btnStop.FlatAppearance.MouseDownBackColor = DangerHover;
+            btnStop.Resize += (s, e) => ApplyRoundedRegion(btnStop, Dp(8));
             btnStop.Click += (s, e) => StopStreaming();
             toolTip.SetToolTip(btnStop, "Dừng phản hồi");
 
-            pnlInput.Controls.AddRange(new Control[] { pnlInputDivider, txtInput, btnSend, btnStop });
-
-            pnlChat.Controls.AddRange(new Control[] { pnlHeader, pnlBody, pbLoading, lblTyping, pnlInput });
-            this.Controls.Add(pnlChat);
-        }
-
-        private void AddSuggestionChip(string text)
-        {
-            var btn = new Button
+            pnlInput.Controls.AddRange(new Control[] { pnlInputBox, btnSend, btnStop });
+            pnlInput.Resize += (s, e) =>
             {
-                Text = text,
-                AutoSize = true,
-                Height = 26,
-                Font = new Font("Segoe UI", 8F, FontStyle.Bold),
-                BackColor = Color.White,
-                ForeColor = ThemeConfig.PrimaryColor,
-                FlatStyle = FlatStyle.Flat,
-                Cursor = Cursors.Hand,
-                Margin = new Padding(2, 1, 4, 1)
+                int m = Dp(10);
+                int btn = Dp(38);
+                btnSend.Size = btnStop.Size = new Size(btn, btn);
+                int boxH = Dp(38);
+                int boxW = Math.Max(Dp(60), pnlInput.Width - m - btn - Dp(8) - m);
+                pnlInputBox.SetBounds(m, (pnlInput.Height - boxH) / 2, boxW, boxH);
+                btnSend.Location = new Point(pnlInput.Width - m - btn, (pnlInput.Height - btn) / 2);
+                btnStop.Location = btnSend.Location;
             };
-            btn.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
-            btn.FlatAppearance.MouseOverBackColor = ThemeConfig.PrimaryLight;
-            btn.Click += (s, e) =>
-            {
-                txtInput.Text = text.Substring(2).Trim(); // Bỏ icon ở đầu
-                _ = SendAsync();
-            };
-            pnlSuggestions.Controls.Add(btn);
         }
 
         // ===================================================================
@@ -349,7 +515,7 @@ namespace QuanLyVanTai.UI.UserControls
                                      config.ApiKey.StartsWith("YOUR_", StringComparison.OrdinalIgnoreCase) ||
                                      string.Equals(config.ApiKey, "offline", StringComparison.OrdinalIgnoreCase);
                     lblStatus.Text = isOffline ? "● Sẵn sàng (Ngoại tuyến)" : $"● Sẵn sàng ({config.Provider})";
-                    lblStatus.ForeColor = isOffline ? Color.FromArgb(253, 186, 116) : Color.FromArgb(134, 239, 172);
+                    lblStatus.ForeColor = isOffline ? PrimarySoft : Color.FromArgb(134, 239, 172);
                 });
             }
             catch (Exception ex)
@@ -358,8 +524,8 @@ namespace QuanLyVanTai.UI.UserControls
                 _chatbotService = new AiChatbotService(new AiChatbotConfig { Provider = "Gemini", ApiKey = "offline" });
                 RunOnUiThread(() =>
                 {
-                    lblStatus.Text = "● Ngoại tuyến";
-                    lblStatus.ForeColor = Color.FromArgb(253, 186, 116);
+                    lblStatus.Text = "● Sẵn sàng (Ngoại tuyến)";
+                    lblStatus.ForeColor = PrimarySoft;
                 });
             }
         }
@@ -370,24 +536,82 @@ namespace QuanLyVanTai.UI.UserControls
             {
                 using var db = new AppDbContext();
                 var sb = new System.Text.StringBuilder();
+                var now = DateTime.Now;
+
+                sb.AppendLine("[DATA] Nhà xe VanTai Express - dữ liệu thật từ hệ thống");
 
                 var routes = await db.Routes
+                    .Include(r => r.Stations)
                     .Where(r => r.Status == "Active")
-                    .Take(8).ToListAsync();
-                if (routes.Any())
+                    .OrderBy(r => r.Id)
+                    .ToListAsync();
+
+                foreach (var r in routes)
                 {
-                    sb.AppendLine("TUYẾN XE HIỆN CÓ CỦA NHÀ XE:");
-                    foreach (var r in routes)
-                        sb.AppendLine($"  - Tuyến {r.RouteCode}: {r.RouteName} | {r.DistanceKm}km | Thời gian: ~{r.EstimatedHours}h | Giá vé từ: {r.BasePrice:N0}đ");
+                    sb.AppendLine($"[ROUTE] {r.RouteName}|{r.DistanceKm.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}|{r.EstimatedHours.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}|{r.BasePrice:0}");
+                    foreach (var st in r.Stations)
+                        sb.AppendLine($"[ROUTE_STATION] {r.RouteName}|{st.StationName} ({st.City})");
+                }
+
+                var routeVehicles = await (
+                    from s in db.Schedules
+                    join v in db.Vehicles on s.VehicleId equals v.Id
+                    join r in db.Routes on s.RouteId equals r.Id
+                    select new { r.RouteName, v.VehicleType }).Distinct().ToListAsync();
+                foreach (var rv in routeVehicles)
+                    sb.AppendLine($"[ROUTE_VEHICLE] {rv.RouteName}|{rv.VehicleType}");
+
+                var vehicles = await db.Vehicles
+                    .Where(v => v.Status == "Ready")
+                    .OrderBy(v => v.VehicleType)
+                    .ToListAsync();
+                var vehicleTypes = vehicles
+                    .GroupBy(v => v.VehicleType)
+                    .Select(g => new { Type = g.Key, Seats = g.Max(x => x.TotalSeats) });
+                foreach (var v in vehicleTypes)
+                    sb.AppendLine($"[VEHICLE] {v.Type}|{v.Seats}");
+
+                var promos = await db.Promotions
+                    .Where(p => p.Status == "Đang áp dụng" && p.StartDate <= now && p.EndDate >= now && p.Code != null && p.Code != "" && !p.IsDeleted)
+                    .OrderBy(p => p.EndDate)
+                    .ToListAsync();
+                foreach (var p in promos)
+                {
+                    string val = (p.DiscountValue ?? string.Empty).Trim();
+                    string shown;
+                    if (p.DiscountType.Contains("%") || p.DiscountType.Contains("phần trăm", StringComparison.OrdinalIgnoreCase))
+                    {
+                        shown = val.TrimEnd('%') + "%";
+                    }
+                    else if (decimal.TryParse(val, out var amount))
+                    {
+                        shown = amount.ToString("N0") + "đ";
+                    }
+                    else
+                    {
+                        shown = val;
+                    }
+                    sb.AppendLine($"[PROMO] {p.Code}|{p.Name}|{shown}|{p.EndDate:dd/MM/yyyy}");
                 }
 
                 var stations = await db.Stations
-                    .Where(s => s.Status == "Active").Take(6).ToListAsync();
-                if (stations.Any())
+                    .Where(s => s.Status == "Active")
+                    .OrderBy(s => s.City).ThenBy(s => s.StationName)
+                    .ToListAsync();
+                foreach (var st in stations)
+                    sb.AppendLine($"[STATION] {st.StationName}|{st.City}");
+
+                var upcoming = await db.Schedules
+                    .Include(s => s.Route)
+                    .Include(s => s.Vehicle)
+                    .Where(s => s.Status == "Scheduled" && s.DepartureTime >= now)
+                    .OrderBy(s => s.DepartureTime)
+                    .Take(40)
+                    .ToListAsync();
+                foreach (var sc in upcoming)
                 {
-                    sb.AppendLine("CÁC TRẠM/BẾN XE ĐÓN TRẢ KHÁCH:");
-                    foreach (var s in stations)
-                        sb.AppendLine($"  - {s.StationName} ({s.City}): {s.Address}");
+                    if (sc.Route == null || sc.Vehicle == null) continue;
+                    sb.AppendLine($"[SCHEDULE] {sc.Route.RouteName}|{sc.DepartureTime:dd/MM HH:mm}|{sc.Vehicle.VehicleType}");
                 }
 
                 return sb.ToString();
@@ -403,6 +627,7 @@ namespace QuanLyVanTai.UI.UserControls
         // ===================================================================
         public void ToggleChat()
         {
+            EnsureUi();
             _isOpen = !_isOpen;
             UpdateLayoutState(_isOpen);
             ChatToggled?.Invoke(this, EventArgs.Empty);
@@ -427,22 +652,22 @@ namespace QuanLyVanTai.UI.UserControls
 
         private void UpdateLayoutState(bool open)
         {
+            if (pnlChat == null) return;
             pnlChat.Visible = open;
 
             if (open)
             {
-                // Khi mở: Widget phóng to để chứa khung chat + nút FAB bên dưới
-                this.Size = new Size(ChatW, ChatH + FabSize + 8);
+                this.Size = new Size(Dp(ChatW), Dp(ChatH + FabSize + 8));
                 pnlChat.Location = new Point(0, 0);
-                btnFab.Location = new Point(ChatW - FabSize - 2, ChatH + 4);
+                btnFab.Size = new Size(Dp(FabSize), Dp(FabSize));
+                btnFab.Location = new Point(Dp(ChatW) - btnFab.Width - Dp(2), Dp(ChatH) + Dp(4));
                 btnFab.IconChar = IconChar.ChevronDown;
                 toolTip.SetToolTip(btnFab, "Thu nhỏ khung chat");
             }
             else
             {
-                // Khi đóng: Widget thu nhỏ vừa khít bằng kích thước nút tròn FAB
-                this.Size = new Size(FabSize + 4, FabSize + 4);
-                btnFab.Location = new Point(2, 2);
+                this.Size = new Size(Dp(FabSize + 4), Dp(FabSize + 4));
+                btnFab.Location = new Point(Dp(2), Dp(2));
                 btnFab.IconChar = IconChar.CommentDots;
                 toolTip.SetToolTip(btnFab, "Chatbot AI - Tư vấn lịch trình & giá vé nhà xe");
             }
@@ -453,9 +678,15 @@ namespace QuanLyVanTai.UI.UserControls
         // ===================================================================
         private async Task SendAsync()
         {
-            if (_waiting || _chatbotService == null) return;
+            if (_waiting) return;
             string msg = txtInput.Text.Trim();
             if (string.IsNullOrEmpty(msg)) return;
+
+            if (_chatbotService == null)
+            {
+                AddBotMessage("⏳ Trợ lý đang khởi tạo, vui lòng thử lại sau giây lát ạ.", isError: true);
+                return;
+            }
 
             var historySnapshot = new List<ChatMessageDto>(_history);
 
@@ -464,7 +695,7 @@ namespace QuanLyVanTai.UI.UserControls
             AppendToHistory("user", msg);
 
             SetWaiting(true);
-            StreamingBubbleHandle? botBubble = null;
+            MessageRow? botRow = null;
             var fullReply = new System.Text.StringBuilder();
 
             _cts?.Cancel();
@@ -474,7 +705,7 @@ namespace QuanLyVanTai.UI.UserControls
 
             try
             {
-                botBubble = CreateStreamingBotBubble();
+                botRow = CreateStreamingBotBubble();
 
                 await foreach (string chunk in _chatbotService.SendMessageStreamAsync(
                     msg, historySnapshot, _context, token))
@@ -484,23 +715,23 @@ namespace QuanLyVanTai.UI.UserControls
 
                     fullReply.Append(chunk);
                     string currentText = fullReply.ToString();
-                    RunOnUiThread(() => UpdateStreamingBubbleText(botBubble, currentText));
+                    RunOnUiThread(() => UpdateStreamingBubbleText(botRow, currentText));
                 }
 
                 string finalText = fullReply.ToString().Trim();
                 if (string.IsNullOrEmpty(finalText))
                 {
-                    RunOnUiThread(() => RemoveStreamingBubble(botBubble));
+                    RunOnUiThread(() => RemoveStreamingBubble(botRow));
                     return;
                 }
 
                 RunOnUiThread(() =>
                 {
-                    UpdateStreamingBubbleText(botBubble, finalText);
-                    if (!_chatbotService.LastResponseUsedFallback)
-                    {
+                    UpdateStreamingBubbleText(botRow, finalText);
+                    if (_chatbotService.LastResponseUsedFallback)
+                        AddOfflineNotice();
+                    else
                         AddProviderTag(_chatbotService.CurrentProvider);
-                    }
                     ScrollBottom();
                 });
 
@@ -513,11 +744,11 @@ namespace QuanLyVanTai.UI.UserControls
                 {
                     if (string.IsNullOrEmpty(partialText))
                     {
-                        RemoveStreamingBubble(botBubble);
+                        RemoveStreamingBubble(botRow);
                     }
                     else
                     {
-                        UpdateStreamingBubbleText(botBubble, partialText);
+                        UpdateStreamingBubbleText(botRow, partialText);
                         AppendToHistory(GetAssistantRole(), partialText);
                     }
                 });
@@ -530,11 +761,11 @@ namespace QuanLyVanTai.UI.UserControls
                 {
                     if (string.IsNullOrEmpty(partialText))
                     {
-                        RemoveStreamingBubble(botBubble);
+                        RemoveStreamingBubble(botRow);
                     }
                     else
                     {
-                        UpdateStreamingBubbleText(botBubble, partialText);
+                        UpdateStreamingBubbleText(botRow, partialText);
                     }
                     AddBotMessage("⚠ Có lỗi kết nối tới hệ thống AI. Vui lòng thử lại sau.", isError: true);
                 });
@@ -577,129 +808,56 @@ namespace QuanLyVanTai.UI.UserControls
         }
 
         // ===================================================================
-        // HIỂN THỊ BUBBLE TIN NHẮN
+        // HIỂN THỊ BONG BÓNG TIN NHẮN
         // ===================================================================
-        private sealed record StreamingBubbleHandle(FlowLayoutPanel Row, Panel Bubble, Label TextLabel);
+        private enum BubbleKind { Bot, User, Notice, Error }
 
-        private void AddUserMessage(string text) => AddBubble(text, isUser: true);
+        private sealed class MessageRow
+        {
+            public Panel Row = null!;
+            public Panel Bubble = null!;
+            public ChatRichTextLabel Label = null!;
+            public Panel? Avatar;
+            public bool IsUser;
+        }
 
-        private void AddBotMessage(string text, string? provider = null, bool isError = false)
-            => AddBubble(text, isUser: false, provider: provider, isError: isError);
+        private void AddUserMessage(string text) => AddRow(BuildRow(text, BubbleKind.User));
 
-        private StreamingBubbleHandle CreateStreamingBotBubble()
+        private void AddBotMessage(string text, bool isError = false)
+            => AddRow(BuildRow(text, isError ? BubbleKind.Error : BubbleKind.Bot));
+
+        private void AddOfflineNotice()
+            => AddRow(BuildRow("ℹ️ Đang chạy ở chế độ ngoại tuyến — câu trả lời dựa trên dữ liệu tĩnh của hệ thống.", BubbleKind.Notice));
+
+        private MessageRow? CreateStreamingBotBubble()
         {
             if (InvokeRequired)
-            {
                 return Invoke(CreateStreamingBotBubble);
-            }
 
-            var handle = BuildBubbleRow(string.Empty, isUser: false, isError: false);
-            flowMsgs.Controls.Add(handle.Row);
-            ScrollBottom();
-            return handle;
+            var row = BuildRow("Đang soạn câu trả lời...", BubbleKind.Bot);
+            AddRow(row);
+            return row;
         }
 
-        private void UpdateStreamingBubbleText(StreamingBubbleHandle? handle, string text)
+        private void UpdateStreamingBubbleText(MessageRow? row, string text)
         {
-            if (handle == null || IsDisposed || Disposing || handle.TextLabel.IsDisposed)
+            if (row == null || IsDisposed || Disposing || row.Label.IsDisposed)
                 return;
 
-            flowMsgs.SuspendLayout();
-            try
-            {
-                handle.TextLabel.Text = text;
-            }
-            finally
-            {
-                flowMsgs.ResumeLayout(true);
-            }
+            row.Label.RichText = text;
             ScrollBottom();
         }
 
-        private void RemoveStreamingBubble(StreamingBubbleHandle? handle)
+        private void RemoveStreamingBubble(MessageRow? row)
         {
-            if (handle == null || IsDisposed || Disposing || flowMsgs.IsDisposed)
+            if (row == null || IsDisposed || Disposing || flowMsgs.IsDisposed)
                 return;
 
-            if (flowMsgs.Controls.Contains(handle.Row))
+            if (_rows.Remove(row))
             {
-                flowMsgs.Controls.Remove(handle.Row);
-                handle.Row.Dispose();
+                flowMsgs.Controls.Remove(row.Row);
+                row.Row.Dispose();
             }
-        }
-
-        private void AddBubble(string text, bool isUser, string? provider = null, bool isError = false)
-        {
-            if (InvokeRequired)
-            {
-                Invoke(() => AddBubble(text, isUser, provider, isError));
-                return;
-            }
-
-            var handle = BuildBubbleRow(text, isUser, isError);
-            flowMsgs.Controls.Add(handle.Row);
-
-            // Tag hiển thị nguồn trả lời (Gemini / OpenAI)
-            if (!isUser && !string.IsNullOrEmpty(provider) && !provider.Contains("Offline") && !provider.Contains("Fallback"))
-            {
-                AddProviderTag(provider);
-            }
-
-            ScrollBottom();
-        }
-
-        private StreamingBubbleHandle BuildBubbleRow(string text, bool isUser, bool isError)
-        {
-            int containerWidth = flowMsgs.Width - flowMsgs.Padding.Horizontal - 24;
-            if (containerWidth < 200) containerWidth = 310;
-            int bubbleMax = (int)(containerWidth * 0.82);
-
-            var bubble = new Panel
-            {
-                BackColor = isUser
-                    ? (isError ? Color.FromArgb(254, 226, 226) : Color.FromArgb(37, 99, 235))
-                    : (isError ? Color.FromArgb(254, 226, 226) : Color.White),
-                Padding = new Padding(10, 8, 10, 8),
-                Margin = new Padding(0, 2, 0, 2),
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink
-            };
-
-            var lbl = new Label
-            {
-                Text = text,
-                Font = new Font("Segoe UI", 9.25F, FontStyle.Regular),
-                ForeColor = isUser && !isError ? Color.White : Color.FromArgb(30, 41, 59),
-                BackColor = Color.Transparent,
-                AutoSize = true,
-                MaximumSize = new Size(bubbleMax, 0)
-            };
-            bubble.Controls.Add(lbl);
-
-            // Viền nhẹ cho bot message
-            if (!isUser)
-            {
-                bubble.Paint += (s, e) =>
-                {
-                    using var pen = new Pen(Color.FromArgb(226, 232, 240), 1);
-                    e.Graphics.DrawRectangle(pen, 0, 0, bubble.Width - 1, bubble.Height - 1);
-                };
-            }
-
-            var row = new FlowLayoutPanel
-            {
-                Width = containerWidth,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                FlowDirection = isUser ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
-                WrapContents = false,
-                Padding = new Padding(0),
-                Margin = new Padding(0, 3, 0, 3),
-                BackColor = Color.Transparent
-            };
-            row.Controls.Add(bubble);
-
-            return new StreamingBubbleHandle(row, bubble, lbl);
         }
 
         private void AddProviderTag(string provider)
@@ -710,24 +868,173 @@ namespace QuanLyVanTai.UI.UserControls
             var lblTag = new Label
             {
                 Text = $"✨ {provider}",
-                Font = new Font("Segoe UI", 7.5F, FontStyle.Italic),
+                Font = _fontTag,
                 ForeColor = Color.FromArgb(148, 163, 184),
+                BackColor = Color.Transparent,
                 AutoSize = true,
-                Margin = new Padding(4, 0, 0, 4)
+                Margin = new Padding(Dp(36), 0, 0, Dp(6))
             };
             flowMsgs.Controls.Add(lblTag);
+        }
+
+        private MessageRow BuildRow(string text, BubbleKind kind)
+        {
+            bool isUser = kind == BubbleKind.User;
+
+            var label = new ChatRichTextLabel(_fontMsg, _fontMsgBold)
+            {
+                RichText = text,
+                ForeColor = kind switch
+                {
+                    BubbleKind.User => Color.White,
+                    BubbleKind.Notice => NoteText,
+                    BubbleKind.Error => DangerText,
+                    _ => TextMain
+                }
+            };
+
+            var bubble = new Panel
+            {
+                BackColor = kind switch
+                {
+                    BubbleKind.User => Primary,
+                    BubbleKind.Notice => PrimaryLighter,
+                    BubbleKind.Error => DangerBg,
+                    _ => Color.White
+                }
+            };
+            if (kind != BubbleKind.User)
+            {
+                bubble.Paint += (s, e) =>
+                {
+                    Color border = kind == BubbleKind.Notice ? OutlineBorder : (kind == BubbleKind.Error ? DangerBorder : BorderLight);
+                    using var path = RoundedRect(new Rectangle(0, 0, bubble.Width - 1, bubble.Height - 1), Dp(10));
+                    using var pen = new Pen(border, 1f);
+                    e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                    e.Graphics.DrawPath(pen, path);
+                };
+            }
+            bubble.Resize += (s, e) =>
+            {
+                using var path = RoundedRect(new Rectangle(0, 0, bubble.Width, bubble.Height), Dp(10));
+                var old = bubble.Region;
+                bubble.Region = new Region(path);
+                old?.Dispose();
+            };
+            bubble.Controls.Add(label);
+
+            var row = new MessageRow
+            {
+                Row = new Panel { BackColor = Color.Transparent, Margin = new Padding(0, 0, 0, Dp(8)) },
+                Bubble = bubble,
+                Label = label,
+                IsUser = isUser
+            };
+
+            if (!isUser)
+            {
+                var avatar = new Panel { BackColor = Primary };
+                var lblAi = new Label
+                {
+                    Text = "AI",
+                    ForeColor = Color.White,
+                    Font = _fontAvatar,
+                    Dock = DockStyle.Fill,
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    BackColor = Color.Transparent
+                };
+                avatar.Controls.Add(lblAi);
+                avatar.Resize += (s, e) =>
+                {
+                    using var path = CirclePath(new Rectangle(0, 0, avatar.Width, avatar.Height));
+                    var old = avatar.Region;
+                    avatar.Region = new Region(path);
+                    old?.Dispose();
+                };
+                row.Avatar = avatar;
+                row.Row.Controls.Add(avatar);
+            }
+            row.Row.Controls.Add(bubble);
+
+            label.SizeChanged += (s, e) =>
+            {
+                if (_layingOut || !_rows.Contains(row)) return;
+                UpdateRowLayout(row);
+                ScrollBottom();
+            };
+
+            return row;
+        }
+
+        private void AddRow(MessageRow row)
+        {
+            _rows.Add(row);
+            flowMsgs.Controls.Add(row.Row);
+            UpdateRowLayout(row);
+            ScrollBottom();
+        }
+
+        private int GetRowWidth()
+        {
+            int w = flowMsgs.ClientSize.Width - flowMsgs.Padding.Horizontal - Dp(2);
+            return Math.Max(Dp(180), w);
+        }
+
+        private void UpdateRowLayout(MessageRow row)
+        {
+            if (_layingOut) return;
+            _layingOut = true;
+            try
+            {
+                int rowW = GetRowWidth();
+                int padH = Dp(10), padV = Dp(7);
+                int avatar = Dp(28), gap = Dp(6);
+
+                int innerMax = row.IsUser
+                    ? rowW - padH * 2
+                    : rowW - avatar - gap - padH * 2;
+                row.Label.MaxTextWidth = Math.Max(Dp(60), innerMax);
+
+                Size ls = row.Label.Size;
+                int bw = ls.Width + padH * 2 + 1;
+                int bh = ls.Height + padV * 2 + 1;
+                row.Bubble.Size = new Size(bw, bh);
+                row.Label.Location = new Point(padH, padV);
+
+                int rowH;
+                if (row.IsUser)
+                {
+                    row.Bubble.Location = new Point(Math.Max(0, rowW - bw), 0);
+                    rowH = bh;
+                }
+                else
+                {
+                    row.Avatar!.Size = new Size(avatar, avatar);
+                    row.Avatar.Location = Point.Empty;
+                    row.Bubble.Location = new Point(avatar + gap, 0);
+                    rowH = Math.Max(bh, avatar);
+                }
+
+                row.Row.Size = new Size(rowW, rowH);
+                row.Bubble.Invalidate();
+            }
+            finally
+            {
+                _layingOut = false;
+            }
         }
 
         private void ClearHistory(object? s, EventArgs e)
         {
             StopStreaming();
             flowMsgs.Controls.Clear();
+            _rows.Clear();
             _history.Clear();
             AddBotMessage("🔄 Cuộc hội thoại đã được đặt lại. Bạn cần nhà xe tư vấn gì ạ?");
         }
 
         // ===================================================================
-        // LOADING & TYPING INDICATOR
+        // LOADING STATE
         // ===================================================================
         private void SetWaiting(bool on)
         {
@@ -744,9 +1051,6 @@ namespace QuanLyVanTai.UI.UserControls
             btnStop.Enabled = on;
             txtInput.Enabled = !on;
             pbLoading.Visible = on;
-            lblTyping.Visible = on;
-            if (on) { _dotCount = 0; StartDotTimer(); }
-            else { StopDotTimer(); lblTyping.Text = string.Empty; }
         }
 
         private void RunOnUiThread(Action action)
@@ -775,38 +1079,49 @@ namespace QuanLyVanTai.UI.UserControls
             }
         }
 
-        private void StartDotTimer()
-        {
-            _dotTimer?.Dispose();
-            _dotTimer = new System.Windows.Forms.Timer { Interval = 400 };
-            _dotTimer.Tick += (s, e) =>
-            {
-                _dotCount = (_dotCount % 3) + 1;
-                lblTyping.Text = "Trợ lý đang soạn câu trả lời" + new string('.', _dotCount);
-            };
-            _dotTimer.Start();
-        }
-
-        private void StopDotTimer()
-        {
-            _dotTimer?.Stop();
-            _dotTimer?.Dispose();
-            _dotTimer = null;
-        }
-
         private void ScrollBottom()
         {
-            if (!flowMsgs.IsDisposed && flowMsgs.Controls.Count > 0)
-            {
-                flowMsgs.ScrollControlIntoView(flowMsgs.Controls[flowMsgs.Controls.Count - 1]);
-            }
+            if (flowMsgs.IsDisposed || flowMsgs.Controls.Count == 0) return;
+            flowMsgs.PerformLayout();
+            flowMsgs.AutoScrollPosition = new Point(0, flowMsgs.DisplayRectangle.Height);
+        }
+
+        private static GraphicsPath CirclePath(Rectangle rect)
+        {
+            var path = new GraphicsPath();
+            path.AddEllipse(rect);
+            return path;
+        }
+
+        private static GraphicsPath RoundedRect(Rectangle rect, int radius)
+        {
+            int r = Math.Max(1, Math.Min(radius, Math.Min(rect.Width, rect.Height) / 2));
+            int d = r * 2;
+            var path = new GraphicsPath();
+            path.AddArc(rect.X, rect.Y, d, d, 180, 90);
+            path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90);
+            path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90);
+            path.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
         }
 
         private static void ApplyCircleRegion(Control c)
         {
-            using var path = new GraphicsPath();
-            path.AddEllipse(0, 0, c.Width, c.Height);
+            if (c.Width <= 0 || c.Height <= 0) return;
+            using var path = CirclePath(new Rectangle(0, 0, c.Width, c.Height));
+            var old = c.Region;
             c.Region = new Region(path);
+            old?.Dispose();
+        }
+
+        private static void ApplyRoundedRegion(Control c, int radius)
+        {
+            if (c.Width <= 0 || c.Height <= 0) return;
+            using var path = RoundedRect(new Rectangle(0, 0, c.Width, c.Height), radius);
+            var old = c.Region;
+            c.Region = new Region(path);
+            old?.Dispose();
         }
 
         protected override void Dispose(bool disposing)
@@ -815,8 +1130,12 @@ namespace QuanLyVanTai.UI.UserControls
             {
                 _cts?.Cancel();
                 _cts?.Dispose();
-                _dotTimer?.Dispose();
                 toolTip?.Dispose();
+                _fontMsg?.Dispose();
+                _fontMsgBold?.Dispose();
+                _fontChip?.Dispose();
+                _fontAvatar?.Dispose();
+                _fontTag?.Dispose();
             }
             base.Dispose(disposing);
         }

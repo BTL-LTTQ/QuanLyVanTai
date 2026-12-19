@@ -402,7 +402,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             lblVehTitle.AutoSize = true;
             lblVehTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            lblVehTitle.ForeColor = Color.FromArgb(59, 130, 246);
+            lblVehTitle.ForeColor = Color.FromArgb(234, 88, 12);
             lblVehTitle.Location = new Point(18, 15);
             lblVehTitle.Name = "lblVehTitle";
             lblVehTitle.Size = new Size(226, 25);
@@ -427,7 +427,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // btnVehSave
             // 
-            btnVehSave.BackColor = Color.FromArgb(37, 99, 235);
+            btnVehSave.BackColor = Color.FromArgb(234, 88, 12);
             btnVehSave.Cursor = Cursors.Hand;
             btnVehSave.Enabled = false;
             btnVehSave.FlatAppearance.BorderSize = 0;
@@ -563,12 +563,12 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             btnVehExport.BackColor = Color.White;
             btnVehExport.Cursor = Cursors.Hand;
-            btnVehExport.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnVehExport.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnVehExport.FlatStyle = FlatStyle.Flat;
             btnVehExport.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnVehExport.ForeColor = Color.FromArgb(37, 99, 235);
+            btnVehExport.ForeColor = Color.FromArgb(234, 88, 12);
             btnVehExport.IconChar = FontAwesome.Sharp.IconChar.FileExcel;
-            btnVehExport.IconColor = Color.FromArgb(37, 99, 235);
+            btnVehExport.IconColor = Color.FromArgb(234, 88, 12);
             btnVehExport.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnVehExport.IconSize = 18;
             btnVehExport.Location = new Point(495, 45);
@@ -981,7 +981,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             lblStTitle.AutoSize = true;
             lblStTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            lblStTitle.ForeColor = Color.FromArgb(59, 130, 246);
+            lblStTitle.ForeColor = Color.FromArgb(234, 88, 12);
             lblStTitle.Location = new Point(18, 15);
             lblStTitle.Name = "lblStTitle";
             lblStTitle.Size = new Size(210, 25);
@@ -1006,7 +1006,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // btnStSave
             // 
-            btnStSave.BackColor = Color.FromArgb(37, 99, 235);
+            btnStSave.BackColor = Color.FromArgb(234, 88, 12);
             btnStSave.Cursor = Cursors.Hand;
             btnStSave.Enabled = false;
             btnStSave.FlatAppearance.BorderSize = 0;
@@ -1140,12 +1140,12 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             btnStExport.BackColor = Color.White;
             btnStExport.Cursor = Cursors.Hand;
-            btnStExport.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnStExport.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnStExport.FlatStyle = FlatStyle.Flat;
             btnStExport.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnStExport.ForeColor = Color.FromArgb(37, 99, 235);
+            btnStExport.ForeColor = Color.FromArgb(234, 88, 12);
             btnStExport.IconChar = FontAwesome.Sharp.IconChar.FileExcel;
-            btnStExport.IconColor = Color.FromArgb(37, 99, 235);
+            btnStExport.IconColor = Color.FromArgb(234, 88, 12);
             btnStExport.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnStExport.IconSize = 18;
             btnStExport.Location = new Point(435, 45);

@@ -384,7 +384,7 @@
             // 
             // btnApplyFilter
             // 
-            btnApplyFilter.BackColor = Color.FromArgb(37, 99, 235);
+            btnApplyFilter.BackColor = Color.FromArgb(234, 88, 12);
             btnApplyFilter.Cursor = Cursors.Hand;
             btnApplyFilter.FlatAppearance.BorderSize = 0;
             btnApplyFilter.FlatStyle = FlatStyle.Flat;
@@ -430,12 +430,12 @@
             // 
             btnPrintPreview.BackColor = Color.White;
             btnPrintPreview.Cursor = Cursors.Hand;
-            btnPrintPreview.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnPrintPreview.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnPrintPreview.FlatStyle = FlatStyle.Flat;
             btnPrintPreview.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnPrintPreview.ForeColor = Color.FromArgb(37, 99, 235);
+            btnPrintPreview.ForeColor = Color.FromArgb(234, 88, 12);
             btnPrintPreview.IconChar = FontAwesome.Sharp.IconChar.Print;
-            btnPrintPreview.IconColor = Color.FromArgb(37, 99, 235);
+            btnPrintPreview.IconColor = Color.FromArgb(234, 88, 12);
             btnPrintPreview.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnPrintPreview.IconSize = 18;
             btnPrintPreview.Location = new Point(0, 0);
@@ -452,12 +452,12 @@
             // 
             btnExportPdf.BackColor = Color.White;
             btnExportPdf.Cursor = Cursors.Hand;
-            btnExportPdf.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnExportPdf.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnExportPdf.FlatStyle = FlatStyle.Flat;
             btnExportPdf.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnExportPdf.ForeColor = Color.FromArgb(37, 99, 235);
+            btnExportPdf.ForeColor = Color.FromArgb(234, 88, 12);
             btnExportPdf.IconChar = FontAwesome.Sharp.IconChar.FilePdf;
-            btnExportPdf.IconColor = Color.FromArgb(37, 99, 235);
+            btnExportPdf.IconColor = Color.FromArgb(234, 88, 12);
             btnExportPdf.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnExportPdf.IconSize = 18;
             btnExportPdf.Location = new Point(168, 0);
@@ -474,12 +474,12 @@
             // 
             btnToggleMode.BackColor = Color.White;
             btnToggleMode.Cursor = Cursors.Hand;
-            btnToggleMode.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnToggleMode.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnToggleMode.FlatStyle = FlatStyle.Flat;
             btnToggleMode.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnToggleMode.ForeColor = Color.FromArgb(37, 99, 235);
+            btnToggleMode.ForeColor = Color.FromArgb(234, 88, 12);
             btnToggleMode.IconChar = FontAwesome.Sharp.IconChar.ChartLine;
-            btnToggleMode.IconColor = Color.FromArgb(37, 99, 235);
+            btnToggleMode.IconColor = Color.FromArgb(234, 88, 12);
             btnToggleMode.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnToggleMode.IconSize = 18;
             btnToggleMode.Location = new Point(262, 0);
@@ -596,7 +596,7 @@
             // 
             // pnlCardTicketsBar
             // 
-            pnlCardTicketsBar.BackColor = Color.FromArgb(59, 130, 246);
+            pnlCardTicketsBar.BackColor = Color.FromArgb(234, 88, 12);
             pnlCardTicketsBar.Dock = DockStyle.Left;
             pnlCardTicketsBar.Location = new Point(0, 0);
             pnlCardTicketsBar.Name = "pnlCardTicketsBar";
@@ -605,10 +605,10 @@
             // 
             // picCardTickets
             // 
-            picCardTickets.BackColor = Color.FromArgb(239, 246, 255);
-            picCardTickets.ForeColor = Color.FromArgb(59, 130, 246);
+            picCardTickets.BackColor = Color.FromArgb(255, 247, 237);
+            picCardTickets.ForeColor = Color.FromArgb(234, 88, 12);
             picCardTickets.IconChar = FontAwesome.Sharp.IconChar.Ticket;
-            picCardTickets.IconColor = Color.FromArgb(59, 130, 246);
+            picCardTickets.IconColor = Color.FromArgb(234, 88, 12);
             picCardTickets.IconFont = FontAwesome.Sharp.IconFont.Auto;
             picCardTickets.IconSize = 38;
             picCardTickets.Location = new Point(14, 24);
@@ -633,7 +633,7 @@
             // 
             lblStatTickets.AutoSize = true;
             lblStatTickets.Font = new Font("Segoe UI", 13.5F, FontStyle.Bold);
-            lblStatTickets.ForeColor = Color.FromArgb(59, 130, 246);
+            lblStatTickets.ForeColor = Color.FromArgb(234, 88, 12);
             lblStatTickets.Location = new Point(56, 31);
             lblStatTickets.Name = "lblStatTickets";
             lblStatTickets.Size = new Size(57, 31);
@@ -1047,7 +1047,7 @@
             dataGridViewCellStyle4.Font = new Font("Segoe UI", 8.8F);
             dataGridViewCellStyle4.ForeColor = Color.FromArgb(51, 65, 85);
             dataGridViewCellStyle4.Padding = new Padding(6, 0, 6, 0);
-            dataGridViewCellStyle4.SelectionBackColor = Color.FromArgb(224, 242, 254);
+            dataGridViewCellStyle4.SelectionBackColor = Color.FromArgb(255, 237, 213);
             dataGridViewCellStyle4.SelectionForeColor = Color.FromArgb(15, 23, 42);
             dataGridViewCellStyle4.WrapMode = DataGridViewTriState.False;
             dgvRecentTransactions.DefaultCellStyle = dataGridViewCellStyle4;

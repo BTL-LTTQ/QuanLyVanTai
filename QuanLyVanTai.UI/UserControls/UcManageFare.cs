@@ -56,7 +56,7 @@ namespace QuanLyVanTai.UI.UserControls
 
             pnlStats.Controls.Clear();
             pnlStats.Controls.AddRange([
-                CreateStatCard("🛣️ Tổng tuyến", "0", Color.FromArgb(59, 130, 246), 0, out lblStatTotal),
+                CreateStatCard("🛣️ Tổng tuyến", "0", Color.FromArgb(234, 88, 12), 0, out lblStatTotal),
                 CreateStatCard("✅ Đang khai thác", "0", Color.FromArgb(16, 185, 129), 230, out lblStatActive),
                 CreateStatCard("📉 Giá thấp nhất", "0 đ", Color.FromArgb(14, 165, 233), 460, out lblStatMin),
                 CreateStatCard("📈 Giá cao nhất", "0 đ", Color.FromArgb(245, 158, 11), 690, out lblStatMax)

@@ -158,7 +158,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblNoiDi.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             lblNoiDi.AutoSize = true;
             lblNoiDi.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            lblNoiDi.ForeColor = Color.FromArgb(37, 99, 235);
+            lblNoiDi.ForeColor = Color.FromArgb(234, 88, 12);
             lblNoiDi.Location = new Point(3, 2);
             lblNoiDi.Name = "lblNoiDi";
             lblNoiDi.Size = new Size(76, 20);
@@ -183,9 +183,9 @@ namespace QuanLyVanTai.UI.UserControls
             btnDoiChieu.Cursor = Cursors.Hand;
             btnDoiChieu.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
             btnDoiChieu.FlatStyle = FlatStyle.Flat;
-            btnDoiChieu.ForeColor = Color.FromArgb(37, 99, 235);
+            btnDoiChieu.ForeColor = Color.FromArgb(234, 88, 12);
             btnDoiChieu.IconChar = FontAwesome.Sharp.IconChar.ExchangeAlt;
-            btnDoiChieu.IconColor = Color.FromArgb(37, 99, 235);
+            btnDoiChieu.IconColor = Color.FromArgb(234, 88, 12);
             btnDoiChieu.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnDoiChieu.IconSize = 16;
             btnDoiChieu.Location = new Point(299, 25);
@@ -200,7 +200,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblNoiDen.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             lblNoiDen.AutoSize = true;
             lblNoiDen.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            lblNoiDen.ForeColor = Color.FromArgb(37, 99, 235);
+            lblNoiDen.ForeColor = Color.FromArgb(234, 88, 12);
             lblNoiDen.Location = new Point(344, 2);
             lblNoiDen.Name = "lblNoiDen";
             lblNoiDen.Size = new Size(73, 20);
@@ -296,12 +296,12 @@ namespace QuanLyVanTai.UI.UserControls
             btnTimChuyen.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             btnTimChuyen.BackColor = Color.White;
             btnTimChuyen.Cursor = Cursors.Hand;
-            btnTimChuyen.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnTimChuyen.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnTimChuyen.FlatStyle = FlatStyle.Flat;
             btnTimChuyen.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnTimChuyen.ForeColor = Color.FromArgb(37, 99, 235);
+            btnTimChuyen.ForeColor = Color.FromArgb(234, 88, 12);
             btnTimChuyen.IconChar = FontAwesome.Sharp.IconChar.TableList;
-            btnTimChuyen.IconColor = Color.FromArgb(37, 99, 235);
+            btnTimChuyen.IconColor = Color.FromArgb(234, 88, 12);
             btnTimChuyen.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnTimChuyen.IconSize = 16;
             btnTimChuyen.Location = new Point(909, 23);
@@ -429,12 +429,12 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             btnXemLichSu.BackColor = Color.White;
             btnXemLichSu.Cursor = Cursors.Hand;
-            btnXemLichSu.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnXemLichSu.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnXemLichSu.FlatStyle = FlatStyle.Flat;
             btnXemLichSu.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnXemLichSu.ForeColor = Color.FromArgb(37, 99, 235);
+            btnXemLichSu.ForeColor = Color.FromArgb(234, 88, 12);
             btnXemLichSu.IconChar = FontAwesome.Sharp.IconChar.ClockRotateLeft;
-            btnXemLichSu.IconColor = Color.FromArgb(37, 99, 235);
+            btnXemLichSu.IconColor = Color.FromArgb(234, 88, 12);
             btnXemLichSu.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnXemLichSu.IconSize = 18;
             btnXemLichSu.Location = new Point(0, 5);
@@ -451,12 +451,12 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             btnXemBanDo.BackColor = Color.White;
             btnXemBanDo.Cursor = Cursors.Hand;
-            btnXemBanDo.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnXemBanDo.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnXemBanDo.FlatStyle = FlatStyle.Flat;
             btnXemBanDo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnXemBanDo.ForeColor = Color.FromArgb(37, 99, 235);
+            btnXemBanDo.ForeColor = Color.FromArgb(234, 88, 12);
             btnXemBanDo.IconChar = FontAwesome.Sharp.IconChar.MapLocationDot;
-            btnXemBanDo.IconColor = Color.FromArgb(37, 99, 235);
+            btnXemBanDo.IconColor = Color.FromArgb(234, 88, 12);
             btnXemBanDo.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnXemBanDo.IconSize = 18;
             btnXemBanDo.Location = new Point(183, 5);
@@ -862,7 +862,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             // btnApDungKhuyenMai
             // 
-            btnApDungKhuyenMai.BackColor = Color.FromArgb(37, 99, 235);
+            btnApDungKhuyenMai.BackColor = Color.FromArgb(234, 88, 12);
             btnApDungKhuyenMai.Cursor = Cursors.Hand;
             btnApDungKhuyenMai.Dock = DockStyle.Right;
             btnApDungKhuyenMai.FlatAppearance.BorderSize = 0;

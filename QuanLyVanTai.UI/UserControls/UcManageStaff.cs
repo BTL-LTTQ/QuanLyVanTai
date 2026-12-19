@@ -60,7 +60,7 @@ namespace QuanLyVanTai.UI.UserControls
 
             // Stats Cards
             pnlStats.Controls.Clear();
-            var cardTotal = CreateStatCard("👤 Tổng tài khoản", "0", Color.FromArgb(59, 130, 246), 0, out lblStatTotal);
+            var cardTotal = CreateStatCard("👤 Tổng tài khoản", "0", Color.FromArgb(234, 88, 12), 0, out lblStatTotal);
             var cardActive = CreateStatCard("✅ Đang hoạt động", "0", Color.FromArgb(16, 185, 129), 230, out lblStatActive);
             var cardLocked = CreateStatCard("🔒 Bị khóa", "0", Color.FromArgb(239, 68, 68), 460, out lblStatLocked);
             var cardAdmin = CreateStatCard("⚙️ Quản lý", "0", Color.FromArgb(139, 92, 246), 690, out lblStatAdmin);

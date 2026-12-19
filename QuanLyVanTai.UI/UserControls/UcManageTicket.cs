@@ -70,7 +70,7 @@ namespace QuanLyVanTai.UI.UserControls
 
             // Stats cards
             pnlStats.Controls.Clear();
-            var cardTotal = CreateStatCard("📋 Tổng vé", "0", Color.FromArgb(59, 130, 246), 0, out lblStatTotal);
+            var cardTotal = CreateStatCard("📋 Tổng vé", "0", Color.FromArgb(234, 88, 12), 0, out lblStatTotal);
             var cardBooked = CreateStatCard("🟡 Đã đặt", "0", Color.FromArgb(245, 158, 11), 230, out lblStatBooked);
             var cardPaid = CreateStatCard("✅ Đã thanh toán", "0", Color.FromArgb(16, 185, 129), 460, out lblStatPaid);
             var cardCancelled = CreateStatCard("❌ Đã hủy", "0", Color.FromArgb(239, 68, 68), 690, out lblStatCancelled);

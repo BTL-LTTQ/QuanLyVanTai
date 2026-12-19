@@ -1052,11 +1052,20 @@ namespace QuanLyVanTai.UI.Forms
             if (!btnRegSendOtp.Enabled || _regOtpSending) return;
             try
             {
-                if (!ValidateRegEmail(true))
+                bool vName = ValidateRegFullName(true);
+                bool vUser = ValidateRegUsername(true);
+                bool vEmail = ValidateRegEmail(true);
+                bool vPhone = ValidateRegPhone(true);
+                bool vPass = ValidateRegPassword(true);
+                bool vConf = ValidateRegConfirmPassword(true);
+                if (!vName || !vUser || !vEmail || !vPhone || !vPass || !vConf)
                 {
+                    _regBannerState = RegBannerState.Validation;
+                    ApplyRegBanner();
                     LayoutCurrentView();
                     return;
                 }
+
                 if (_regBannerState == RegBannerState.Info)
                 {
                     _regBannerState = RegBannerState.None;
@@ -1068,7 +1077,7 @@ namespace QuanLyVanTai.UI.Forms
                 btnRegSendOtp.Enabled = false;
                 Cursor = Cursors.WaitCursor;
 
-                var result = await _authService.RequestRegistrationOtpAsync(inpRegEmail.Text.Trim());
+                var result = await _authService.RequestRegistrationOtpAsync(inpRegEmail.Text.Trim(), inpRegUsername.Text.Trim());
                 if (result.Success)
                 {
                     inpRegOtp.Clear();
@@ -1084,6 +1093,10 @@ namespace QuanLyVanTai.UI.Forms
                     _regBannerRaw = result.Message;
                     ApplyRegBanner();
                     StartOtpCooldown(true, result.ResendAfterSeconds);
+                }
+                else if (result.Message.Contains("Tên đăng nhập", StringComparison.OrdinalIgnoreCase))
+                {
+                    ShowFieldError(inpRegUsername, lblRegUsernameErr, result.Message);
                 }
                 else
                 {
@@ -1166,6 +1179,14 @@ namespace QuanLyVanTai.UI.Forms
                 if (result.Message.Contains("OTP", StringComparison.OrdinalIgnoreCase))
                 {
                     ShowFieldError(inpRegOtp, lblRegOtpErr, result.Message);
+                }
+                else if (result.Message.Contains("Tên đăng nhập", StringComparison.OrdinalIgnoreCase))
+                {
+                    ShowFieldError(inpRegUsername, lblRegUsernameErr, result.Message);
+                }
+                else if (result.Message.Contains("Email này đã được đăng ký", StringComparison.OrdinalIgnoreCase))
+                {
+                    ShowFieldError(inpRegEmail, lblRegEmailErr, result.Message);
                 }
                 else
                 {

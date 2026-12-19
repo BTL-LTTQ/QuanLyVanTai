@@ -283,7 +283,7 @@
             // 
             lblCard1Val.AutoSize = true;
             lblCard1Val.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
-            lblCard1Val.ForeColor = Color.FromArgb(59, 130, 246);
+            lblCard1Val.ForeColor = Color.FromArgb(234, 88, 12);
             lblCard1Val.Location = new Point(25, 38);
             lblCard1Val.Name = "lblCard1Val";
             lblCard1Val.Size = new Size(35, 41);
@@ -303,7 +303,7 @@
             // 
             // barCard1
             // 
-            barCard1.BackColor = Color.FromArgb(59, 130, 246);
+            barCard1.BackColor = Color.FromArgb(234, 88, 12);
             barCard1.Dock = DockStyle.Left;
             barCard1.Location = new Point(15, 12);
             barCard1.Name = "barCard1";
@@ -351,12 +351,12 @@
             // 
             btnImport.BackColor = Color.White;
             btnImport.Cursor = Cursors.Hand;
-            btnImport.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnImport.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnImport.FlatStyle = FlatStyle.Flat;
             btnImport.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnImport.ForeColor = Color.FromArgb(37, 99, 235);
+            btnImport.ForeColor = Color.FromArgb(234, 88, 12);
             btnImport.IconChar = FontAwesome.Sharp.IconChar.ArrowRightToFile;
-            btnImport.IconColor = Color.FromArgb(37, 99, 235);
+            btnImport.IconColor = Color.FromArgb(234, 88, 12);
             btnImport.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnImport.IconSize = 18;
             btnImport.Location = new Point(284, 0);
@@ -373,12 +373,12 @@
             // 
             btnExport.BackColor = Color.White;
             btnExport.Cursor = Cursors.Hand;
-            btnExport.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnExport.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnExport.FlatStyle = FlatStyle.Flat;
             btnExport.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnExport.ForeColor = Color.FromArgb(37, 99, 235);
+            btnExport.ForeColor = Color.FromArgb(234, 88, 12);
             btnExport.IconChar = FontAwesome.Sharp.IconChar.FileExcel;
-            btnExport.IconColor = Color.FromArgb(37, 99, 235);
+            btnExport.IconColor = Color.FromArgb(234, 88, 12);
             btnExport.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnExport.IconSize = 18;
             btnExport.Location = new Point(136, 0);
@@ -395,12 +395,12 @@
             // 
             btnHistory.BackColor = Color.White;
             btnHistory.Cursor = Cursors.Hand;
-            btnHistory.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnHistory.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnHistory.FlatStyle = FlatStyle.Flat;
             btnHistory.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnHistory.ForeColor = Color.FromArgb(37, 99, 235);
+            btnHistory.ForeColor = Color.FromArgb(234, 88, 12);
             btnHistory.IconChar = FontAwesome.Sharp.IconChar.ClockRotateLeft;
-            btnHistory.IconColor = Color.FromArgb(37, 99, 235);
+            btnHistory.IconColor = Color.FromArgb(234, 88, 12);
             btnHistory.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnHistory.IconSize = 18;
             btnHistory.Location = new Point(8, 0);
@@ -441,7 +441,7 @@
             // 
             // btnSave
             // 
-            btnSave.BackColor = Color.FromArgb(37, 99, 235);
+            btnSave.BackColor = Color.FromArgb(234, 88, 12);
             btnSave.Cursor = Cursors.Hand;
             btnSave.Enabled = false;
             btnSave.FlatAppearance.BorderSize = 0;
@@ -803,7 +803,7 @@
             // 
             lblVehiclesTitle.AutoSize = true;
             lblVehiclesTitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblVehiclesTitle.ForeColor = Color.FromArgb(59, 130, 246);
+            lblVehiclesTitle.ForeColor = Color.FromArgb(234, 88, 12);
             lblVehiclesTitle.Location = new Point(18, 400);
             lblVehiclesTitle.Name = "lblVehiclesTitle";
             lblVehiclesTitle.Size = new Size(334, 21);
@@ -834,7 +834,7 @@
             // 
             lblStationsTitle.AutoSize = true;
             lblStationsTitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblStationsTitle.ForeColor = Color.FromArgb(59, 130, 246);
+            lblStationsTitle.ForeColor = Color.FromArgb(234, 88, 12);
             lblStationsTitle.Location = new Point(18, 245);
             lblStationsTitle.Name = "lblStationsTitle";
             lblStationsTitle.Size = new Size(354, 21);
@@ -971,7 +971,7 @@
             // 
             lblDetailTitle.AutoSize = true;
             lblDetailTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            lblDetailTitle.ForeColor = Color.FromArgb(59, 130, 246);
+            lblDetailTitle.ForeColor = Color.FromArgb(234, 88, 12);
             lblDetailTitle.Location = new Point(18, 15);
             lblDetailTitle.Name = "lblDetailTitle";
             lblDetailTitle.Size = new Size(362, 25);

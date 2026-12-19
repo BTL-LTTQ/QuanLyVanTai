@@ -185,7 +185,7 @@
             // 
             // btnLuu
             // 
-            btnLuu.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            btnLuu.BackColor = System.Drawing.Color.FromArgb(234, 88, 12);
             btnLuu.Cursor = System.Windows.Forms.Cursors.Hand;
             btnLuu.FlatAppearance.BorderSize = 0;
             btnLuu.FlatStyle = System.Windows.Forms.FlatStyle.Flat;

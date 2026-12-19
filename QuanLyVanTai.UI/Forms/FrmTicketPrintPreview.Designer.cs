@@ -119,13 +119,13 @@ namespace QuanLyVanTai.UI.Forms
             // 
             btnPrint.BackColor = Color.White;
             btnPrint.Cursor = Cursors.Hand;
-            btnPrint.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnPrint.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnPrint.FlatAppearance.BorderSize = 1;
             btnPrint.FlatStyle = FlatStyle.Flat;
             btnPrint.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnPrint.ForeColor = Color.FromArgb(37, 99, 235);
+            btnPrint.ForeColor = Color.FromArgb(234, 88, 12);
             btnPrint.IconChar = FontAwesome.Sharp.IconChar.Print;
-            btnPrint.IconColor = Color.FromArgb(37, 99, 235);
+            btnPrint.IconColor = Color.FromArgb(234, 88, 12);
             btnPrint.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnPrint.IconSize = 18;
             btnPrint.Margin = new Padding(0);
@@ -140,13 +140,13 @@ namespace QuanLyVanTai.UI.Forms
             // 
             btnExportPdf.BackColor = Color.White;
             btnExportPdf.Cursor = Cursors.Hand;
-            btnExportPdf.FlatAppearance.BorderColor = Color.FromArgb(147, 197, 253);
+            btnExportPdf.FlatAppearance.BorderColor = Color.FromArgb(253, 186, 116);
             btnExportPdf.FlatAppearance.BorderSize = 1;
             btnExportPdf.FlatStyle = FlatStyle.Flat;
             btnExportPdf.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnExportPdf.ForeColor = Color.FromArgb(37, 99, 235);
+            btnExportPdf.ForeColor = Color.FromArgb(234, 88, 12);
             btnExportPdf.IconChar = FontAwesome.Sharp.IconChar.FilePdf;
-            btnExportPdf.IconColor = Color.FromArgb(37, 99, 235);
+            btnExportPdf.IconColor = Color.FromArgb(234, 88, 12);
             btnExportPdf.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnExportPdf.IconSize = 18;
             btnExportPdf.Margin = new Padding(0, 0, 8, 0);
@@ -195,7 +195,7 @@ namespace QuanLyVanTai.UI.Forms
             // lblTicketSummary
             // 
             lblTicketSummary.Font = new Font("Segoe UI Semibold", 9F);
-            lblTicketSummary.ForeColor = Color.FromArgb(37, 99, 235);
+            lblTicketSummary.ForeColor = Color.FromArgb(234, 88, 12);
             lblTicketSummary.Name = "lblTicketSummary";
             lblTicketSummary.Size = new Size(142, 24);
             lblTicketSummary.Text = "Tổng cộng: 1 thẻ vé";

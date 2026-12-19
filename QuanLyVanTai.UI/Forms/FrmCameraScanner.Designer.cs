@@ -110,7 +110,7 @@ namespace QuanLyVanTai.UI.Forms
             // btnStart
             // 
             btnStart.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            btnStart.BackColor = Color.FromArgb(37, 99, 235);
+            btnStart.BackColor = Color.FromArgb(234, 88, 12);
             btnStart.Cursor = Cursors.Hand;
             btnStart.Enabled = false;
             btnStart.FlatAppearance.BorderSize = 0;
