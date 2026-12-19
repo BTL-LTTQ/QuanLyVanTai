@@ -239,4 +239,154 @@
   <data name="TipOtp" xml:space="preserve">
     <value>Enter the 6-digit verification code you received</value>
   </data>
+  <data name="AuthWindowTitle" xml:space="preserve">
+    <value>Transport Management System - User Authentication</value>
+  </data>
+  <data name="BrandName" xml:space="preserve">
+    <value>Transport Management</value>
+  </data>
+  <data name="BrandTagline" xml:space="preserve">
+    <value>Ticketing &amp; passenger transport operations</value>
+  </data>
+  <data name="FooterHotline" xml:space="preserve">
+    <value>Hotline 1900 1234</value>
+  </data>
+  <data name="FooterCopyrightFormat" xml:space="preserve">
+    <value>© 2026 Transport Management · Mien Dong Bus Station · v{0}</value>
+  </data>
+  <data name="FooterCopyrightShortFormat" xml:space="preserve">
+    <value>© 2026 Transport Management · v{0}</value>
+  </data>
+  <data name="LoginSubtitle" xml:space="preserve">
+    <value>Welcome back. Enter your credentials to continue.</value>
+  </data>
+  <data name="LoginUserPlaceholder" xml:space="preserve">
+    <value>Enter username or email</value>
+  </data>
+  <data name="LoginPassPlaceholder" xml:space="preserve">
+    <value>Enter password</value>
+  </data>
+  <data name="LoginAttemptsWarnFormat" xml:space="preserve">
+    <value>You have {0} attempt(s) left before your account is locked for 5 minutes.</value>
+  </data>
+  <data name="LoginWrongCredentials" xml:space="preserve">
+    <value>Incorrect password.</value>
+  </data>
+  <data name="LoginLockedBannerFormat" xml:space="preserve">
+    <value>Your account is temporarily locked. Please try again in {0} minute(s).</value>
+  </data>
+  <data name="RegisterTitle" xml:space="preserve">
+    <value>Create a customer account</value>
+  </data>
+  <data name="RegisterSubtitle" xml:space="preserve">
+    <value>Fill in all the information below to book tickets and receive e-tickets.</value>
+  </data>
+  <data name="RegisterSubtitleError" xml:space="preserve">
+    <value>Please fix the fields marked in red below.</value>
+  </data>
+  <data name="RegisterErrorBanner" xml:space="preserve">
+    <value>Please check the registration information that is missing or invalid.</value>
+  </data>
+  <data name="EmailShort" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="SecurityAnswerLabel" xml:space="preserve">
+    <value>Security answer</value>
+  </data>
+  <data name="RegFullNamePlaceholder" xml:space="preserve">
+    <value>Enter your full name</value>
+  </data>
+  <data name="RegUsernamePlaceholder" xml:space="preserve">
+    <value>4 to 50 characters</value>
+  </data>
+  <data name="RegEmailPlaceholder" xml:space="preserve">
+    <value>name@example.com</value>
+  </data>
+  <data name="RegPhonePlaceholder" xml:space="preserve">
+    <value>09xx xxx xxx</value>
+  </data>
+  <data name="RegPasswordPlaceholder" xml:space="preserve">
+    <value>At least 6 characters</value>
+  </data>
+  <data name="RegConfirmPlaceholder" xml:space="preserve">
+    <value>Re-enter password</value>
+  </data>
+  <data name="RegAnswerPlaceholder" xml:space="preserve">
+    <value>Your answer</value>
+  </data>
+  <data name="HintPassword" xml:space="preserve">
+    <value>At least 6 characters.</value>
+  </data>
+  <data name="BtnRegisterText" xml:space="preserve">
+    <value>Create account</value>
+  </data>
+  <data name="BtnResetPasswordText" xml:space="preserve">
+    <value>Reset password</value>
+  </data>
+  <data name="ForgotTitle" xml:space="preserve">
+    <value>Recover password</value>
+  </data>
+  <data name="ForgotSubtitleStep1" xml:space="preserve">
+    <value>Enter the account to recover, then choose a verification method.</value>
+  </data>
+  <data name="Step1Label" xml:space="preserve">
+    <value>Verify account</value>
+  </data>
+  <data name="Step2Label" xml:space="preserve">
+    <value>Set new password</value>
+  </data>
+  <data name="VerifyMethodLabel" xml:space="preserve">
+    <value>Verification method</value>
+  </data>
+  <data name="MethodOtpTitle" xml:space="preserve">
+    <value>Send OTP code via Email</value>
+  </data>
+  <data name="MethodOtpDesc" xml:space="preserve">
+    <value>6-digit code, valid for 15 minutes, up to 5 attempts.</value>
+  </data>
+  <data name="MethodQuestionTitle" xml:space="preserve">
+    <value>Use security question</value>
+  </data>
+  <data name="MethodQuestionDesc" xml:space="preserve">
+    <value>Answer the question set when you registered.</value>
+  </data>
+  <data name="BtnContinue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="ForgotSubtitleStep2Otp" xml:space="preserve">
+    <value>Enter the OTP you received and your new password.</value>
+  </data>
+  <data name="ForgotSubtitleStep2Question" xml:space="preserve">
+    <value>Answer your account's security question, then set a new password.</value>
+  </data>
+  <data name="ForgotOtpLabel" xml:space="preserve">
+    <value>6-digit OTP code</value>
+  </data>
+  <data name="ForgotOtpPlaceholder" xml:space="preserve">
+    <value>Enter 6 digits</value>
+  </data>
+  <data name="ResendOtp" xml:space="preserve">
+    <value>Resend code</value>
+  </data>
+  <data name="QuestionCaptionFormat" xml:space="preserve">
+    <value>Security question for account {0}</value>
+  </data>
+  <data name="ConfirmNewPlaceholder" xml:space="preserve">
+    <value>Re-enter new password</value>
+  </data>
+  <data name="RegisterSuccessBanner" xml:space="preserve">
+    <value>Account registered successfully! You can sign in now.</value>
+  </data>
+  <data name="ResetSuccessBanner" xml:space="preserve">
+    <value>Password reset successfully! You can sign in with your new password.</value>
+  </data>
+  <data name="ValFullNameLength" xml:space="preserve">
+    <value>Full name must be at least 2 characters.</value>
+  </data>
+  <data name="TipTitle" xml:space="preserve">
+    <value>Input guide</value>
+  </data>
+  <data name="RegQuestionPlaceholder" xml:space="preserve">
+    <value>Select a security question</value>
+  </data>
 </root>
