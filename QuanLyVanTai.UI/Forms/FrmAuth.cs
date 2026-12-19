@@ -1,7 +1,7 @@
-using Core.Configs;
 using Core.Helpers;
 using QuanLyVanTai.BLL.DTOs;
 using QuanLyVanTai.BLL.Services;
+using QuanLyVanTai.UI.Components;
 using QuanLyVanTai.UI.Utils;
 using System.Text.RegularExpressions;
 
@@ -9,8 +9,59 @@ namespace QuanLyVanTai.UI.Forms
 {
     public partial class FrmAuth : Form
     {
+        private enum AuthView
+        {
+            Login,
+            Register,
+            Forgot
+        }
+
+        private enum LoginNoticeKind
+        {
+            None,
+            Attempts,
+            Locked,
+            LocalizedSuccess,
+            Raw
+        }
+
+        private enum RegBannerState
+        {
+            None,
+            Validation,
+            Server
+        }
+
+        private const string WarningGlyph = "\u26A0 ";
+
         private readonly IAuthService _authService;
-        private bool _isLoaded = false;
+        private bool _isLoaded;
+        private bool _shown;
+        private float _scale = 1f;
+
+        private AuthView _currentView = AuthView.Login;
+
+        // Trạng thái banner / thông báo động (để dịch lại khi đổi ngôn ngữ)
+        private LoginNoticeKind _loginNotice = LoginNoticeKind.None;
+        private int _loginNoticeArg;
+        private string _loginNoticeKey = string.Empty;
+        private string _loginNoticeRaw = string.Empty;
+
+        private RegBannerState _regBannerState = RegBannerState.None;
+        private string _regBannerRaw = string.Empty;
+
+        private bool _forgotUseSecurityQuestion;
+        private string _forgotTarget = string.Empty;
+        private string _forgotSecurityQuestion = string.Empty;
+
+        private bool _showOtpBanner;
+        private AuthBannerKind _otpBannerKind = AuthBannerKind.Success;
+        private string _otpBannerText = string.Empty;
+
+        private string _questionBannerText = string.Empty;
+
+        private string _footerCopyrightLong = string.Empty;
+        private string _footerCopyrightShort = string.Empty;
 
         public FrmAuth()
         {
@@ -20,175 +71,73 @@ namespace QuanLyVanTai.UI.Forms
             ApplyThemeStyles();
             SetupLanguageSelector();
             SetupTooltips();
-            RegisterRealtimeValidation();
+            RegisterHandlers();
             LoadUserPreferences();
 
             CultureHelper.CultureChanged += OnCultureChanged;
             _isLoaded = true;
 
-            ShowView(AuthView.Login);
             UpdateLocalizedTexts();
+            ShowView(AuthView.Login);
         }
 
-        private enum AuthView
-        {
-            Login,
-            Register,
-            Forgot
-        }
+        private static string T(string key) => CultureHelper.GetString(key);
 
-        private AuthView _currentView = AuthView.Login;
+        private int Sc(float logical) => (int)Math.Round(logical * _scale);
 
         // ==========================================
-        // 1. ÁP DỤNG THEME & FONT CHUẨN HUẤN CẤU HÌNH
+        // 1. THEME & KHỞI TẠO
         // ==========================================
         private void ApplyThemeStyles()
         {
-            Font = ThemeConfig.MainFont;
-            BackColor = ThemeConfig.BackgroundColor;
+            Font = new Font("Segoe UI", 9.5F);
+            BackColor = Color.White;
+            pnlContent.BackColor = Color.White;
+            pnlFooter.BackColor = AuthPalette.FooterBg;
 
-            // Brand Panel bên trái
-            pnlBrand.BackColor = ThemeConfig.PrimaryColor;
-            lblBrandTitle.Font = ThemeConfig.TitleFont;
-            lblBrandSubtitle.Font = ThemeConfig.MainFont;
-            lblFeature1.Font = ThemeConfig.MainFont;
-            lblFeature2.Font = ThemeConfig.MainFont;
-            lblFeature3.Font = ThemeConfig.MainFont;
-            lblLanguageTitle.Font = ThemeConfig.ButtonFont;
-
-            // Right container & tabs
-            pnlRight.BackColor = ThemeConfig.BackgroundColor;
-            pnlContentContainer.BackColor = ThemeConfig.PanelBackgroundColor;
-            pnlViewLogin.BackColor = ThemeConfig.PanelBackgroundColor;
-            pnlViewRegister.BackColor = ThemeConfig.PanelBackgroundColor;
-            pnlViewForgot.BackColor = ThemeConfig.PanelBackgroundColor;
-
-            // Headings
-            lblLoginHeading.Font = ThemeConfig.TitleFont;
-            lblLoginHeading.ForeColor = ThemeConfig.TextMain;
-            lblLoginSubheading.Font = ThemeConfig.MainFont;
-            lblLoginSubheading.ForeColor = ThemeConfig.SecondaryColor;
-
-            lblRegHeading.Font = ThemeConfig.TitleFont;
-            lblRegHeading.ForeColor = ThemeConfig.TextMain;
-            lblRegSubheading.Font = ThemeConfig.MainFont;
-            lblRegSubheading.ForeColor = ThemeConfig.SecondaryColor;
-
-            lblForgotHeading.Font = ThemeConfig.TitleFont;
-            lblForgotHeading.ForeColor = ThemeConfig.TextMain;
-            lblForgotSubheading.Font = ThemeConfig.MainFont;
-            lblForgotSubheading.ForeColor = ThemeConfig.SecondaryColor;
-
-            // Buttons styling theo ThemeConfig (ButtonRole chuẩn)
-            ThemeConfig.StyleButton(btnSubmitLogin, ButtonRole.Primary, FontAwesome.Sharp.IconChar.RightToBracket);
-            btnSubmitLogin.Size = new Size(540, 44);
-
-            ThemeConfig.StyleButton(btnSubmitRegister, ButtonRole.Success, FontAwesome.Sharp.IconChar.UserPlus);
-            btnSubmitRegister.Size = new Size(540, 44);
-
-            ThemeConfig.StyleButton(btnSubmitResetPassword, ButtonRole.Primary, FontAwesome.Sharp.IconChar.Key);
-            btnSubmitResetPassword.Size = new Size(540, 44);
-
-            ThemeConfig.StyleButton(btnSendOtp, ButtonRole.Outline, FontAwesome.Sharp.IconChar.PaperPlane);
-            btnSendOtp.Size = new Size(180, ThemeConfig.ButtonHeight);
-
-            ThemeConfig.StyleButton(btnCheckQuestion, ButtonRole.Outline, FontAwesome.Sharp.IconChar.Question);
-            btnCheckQuestion.Size = new Size(180, ThemeConfig.ButtonHeight);
-
-            // Wire Tab clicks
-            btnNavLogin.Click += (s, e) => ShowView(AuthView.Login);
-            btnNavRegister.Click += (s, e) => ShowView(AuthView.Register);
-            btnNavForgot.Click += (s, e) => ShowView(AuthView.Forgot);
-
-            lnkGoToRegister.Click += (s, e) => ShowView(AuthView.Register);
-            lnkGoToLogin.Click += (s, e) => ShowView(AuthView.Login);
-            lnkForgotPassword.Click += (s, e) => ShowView(AuthView.Forgot);
-            lnkBackToLogin.Click += (s, e) => ShowView(AuthView.Login);
-
-            // Eye password toggles
-            btnToggleLoginPass.Click += (s, e) => {
-                txtLoginPassword.UseSystemPasswordChar = !txtLoginPassword.UseSystemPasswordChar;
-                btnToggleLoginPass.Text = txtLoginPassword.UseSystemPasswordChar ? "👁" : "🔒";
-            };
-
-            btnToggleRegPass.Click += (s, e) => {
-                txtRegPassword.UseSystemPasswordChar = !txtRegPassword.UseSystemPasswordChar;
-                btnToggleRegPass.Text = txtRegPassword.UseSystemPasswordChar ? "👁" : "🔒";
-            };
-
-            // Radio recovery method changed
-            radMethodEmail.CheckedChanged += (s, e) => {
-                pnlMethodEmail.Visible = radMethodEmail.Checked;
-                pnlMethodQuestion.Visible = !radMethodEmail.Checked;
-            };
-
-            // Submit Buttons wire
-            btnSubmitLogin.Click += BtnSubmitLogin_Click;
-            btnSubmitRegister.Click += BtnSubmitRegister_Click;
-            btnSendOtp.Click += BtnSendOtp_Click;
-            btnCheckQuestion.Click += BtnCheckQuestion_Click;
-            btnSubmitResetPassword.Click += BtnSubmitResetPassword_Click;
-        }
-
-        // ==========================================
-        // 2. CHUYỂN ĐỔI GIAO DIỆN (LOGIN / REGISTER / FORGOT)
-        // ==========================================
-        private void ShowView(AuthView view)
-        {
-            _currentView = view;
-
-            pnlViewLogin.Visible = (view == AuthView.Login);
-            pnlViewRegister.Visible = (view == AuthView.Register);
-            pnlViewForgot.Visible = (view == AuthView.Forgot);
-
-            // Cập nhật tab active
-            void StyleTabButton(Button btn, bool isActive)
+            foreach (var btn in new[] { btnSubmitLogin, btnSubmitRegister, btnForgotContinue, btnResetPasswordOtp, btnResetPasswordQuestion })
             {
-                if (isActive)
-                {
-                    btn.BackColor = ThemeConfig.PrimaryColor;
-                    btn.ForeColor = Color.White;
-                    btn.Font = ThemeConfig.ButtonFont;
-                }
-                else
-                {
-                    btn.BackColor = Color.FromArgb(241, 245, 249);
-                    btn.ForeColor = ThemeConfig.SecondaryColor;
-                    btn.Font = ThemeConfig.MainFont;
-                }
+                AuthStyle.ApplyPrimaryButton(btn);
             }
+            btnForgotContinue.TextImageRelation = TextImageRelation.TextBeforeImage;
 
-            StyleTabButton(btnNavLogin, view == AuthView.Login);
-            StyleTabButton(btnNavRegister, view == AuthView.Register);
-            StyleTabButton(btnNavForgot, view == AuthView.Forgot);
+            AuthStyle.ApplyRoundRegion(cboLanguage, 5);
 
-            // Xóa lỗi đang hiển thị khi chuyển tab
-            epErrors.Clear();
+            pnlFooter.Paint += PnlFooter_Paint;
         }
 
-        // ==========================================
-        // 3. THIẾT LẬP ĐA NGÔN NGỮ & USER PREFERENCE (PART 3)
-        // ==========================================
+        private void PnlFooter_Paint(object? sender, PaintEventArgs e)
+        {
+            using var pen = new Pen(AuthPalette.FooterLine, 1f);
+            e.Graphics.DrawLine(pen, 0, 0, pnlFooter.Width, 0);
+        }
+
         private void SetupLanguageSelector()
         {
             cboLanguage.DisplayMember = "DisplayName";
             cboLanguage.ValueMember = "Code";
             cboLanguage.DataSource = CultureHelper.SupportedCultures
-                .Select(c => new { Code = c.Code, DisplayName = $"{c.Flag} {c.DisplayName}" })
+                .Select(c => new { Code = c.Code, DisplayName = c.DisplayName })
                 .ToList();
 
+            SyncLanguageCombo();
+
+            cboLanguage.SelectedIndexChanged += (_, _) =>
+            {
+                if (!_isLoaded || cboLanguage.SelectedValue == null) return;
+                string selectedLang = cboLanguage.SelectedValue.ToString()!;
+                CultureHelper.SetCulture(selectedLang, savePreference: true);
+            };
+        }
+
+        private void SyncLanguageCombo()
+        {
             string current = CultureHelper.CurrentCulture.Name;
             var match = CultureHelper.SupportedCultures.FirstOrDefault(c => c.Code.Equals(current, StringComparison.OrdinalIgnoreCase));
             if (!string.IsNullOrEmpty(match.Code))
             {
                 cboLanguage.SelectedValue = match.Code;
             }
-
-            cboLanguage.SelectedIndexChanged += (s, e) => {
-                if (!_isLoaded || cboLanguage.SelectedValue == null) return;
-                string selectedLang = cboLanguage.SelectedValue.ToString()!;
-                CultureHelper.SetCulture(selectedLang, savePreference: true);
-            };
         }
 
         private void OnCultureChanged()
@@ -201,398 +150,23 @@ namespace QuanLyVanTai.UI.Forms
             UpdateLocalizedTexts();
         }
 
-        private void UpdateLocalizedTexts()
-        {
-            try
-            {
-                // Tiêu đề & Brand Panel
-                lblBrandTitle.Text = CultureHelper.GetString("AppTitle");
-                lblBrandSubtitle.Text = CultureHelper.GetString("AppSubtitle");
-                lblLanguageTitle.Text = CultureHelper.GetString("Language") + ":";
-
-                // Tabs
-                btnNavLogin.Text = CultureHelper.GetString("TabLogin");
-                btnNavRegister.Text = CultureHelper.GetString("TabRegister");
-                btnNavForgot.Text = CultureHelper.GetString("TabForgotPassword");
-
-                // Login
-                lblLoginHeading.Text = CultureHelper.GetString("TabLogin").ToUpper();
-                lblLoginUserTitle.Text = CultureHelper.GetString("UsernameOrEmail") + " *:";
-                lblLoginPassTitle.Text = CultureHelper.GetString("Password") + " *:";
-                chkRememberMe.Text = CultureHelper.GetString("RememberMe");
-                lnkForgotPassword.Text = CultureHelper.GetString("ForgotPasswordLink");
-                btnSubmitLogin.Text = " " + CultureHelper.GetString("BtnLogin");
-                lblNoAccountPrompt.Text = CultureHelper.GetString("NoAccountPrompt");
-                lnkGoToRegister.Text = CultureHelper.GetString("RegisterNow");
-
-                // Register
-                lblRegHeading.Text = CultureHelper.GetString("BtnRegister");
-                lblRegFullName.Text = CultureHelper.GetString("FullName") + " *:";
-                lblRegUsername.Text = CultureHelper.GetString("Username") + " *:";
-                lblRegEmail.Text = CultureHelper.GetString("Email") + " *:";
-                lblRegPhone.Text = CultureHelper.GetString("PhoneNumber") + " *:";
-                lblRegPassword.Text = CultureHelper.GetString("Password") + " *:";
-                lblRegConfirmPassword.Text = CultureHelper.GetString("ConfirmPassword") + " *:";
-                lblRegSecurityQuestion.Text = CultureHelper.GetString("SecurityQuestion") + " *:";
-                lblRegSecurityAnswer.Text = CultureHelper.GetString("SecurityAnswer") + " *:";
-                btnSubmitRegister.Text = " " + CultureHelper.GetString("BtnRegister");
-                lblHaveAccountPrompt.Text = CultureHelper.GetString("HaveAccountPrompt");
-                lnkGoToLogin.Text = CultureHelper.GetString("LoginNow");
-
-                // Load Security Questions combobox
-                int currentQIdx = cboRegSecurityQuestion.SelectedIndex;
-                cboRegSecurityQuestion.Items.Clear();
-                cboRegSecurityQuestion.Items.AddRange(new object[] {
-                    CultureHelper.GetString("Question1"),
-                    CultureHelper.GetString("Question2"),
-                    CultureHelper.GetString("Question3"),
-                    CultureHelper.GetString("Question4")
-                });
-                if (currentQIdx >= 0 && currentQIdx < cboRegSecurityQuestion.Items.Count)
-                    cboRegSecurityQuestion.SelectedIndex = currentQIdx;
-                else
-                    cboRegSecurityQuestion.SelectedIndex = 0;
-
-                // Forgot
-                lblForgotHeading.Text = CultureHelper.GetString("TabForgotPassword").ToUpper();
-                lblForgotUserOrEmail.Text = CultureHelper.GetString("UsernameOrEmail") + " *:";
-                lblRecoveryMethodTitle.Text = CultureHelper.GetString("RecoveryMethod");
-                radMethodEmail.Text = CultureHelper.GetString("MethodEmail");
-                radMethodQuestion.Text = CultureHelper.GetString("MethodQuestion");
-                btnSendOtp.Text = " " + CultureHelper.GetString("SendOtp");
-                lblOtpPrompt.Text = CultureHelper.GetString("OtpCode") + " *:";
-                btnCheckQuestion.Text = " " + CultureHelper.GetString("CheckQuestion");
-                lblForgotNewPass.Text = CultureHelper.GetString("NewPassword") + " *:";
-                lblForgotConfirmPass.Text = CultureHelper.GetString("ConfirmNewPassword") + " *:";
-                btnSubmitResetPassword.Text = " " + CultureHelper.GetString("BtnResetPassword");
-                lnkBackToLogin.Text = "← " + CultureHelper.GetString("BackToLogin");
-
-                // Locale Card Demo (Part 3)
-                lblLocaleCurrent.Text = $"{UiTranslator.Translate("Locale:")} {CultureHelper.CurrentCulture.Name} ({CultureHelper.CurrentCulture.DisplayName})";
-                lblLocaleDate.Text = $"{UiTranslator.Translate("Thời gian:")} {CultureHelper.FormatDate(DateTime.Now, true)}";
-                lblLocalePrice.Text = $"{UiTranslator.Translate("Giá vé mẫu:")} {CultureHelper.FormatCurrency(250000m)}";
-            }
-            catch (Exception ex)
-            {
-                // Tránh crash khi cập nhật ngôn ngữ
-                System.Diagnostics.Debug.WriteLine($"Lỗi UpdateLocalizedTexts: {ex.Message}");
-            }
-        }
-
-        // ==========================================
-        // 4. TOOLTIP HƯỚNG DẪN CÁCH NHẬP ĐÚNG
-        // ==========================================
         private void SetupTooltips()
         {
-            toolTipHelp.ToolTipTitle = "Hướng dẫn nhập";
+            toolTipHelp.ToolTipTitle = T("TipTitle");
             toolTipHelp.IsBalloon = true;
             toolTipHelp.ToolTipIcon = ToolTipIcon.Info;
 
-            toolTipHelp.SetToolTip(txtLoginUsername, CultureHelper.GetString("TipUsername"));
-            toolTipHelp.SetToolTip(txtLoginPassword, CultureHelper.GetString("TipPassword"));
-            toolTipHelp.SetToolTip(txtRegFullName, CultureHelper.GetString("TipFullName"));
-            toolTipHelp.SetToolTip(txtRegUsername, CultureHelper.GetString("TipUsername"));
-            toolTipHelp.SetToolTip(txtRegEmail, CultureHelper.GetString("TipEmail"));
-            toolTipHelp.SetToolTip(txtRegPhone, CultureHelper.GetString("TipPhone"));
-            toolTipHelp.SetToolTip(txtRegPassword, CultureHelper.GetString("TipPassword"));
-            toolTipHelp.SetToolTip(txtRegConfirmPassword, CultureHelper.GetString("TipConfirmPassword"));
-            toolTipHelp.SetToolTip(txtRegSecurityAnswer, CultureHelper.GetString("TipSecurityAnswer"));
-            toolTipHelp.SetToolTip(txtForgotOtp, CultureHelper.GetString("TipOtp"));
+            toolTipHelp.SetToolTip(inpLoginUser, T("TipUsername"));
+            toolTipHelp.SetToolTip(inpLoginPass, T("TipPassword"));
+            toolTipHelp.SetToolTip(inpRegFullName, T("TipFullName"));
+            toolTipHelp.SetToolTip(inpRegUsername, T("TipUsername"));
+            toolTipHelp.SetToolTip(inpRegEmail, T("TipEmail"));
+            toolTipHelp.SetToolTip(inpRegPhone, T("TipPhone"));
+            toolTipHelp.SetToolTip(inpRegPassword, T("TipPassword"));
+            toolTipHelp.SetToolTip(inpRegConfirmPassword, T("TipConfirmPassword"));
+            toolTipHelp.SetToolTip(inpRegAnswer, T("TipSecurityAnswer"));
+            toolTipHelp.SetToolTip(inpForgotOtp, T("TipOtp"));
         }
-
-        // ==========================================
-        // 5. VALIDATE REAL-TIME VỚI ERRORPROVIDER (PART 2)
-        // ==========================================
-        private void RegisterRealtimeValidation()
-        {
-            // --- LOGIN VALIDATION ---
-            txtLoginUsername.TextChanged += (s, e) => ValidateLoginUsername(false);
-            txtLoginPassword.TextChanged += (s, e) => ValidateLoginPassword(false);
-
-            // --- REGISTER VALIDATION ---
-            txtRegFullName.TextChanged += (s, e) => ValidateRegFullName(false);
-            txtRegUsername.TextChanged += (s, e) => ValidateRegUsername(false);
-            txtRegEmail.TextChanged += (s, e) => ValidateRegEmail(false);
-            txtRegPhone.TextChanged += (s, e) => ValidateRegPhone(false);
-            txtRegPassword.TextChanged += (s, e) => {
-                ValidateRegPassword(false);
-                if (!string.IsNullOrEmpty(txtRegConfirmPassword.Text))
-                    ValidateRegConfirmPassword(false);
-            };
-            txtRegConfirmPassword.TextChanged += (s, e) => ValidateRegConfirmPassword(false);
-            cboRegSecurityQuestion.SelectedIndexChanged += (s, e) => ValidateRegSecurityQuestion(false);
-            txtRegSecurityAnswer.TextChanged += (s, e) => ValidateRegSecurityAnswer(false);
-
-            // --- FORGOT PASSWORD VALIDATION ---
-            txtForgotUserOrEmail.TextChanged += (s, e) => ValidateForgotUserOrEmail(false);
-            txtForgotOtp.TextChanged += (s, e) => ValidateForgotOtp(false);
-            txtForgotSecurityAnswer.TextChanged += (s, e) => ValidateForgotSecurityAnswer(false);
-            txtForgotNewPass.TextChanged += (s, e) => {
-                ValidateForgotNewPass(false);
-                if (!string.IsNullOrEmpty(txtForgotConfirmPass.Text))
-                    ValidateForgotConfirmPass(false);
-            };
-            txtForgotConfirmPass.TextChanged += (s, e) => ValidateForgotConfirmPass(false);
-        }
-
-        // ==================== CÁC HÀM VALIDATE CHI TIẾT ====================
-        private bool ValidateLoginUsername(bool isSubmitting)
-        {
-            string val = txtLoginUsername.Text.Trim();
-            if (string.IsNullOrEmpty(val))
-            {
-                if (isSubmitting)
-                    epErrors.SetError(txtLoginUsername, CultureHelper.GetString("ValRequired"));
-                return false;
-            }
-            if (val.Length < 3)
-            {
-                epErrors.SetError(txtLoginUsername, CultureHelper.GetString("ValUsernameLength"));
-                return false;
-            }
-            epErrors.SetError(txtLoginUsername, string.Empty);
-            return true;
-        }
-
-        private bool ValidateLoginPassword(bool isSubmitting)
-        {
-            string val = txtLoginPassword.Text;
-            if (string.IsNullOrEmpty(val))
-            {
-                if (isSubmitting)
-                    epErrors.SetError(txtLoginPassword, CultureHelper.GetString("ValRequired"));
-                return false;
-            }
-            if (val.Length < 6)
-            {
-                epErrors.SetError(txtLoginPassword, CultureHelper.GetString("ValPasswordLength"));
-                return false;
-            }
-            epErrors.SetError(txtLoginPassword, string.Empty);
-            return true;
-        }
-
-        private bool ValidateRegFullName(bool isSubmitting)
-        {
-            string val = txtRegFullName.Text.Trim();
-            if (string.IsNullOrEmpty(val))
-            {
-                if (isSubmitting)
-                    epErrors.SetError(txtRegFullName, CultureHelper.GetString("ValRequired"));
-                return false;
-            }
-            if (val.Length < 2)
-            {
-                epErrors.SetError(txtRegFullName, "Họ và tên tối thiểu 2 ký tự.");
-                return false;
-            }
-            epErrors.SetError(txtRegFullName, string.Empty);
-            return true;
-        }
-
-        private bool ValidateRegUsername(bool isSubmitting)
-        {
-            string val = txtRegUsername.Text.Trim();
-            if (string.IsNullOrEmpty(val))
-            {
-                if (isSubmitting)
-                    epErrors.SetError(txtRegUsername, CultureHelper.GetString("ValRequired"));
-                return false;
-            }
-            if (val.Length < 4 || val.Length > 50)
-            {
-                epErrors.SetError(txtRegUsername, CultureHelper.GetString("ValUsernameLength"));
-                return false;
-            }
-            if (!Regex.IsMatch(val, @"^[a-zA-Z0-9_]+$"))
-            {
-                epErrors.SetError(txtRegUsername, CultureHelper.GetString("ValUsernameFormat"));
-                return false;
-            }
-            epErrors.SetError(txtRegUsername, string.Empty);
-            return true;
-        }
-
-        private bool ValidateRegEmail(bool isSubmitting)
-        {
-            string val = txtRegEmail.Text.Trim();
-            if (string.IsNullOrEmpty(val))
-            {
-                if (isSubmitting)
-                    epErrors.SetError(txtRegEmail, CultureHelper.GetString("ValRequired"));
-                return false;
-            }
-            if (!Regex.IsMatch(val, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
-            {
-                epErrors.SetError(txtRegEmail, CultureHelper.GetString("ValEmailFormat"));
-                return false;
-            }
-            epErrors.SetError(txtRegEmail, string.Empty);
-            return true;
-        }
-
-        private bool ValidateRegPhone(bool isSubmitting)
-        {
-            string val = txtRegPhone.Text.Trim();
-            if (string.IsNullOrEmpty(val))
-            {
-                if (isSubmitting)
-                    epErrors.SetError(txtRegPhone, CultureHelper.GetString("ValRequired"));
-                return false;
-            }
-            if (!Regex.IsMatch(val, @"^0\d{9}$"))
-            {
-                epErrors.SetError(txtRegPhone, CultureHelper.GetString("ValPhoneFormat"));
-                return false;
-            }
-            epErrors.SetError(txtRegPhone, string.Empty);
-            return true;
-        }
-
-        private bool ValidateRegPassword(bool isSubmitting)
-        {
-            string val = txtRegPassword.Text;
-            if (string.IsNullOrEmpty(val))
-            {
-                if (isSubmitting)
-                    epErrors.SetError(txtRegPassword, CultureHelper.GetString("ValRequired"));
-                return false;
-            }
-            if (val.Length < 6)
-            {
-                epErrors.SetError(txtRegPassword, CultureHelper.GetString("ValPasswordLength"));
-                return false;
-            }
-            epErrors.SetError(txtRegPassword, string.Empty);
-            return true;
-        }
-
-        private bool ValidateRegConfirmPassword(bool isSubmitting)
-        {
-            string val = txtRegConfirmPassword.Text;
-            if (string.IsNullOrEmpty(val))
-            {
-                if (isSubmitting)
-                    epErrors.SetError(txtRegConfirmPassword, CultureHelper.GetString("ValRequired"));
-                return false;
-            }
-            if (val != txtRegPassword.Text)
-            {
-                epErrors.SetError(txtRegConfirmPassword, CultureHelper.GetString("ValPasswordMatch"));
-                return false;
-            }
-            epErrors.SetError(txtRegConfirmPassword, string.Empty);
-            return true;
-        }
-
-        private bool ValidateRegSecurityQuestion(bool isSubmitting)
-        {
-            if (cboRegSecurityQuestion.SelectedIndex < 0)
-            {
-                if (isSubmitting)
-                    epErrors.SetError(cboRegSecurityQuestion, CultureHelper.GetString("ValSecurityQuestion"));
-                return false;
-            }
-            epErrors.SetError(cboRegSecurityQuestion, string.Empty);
-            return true;
-        }
-
-        private bool ValidateRegSecurityAnswer(bool isSubmitting)
-        {
-            string val = txtRegSecurityAnswer.Text.Trim();
-            if (string.IsNullOrEmpty(val))
-            {
-                if (isSubmitting)
-                    epErrors.SetError(txtRegSecurityAnswer, CultureHelper.GetString("ValSecurityAnswer"));
-                return false;
-            }
-            epErrors.SetError(txtRegSecurityAnswer, string.Empty);
-            return true;
-        }
-
-        private bool ValidateForgotUserOrEmail(bool isSubmitting)
-        {
-            string val = txtForgotUserOrEmail.Text.Trim();
-            if (string.IsNullOrEmpty(val))
-            {
-                if (isSubmitting)
-                    epErrors.SetError(txtForgotUserOrEmail, CultureHelper.GetString("ValRequired"));
-                return false;
-            }
-            epErrors.SetError(txtForgotUserOrEmail, string.Empty);
-            return true;
-        }
-
-        private bool ValidateForgotOtp(bool isSubmitting)
-        {
-            string val = txtForgotOtp.Text.Trim();
-            if (string.IsNullOrEmpty(val))
-            {
-                if (isSubmitting)
-                    epErrors.SetError(txtForgotOtp, CultureHelper.GetString("ValRequired"));
-                return false;
-            }
-            if (!Regex.IsMatch(val, @"^\d{6}$"))
-            {
-                epErrors.SetError(txtForgotOtp, CultureHelper.GetString("ValOtpFormat"));
-                return false;
-            }
-            epErrors.SetError(txtForgotOtp, string.Empty);
-            return true;
-        }
-
-        private bool ValidateForgotSecurityAnswer(bool isSubmitting)
-        {
-            string val = txtForgotSecurityAnswer.Text.Trim();
-            if (string.IsNullOrEmpty(val))
-            {
-                if (isSubmitting)
-                    epErrors.SetError(txtForgotSecurityAnswer, CultureHelper.GetString("ValSecurityAnswer"));
-                return false;
-            }
-            epErrors.SetError(txtForgotSecurityAnswer, string.Empty);
-            return true;
-        }
-
-        private bool ValidateForgotNewPass(bool isSubmitting)
-        {
-            string val = txtForgotNewPass.Text;
-            if (string.IsNullOrEmpty(val))
-            {
-                if (isSubmitting)
-                    epErrors.SetError(txtForgotNewPass, CultureHelper.GetString("ValRequired"));
-                return false;
-            }
-            if (val.Length < 6)
-            {
-                epErrors.SetError(txtForgotNewPass, CultureHelper.GetString("ValPasswordLength"));
-                return false;
-            }
-            epErrors.SetError(txtForgotNewPass, string.Empty);
-            return true;
-        }
-
-        private bool ValidateForgotConfirmPass(bool isSubmitting)
-        {
-            string val = txtForgotConfirmPass.Text;
-            if (string.IsNullOrEmpty(val))
-            {
-                if (isSubmitting)
-                    epErrors.SetError(txtForgotConfirmPass, CultureHelper.GetString("ValRequired"));
-                return false;
-            }
-            if (val != txtForgotNewPass.Text)
-            {
-                epErrors.SetError(txtForgotConfirmPass, CultureHelper.GetString("ValPasswordMatch"));
-                return false;
-            }
-            epErrors.SetError(txtForgotConfirmPass, string.Empty);
-            return true;
-        }
-
-        // ==========================================
-        // 6. XỬ LÝ NGHIỆP VỤ BỌC TRY-CATCH CHẶT CHẼ
-        // ==========================================
 
         private void LoadUserPreferences()
         {
@@ -601,9 +175,8 @@ namespace QuanLyVanTai.UI.Forms
                 var prefs = SessionManager.LoadPreferences();
                 if (prefs.RememberMe && !string.IsNullOrEmpty(prefs.SavedUsername))
                 {
-                    txtLoginUsername.Text = prefs.SavedUsername;
+                    inpLoginUser.Text = prefs.SavedUsername;
                     chkRememberMe.Checked = true;
-                    txtLoginPassword.Focus();
                 }
             }
             catch (Exception ex)
@@ -612,31 +185,777 @@ namespace QuanLyVanTai.UI.Forms
             }
         }
 
+        // ==========================================
+        // 2. ĐA NGÔN NGỮ
+        // ==========================================
+        private void UpdateLocalizedTexts()
+        {
+            if (!_isLoaded) return;
+
+            Text = T("AuthWindowTitle");
+
+            lblBrandName.Text = T("BrandName");
+            lblBrandTagline.Text = T("BrandTagline");
+
+            lblFooterHotline.Text = T("FooterHotline");
+            string ver = GetAppVersion();
+            _footerCopyrightLong = string.Format(T("FooterCopyrightFormat"), ver);
+            _footerCopyrightShort = string.Format(T("FooterCopyrightShortFormat"), ver);
+            lblFooterCopyright.Text = _footerCopyrightLong;
+
+            if (cboLanguage.SelectedValue?.ToString() != CultureHelper.CurrentCulture.Name)
+            {
+                SyncLanguageCombo();
+            }
+
+            // --- Login ---
+            lblLoginTitle.Text = T("TabLogin");
+            lblLoginSub.Text = T("LoginSubtitle");
+            lblLoginUser.Text = T("UsernameOrEmail") + " *";
+            inpLoginUser.Placeholder = T("LoginUserPlaceholder");
+            lblLoginPass.Text = T("Password") + " *";
+            inpLoginPass.Placeholder = T("LoginPassPlaceholder");
+            chkRememberMe.Text = T("RememberMe");
+            lnkForgotPassword.Text = T("ForgotPasswordLink");
+            btnSubmitLogin.Text = " " + T("TabLogin");
+            string noAcc = T("NoAccountPrompt");
+            string regNow = T("RegisterNow");
+            lnkGoToRegister.Text = noAcc + " " + regNow;
+            lnkGoToRegister.LinkArea = new LinkArea(noAcc.Length + 1, regNow.Length);
+
+            // --- Register ---
+            lblRegTitle.Text = T("RegisterTitle");
+            lblRegFullName.Text = T("FullName") + " *";
+            lblRegUsername.Text = T("Username") + " *";
+            lblRegEmail.Text = T("EmailShort") + " *";
+            lblRegPhone.Text = T("PhoneNumber") + " *";
+            lblRegPassword.Text = T("Password") + " *";
+            lblRegConfirmPassword.Text = T("ConfirmPassword") + " *";
+            lblRegSecurityQuestion.Text = T("SecurityQuestion") + " *";
+            cboRegSecurityQuestion.Placeholder = T("RegQuestionPlaceholder");
+            lblRegAnswer.Text = T("SecurityAnswerLabel") + " *";
+            inpRegFullName.Placeholder = T("RegFullNamePlaceholder");
+            inpRegUsername.Placeholder = T("RegUsernamePlaceholder");
+            inpRegEmail.Placeholder = T("RegEmailPlaceholder");
+            inpRegPhone.Placeholder = T("RegPhonePlaceholder");
+            inpRegPassword.Placeholder = T("RegPasswordPlaceholder");
+            inpRegConfirmPassword.Placeholder = T("RegConfirmPlaceholder");
+            inpRegAnswer.Placeholder = T("RegAnswerPlaceholder");
+            lblRegPassHint.Text = T("HintPassword");
+            btnSubmitRegister.Text = " " + T("BtnRegisterText");
+            string haveAcc = T("HaveAccountPrompt");
+            string loginNow = T("LoginNow");
+            lnkGoToLogin.Text = haveAcc + " " + loginNow;
+            lnkGoToLogin.LinkArea = new LinkArea(haveAcc.Length + 1, loginNow.Length);
+            PopulateSecurityQuestions();
+            ApplyRegBanner();
+
+            // --- Forgot: stepper + step 1 ---
+            stepIndicator1.Step1Text = T("Step1Label");
+            stepIndicator1.Step2Text = T("Step2Label");
+            stepIndicator2.Step1Text = T("Step1Label");
+            stepIndicator2.Step2Text = T("Step2Label");
+            stepIndicator3.Step1Text = T("Step1Label");
+            stepIndicator3.Step2Text = T("Step2Label");
+
+            lblForgotTitle.Text = T("ForgotTitle");
+            lblForgotSub1.Text = T("ForgotSubtitleStep1");
+            lblForgotTarget.Text = T("UsernameOrEmail") + " *";
+            inpForgotTarget.Placeholder = T("LoginUserPlaceholder");
+            lblForgotMethod.Text = T("VerifyMethodLabel");
+            optMethodOtp.Title = T("MethodOtpTitle");
+            optMethodOtp.Description = T("MethodOtpDesc");
+            optMethodQuestion.Title = T("MethodQuestionTitle");
+            optMethodQuestion.Description = T("MethodQuestionDesc");
+            btnForgotContinue.Text = " " + T("BtnContinue");
+
+            string backText = "← " + T("BackToLogin");
+            foreach (var lnk in new[] { lnkBackToLogin1, lnkBackToLogin2, lnkBackToLogin3 })
+            {
+                lnk.Text = backText;
+                lnk.LinkArea = new LinkArea(0, backText.Length);
+            }
+
+            // --- Forgot: step 2 (OTP) ---
+            lblOtpTitle.Text = T("Step2Label");
+            lblOtpSub.Text = T("ForgotSubtitleStep2Otp");
+            lblOtpCode.Text = T("ForgotOtpLabel") + " *";
+            inpForgotOtp.Placeholder = T("ForgotOtpPlaceholder");
+            inpForgotOtp.TrailingLinkText = T("ResendOtp");
+            lblOtpNewPass.Text = T("NewPassword") + " *";
+            inpForgotNewPass.Placeholder = T("RegPasswordPlaceholder");
+            lblOtpNewPassHint.Text = T("HintPassword");
+            lblOtpConfirmPass.Text = T("ConfirmNewPassword") + " *";
+            inpForgotConfirmPass.Placeholder = T("ConfirmNewPlaceholder");
+            btnResetPasswordOtp.Text = " " + T("BtnResetPasswordText");
+
+            // --- Forgot: step 2 (Security question) ---
+            lblQTitle.Text = T("Step2Label");
+            lblQSub.Text = T("ForgotSubtitleStep2Question");
+            lblQuestionCaption.Text = string.Format(T("QuestionCaptionFormat"), _forgotTarget);
+            lblSecurityAnswerLbl.Text = T("SecurityAnswerLabel") + " *";
+            inpForgotSecurityAnswer.Placeholder = T("RegAnswerPlaceholder");
+            lblQNewPass.Text = T("NewPassword") + " *";
+            inpForgotNewPassQ.Placeholder = T("RegPasswordPlaceholder");
+            lblQNewPassHint.Text = T("HintPassword");
+            lblQConfirmPass.Text = T("ConfirmNewPassword") + " *";
+            inpForgotConfirmPassQ.Placeholder = T("ConfirmNewPlaceholder");
+            btnResetPasswordQuestion.Text = " " + T("BtnResetPasswordText");
+
+            ApplyLoginNotice();
+            SetupTooltips();
+
+            ClearAllFieldErrors();
+            LayoutCurrentView();
+        }
+
+        private void PopulateSecurityQuestions()
+        {
+            int selected = cboRegSecurityQuestion.SelectedIndex;
+            cboRegSecurityQuestion.SetItems(new[]
+            {
+                T("Question1"),
+                T("Question2"),
+                T("Question3"),
+                T("Question4")
+            });
+            if (selected >= 0 && selected < cboRegSecurityQuestion.Items.Count)
+            {
+                cboRegSecurityQuestion.SelectedIndex = selected;
+            }
+        }
+
+        private static string GetAppVersion()
+        {
+            string raw = Application.ProductVersion ?? string.Empty;
+            int plus = raw.IndexOf('+');
+            if (plus >= 0) raw = raw.Substring(0, plus);
+            if (string.IsNullOrWhiteSpace(raw)) return "1.0.0";
+            var parts = raw.Split('.');
+            return parts.Length >= 3 ? $"{parts[0]}.{parts[1]}.{parts[2]}" : raw;
+        }
+
+        // ==========================================
+        // 3. CHUYỂN MÀN HÌNH
+        // ==========================================
+        private void ShowView(AuthView view)
+        {
+            _currentView = view;
+
+            if (view != AuthView.Register && _regBannerState != RegBannerState.None)
+            {
+                _regBannerState = RegBannerState.None;
+                _regBannerRaw = string.Empty;
+                ApplyRegBanner();
+            }
+
+            if (view == AuthView.Forgot)
+            {
+                string prefill = inpLoginUser.Text.Trim();
+                ResetForgotForms();
+                if (!string.IsNullOrEmpty(prefill)) inpForgotTarget.Text = prefill;
+                ClearAllFieldErrors();
+                ShowForgotStep(1, false);
+            }
+            else
+            {
+                ClearAllFieldErrors();
+            }
+
+            pnlViewLogin.Visible = view == AuthView.Login;
+            pnlViewRegister.Visible = view == AuthView.Register;
+            pnlViewForgot.Visible = view == AuthView.Forgot;
+            pnlBrandHeader.Visible = view != AuthView.Forgot;
+
+            if (view == AuthView.Login)
+            {
+                ApplyLoginNotice();
+                AcceptButton = btnSubmitLogin;
+            }
+            else if (view == AuthView.Register)
+            {
+                AcceptButton = btnSubmitRegister;
+            }
+
+            LayoutCurrentView();
+            FocusDefaultForCurrentView();
+        }
+
+        private void ShowForgotStep(int step, bool securityQuestion)
+        {
+            _forgotUseSecurityQuestion = securityQuestion;
+            optMethodOtp.Selected = !securityQuestion;
+            optMethodQuestion.Selected = securityQuestion;
+
+            pnlForgotStep1.Visible = step == 1;
+            pnlForgotStep2Otp.Visible = step == 2 && !securityQuestion;
+            pnlForgotStep2Question.Visible = step == 2 && securityQuestion;
+
+            AcceptButton = step == 1
+                ? btnForgotContinue
+                : securityQuestion ? btnResetPasswordQuestion : btnResetPasswordOtp;
+
+            if (_currentView == AuthView.Forgot)
+            {
+                LayoutCurrentView();
+                FocusDefaultForCurrentView();
+            }
+        }
+
+        private void SelectForgotMethod(bool securityQuestion)
+        {
+            if (_forgotUseSecurityQuestion == securityQuestion)
+            {
+                optMethodOtp.Selected = !securityQuestion;
+                optMethodQuestion.Selected = securityQuestion;
+                return;
+            }
+            _forgotUseSecurityQuestion = securityQuestion;
+            optMethodOtp.Selected = !securityQuestion;
+            optMethodQuestion.Selected = securityQuestion;
+        }
+
+        private void BackToLoginFromForgot()
+        {
+            ClearLoginNotice();
+            ShowView(AuthView.Login);
+        }
+
+        private void FocusDefaultForCurrentView()
+        {
+            if (!Visible && !IsHandleCreated) return;
+            switch (_currentView)
+            {
+                case AuthView.Login:
+                    if (string.IsNullOrEmpty(inpLoginUser.Text)) inpLoginUser.FocusInput();
+                    else inpLoginPass.FocusInput();
+                    break;
+                case AuthView.Register:
+                    inpRegFullName.FocusInput();
+                    break;
+                case AuthView.Forgot:
+                    if (pnlForgotStep1.Visible) inpForgotTarget.FocusInput();
+                    else if (pnlForgotStep2Otp.Visible)
+                    {
+                        if (string.IsNullOrEmpty(inpForgotOtp.Text)) inpForgotOtp.FocusInput();
+                        else inpForgotNewPass.FocusInput();
+                    }
+                    else inpForgotSecurityAnswer.FocusInput();
+                    break;
+            }
+        }
+
+        // ==========================================
+        // 4. BANNER / THÔNG BÁO
+        // ==========================================
+        private void ClearLoginNotice()
+        {
+            _loginNotice = LoginNoticeKind.None;
+            _loginNoticeArg = 0;
+            _loginNoticeKey = string.Empty;
+            _loginNoticeRaw = string.Empty;
+            pnlLoginBanner.Visible = false;
+        }
+
+        private void ApplyLoginNotice()
+        {
+            switch (_loginNotice)
+            {
+                case LoginNoticeKind.Attempts:
+                    pnlLoginBanner.SetMessage(AuthBannerKind.Warning,
+                        string.Format(T("LoginAttemptsWarnFormat"), _loginNoticeArg));
+                    pnlLoginBanner.Visible = true;
+                    break;
+                case LoginNoticeKind.Locked:
+                    pnlLoginBanner.SetMessage(AuthBannerKind.Error,
+                        string.Format(T("LoginLockedBannerFormat"), _loginNoticeArg));
+                    pnlLoginBanner.Visible = true;
+                    break;
+                case LoginNoticeKind.LocalizedSuccess:
+                    pnlLoginBanner.SetMessage(AuthBannerKind.Success, T(_loginNoticeKey));
+                    pnlLoginBanner.Visible = true;
+                    break;
+                case LoginNoticeKind.Raw:
+                    pnlLoginBanner.SetMessage(AuthBannerKind.Error, _loginNoticeRaw);
+                    pnlLoginBanner.Visible = true;
+                    break;
+                default:
+                    pnlLoginBanner.Visible = false;
+                    break;
+            }
+        }
+
+        private void ApplyRegBanner()
+        {
+            switch (_regBannerState)
+            {
+                case RegBannerState.Validation:
+                    pnlRegBanner.SetMessage(AuthBannerKind.Error, T("RegisterErrorBanner"));
+                    pnlRegBanner.Visible = true;
+                    lblRegSub.Text = T("RegisterSubtitleError");
+                    break;
+                case RegBannerState.Server:
+                    pnlRegBanner.SetMessage(AuthBannerKind.Error, _regBannerRaw);
+                    pnlRegBanner.Visible = true;
+                    lblRegSub.Text = T("RegisterSubtitle");
+                    break;
+                default:
+                    pnlRegBanner.Visible = false;
+                    lblRegSub.Text = T("RegisterSubtitle");
+                    break;
+            }
+        }
+
+        private void ApplyOtpBanner()
+        {
+            pnlOtpBanner.Visible = _showOtpBanner;
+            if (_showOtpBanner)
+            {
+                pnlOtpBanner.SetMessage(_otpBannerKind, _otpBannerText);
+            }
+        }
+
+        private void SetQuestionBanner(string message)
+        {
+            _questionBannerText = message ?? string.Empty;
+            pnlQuestionBanner.Visible = !string.IsNullOrEmpty(_questionBannerText);
+            if (pnlQuestionBanner.Visible)
+            {
+                pnlQuestionBanner.SetMessage(AuthBannerKind.Error, _questionBannerText);
+            }
+        }
+
+        // ==========================================
+        // 5. VALIDATE + INLINE ERROR
+        // ==========================================
+        private void ShowFieldError(AuthTextBox box, Label errLabel, string message)
+        {
+            box.HasError = true;
+            errLabel.Text = WarningGlyph + message;
+            errLabel.Visible = true;
+        }
+
+        private void ClearFieldError(AuthTextBox box, Label errLabel)
+        {
+            if (box.HasError) box.HasError = false;
+            errLabel.Visible = false;
+            errLabel.Text = string.Empty;
+        }
+
+        private void ShowQuestionError(string message)
+        {
+            cboRegSecurityQuestion.HasError = true;
+            lblRegQuestionErr.Text = WarningGlyph + message;
+            lblRegQuestionErr.Visible = true;
+        }
+
+        private void ClearQuestionError()
+        {
+            cboRegSecurityQuestion.HasError = false;
+            lblRegQuestionErr.Visible = false;
+            lblRegQuestionErr.Text = string.Empty;
+        }
+
+        private void RefreshRegValidationBanner()
+        {
+            if (_regBannerState != RegBannerState.Validation) return;
+            bool hasErrors = inpRegFullName.HasError || inpRegUsername.HasError || inpRegEmail.HasError
+                || inpRegPhone.HasError || inpRegPassword.HasError || inpRegConfirmPassword.HasError
+                || cboRegSecurityQuestion.HasError || inpRegAnswer.HasError;
+            if (hasErrors) return;
+            _regBannerState = RegBannerState.None;
+            ApplyRegBanner();
+        }
+
+        private void ClearRegisterErrors()
+        {
+            ClearFieldError(inpRegFullName, lblRegFullNameErr);
+            ClearFieldError(inpRegUsername, lblRegUsernameErr);
+            ClearFieldError(inpRegEmail, lblRegEmailErr);
+            ClearFieldError(inpRegPhone, lblRegPhoneErr);
+            ClearFieldError(inpRegPassword, lblRegPasswordErr);
+            ClearFieldError(inpRegConfirmPassword, lblRegConfirmPasswordErr);
+            ClearQuestionError();
+            ClearFieldError(inpRegAnswer, lblRegAnswerErr);
+        }
+
+        private void ClearForgotStep2OtpErrors()
+        {
+            ClearFieldError(inpForgotOtp, lblOtpErr);
+            ClearFieldError(inpForgotNewPass, lblOtpNewPassErr);
+            ClearFieldError(inpForgotConfirmPass, lblOtpConfirmErr);
+        }
+
+        private void ClearForgotStep2QuestionErrors()
+        {
+            ClearFieldError(inpForgotSecurityAnswer, lblSecurityAnswerErr);
+            ClearFieldError(inpForgotNewPassQ, lblQNewPassErr);
+            ClearFieldError(inpForgotConfirmPassQ, lblQConfirmErr);
+        }
+
+        private void ClearAllFieldErrors()
+        {
+            epErrors.Clear();
+            ClearFieldError(inpLoginUser, lblLoginUserErr);
+            ClearFieldError(inpLoginPass, lblLoginPassErr);
+            ClearRegisterErrors();
+            ClearFieldError(inpForgotTarget, lblForgotTargetErr);
+            ClearForgotStep2OtpErrors();
+            ClearForgotStep2QuestionErrors();
+        }
+
+        // ----- Login -----
+        private bool ValidateLoginUsername(bool show)
+        {
+            string val = inpLoginUser.Text.Trim();
+            if (val.Length == 0)
+            {
+                if (show || inpLoginUser.HasError) ShowFieldError(inpLoginUser, lblLoginUserErr, T("ValRequired"));
+                return false;
+            }
+            if (val.Length < 3)
+            {
+                ShowFieldError(inpLoginUser, lblLoginUserErr, T("ValUsernameLength"));
+                return false;
+            }
+            ClearFieldError(inpLoginUser, lblLoginUserErr);
+            return true;
+        }
+
+        private bool ValidateLoginPassword(bool show)
+        {
+            string val = inpLoginPass.Text;
+            if (val.Length == 0)
+            {
+                if (show || inpLoginPass.HasError) ShowFieldError(inpLoginPass, lblLoginPassErr, T("ValRequired"));
+                return false;
+            }
+            if (val.Length < 6)
+            {
+                ShowFieldError(inpLoginPass, lblLoginPassErr, T("ValPasswordLength"));
+                return false;
+            }
+            ClearFieldError(inpLoginPass, lblLoginPassErr);
+            return true;
+        }
+
+        // ----- Register -----
+        private bool ValidateRegFullName(bool show)
+        {
+            string val = inpRegFullName.Text.Trim();
+            if (val.Length == 0)
+            {
+                if (show || inpRegFullName.HasError) ShowFieldError(inpRegFullName, lblRegFullNameErr, T("ValRequired"));
+                return false;
+            }
+            if (val.Length < 2)
+            {
+                ShowFieldError(inpRegFullName, lblRegFullNameErr, T("ValFullNameLength"));
+                return false;
+            }
+            ClearFieldError(inpRegFullName, lblRegFullNameErr);
+            return true;
+        }
+
+        private bool ValidateRegUsername(bool show)
+        {
+            string val = inpRegUsername.Text.Trim();
+            if (val.Length == 0)
+            {
+                if (show || inpRegUsername.HasError) ShowFieldError(inpRegUsername, lblRegUsernameErr, T("ValRequired"));
+                return false;
+            }
+            if (val.Length < 4 || val.Length > 50)
+            {
+                ShowFieldError(inpRegUsername, lblRegUsernameErr, T("ValUsernameLength"));
+                return false;
+            }
+            if (!Regex.IsMatch(val, @"^[a-zA-Z0-9_]+$"))
+            {
+                ShowFieldError(inpRegUsername, lblRegUsernameErr, T("ValUsernameFormat"));
+                return false;
+            }
+            ClearFieldError(inpRegUsername, lblRegUsernameErr);
+            return true;
+        }
+
+        private bool ValidateRegEmail(bool show)
+        {
+            string val = inpRegEmail.Text.Trim();
+            if (val.Length == 0)
+            {
+                if (show || inpRegEmail.HasError) ShowFieldError(inpRegEmail, lblRegEmailErr, T("ValRequired"));
+                return false;
+            }
+            if (!Regex.IsMatch(val, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+            {
+                ShowFieldError(inpRegEmail, lblRegEmailErr, T("ValEmailFormat"));
+                return false;
+            }
+            ClearFieldError(inpRegEmail, lblRegEmailErr);
+            return true;
+        }
+
+        private bool ValidateRegPhone(bool show)
+        {
+            string val = inpRegPhone.Text.Trim();
+            if (val.Length == 0)
+            {
+                if (show || inpRegPhone.HasError) ShowFieldError(inpRegPhone, lblRegPhoneErr, T("ValRequired"));
+                return false;
+            }
+            if (!Regex.IsMatch(val, @"^0\d{9}$"))
+            {
+                ShowFieldError(inpRegPhone, lblRegPhoneErr, T("ValPhoneFormat"));
+                return false;
+            }
+            ClearFieldError(inpRegPhone, lblRegPhoneErr);
+            return true;
+        }
+
+        private bool ValidateRegPassword(bool show)
+        {
+            string val = inpRegPassword.Text;
+            if (val.Length == 0)
+            {
+                if (show || inpRegPassword.HasError) ShowFieldError(inpRegPassword, lblRegPasswordErr, T("ValRequired"));
+                return false;
+            }
+            if (val.Length < 6)
+            {
+                ShowFieldError(inpRegPassword, lblRegPasswordErr, T("ValPasswordLength"));
+                return false;
+            }
+            ClearFieldError(inpRegPassword, lblRegPasswordErr);
+            return true;
+        }
+
+        private bool ValidateRegConfirmPassword(bool show)
+        {
+            string val = inpRegConfirmPassword.Text;
+            if (val.Length == 0)
+            {
+                if (show || inpRegConfirmPassword.HasError) ShowFieldError(inpRegConfirmPassword, lblRegConfirmPasswordErr, T("ValRequired"));
+                return false;
+            }
+            if (val != inpRegPassword.Text)
+            {
+                ShowFieldError(inpRegConfirmPassword, lblRegConfirmPasswordErr, T("ValPasswordMatch"));
+                return false;
+            }
+            ClearFieldError(inpRegConfirmPassword, lblRegConfirmPasswordErr);
+            return true;
+        }
+
+        private bool ValidateRegSecurityQuestion(bool show)
+        {
+            if (cboRegSecurityQuestion.SelectedIndex < 0)
+            {
+                if (show || lblRegQuestionErr.Visible) ShowQuestionError(T("ValSecurityQuestion"));
+                return false;
+            }
+            ClearQuestionError();
+            return true;
+        }
+
+        private bool ValidateRegSecurityAnswer(bool show)
+        {
+            string val = inpRegAnswer.Text.Trim();
+            if (val.Length == 0)
+            {
+                if (show || inpRegAnswer.HasError) ShowFieldError(inpRegAnswer, lblRegAnswerErr, T("ValSecurityAnswer"));
+                return false;
+            }
+            ClearFieldError(inpRegAnswer, lblRegAnswerErr);
+            return true;
+        }
+
+        // ----- Forgot -----
+        private bool ValidateForgotTarget(bool show)
+        {
+            string val = inpForgotTarget.Text.Trim();
+            if (val.Length == 0)
+            {
+                if (show || inpForgotTarget.HasError) ShowFieldError(inpForgotTarget, lblForgotTargetErr, T("ValRequired"));
+                return false;
+            }
+            ClearFieldError(inpForgotTarget, lblForgotTargetErr);
+            return true;
+        }
+
+        private bool ValidateForgotOtp(bool show)
+        {
+            string val = inpForgotOtp.Text.Trim();
+            if (val.Length == 0)
+            {
+                if (show || inpForgotOtp.HasError) ShowFieldError(inpForgotOtp, lblOtpErr, T("ValRequired"));
+                return false;
+            }
+            if (!Regex.IsMatch(val, @"^\d{6}$"))
+            {
+                ShowFieldError(inpForgotOtp, lblOtpErr, T("ValOtpFormat"));
+                return false;
+            }
+            ClearFieldError(inpForgotOtp, lblOtpErr);
+            return true;
+        }
+
+        private bool ValidateForgotSecurityAnswer(bool show)
+        {
+            string val = inpForgotSecurityAnswer.Text.Trim();
+            if (val.Length == 0)
+            {
+                if (show || inpForgotSecurityAnswer.HasError) ShowFieldError(inpForgotSecurityAnswer, lblSecurityAnswerErr, T("ValSecurityAnswer"));
+                return false;
+            }
+            ClearFieldError(inpForgotSecurityAnswer, lblSecurityAnswerErr);
+            return true;
+        }
+
+        private bool ValidateNewPassword(AuthTextBox box, Label errLabel, bool show)
+        {
+            string val = box.Text;
+            if (val.Length == 0)
+            {
+                if (show || box.HasError) ShowFieldError(box, errLabel, T("ValRequired"));
+                return false;
+            }
+            if (val.Length < 6)
+            {
+                ShowFieldError(box, errLabel, T("ValPasswordLength"));
+                return false;
+            }
+            ClearFieldError(box, errLabel);
+            return true;
+        }
+
+        private bool ValidateConfirmPassword(AuthTextBox newPassBox, AuthTextBox confirmBox, Label errLabel, bool show)
+        {
+            string val = confirmBox.Text;
+            if (val.Length == 0)
+            {
+                if (show || confirmBox.HasError) ShowFieldError(confirmBox, errLabel, T("ValRequired"));
+                return false;
+            }
+            if (val != newPassBox.Text)
+            {
+                ShowFieldError(confirmBox, errLabel, T("ValPasswordMatch"));
+                return false;
+            }
+            ClearFieldError(confirmBox, errLabel);
+            return true;
+        }
+
+        // ==========================================
+        // 6. ĐĂNG KÝ SỰ KIỆN + VALIDATE REAL-TIME
+        // ==========================================
+        private void RegisterHandlers()
+        {
+            lnkGoToRegister.LinkClicked += (_, _) => ShowView(AuthView.Register);
+            lnkGoToLogin.LinkClicked += (_, _) => ShowView(AuthView.Login);
+            lnkForgotPassword.LinkClicked += (_, _) => ShowView(AuthView.Forgot);
+            lnkBackToLogin1.LinkClicked += (_, _) => BackToLoginFromForgot();
+            lnkBackToLogin2.LinkClicked += (_, _) => BackToLoginFromForgot();
+            lnkBackToLogin3.LinkClicked += (_, _) => BackToLoginFromForgot();
+
+            btnSubmitLogin.Click += BtnSubmitLogin_Click;
+            btnSubmitRegister.Click += BtnSubmitRegister_Click;
+            btnForgotContinue.Click += BtnForgotContinue_Click;
+            btnResetPasswordOtp.Click += BtnResetPasswordOtp_Click;
+            btnResetPasswordQuestion.Click += BtnResetPasswordQuestion_Click;
+
+            optMethodOtp.Click += (_, _) => SelectForgotMethod(false);
+            optMethodQuestion.Click += (_, _) => SelectForgotMethod(true);
+            inpForgotOtp.TrailingLink.LinkClicked += (_, _) => BtnResendOtp_Click();
+
+            inpLoginUser.ValueChanged += (_, _) => LiveValidate(inpLoginUser, ValidateLoginUsername);
+            inpLoginPass.ValueChanged += (_, _) => LiveValidate(inpLoginPass, ValidateLoginPassword);
+
+            inpRegFullName.ValueChanged += (_, _) => LiveValidate(inpRegFullName, ValidateRegFullName);
+            inpRegUsername.ValueChanged += (_, _) => LiveValidate(inpRegUsername, ValidateRegUsername);
+            inpRegEmail.ValueChanged += (_, _) => LiveValidate(inpRegEmail, ValidateRegEmail);
+            inpRegPhone.ValueChanged += (_, _) => LiveValidate(inpRegPhone, ValidateRegPhone);
+            inpRegPassword.ValueChanged += (_, _) =>
+            {
+                LiveValidate(inpRegPassword, ValidateRegPassword);
+                if (inpRegConfirmPassword.HasError) LiveValidate(inpRegConfirmPassword, ValidateRegConfirmPassword);
+            };
+            inpRegConfirmPassword.ValueChanged += (_, _) => LiveValidate(inpRegConfirmPassword, ValidateRegConfirmPassword);
+            cboRegSecurityQuestion.SelectedIndexChanged += (_, _) =>
+            {
+                if (lblRegQuestionErr.Visible && ValidateRegSecurityQuestion(false))
+                {
+                    RefreshRegValidationBanner();
+                    LayoutCurrentView();
+                }
+            };
+            inpRegAnswer.ValueChanged += (_, _) => LiveValidate(inpRegAnswer, ValidateRegSecurityAnswer);
+
+            inpForgotTarget.ValueChanged += (_, _) => LiveValidate(inpForgotTarget, ValidateForgotTarget);
+            inpForgotOtp.ValueChanged += (_, _) => LiveValidate(inpForgotOtp, ValidateForgotOtp);
+            inpForgotNewPass.ValueChanged += (_, _) =>
+            {
+                LiveValidate(inpForgotNewPass, b => ValidateNewPassword(inpForgotNewPass, lblOtpNewPassErr, b));
+                if (inpForgotConfirmPass.HasError)
+                {
+                    LiveValidate(inpForgotConfirmPass, b => ValidateConfirmPassword(inpForgotNewPass, inpForgotConfirmPass, lblOtpConfirmErr, b));
+                }
+            };
+            inpForgotConfirmPass.ValueChanged += (_, _) =>
+                LiveValidate(inpForgotConfirmPass, b => ValidateConfirmPassword(inpForgotNewPass, inpForgotConfirmPass, lblOtpConfirmErr, b));
+
+            inpForgotSecurityAnswer.ValueChanged += (_, _) => LiveValidate(inpForgotSecurityAnswer, ValidateForgotSecurityAnswer);
+            inpForgotNewPassQ.ValueChanged += (_, _) =>
+            {
+                LiveValidate(inpForgotNewPassQ, b => ValidateNewPassword(inpForgotNewPassQ, lblQNewPassErr, b));
+                if (inpForgotConfirmPassQ.HasError)
+                {
+                    LiveValidate(inpForgotConfirmPassQ, b => ValidateConfirmPassword(inpForgotNewPassQ, inpForgotConfirmPassQ, lblQConfirmErr, b));
+                }
+            };
+            inpForgotConfirmPassQ.ValueChanged += (_, _) =>
+                LiveValidate(inpForgotConfirmPassQ, b => ValidateConfirmPassword(inpForgotNewPassQ, inpForgotConfirmPassQ, lblQConfirmErr, b));
+        }
+
+        private void LiveValidate(AuthTextBox box, Func<bool, bool> validator)
+        {
+            if (!box.HasError) return;
+            if (validator(false))
+            {
+                RefreshRegValidationBanner();
+                LayoutCurrentView();
+            }
+        }
+
+        // ==========================================
+        // 7. XỬ LÝ NGHIỆP VỤ
+        // ==========================================
+        private void SetBusy(Control control, bool busy)
+        {
+            control.Enabled = !busy;
+            Cursor = busy ? Cursors.WaitCursor : Cursors.Default;
+        }
+
         private async void BtnSubmitLogin_Click(object? sender, EventArgs e)
         {
+            if (!btnSubmitLogin.Enabled) return;
             try
             {
+                ClearLoginNotice();
                 bool uValid = ValidateLoginUsername(true);
                 bool pValid = ValidateLoginPassword(true);
-
                 if (!uValid || !pValid)
                 {
-                    MessageBox.Show(
-                        "Vui lòng kiểm tra lại thông tin đăng nhập còn thiếu hoặc sai định dạng.",
-                        "Thông Báo Nhập Liệu",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning
-                    );
+                    LayoutCurrentView();
                     return;
                 }
 
-                btnSubmitLogin.Enabled = false;
-                Cursor = Cursors.WaitCursor;
+                SetBusy(btnSubmitLogin, true);
 
                 var req = new LoginRequestDto
                 {
-                    Username = txtLoginUsername.Text.Trim(),
-                    Password = txtLoginPassword.Text,
+                    Username = inpLoginUser.Text.Trim(),
+                    Password = inpLoginPass.Text,
                     RememberMe = chkRememberMe.Checked
                 };
 
@@ -644,60 +963,64 @@ namespace QuanLyVanTai.UI.Forms
 
                 if (result.Success)
                 {
-                    lblLoginLockoutStatus.Visible = false;
-                    MessageBox.Show(
-                        $"{result.Message}\nXin chào: {result.Account?.FullName} ({result.Account?.Role})",
-                        "Đăng Nhập Thành Công",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information
-                    );
-
                     DialogResult = DialogResult.OK;
                     Close();
+                    return;
+                }
+
+                if (result.IsLocked)
+                {
+                    if (result.LockoutRemainingMinutes > 0)
+                    {
+                        _loginNotice = LoginNoticeKind.Locked;
+                        _loginNoticeArg = result.LockoutRemainingMinutes;
+                        ClearFieldError(inpLoginPass, lblLoginPassErr);
+                    }
+                    else
+                    {
+                        _loginNotice = LoginNoticeKind.Raw;
+                        _loginNoticeRaw = result.Message;
+                    }
+                }
+                else if (result.RemainingAttempts > 0 && result.RemainingAttempts < 5)
+                {
+                    _loginNotice = LoginNoticeKind.Attempts;
+                    _loginNoticeArg = result.RemainingAttempts;
+                    ShowFieldError(inpLoginPass, lblLoginPassErr, T("LoginWrongCredentials"));
                 }
                 else
                 {
-                    if (result.IsLocked)
-                    {
-                        lblLoginLockoutStatus.Text = $"⚠ TÀI KHOẢN BỊ KHÓA\n{result.Message}";
-                        lblLoginLockoutStatus.ForeColor = ThemeConfig.DangerColor;
-                        lblLoginLockoutStatus.Visible = true;
-                    }
-                    else if (result.RemainingAttempts > 0 && result.RemainingAttempts < 5)
-                    {
-                        lblLoginLockoutStatus.Text = $"⚠ Cảnh báo: Bạn còn {result.RemainingAttempts} lần thử trước khi bị khóa tài khoản.";
-                        lblLoginLockoutStatus.ForeColor = ThemeConfig.WarningColor;
-                        lblLoginLockoutStatus.Visible = true;
-                    }
-
-                    MessageBox.Show(
-                        result.Message,
-                        "Đăng Nhập Thất Bại",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Error
-                    );
+                    ShowFieldError(inpLoginPass, lblLoginPassErr, result.Message);
                 }
+
+                ApplyLoginNotice();
+                LayoutCurrentView();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    $"Đã xảy ra sự cố không mong muốn trong quá trình xử lý đăng nhập:\n{ex.Message}",
-                    "Lỗi Hệ Thống",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
+                _loginNotice = LoginNoticeKind.Raw;
+                _loginNoticeRaw = ex.Message;
+                ApplyLoginNotice();
+                LayoutCurrentView();
             }
             finally
             {
-                btnSubmitLogin.Enabled = true;
-                Cursor = Cursors.Default;
+                SetBusy(btnSubmitLogin, false);
             }
         }
 
         private async void BtnSubmitRegister_Click(object? sender, EventArgs e)
         {
+            if (!btnSubmitRegister.Enabled) return;
             try
             {
+                if (_regBannerState != RegBannerState.None)
+                {
+                    _regBannerState = RegBannerState.None;
+                    _regBannerRaw = string.Empty;
+                    ApplyRegBanner();
+                }
+
                 bool vName = ValidateRegFullName(true);
                 bool vUser = ValidateRegUsername(true);
                 bool vEmail = ValidateRegEmail(true);
@@ -709,236 +1032,745 @@ namespace QuanLyVanTai.UI.Forms
 
                 if (!vName || !vUser || !vEmail || !vPhone || !vPass || !vConf || !vQuest || !vAns)
                 {
-                    MessageBox.Show(
-                        "Vui lòng điền đúng và đủ tất cả các trường thông tin có dấu (*).",
-                        "Thông Báo Nhập Liệu",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning
-                    );
+                    _regBannerState = RegBannerState.Validation;
+                    ApplyRegBanner();
+                    LayoutCurrentView();
                     return;
                 }
 
-                btnSubmitRegister.Enabled = false;
-                Cursor = Cursors.WaitCursor;
+                SetBusy(btnSubmitRegister, true);
 
                 var req = new RegisterRequestDto
                 {
-                    FullName = txtRegFullName.Text.Trim(),
-                    Username = txtRegUsername.Text.Trim(),
-                    Email = txtRegEmail.Text.Trim(),
-                    PhoneNumber = txtRegPhone.Text.Trim(),
-                    Password = txtRegPassword.Text,
-                    ConfirmPassword = txtRegConfirmPassword.Text,
+                    FullName = inpRegFullName.Text.Trim(),
+                    Username = inpRegUsername.Text.Trim(),
+                    Email = inpRegEmail.Text.Trim(),
+                    PhoneNumber = inpRegPhone.Text.Trim(),
+                    Password = inpRegPassword.Text,
+                    ConfirmPassword = inpRegConfirmPassword.Text,
                     SecurityQuestion = cboRegSecurityQuestion.SelectedItem?.ToString(),
-                    SecurityAnswer = txtRegSecurityAnswer.Text.Trim()
+                    SecurityAnswer = inpRegAnswer.Text.Trim()
                 };
 
                 var result = await _authService.RegisterAsync(req);
 
                 if (result.Success)
                 {
-                    MessageBox.Show(
-                        result.Message,
-                        "Đăng Ký Thành Công",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information
-                    );
+                    _loginNotice = LoginNoticeKind.LocalizedSuccess;
+                    _loginNoticeKey = "RegisterSuccessBanner";
+                    _loginNoticeRaw = string.Empty;
 
-                    // Điền sẵn username sang form login và chuyển sang tab login
-                    txtLoginUsername.Text = req.Username;
-                    txtLoginPassword.Clear();
+                    ResetRegisterForm();
+                    ClearLoginNoticeFields();
+                    inpLoginUser.Text = req.Username;
+                    inpLoginPass.Clear();
+
                     ShowView(AuthView.Login);
-                    txtLoginPassword.Focus();
+                    return;
+                }
+
+                _regBannerState = RegBannerState.Server;
+                _regBannerRaw = result.Message;
+                ApplyRegBanner();
+                LayoutCurrentView();
+            }
+            catch (Exception ex)
+            {
+                _regBannerState = RegBannerState.Server;
+                _regBannerRaw = ex.Message;
+                ApplyRegBanner();
+                LayoutCurrentView();
+            }
+            finally
+            {
+                SetBusy(btnSubmitRegister, false);
+            }
+        }
+
+        private async void BtnForgotContinue_Click(object? sender, EventArgs e)
+        {
+            if (!btnForgotContinue.Enabled) return;
+            try
+            {
+                if (!ValidateForgotTarget(true))
+                {
+                    LayoutCurrentView();
+                    return;
+                }
+
+                string target = inpForgotTarget.Text.Trim();
+                SetBusy(btnForgotContinue, true);
+
+                if (_forgotUseSecurityQuestion)
+                {
+                    var result = await _authService.GetSecurityQuestionAsync(target);
+                    if (result.Success && !string.IsNullOrWhiteSpace(result.SecurityQuestion))
+                    {
+                        _forgotTarget = target;
+                        _forgotSecurityQuestion = result.SecurityQuestion!;
+                        lblQuestionCaption.Text = string.Format(T("QuestionCaptionFormat"), target);
+                        lblQuestionText.Text = _forgotSecurityQuestion;
+                        ClearForgotStep2QuestionErrors();
+                        SetQuestionBanner(string.Empty);
+                        ShowForgotStep(2, true);
+                    }
+                    else
+                    {
+                        ShowFieldError(inpForgotTarget, lblForgotTargetErr, result.Message);
+                        LayoutCurrentView();
+                    }
                 }
                 else
                 {
-                    MessageBox.Show(
-                        result.Message,
-                        "Đăng Ký Không Thành Công",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning
-                    );
+                    var result = await _authService.RequestPasswordResetOtpAsync(target);
+                    if (result.Success)
+                    {
+                        _forgotTarget = target;
+                        inpForgotOtp.Text = result.GeneratedOtp ?? string.Empty;
+                        ClearForgotStep2OtpErrors();
+                        _showOtpBanner = true;
+                        _otpBannerKind = AuthBannerKind.Success;
+                        _otpBannerText = result.Message;
+                        ApplyOtpBanner();
+                        ShowForgotStep(2, false);
+                    }
+                    else
+                    {
+                        ShowFieldError(inpForgotTarget, lblForgotTargetErr, result.Message);
+                        LayoutCurrentView();
+                    }
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    $"Lỗi khi đăng ký tài khoản:\n{ex.Message}",
-                    "Lỗi Hệ Thống",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
+                ShowFieldError(inpForgotTarget, lblForgotTargetErr, ex.Message);
+                LayoutCurrentView();
             }
             finally
             {
-                btnSubmitRegister.Enabled = true;
-                Cursor = Cursors.Default;
+                SetBusy(btnForgotContinue, false);
             }
         }
 
-        private async void BtnSendOtp_Click(object? sender, EventArgs e)
+        private async void BtnResendOtp_Click()
         {
+            if (string.IsNullOrWhiteSpace(_forgotTarget)) return;
             try
             {
-                string target = txtForgotUserOrEmail.Text.Trim();
-                if (string.IsNullOrEmpty(target))
+                inpForgotOtp.TrailingLink.Enabled = false;
+                var result = await _authService.RequestPasswordResetOtpAsync(_forgotTarget);
+                if (result.Success)
                 {
-                    epErrors.SetError(txtForgotUserOrEmail, CultureHelper.GetString("ValRequired"));
-                    MessageBox.Show("Vui lòng nhập Email hoặc Tên đăng nhập để nhận mã OTP.", "Thông Báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    inpForgotOtp.Text = result.GeneratedOtp ?? string.Empty;
+                    ClearFieldError(inpForgotOtp, lblOtpErr);
+                    _showOtpBanner = true;
+                    _otpBannerKind = AuthBannerKind.Success;
+                    _otpBannerText = result.Message;
+                    ApplyOtpBanner();
+                    LayoutCurrentView();
+                }
+                else
+                {
+                    ShowFieldError(inpForgotOtp, lblOtpErr, result.Message);
+                    LayoutCurrentView();
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowFieldError(inpForgotOtp, lblOtpErr, ex.Message);
+                LayoutCurrentView();
+            }
+            finally
+            {
+                inpForgotOtp.TrailingLink.Enabled = true;
+            }
+        }
+
+        private async void BtnResetPasswordOtp_Click(object? sender, EventArgs e)
+        {
+            if (!btnResetPasswordOtp.Enabled) return;
+            try
+            {
+                bool vOtp = ValidateForgotOtp(true);
+                bool vNew = ValidateNewPassword(inpForgotNewPass, lblOtpNewPassErr, true);
+                bool vConf = ValidateConfirmPassword(inpForgotNewPass, inpForgotConfirmPass, lblOtpConfirmErr, true);
+                if (!vOtp || !vNew || !vConf)
+                {
+                    LayoutCurrentView();
                     return;
                 }
 
-                btnSendOtp.Enabled = false;
-                Cursor = Cursors.WaitCursor;
-
-                var result = await _authService.RequestPasswordResetOtpAsync(target);
+                SetBusy(btnResetPasswordOtp, true);
+                var result = await _authService.ResetPasswordWithOtpAsync(_forgotTarget, inpForgotOtp.Text.Trim(), inpForgotNewPass.Text);
 
                 if (result.Success)
                 {
-                    // Tự động điền mã OTP để hỗ trợ kiểm thử và thuận tiện cho người dùng
-                    if (!string.IsNullOrEmpty(result.GeneratedOtp))
-                    {
-                        txtForgotOtp.Text = result.GeneratedOtp;
-                    }
-
-                    MessageBox.Show(
-                        $"{result.Message}\n\n[MÃ OTP MÔ PHỎNG KIỂM THỬ: {result.GeneratedOtp}]",
-                        "Gửi Mã OTP Thành Công",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information
-                    );
-                }
-                else
-                {
-                    MessageBox.Show(result.Message, "Không Thể Gửi OTP", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Lỗi gửi mã OTP: {ex.Message}", "Lỗi Hệ Thống", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-            finally
-            {
-                btnSendOtp.Enabled = true;
-                Cursor = Cursors.Default;
-            }
-        }
-
-        private async void BtnCheckQuestion_Click(object? sender, EventArgs e)
-        {
-            try
-            {
-                string target = txtForgotUserOrEmail.Text.Trim();
-                if (string.IsNullOrEmpty(target))
-                {
-                    epErrors.SetError(txtForgotUserOrEmail, CultureHelper.GetString("ValRequired"));
-                    MessageBox.Show("Vui lòng nhập Tên đăng nhập hoặc Email để kiểm tra câu hỏi bảo mật.", "Thông Báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    CompletePasswordReset();
                     return;
                 }
 
-                btnCheckQuestion.Enabled = false;
-                Cursor = Cursors.WaitCursor;
-
-                var result = await _authService.GetSecurityQuestionAsync(target);
-
-                if (result.Success && !string.IsNullOrEmpty(result.SecurityQuestion))
+                if (result.Message.Contains("OTP", StringComparison.OrdinalIgnoreCase))
                 {
-                    lblDisplayQuestion.Text = $"❓ Câu hỏi: {result.SecurityQuestion}";
-                    lblDisplayQuestion.ForeColor = ThemeConfig.PrimaryColor;
-                    txtForgotSecurityAnswer.Focus();
+                    ShowFieldError(inpForgotOtp, lblOtpErr, result.Message);
                 }
                 else
                 {
-                    lblDisplayQuestion.Text = $"⚠ {result.Message}";
-                    lblDisplayQuestion.ForeColor = ThemeConfig.DangerColor;
-                    MessageBox.Show(result.Message, "Không Tìm Thấy Câu Hỏi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    _showOtpBanner = true;
+                    _otpBannerKind = AuthBannerKind.Error;
+                    _otpBannerText = result.Message;
+                    ApplyOtpBanner();
                 }
+                LayoutCurrentView();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Lỗi kiểm tra câu hỏi: {ex.Message}", "Lỗi Hệ Thống", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _showOtpBanner = true;
+                _otpBannerKind = AuthBannerKind.Error;
+                _otpBannerText = ex.Message;
+                ApplyOtpBanner();
+                LayoutCurrentView();
             }
             finally
             {
-                btnCheckQuestion.Enabled = true;
-                Cursor = Cursors.Default;
+                SetBusy(btnResetPasswordOtp, false);
             }
         }
 
-        private async void BtnSubmitResetPassword_Click(object? sender, EventArgs e)
+        private async void BtnResetPasswordQuestion_Click(object? sender, EventArgs e)
         {
+            if (!btnResetPasswordQuestion.Enabled) return;
             try
             {
-                bool vTarget = ValidateForgotUserOrEmail(true);
-                bool vNewPass = ValidateForgotNewPass(true);
-                bool vConfPass = ValidateForgotConfirmPass(true);
-
-                if (!vTarget || !vNewPass || !vConfPass)
+                bool vAns = ValidateForgotSecurityAnswer(true);
+                bool vNew = ValidateNewPassword(inpForgotNewPassQ, lblQNewPassErr, true);
+                bool vConf = ValidateConfirmPassword(inpForgotNewPassQ, inpForgotConfirmPassQ, lblQConfirmErr, true);
+                if (!vAns || !vNew || !vConf)
                 {
-                    MessageBox.Show("Vui lòng nhập đầy đủ thông tin mật khẩu mới hợp lệ.", "Thông Báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    LayoutCurrentView();
                     return;
                 }
 
-                btnSubmitResetPassword.Enabled = false;
-                Cursor = Cursors.WaitCursor;
-
-                PasswordResetResultDto result;
-                string target = txtForgotUserOrEmail.Text.Trim();
-                string newPass = txtForgotNewPass.Text;
-
-                if (radMethodEmail.Checked)
-                {
-                    if (!ValidateForgotOtp(true))
-                    {
-                        MessageBox.Show("Vui lòng nhập mã OTP 6 số hợp lệ.", "Thông Báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
-                    }
-
-                    result = await _authService.ResetPasswordWithOtpAsync(target, txtForgotOtp.Text.Trim(), newPass);
-                }
-                else
-                {
-                    if (!ValidateForgotSecurityAnswer(true))
-                    {
-                        MessageBox.Show("Vui lòng nhập câu trả lời bảo mật.", "Thông Báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
-                    }
-
-                    result = await _authService.ResetPasswordWithSecurityQuestionAsync(target, txtForgotSecurityAnswer.Text.Trim(), newPass);
-                }
+                SetBusy(btnResetPasswordQuestion, true);
+                var result = await _authService.ResetPasswordWithSecurityQuestionAsync(
+                    _forgotTarget, inpForgotSecurityAnswer.Text.Trim(), inpForgotNewPassQ.Text);
 
                 if (result.Success)
                 {
-                    MessageBox.Show(
-                        result.Message,
-                        "Đặt Lại Mật Khẩu Thành Công",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information
-                    );
-
-                    txtLoginUsername.Text = target;
-                    txtLoginPassword.Clear();
-                    txtForgotOtp.Clear();
-                    txtForgotSecurityAnswer.Clear();
-                    txtForgotNewPass.Clear();
-                    txtForgotConfirmPass.Clear();
-
-                    ShowView(AuthView.Login);
-                    txtLoginPassword.Focus();
+                    CompletePasswordReset();
+                    return;
                 }
-                else
-                {
-                    MessageBox.Show(result.Message, "Đặt Lại Mật Khẩu Thất Bại", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                }
+
+                SetQuestionBanner(result.Message);
+                LayoutCurrentView();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Lỗi đặt lại mật khẩu: {ex.Message}", "Lỗi Hệ Thống", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                SetQuestionBanner(ex.Message);
+                LayoutCurrentView();
             }
             finally
             {
-                btnSubmitResetPassword.Enabled = true;
-                Cursor = Cursors.Default;
+                SetBusy(btnResetPasswordQuestion, false);
+            }
+        }
+
+        private void CompletePasswordReset()
+        {
+            _loginNotice = LoginNoticeKind.LocalizedSuccess;
+            _loginNoticeKey = "ResetSuccessBanner";
+            _loginNoticeRaw = string.Empty;
+
+            string target = _forgotTarget;
+            ResetForgotForms();
+            ClearLoginNoticeFields();
+            inpLoginUser.Text = target;
+            inpLoginPass.Clear();
+            ShowView(AuthView.Login);
+        }
+
+        // ==========================================
+        // 8. RESET FORM
+        // ==========================================
+        private void ClearLoginNoticeFields()
+        {
+            ClearFieldError(inpLoginUser, lblLoginUserErr);
+            ClearFieldError(inpLoginPass, lblLoginPassErr);
+        }
+
+        private void ResetRegisterForm()
+        {
+            inpRegFullName.Clear();
+            inpRegUsername.Clear();
+            inpRegEmail.Clear();
+            inpRegPhone.Clear();
+            inpRegPassword.Clear();
+            inpRegConfirmPassword.Clear();
+            inpRegAnswer.Clear();
+            cboRegSecurityQuestion.SelectedIndex = -1;
+            ClearRegisterErrors();
+            _regBannerState = RegBannerState.None;
+            _regBannerRaw = string.Empty;
+            ApplyRegBanner();
+        }
+
+        private void ResetForgotForms()
+        {
+            inpForgotTarget.Clear();
+            inpForgotOtp.Clear();
+            inpForgotNewPass.Clear();
+            inpForgotConfirmPass.Clear();
+            inpForgotSecurityAnswer.Clear();
+            inpForgotNewPassQ.Clear();
+            inpForgotConfirmPassQ.Clear();
+
+            _forgotTarget = string.Empty;
+            _forgotSecurityQuestion = string.Empty;
+            _forgotUseSecurityQuestion = false;
+            optMethodOtp.Selected = true;
+            optMethodQuestion.Selected = false;
+
+            _showOtpBanner = false;
+            _otpBannerText = string.Empty;
+            pnlOtpBanner.Visible = false;
+
+            SetQuestionBanner(string.Empty);
+            lblQuestionText.Text = string.Empty;
+            lblQuestionCaption.Text = T("QuestionCaptionFormat").Replace("{0}", string.Empty).Trim();
+
+            ClearFieldError(inpForgotTarget, lblForgotTargetErr);
+            ClearForgotStep2OtpErrors();
+            ClearForgotStep2QuestionErrors();
+        }
+
+        // ==========================================
+        // 9. LAYOUT ĐỘNG (Responsive theo view + DPI)
+        // ==========================================
+        private int MeasureWrapped(Label label, int width, string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return Sc(16);
+            var measured = TextRenderer.MeasureText(text, label.Font, new Size(Math.Max(10, width), int.MaxValue),
+                TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl | TextFormatFlags.NoPrefix);
+            return Math.Max(Sc(16), measured.Height + Sc(2));
+        }
+
+        private int LayoutFieldBlock(Label label, AuthTextBox box, Label errLabel, int x, int y, int width, Label? hintLabel = null)
+        {
+            label.Location = new Point(x, y);
+            int labelH = label.PreferredHeight > 0 ? label.PreferredHeight : Sc(16);
+            y += labelH + Sc(5);
+
+            box.Location = new Point(x, y);
+            box.Size = new Size(width, Sc(42));
+            y += Sc(42);
+
+            if (hintLabel != null)
+            {
+                y += Sc(3);
+                hintLabel.Location = new Point(x + Sc(2), y);
+                hintLabel.Size = new Size(width - Sc(4), Sc(16));
+                y += Sc(16);
+            }
+
+            if (errLabel.Visible && !string.IsNullOrWhiteSpace(errLabel.Text))
+            {
+                int errH = MeasureWrapped(errLabel, width, errLabel.Text);
+                errLabel.Location = new Point(x, y + Sc(3));
+                errLabel.Size = new Size(width, errH);
+                y += Sc(3) + errH;
+            }
+            return y;
+        }
+
+        private void LayoutCurrentView()
+        {
+            if (!_isLoaded) return;
+
+            _scale = DeviceDpi > 0 ? DeviceDpi / 96f : 1f;
+            int padX = Sc(36);
+            int top = Sc(24);
+            int bottom = Sc(20);
+            int footerH = Sc(40);
+
+            // Brand header
+            pnlBrandTile.Size = new Size(Sc(40), Sc(40));
+            picBrandLogo.IconSize = Sc(21);
+            picBrandLogo.Size = new Size(Sc(21), Sc(21));
+            picBrandLogo.Location = new Point(Sc(9), Sc(9));
+            lblBrandName.Location = new Point(Sc(52), 0);
+            lblBrandTagline.Location = new Point(Sc(52), Sc(23));
+
+            int contentW;
+            int contentBottom;
+
+            if (_currentView == AuthView.Login)
+            {
+                contentW = Sc(380);
+                pnlBrandHeader.Location = new Point(padX, top);
+                pnlBrandHeader.Size = new Size(contentW, Sc(42));
+                pnlViewLogin.Location = new Point(padX, Sc(88));
+                int h = LayoutLogin();
+                contentBottom = Sc(88) + h;
+            }
+            else if (_currentView == AuthView.Register)
+            {
+                contentW = Sc(588);
+                pnlBrandHeader.Location = new Point(padX, top);
+                pnlBrandHeader.Size = new Size(Sc(380), Sc(42));
+                pnlViewRegister.Location = new Point(padX, Sc(88));
+                int h = LayoutRegister();
+                contentBottom = Sc(88) + h;
+            }
+            else
+            {
+                contentW = Sc(380);
+                pnlViewForgot.Location = new Point(padX, top);
+                int h = LayoutForgot();
+                contentBottom = top + h;
+            }
+
+            pnlBrandHeader.Visible = _currentView != AuthView.Forgot;
+
+            int formW = contentW + 2 * padX;
+            int formH = contentBottom + bottom + footerH;
+
+            Point? keepCenter = _shown ? new Point(Left + Width / 2, Top + Height / 2) : null;
+
+            pnlFooter.Height = footerH;
+            ClientSize = new Size(formW, formH);
+            LayoutFooter(formW, footerH);
+
+            if (keepCenter.HasValue)
+            {
+                var wa = Screen.FromControl(this).WorkingArea;
+                int nx = keepCenter.Value.X - Width / 2;
+                int ny = keepCenter.Value.Y - Height / 2;
+                nx = Math.Max(wa.Left, Math.Min(nx, wa.Right - Width));
+                ny = Math.Max(wa.Top, Math.Min(ny, wa.Bottom - Height));
+                Location = new Point(nx, Math.Max(wa.Top, ny));
+            }
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            _shown = true;
+            FocusDefaultForCurrentView();
+        }
+
+        private int LayoutLogin()
+        {
+            Panel p = pnlViewLogin;
+            int W = Sc(380);
+            p.Width = W;
+            int y = 0;
+
+            lblLoginTitle.Location = new Point(0, y);
+            y += (lblLoginTitle.PreferredHeight > 0 ? lblLoginTitle.PreferredHeight : Sc(30)) + Sc(2);
+            lblLoginSub.Location = new Point(0, y);
+            lblLoginSub.MaximumSize = new Size(W, 0);
+            y += (lblLoginSub.PreferredHeight > 0 ? lblLoginSub.PreferredHeight : Sc(20)) + Sc(18);
+
+            if (pnlLoginBanner.Visible)
+            {
+                pnlLoginBanner.Width = W;
+                pnlLoginBanner.Height = pnlLoginBanner.ComputeHeight(W);
+                pnlLoginBanner.Location = new Point(0, y);
+                y += pnlLoginBanner.Height + Sc(14);
+            }
+
+            y = LayoutFieldBlock(lblLoginUser, inpLoginUser, lblLoginUserErr, 0, y, W);
+            y += Sc(14);
+            y = LayoutFieldBlock(lblLoginPass, inpLoginPass, lblLoginPassErr, 0, y, W);
+            y += Sc(10);
+
+            int rowY = y;
+            chkRememberMe.Location = new Point(0, rowY);
+            chkRememberMe.Size = new Size(Sc(180), Sc(22));
+            lnkForgotPassword.Location = new Point(W - lnkForgotPassword.PreferredWidth, rowY + (Sc(22) - lnkForgotPassword.PreferredHeight) / 2);
+            y = rowY + Sc(22) + Sc(20);
+
+            btnSubmitLogin.Location = new Point(0, y);
+            btnSubmitLogin.Size = new Size(W, Sc(44));
+            y += Sc(44) + Sc(18);
+
+            lnkGoToRegister.Location = new Point(0, y);
+            lnkGoToRegister.Size = new Size(W, Sc(22));
+            y += Sc(22);
+
+            p.Height = y;
+            return y;
+        }
+
+        private int LayoutRegister()
+        {
+            Panel p = pnlViewRegister;
+            int W = Sc(588);
+            p.Width = W;
+            int y = 0;
+
+            lblRegTitle.Location = new Point(0, y);
+            y += (lblRegTitle.PreferredHeight > 0 ? lblRegTitle.PreferredHeight : Sc(30)) + Sc(2);
+            lblRegSub.Location = new Point(0, y);
+            lblRegSub.MaximumSize = new Size(W, 0);
+            y += (lblRegSub.PreferredHeight > 0 ? lblRegSub.PreferredHeight : Sc(20)) + Sc(16);
+
+            if (pnlRegBanner.Visible)
+            {
+                pnlRegBanner.Width = W;
+                pnlRegBanner.Height = pnlRegBanner.ComputeHeight(W);
+                pnlRegBanner.Location = new Point(0, y);
+                y += pnlRegBanner.Height + Sc(14);
+            }
+
+            int col1 = 0;
+            int col2 = Sc(303);
+            int colW = Sc(285);
+            int rowGap = Sc(14);
+
+            // Row 1: Họ và tên | Tên đăng nhập
+            int y1 = LayoutFieldBlock(lblRegFullName, inpRegFullName, lblRegFullNameErr, col1, y, colW);
+            int y2 = LayoutFieldBlock(lblRegUsername, inpRegUsername, lblRegUsernameErr, col2, y, colW);
+            y = Math.Max(y1, y2) + rowGap;
+
+            // Row 2: Email | Số điện thoại
+            y1 = LayoutFieldBlock(lblRegEmail, inpRegEmail, lblRegEmailErr, col1, y, colW);
+            y2 = LayoutFieldBlock(lblRegPhone, inpRegPhone, lblRegPhoneErr, col2, y, colW);
+            y = Math.Max(y1, y2) + rowGap;
+
+            // Row 3: Mật khẩu | Xác nhận mật khẩu
+            y1 = LayoutFieldBlock(lblRegPassword, inpRegPassword, lblRegPasswordErr, col1, y, colW, lblRegPassHint);
+            y2 = LayoutFieldBlock(lblRegConfirmPassword, inpRegConfirmPassword, lblRegConfirmPasswordErr, col2, y, colW);
+            y = Math.Max(y1, y2) + rowGap;
+
+            // Row 4: Câu hỏi bảo mật (ComboBox) | Trả lời bảo mật
+            lblRegSecurityQuestion.Location = new Point(col1, y);
+            int labelH = lblRegSecurityQuestion.PreferredHeight > 0 ? lblRegSecurityQuestion.PreferredHeight : Sc(16);
+            int comboSlotY = y + labelH + Sc(5);
+            cboRegSecurityQuestion.Location = new Point(col1, comboSlotY);
+            cboRegSecurityQuestion.Size = new Size(colW, Sc(42));
+            y1 = comboSlotY + Sc(42);
+            if (lblRegQuestionErr.Visible && !string.IsNullOrWhiteSpace(lblRegQuestionErr.Text))
+            {
+                int errH = MeasureWrapped(lblRegQuestionErr, colW, lblRegQuestionErr.Text);
+                lblRegQuestionErr.Location = new Point(col1, y1 + Sc(3));
+                lblRegQuestionErr.Size = new Size(colW, errH);
+                y1 += Sc(3) + errH;
+            }
+            y2 = LayoutFieldBlock(lblRegAnswer, inpRegAnswer, lblRegAnswerErr, col2, y, colW);
+            y = Math.Max(y1, y2) + Sc(18);
+
+            btnSubmitRegister.Location = new Point(0, y);
+            btnSubmitRegister.Size = new Size(W, Sc(44));
+            y += Sc(44) + Sc(18);
+
+            lnkGoToLogin.Location = new Point(0, y);
+            lnkGoToLogin.Size = new Size(W, Sc(22));
+            y += Sc(22);
+
+            p.Height = y;
+            return y;
+        }
+
+        private int LayoutForgot()
+        {
+            int W = Sc(380);
+            pnlViewForgot.Width = W;
+            int h1 = LayoutForgotStep1();
+            int h2 = LayoutForgotStep2Otp();
+            int h3 = LayoutForgotStep2Question();
+
+            int h = pnlForgotStep1.Visible ? h1 : pnlForgotStep2Otp.Visible ? h2 : h3;
+            pnlViewForgot.Height = h;
+            return h;
+        }
+
+        private int LayoutForgotStep1()
+        {
+            Panel p = pnlForgotStep1;
+            int W = Sc(380);
+            p.Width = W;
+            int y = 0;
+
+            stepIndicator1.Location = new Point(0, 0);
+            stepIndicator1.Size = new Size(W, Sc(28));
+            y += Sc(28) + Sc(18);
+
+            lblForgotTitle.Location = new Point(0, y);
+            y += (lblForgotTitle.PreferredHeight > 0 ? lblForgotTitle.PreferredHeight : Sc(30)) + Sc(2);
+            lblForgotSub1.Location = new Point(0, y);
+            lblForgotSub1.MaximumSize = new Size(W, 0);
+            y += (lblForgotSub1.PreferredHeight > 0 ? lblForgotSub1.PreferredHeight : Sc(20)) + Sc(18);
+
+            y = LayoutFieldBlock(lblForgotTarget, inpForgotTarget, lblForgotTargetErr, 0, y, W);
+            y += Sc(14);
+
+            lblForgotMethod.Location = new Point(0, y);
+            y += (lblForgotMethod.PreferredHeight > 0 ? lblForgotMethod.PreferredHeight : Sc(16)) + Sc(8);
+
+            optMethodOtp.Location = new Point(0, y);
+            optMethodOtp.Size = new Size(W, Sc(58));
+            y += Sc(58) + Sc(8);
+
+            optMethodQuestion.Location = new Point(0, y);
+            optMethodQuestion.Size = new Size(W, Sc(58));
+            y += Sc(58) + Sc(18);
+
+            btnForgotContinue.Location = new Point(0, y);
+            btnForgotContinue.Size = new Size(W, Sc(44));
+            y += Sc(44) + Sc(18);
+
+            lnkBackToLogin1.Location = new Point(0, y);
+            lnkBackToLogin1.Size = new Size(W, Sc(22));
+            y += Sc(22);
+
+            p.Height = y;
+            return y;
+        }
+
+        private int LayoutForgotStep2Otp()
+        {
+            Panel p = pnlForgotStep2Otp;
+            int W = Sc(380);
+            p.Width = W;
+            int y = 0;
+
+            stepIndicator2.Location = new Point(0, 0);
+            stepIndicator2.Size = new Size(W, Sc(28));
+            y += Sc(28) + Sc(18);
+
+            lblOtpTitle.Location = new Point(0, y);
+            y += (lblOtpTitle.PreferredHeight > 0 ? lblOtpTitle.PreferredHeight : Sc(30)) + Sc(2);
+            lblOtpSub.Location = new Point(0, y);
+            lblOtpSub.MaximumSize = new Size(W, 0);
+            y += (lblOtpSub.PreferredHeight > 0 ? lblOtpSub.PreferredHeight : Sc(20)) + Sc(16);
+
+            if (pnlOtpBanner.Visible)
+            {
+                pnlOtpBanner.Width = W;
+                pnlOtpBanner.Height = pnlOtpBanner.ComputeHeight(W);
+                pnlOtpBanner.Location = new Point(0, y);
+                y += pnlOtpBanner.Height + Sc(14);
+            }
+
+            y = LayoutFieldBlock(lblOtpCode, inpForgotOtp, lblOtpErr, 0, y, W);
+            y += Sc(14);
+            y = LayoutFieldBlock(lblOtpNewPass, inpForgotNewPass, lblOtpNewPassErr, 0, y, W, lblOtpNewPassHint);
+            y += Sc(14);
+            y = LayoutFieldBlock(lblOtpConfirmPass, inpForgotConfirmPass, lblOtpConfirmErr, 0, y, W);
+            y += Sc(18);
+
+            btnResetPasswordOtp.Location = new Point(0, y);
+            btnResetPasswordOtp.Size = new Size(W, Sc(44));
+            y += Sc(44) + Sc(18);
+
+            lnkBackToLogin2.Location = new Point(0, y);
+            lnkBackToLogin2.Size = new Size(W, Sc(22));
+            y += Sc(22);
+
+            p.Height = y;
+            return y;
+        }
+
+        private int LayoutForgotStep2Question()
+        {
+            Panel p = pnlForgotStep2Question;
+            int W = Sc(380);
+            p.Width = W;
+            int y = 0;
+
+            stepIndicator3.Location = new Point(0, 0);
+            stepIndicator3.Size = new Size(W, Sc(28));
+            y += Sc(28) + Sc(18);
+
+            lblQTitle.Location = new Point(0, y);
+            y += (lblQTitle.PreferredHeight > 0 ? lblQTitle.PreferredHeight : Sc(30)) + Sc(2);
+            lblQSub.Location = new Point(0, y);
+            lblQSub.MaximumSize = new Size(W, 0);
+            y += (lblQSub.PreferredHeight > 0 ? lblQSub.PreferredHeight : Sc(20)) + Sc(16);
+
+            if (pnlQuestionBanner.Visible)
+            {
+                pnlQuestionBanner.Width = W;
+                pnlQuestionBanner.Height = pnlQuestionBanner.ComputeHeight(W);
+                pnlQuestionBanner.Location = new Point(0, y);
+                y += pnlQuestionBanner.Height + Sc(14);
+            }
+
+            // Question box (tự giãn theo độ dài câu hỏi)
+            int boxPadX = Sc(13);
+            int boxTextW = W - ReBoxPadX();
+            int capH = MeasureWrapped(lblQuestionCaption, boxTextW, lblQuestionCaption.Text);
+            int qH = MeasureWrapped(lblQuestionText, boxTextW, lblQuestionText.Text);
+            int boxH = Sc(10) + capH + Sc(2) + qH + Sc(10);
+            pnlQuestionBox.Location = new Point(0, y);
+            pnlQuestionBox.Size = new Size(W, boxH);
+            lblQuestionCaption.Location = new Point(boxPadX, Sc(10));
+            lblQuestionCaption.Size = new Size(boxTextW, capH);
+            lblQuestionText.Location = new Point(boxPadX, Sc(10) + capH + Sc(2));
+            lblQuestionText.Size = new Size(boxTextW, qH);
+            y += boxH + Sc(14);
+
+            y = LayoutFieldBlock(lblSecurityAnswerLbl, inpForgotSecurityAnswer, lblSecurityAnswerErr, 0, y, W);
+            y += Sc(14);
+            y = LayoutFieldBlock(lblQNewPass, inpForgotNewPassQ, lblQNewPassErr, 0, y, W, lblQNewPassHint);
+            y += Sc(14);
+            y = LayoutFieldBlock(lblQConfirmPass, inpForgotConfirmPassQ, lblQConfirmErr, 0, y, W);
+            y += Sc(18);
+
+            btnResetPasswordQuestion.Location = new Point(0, y);
+            btnResetPasswordQuestion.Size = new Size(W, Sc(44));
+            y += Sc(44) + Sc(18);
+
+            lnkBackToLogin3.Location = new Point(0, y);
+            lnkBackToLogin3.Size = new Size(W, Sc(22));
+            y += Sc(22);
+
+            p.Height = y;
+            return y;
+
+            int ReBoxPadX() => Sc(26);
+        }
+
+        private void LayoutFooter(int formW, int footerH)
+        {
+            int cy = footerH / 2;
+
+            picFooterPhone.IconSize = Sc(12);
+            picFooterPhone.Size = new Size(Sc(12), Sc(12));
+            picFooterPhone.Location = new Point(Sc(12), cy - Sc(6));
+
+            lblFooterHotline.Location = new Point(Sc(29), cy - lblFooterHotline.PreferredHeight / 2);
+            int hotlineRight = lblFooterHotline.Right;
+
+            int comboW = Sc(86);
+            cboLanguage.Width = comboW;
+            int comboH = cboLanguage.Height > 0 ? cboLanguage.Height : Sc(21);
+            picFooterGlobe.IconSize = Sc(13);
+            picFooterGlobe.Size = new Size(Sc(13), Sc(13));
+
+            int globeX = formW - Sc(12) - comboW - Sc(4) - Sc(13);
+            picFooterGlobe.Location = new Point(globeX, cy - Sc(13) / 2);
+            cboLanguage.Location = new Point(globeX + Sc(18), cy - comboH / 2);
+
+            int leftBound = hotlineRight + Sc(6);
+            int rightBound = globeX - Sc(4);
+            int available = Math.Max(Sc(40), rightBound - leftBound);
+            lblFooterCopyright.Text = _footerCopyrightLong;
+            if (lblFooterCopyright.PreferredWidth > available)
+            {
+                lblFooterCopyright.Text = _footerCopyrightShort;
+            }
+            int copyW = lblFooterCopyright.PreferredWidth;
+            int copyX = leftBound + Math.Max(0, (available - copyW) / 2);
+            lblFooterCopyright.Location = new Point(copyX, cy - lblFooterCopyright.PreferredHeight / 2);
+        }
+
+        protected override void OnDpiChanged(DpiChangedEventArgs e)
+        {
+            base.OnDpiChanged(e);
+            if (_isLoaded)
+            {
+                LayoutCurrentView();
             }
         }
 

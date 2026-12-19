@@ -239,4 +239,154 @@
   <data name="TipOtp" xml:space="preserve">
     <value>受信した6桁の確認コードを入力してください</value>
   </data>
+  <data name="AuthWindowTitle" xml:space="preserve">
+    <value>運輸管理システム - ユーザー認証</value>
+  </data>
+  <data name="BrandName" xml:space="preserve">
+    <value>運輸管理</value>
+  </data>
+  <data name="BrandTagline" xml:space="preserve">
+    <value>切符販売・旅客輸送の運行管理</value>
+  </data>
+  <data name="FooterHotline" xml:space="preserve">
+    <value>ホットライン 1900 1234</value>
+  </data>
+  <data name="FooterCopyrightFormat" xml:space="preserve">
+    <value>© 2026 運輸管理 · ミエンドン駅 · v{0}</value>
+  </data>
+  <data name="FooterCopyrightShortFormat" xml:space="preserve">
+    <value>© 2026 運輸管理 · v{0}</value>
+  </data>
+  <data name="LoginSubtitle" xml:space="preserve">
+    <value>おかえりなさい。認証情報を入力して続行してください。</value>
+  </data>
+  <data name="LoginUserPlaceholder" xml:space="preserve">
+    <value>ユーザー名またはメールアドレスを入力</value>
+  </data>
+  <data name="LoginPassPlaceholder" xml:space="preserve">
+    <value>パスワードを入力</value>
+  </data>
+  <data name="LoginAttemptsWarnFormat" xml:space="preserve">
+    <value>アカウントが5分間ロックされるまで、あと{0}回試行できます。</value>
+  </data>
+  <data name="LoginWrongCredentials" xml:space="preserve">
+    <value>パスワードが正しくありません。</value>
+  </data>
+  <data name="LoginLockedBannerFormat" xml:space="preserve">
+    <value>アカウントは一時的にロックされています。{0}分後に再試行してください。</value>
+  </data>
+  <data name="RegisterTitle" xml:space="preserve">
+    <value>お客様アカウントの作成</value>
+  </data>
+  <data name="RegisterSubtitle" xml:space="preserve">
+    <value>以下の情報をすべて入力して、切符の予約と電子チケットの受け取りを行ってください。</value>
+  </data>
+  <data name="RegisterSubtitleError" xml:space="preserve">
+    <value>下記の赤く表示された項目を修正してください。</value>
+  </data>
+  <data name="RegisterErrorBanner" xml:space="preserve">
+    <value>登録情報の不足または形式エラーを確認してください。</value>
+  </data>
+  <data name="EmailShort" xml:space="preserve">
+    <value>メールアドレス</value>
+  </data>
+  <data name="SecurityAnswerLabel" xml:space="preserve">
+    <value>秘密の質問の回答</value>
+  </data>
+  <data name="RegFullNamePlaceholder" xml:space="preserve">
+    <value>氏名を入力</value>
+  </data>
+  <data name="RegUsernamePlaceholder" xml:space="preserve">
+    <value>4～50文字</value>
+  </data>
+  <data name="RegEmailPlaceholder" xml:space="preserve">
+    <value>name@example.com</value>
+  </data>
+  <data name="RegPhonePlaceholder" xml:space="preserve">
+    <value>09xx xxx xxx</value>
+  </data>
+  <data name="RegPasswordPlaceholder" xml:space="preserve">
+    <value>6文字以上</value>
+  </data>
+  <data name="RegConfirmPlaceholder" xml:space="preserve">
+    <value>パスワードを再入力</value>
+  </data>
+  <data name="RegAnswerPlaceholder" xml:space="preserve">
+    <value>回答を入力</value>
+  </data>
+  <data name="HintPassword" xml:space="preserve">
+    <value>6文字以上。</value>
+  </data>
+  <data name="BtnRegisterText" xml:space="preserve">
+    <value>アカウント登録</value>
+  </data>
+  <data name="BtnResetPasswordText" xml:space="preserve">
+    <value>パスワードを再設定</value>
+  </data>
+  <data name="ForgotTitle" xml:space="preserve">
+    <value>パスワードの復元</value>
+  </data>
+  <data name="ForgotSubtitleStep1" xml:space="preserve">
+    <value>復元するアカウントを入力し、認証方法を選択してください。</value>
+  </data>
+  <data name="Step1Label" xml:space="preserve">
+    <value>アカウント確認</value>
+  </data>
+  <data name="Step2Label" xml:space="preserve">
+    <value>新しいパスワード設定</value>
+  </data>
+  <data name="VerifyMethodLabel" xml:space="preserve">
+    <value>認証方法</value>
+  </data>
+  <data name="MethodOtpTitle" xml:space="preserve">
+    <value>メールでOTPコードを送信</value>
+  </data>
+  <data name="MethodOtpDesc" xml:space="preserve">
+    <value>6桁のコード、有効期限15分、最大5回入力可能。</value>
+  </data>
+  <data name="MethodQuestionTitle" xml:space="preserve">
+    <value>秘密の質問を使用</value>
+  </data>
+  <data name="MethodQuestionDesc" xml:space="preserve">
+    <value>登録時に設定した質問に答えます。</value>
+  </data>
+  <data name="BtnContinue" xml:space="preserve">
+    <value>続ける</value>
+  </data>
+  <data name="ForgotSubtitleStep2Otp" xml:space="preserve">
+    <value>受け取ったOTPと新しいパスワードを入力してください。</value>
+  </data>
+  <data name="ForgotSubtitleStep2Question" xml:space="preserve">
+    <value>アカウントの秘密の質問に答えてから、新しいパスワードを設定してください。</value>
+  </data>
+  <data name="ForgotOtpLabel" xml:space="preserve">
+    <value>6桁のOTPコード</value>
+  </data>
+  <data name="ForgotOtpPlaceholder" xml:space="preserve">
+    <value>6桁の数字を入力</value>
+  </data>
+  <data name="ResendOtp" xml:space="preserve">
+    <value>再送信</value>
+  </data>
+  <data name="QuestionCaptionFormat" xml:space="preserve">
+    <value>アカウント {0} の秘密の質問</value>
+  </data>
+  <data name="ConfirmNewPlaceholder" xml:space="preserve">
+    <value>新しいパスワードを再入力</value>
+  </data>
+  <data name="RegisterSuccessBanner" xml:space="preserve">
+    <value>アカウント登録が完了しました。すぐにログインできます。</value>
+  </data>
+  <data name="ResetSuccessBanner" xml:space="preserve">
+    <value>パスワードを再設定しました。新しいパスワードでログインできます。</value>
+  </data>
+  <data name="ValFullNameLength" xml:space="preserve">
+    <value>氏名は2文字以上で入力してください。</value>
+  </data>
+  <data name="TipTitle" xml:space="preserve">
+    <value>入力ガイド</value>
+  </data>
+  <data name="RegQuestionPlaceholder" xml:space="preserve">
+    <value>秘密の質問を選択</value>
+  </data>
 </root>

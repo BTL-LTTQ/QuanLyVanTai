@@ -239,4 +239,154 @@
   <data name="TipOtp" xml:space="preserve">
     <value>Nhập mã xác thực gồm 6 số đã được gửi</value>
   </data>
+  <data name="AuthWindowTitle" xml:space="preserve">
+    <value>Hệ Thống Quản Lý Vận Tải - Xác Thực Người Dùng</value>
+  </data>
+  <data name="BrandName" xml:space="preserve">
+    <value>Quản Lý Vận Tải</value>
+  </data>
+  <data name="BrandTagline" xml:space="preserve">
+    <value>Bán vé &amp; điều hành vận tải hành khách</value>
+  </data>
+  <data name="FooterHotline" xml:space="preserve">
+    <value>Hotline 1900 1234</value>
+  </data>
+  <data name="FooterCopyrightFormat" xml:space="preserve">
+    <value>© 2026 Quản Lý Vận Tải · Bến xe Miền Đông · v{0}</value>
+  </data>
+  <data name="FooterCopyrightShortFormat" xml:space="preserve">
+    <value>© 2026 Quản Lý Vận Tải · v{0}</value>
+  </data>
+  <data name="LoginSubtitle" xml:space="preserve">
+    <value>Chào mừng bạn quay trở lại. Nhập thông tin xác thực để tiếp tục.</value>
+  </data>
+  <data name="LoginUserPlaceholder" xml:space="preserve">
+    <value>Nhập tên đăng nhập hoặc email</value>
+  </data>
+  <data name="LoginPassPlaceholder" xml:space="preserve">
+    <value>Nhập mật khẩu</value>
+  </data>
+  <data name="LoginAttemptsWarnFormat" xml:space="preserve">
+    <value>Bạn còn {0} lần thử trước khi tài khoản bị tạm khóa 5 phút.</value>
+  </data>
+  <data name="LoginWrongCredentials" xml:space="preserve">
+    <value>Mật khẩu không chính xác.</value>
+  </data>
+  <data name="LoginLockedBannerFormat" xml:space="preserve">
+    <value>Tài khoản đang bị tạm khóa. Vui lòng thử lại sau {0} phút.</value>
+  </data>
+  <data name="RegisterTitle" xml:space="preserve">
+    <value>Tạo tài khoản khách hàng</value>
+  </data>
+  <data name="RegisterSubtitle" xml:space="preserve">
+    <value>Điền đầy đủ thông tin bên dưới để đặt vé và nhận vé điện tử.</value>
+  </data>
+  <data name="RegisterSubtitleError" xml:space="preserve">
+    <value>Vui lòng sửa các thông tin được đánh dấu đỏ bên dưới.</value>
+  </data>
+  <data name="RegisterErrorBanner" xml:space="preserve">
+    <value>Vui lòng kiểm tra lại thông tin đăng ký còn thiếu hoặc sai định dạng.</value>
+  </data>
+  <data name="EmailShort" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="SecurityAnswerLabel" xml:space="preserve">
+    <value>Trả lời bảo mật</value>
+  </data>
+  <data name="RegFullNamePlaceholder" xml:space="preserve">
+    <value>Nhập họ và tên</value>
+  </data>
+  <data name="RegUsernamePlaceholder" xml:space="preserve">
+    <value>Từ 4 đến 50 ký tự</value>
+  </data>
+  <data name="RegEmailPlaceholder" xml:space="preserve">
+    <value>hoten@gmail.com</value>
+  </data>
+  <data name="RegPhonePlaceholder" xml:space="preserve">
+    <value>09xx xxx xxx</value>
+  </data>
+  <data name="RegPasswordPlaceholder" xml:space="preserve">
+    <value>Tối thiểu 6 ký tự</value>
+  </data>
+  <data name="RegConfirmPlaceholder" xml:space="preserve">
+    <value>Nhập lại mật khẩu</value>
+  </data>
+  <data name="RegAnswerPlaceholder" xml:space="preserve">
+    <value>Câu trả lời của bạn</value>
+  </data>
+  <data name="HintPassword" xml:space="preserve">
+    <value>Tối thiểu 6 ký tự.</value>
+  </data>
+  <data name="BtnRegisterText" xml:space="preserve">
+    <value>Đăng ký tài khoản</value>
+  </data>
+  <data name="BtnResetPasswordText" xml:space="preserve">
+    <value>Đặt lại mật khẩu</value>
+  </data>
+  <data name="ForgotTitle" xml:space="preserve">
+    <value>Khôi phục mật khẩu</value>
+  </data>
+  <data name="ForgotSubtitleStep1" xml:space="preserve">
+    <value>Nhập tài khoản cần khôi phục rồi chọn cách xác minh.</value>
+  </data>
+  <data name="Step1Label" xml:space="preserve">
+    <value>Xác minh tài khoản</value>
+  </data>
+  <data name="Step2Label" xml:space="preserve">
+    <value>Đặt mật khẩu mới</value>
+  </data>
+  <data name="VerifyMethodLabel" xml:space="preserve">
+    <value>Phương thức xác minh</value>
+  </data>
+  <data name="MethodOtpTitle" xml:space="preserve">
+    <value>Gửi mã OTP qua Email</value>
+  </data>
+  <data name="MethodOtpDesc" xml:space="preserve">
+    <value>Mã 6 chữ số, hiệu lực 15 phút, tối đa 5 lần nhập.</value>
+  </data>
+  <data name="MethodQuestionTitle" xml:space="preserve">
+    <value>Dùng câu hỏi bảo mật</value>
+  </data>
+  <data name="MethodQuestionDesc" xml:space="preserve">
+    <value>Trả lời câu hỏi đã đặt khi đăng ký tài khoản.</value>
+  </data>
+  <data name="BtnContinue" xml:space="preserve">
+    <value>Tiếp tục</value>
+  </data>
+  <data name="ForgotSubtitleStep2Otp" xml:space="preserve">
+    <value>Nhập mã OTP vừa nhận và mật khẩu mới của bạn.</value>
+  </data>
+  <data name="ForgotSubtitleStep2Question" xml:space="preserve">
+    <value>Trả lời câu hỏi bảo mật của tài khoản rồi đặt mật khẩu mới.</value>
+  </data>
+  <data name="ForgotOtpLabel" xml:space="preserve">
+    <value>Mã OTP 6 chữ số</value>
+  </data>
+  <data name="ForgotOtpPlaceholder" xml:space="preserve">
+    <value>Nhập 6 chữ số</value>
+  </data>
+  <data name="ResendOtp" xml:space="preserve">
+    <value>Gửi lại mã</value>
+  </data>
+  <data name="QuestionCaptionFormat" xml:space="preserve">
+    <value>Câu hỏi bảo mật của tài khoản {0}</value>
+  </data>
+  <data name="ConfirmNewPlaceholder" xml:space="preserve">
+    <value>Nhập lại mật khẩu mới</value>
+  </data>
+  <data name="RegisterSuccessBanner" xml:space="preserve">
+    <value>Đăng ký tài khoản thành công! Bạn có thể đăng nhập ngay.</value>
+  </data>
+  <data name="ResetSuccessBanner" xml:space="preserve">
+    <value>Đặt lại mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới.</value>
+  </data>
+  <data name="ValFullNameLength" xml:space="preserve">
+    <value>Họ và tên tối thiểu 2 ký tự.</value>
+  </data>
+  <data name="TipTitle" xml:space="preserve">
+    <value>Hướng dẫn nhập</value>
+  </data>
+  <data name="RegQuestionPlaceholder" xml:space="preserve">
+    <value>Chọn câu hỏi bảo mật</value>
+  </data>
 </root>
