@@ -8,6 +8,7 @@ namespace QuanLyVanTai.UI.Forms
         private System.ComponentModel.IContainer components = null;
 
         // Layout
+        private AuthPhotoPanel pnlBrandSide;
         private Panel pnlContent;
         private Panel pnlFooter;
         private Panel pnlBrandHeader;
@@ -146,6 +147,7 @@ namespace QuanLyVanTai.UI.Forms
             epErrors = new ErrorProvider(components);
             toolTipHelp = new ToolTip(components);
             pnlContent = new Panel();
+            pnlBrandSide = new AuthPhotoPanel();
             pnlBrandHeader = new Panel();
             pnlBrandTile = new AuthRoundedBox();
             picBrandLogo = new IconPictureBox();
@@ -268,6 +270,7 @@ namespace QuanLyVanTai.UI.Forms
             ((System.ComponentModel.ISupportInitialize)picBrandLogo).BeginInit();
             ((System.ComponentModel.ISupportInitialize)picFooterPhone).BeginInit();
             ((System.ComponentModel.ISupportInitialize)picFooterGlobe).BeginInit();
+            pnlBrandSide.SuspendLayout();
             pnlBrandHeader.SuspendLayout();
             pnlBrandTile.SuspendLayout();
             pnlContent.SuspendLayout();
@@ -288,13 +291,13 @@ namespace QuanLyVanTai.UI.Forms
             epErrors.ContainerControl = this;
 
             // ============================================================
-            // Brand header (logo + tên ứng dụng) - dùng chung Login/Register
+            // Brand header (logo + tên ứng dụng) - nằm trong panel ảnh bên trái
             // ============================================================
-            pnlBrandHeader.BackColor = Color.White;
+            pnlBrandHeader.BackColor = Color.Transparent;
             pnlBrandHeader.Controls.Add(pnlBrandTile);
             pnlBrandHeader.Controls.Add(lblBrandName);
             pnlBrandHeader.Controls.Add(lblBrandTagline);
-            pnlBrandHeader.Location = new Point(36, 24);
+            pnlBrandHeader.Location = new Point(18, 22);
             pnlBrandHeader.Name = "pnlBrandHeader";
             pnlBrandHeader.Size = new Size(380, 42);
 
@@ -335,8 +338,13 @@ namespace QuanLyVanTai.UI.Forms
             // ============================================================
             // Content host
             // ============================================================
+            pnlBrandSide.Controls.Add(pnlBrandHeader);
+            pnlBrandSide.Location = new Point(0, 0);
+            pnlBrandSide.Name = "pnlBrandSide";
+            pnlBrandSide.Size = new Size(340, 600);
+
             pnlContent.BackColor = Color.White;
-            pnlContent.Controls.Add(pnlBrandHeader);
+            pnlContent.Controls.Add(pnlBrandSide);
             pnlContent.Controls.Add(pnlViewLogin);
             pnlContent.Controls.Add(pnlViewRegister);
             pnlContent.Controls.Add(pnlViewForgot);
@@ -1378,6 +1386,7 @@ namespace QuanLyVanTai.UI.Forms
             pnlViewRegister.ResumeLayout(false);
             pnlViewRegister.PerformLayout();
             pnlViewForgot.ResumeLayout(false);
+            pnlBrandSide.ResumeLayout(false);
             pnlContent.ResumeLayout(false);
             pnlFooter.ResumeLayout(false);
             pnlFooter.PerformLayout();

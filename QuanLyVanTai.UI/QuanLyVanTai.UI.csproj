@@ -51,6 +51,8 @@
     <Folder Include="Components\" />
     <Folder Include="Assets\" />
     <Folder Include="Images\" />
+    <None Remove="Images\auth_bus.jpg" />
+    <EmbeddedResource Include="Images\auth_bus.jpg" />
   </ItemGroup>
 
   <ItemGroup>
