@@ -3,6 +3,7 @@ using QuanLyVanTai.BLL.DTOs;
 using QuanLyVanTai.BLL.Services;
 using QuanLyVanTai.UI.Components;
 using QuanLyVanTai.UI.Utils;
+using System.Drawing.Drawing2D;
 using System.Text.RegularExpressions;
 
 namespace QuanLyVanTai.UI.Forms
@@ -38,6 +39,7 @@ namespace QuanLyVanTai.UI.Forms
         private bool _isLoaded;
         private bool _shown;
         private float _scale = 1f;
+        private readonly Image? _authPhoto = LoadAuthPhoto();
 
         private AuthView _currentView = AuthView.Login;
 
@@ -51,6 +53,7 @@ namespace QuanLyVanTai.UI.Forms
         private string _regBannerRaw = string.Empty;
 
         private bool _forgotUseSecurityQuestion;
+        private int _forgotStep = 1;
         private string _forgotTarget = string.Empty;
         private string _forgotSecurityQuestion = string.Empty;
 
@@ -94,6 +97,9 @@ namespace QuanLyVanTai.UI.Forms
             BackColor = Color.White;
             pnlContent.BackColor = Color.White;
             pnlFooter.BackColor = AuthPalette.FooterBg;
+            lblBrandName.ForeColor = Color.White;
+            lblBrandTagline.ForeColor = Color.FromArgb(226, 232, 240);
+            pnlBrandSide.Paint += PnlBrandSide_Paint;
 
             foreach (var btn in new[] { btnSubmitLogin, btnSubmitRegister, btnForgotContinue, btnResetPasswordOtp, btnResetPasswordQuestion })
             {
@@ -119,6 +125,57 @@ namespace QuanLyVanTai.UI.Forms
         {
             using var pen = new Pen(AuthPalette.FooterLine, 1f);
             e.Graphics.DrawLine(pen, 0, 0, pnlFooter.Width, 0);
+        }
+
+        private void PnlBrandSide_Paint(object? sender, PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            int w = pnlBrandSide.Width;
+            int h = pnlBrandSide.Height;
+            if (w <= 0 || h <= 0) return;
+
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            if (_authPhoto != null)
+            {
+                // Phủ kín panel và cắt bớt phần dư (cover) để ảnh không bị kéo méo
+                float ratio = Math.Max(w / (float)_authPhoto.Width, h / (float)_authPhoto.Height);
+                float dw = _authPhoto.Width * ratio;
+                float dh = _authPhoto.Height * ratio;
+                // Lệch về phía phải để giữ phần đầu xe khi panel hẹp
+                float x = -(dw - w) * 0.75f;
+                g.DrawImage(_authPhoto, x, (h - dh) / 2f, dw, dh);
+            }
+            else
+            {
+                using var fallback = new SolidBrush(AuthPalette.Accent);
+                g.FillRectangle(fallback, 0, 0, w, h);
+            }
+
+            // Lớp tối phía trên để tiêu đề thương hiệu màu trắng luôn đọc được
+            int shadeH = Math.Max(1, h * 40 / 100);
+            using var shade = new LinearGradientBrush(
+                new Rectangle(0, 0, w, shadeH),
+                Color.FromArgb(205, 15, 23, 42),
+                Color.FromArgb(0, 15, 23, 42),
+                LinearGradientMode.Vertical);
+            g.FillRectangle(shade, 0, 0, w, shadeH);
+        }
+
+        private static Image? LoadAuthPhoto()
+        {
+            try
+            {
+                using var stream = typeof(FrmAuth).Assembly
+                    .GetManifestResourceStream("QuanLyVanTai.UI.Images.auth_bus.jpg");
+                if (stream == null) return null;
+                using var img = Image.FromStream(stream);
+                return new Bitmap(img);
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         private void SetupLanguageSelector()
@@ -367,7 +424,6 @@ namespace QuanLyVanTai.UI.Forms
             pnlViewLogin.Visible = view == AuthView.Login;
             pnlViewRegister.Visible = view == AuthView.Register;
             pnlViewForgot.Visible = view == AuthView.Forgot;
-            pnlBrandHeader.Visible = view != AuthView.Forgot;
 
             if (view == AuthView.Login)
             {
@@ -386,6 +442,7 @@ namespace QuanLyVanTai.UI.Forms
         private void ShowForgotStep(int step, bool securityQuestion)
         {
             _forgotUseSecurityQuestion = securityQuestion;
+            _forgotStep = step;
             optMethodOtp.Selected = !securityQuestion;
             optMethodQuestion.Selected = securityQuestion;
 
@@ -1393,8 +1450,11 @@ namespace QuanLyVanTai.UI.Forms
             int top = Sc(24);
             int bottom = Sc(20);
             int footerH = Sc(40);
+            int sideW = Sc(340);
 
-            // Brand header
+            // Brand header nằm trong panel ảnh bên trái
+            pnlBrandHeader.Location = new Point(Sc(18), Sc(22));
+            pnlBrandHeader.Size = new Size(sideW - Sc(36), Sc(44));
             pnlBrandTile.Size = new Size(Sc(40), Sc(40));
             picBrandLogo.IconSize = Sc(21);
             picBrandLogo.Size = new Size(Sc(21), Sc(21));
@@ -1404,42 +1464,39 @@ namespace QuanLyVanTai.UI.Forms
 
             int contentW;
             int contentBottom;
+            int contentX = sideW + padX;
 
             if (_currentView == AuthView.Login)
             {
                 contentW = Sc(380);
-                pnlBrandHeader.Location = new Point(padX, top);
-                pnlBrandHeader.Size = new Size(contentW, Sc(42));
-                pnlViewLogin.Location = new Point(padX, Sc(88));
+                pnlViewLogin.Location = new Point(contentX, top);
                 int h = LayoutLogin();
-                contentBottom = Sc(88) + h;
+                contentBottom = top + h;
             }
             else if (_currentView == AuthView.Register)
             {
                 contentW = Sc(588);
-                pnlBrandHeader.Location = new Point(padX, top);
-                pnlBrandHeader.Size = new Size(Sc(380), Sc(42));
-                pnlViewRegister.Location = new Point(padX, Sc(88));
+                pnlViewRegister.Location = new Point(contentX, top);
                 int h = LayoutRegister();
-                contentBottom = Sc(88) + h;
+                contentBottom = top + h;
             }
             else
             {
                 contentW = Sc(380);
-                pnlViewForgot.Location = new Point(padX, top);
+                pnlViewForgot.Location = new Point(contentX, top);
                 int h = LayoutForgot();
                 contentBottom = top + h;
             }
 
-            pnlBrandHeader.Visible = _currentView != AuthView.Forgot;
-
-            int formW = contentW + 2 * padX;
+            int formW = sideW + contentW + 2 * padX;
             int formH = contentBottom + bottom + footerH;
 
             Point? keepCenter = _shown ? new Point(Left + Width / 2, Top + Height / 2) : null;
 
             pnlFooter.Height = footerH;
             ClientSize = new Size(formW, formH);
+            pnlBrandSide.Location = new Point(0, 0);
+            pnlBrandSide.Size = new Size(sideW, Math.Max(0, formH - footerH));
             LayoutFooter(formW, footerH);
 
             if (keepCenter.HasValue)
@@ -1585,7 +1642,8 @@ namespace QuanLyVanTai.UI.Forms
             int h2 = LayoutForgotStep2Otp();
             int h3 = LayoutForgotStep2Question();
 
-            int h = pnlForgotStep1.Visible ? h1 : pnlForgotStep2Otp.Visible ? h2 : h3;
+            // Chọn theo bước đã đặt thay vì .Visible: lúc panel cha còn ẩn, .Visible của panel con luôn false
+            int h = _forgotStep == 1 ? h1 : (_forgotUseSecurityQuestion ? h3 : h2);
             pnlViewForgot.Height = h;
             return h;
         }

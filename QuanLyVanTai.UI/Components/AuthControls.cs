@@ -158,6 +158,16 @@ namespace QuanLyVanTai.UI.Components
         }
     }
 
+    /// <summary>Panel nền ảnh bìa màn xác thực, double buffer để ảnh không nhấp nháy khi đổi kích thước.</summary>
+    public class AuthPhotoPanel : Panel
+    {
+        public AuthPhotoPanel()
+        {
+            DoubleBuffered = true;
+            ResizeRedraw = true;
+        }
+    }
+
     /// <summary>Panel bo góc đơn giản (nền + viền) dùng cho ô câu hỏi bảo mật, logo...</summary>
     public class AuthRoundedBox : Panel
     {
