@@ -101,6 +101,8 @@ namespace QuanLyVanTai.Tests.BLL
             Assert.Equal("Success", log.Status);
             Assert.Equal("SmsMock", log.Provider);
             Assert.Contains("112233", log.ContentSummary);
+            Assert.Contains("QLVTBUSLINE - Ma OTP xac thuc ung dung QLVT: 112233.", log.ContentSummary);
+            Assert.Contains("Moi thac mac xin lien he 1900 1234", log.ContentSummary);
         }
 
         [Fact]
@@ -188,6 +190,20 @@ namespace QuanLyVanTai.Tests.BLL
             Assert.Contains(records, r => r.Recipient == "fail@vantai.vn" && r.Status == "Failed" && r.ErrorMessage!.Contains("401"));
         }
 
+        private sealed class StubEmailService : IEmailService
+        {
+            public Task<EmailSendResultDto> SendEmailAsync(EmailMessageDto message, CancellationToken cancellationToken = default)
+                => Task.FromResult(new EmailSendResultDto { Success = true, MessageId = "stub-mail" });
+
+            public Task<EmailSendResultDto> SendTicketEmailAsync(
+                string toEmail,
+                string customerName,
+                List<TicketReceiptDto> tickets,
+                byte[]? pdfAttachment = null,
+                CancellationToken cancellationToken = default)
+                => Task.FromResult(new EmailSendResultDto { Success = true, MessageId = "stub-mail" });
+        }
+
         [Fact]
         public async Task AuthService_RequestOtp_SendsEmailAndSms_AndHandlesMissingPhone()
         {
@@ -218,8 +234,7 @@ namespace QuanLyVanTai.Tests.BLL
             await db.SaveChangesAsync();
 
             var history = new NotificationHistoryService(db);
-            var emailSettings = new EmailSettingsDto { SaveCopyToFile = false };
-            var emailService = new EmailService(emailSettings, history);
+            var emailService = new StubEmailService();
             var smsService = new SmsSenderService(new SmsSettingsDto { ApiKey = "YOUR_SMS_API_KEY_HERE" }, null, history);
             var auth = new AuthService(db, emailService, smsService);
 

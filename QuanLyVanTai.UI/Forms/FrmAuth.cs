@@ -30,7 +30,8 @@ namespace QuanLyVanTai.UI.Forms
         {
             None,
             Validation,
-            Server
+            Server,
+            Info
         }
 
         private const string WarningGlyph = "\u26A0 ";
@@ -52,16 +53,22 @@ namespace QuanLyVanTai.UI.Forms
         private RegBannerState _regBannerState = RegBannerState.None;
         private string _regBannerRaw = string.Empty;
 
-        private bool _forgotUseSecurityQuestion;
         private int _forgotStep = 1;
         private string _forgotTarget = string.Empty;
-        private string _forgotSecurityQuestion = string.Empty;
 
         private bool _showOtpBanner;
         private AuthBannerKind _otpBannerKind = AuthBannerKind.Success;
         private string _otpBannerText = string.Empty;
 
-        private string _questionBannerText = string.Empty;
+        private bool _showResetBanner;
+        private string _resetBannerText = string.Empty;
+
+        private DateTime? _regOtpCooldownUntil;
+        private DateTime? _forgotOtpCooldownUntil;
+        private bool _regOtpSent;
+        private bool _regOtpSending;
+        private bool _forgotOtpSending;
+        private System.Windows.Forms.Timer? _otpCooldownTimer;
 
         private string _footerCopyrightLong = string.Empty;
         private string _footerCopyrightShort = string.Empty;
@@ -75,6 +82,7 @@ namespace QuanLyVanTai.UI.Forms
             SetupLanguageSelector();
             SetupTooltips();
             RegisterHandlers();
+            SetupOtpCooldownTimer();
             LoadUserPreferences();
 
             CultureHelper.CultureChanged += OnCultureChanged;
@@ -101,13 +109,13 @@ namespace QuanLyVanTai.UI.Forms
             lblBrandTagline.ForeColor = Color.FromArgb(226, 232, 240);
             pnlBrandSide.Paint += PnlBrandSide_Paint;
 
-            foreach (var btn in new[] { btnSubmitLogin, btnSubmitRegister, btnForgotContinue, btnResetPasswordOtp, btnResetPasswordQuestion })
+            foreach (var btn in new[] { btnSubmitLogin, btnSubmitRegister, btnForgotContinue, btnResetPasswordOtp, btnVerifyOtp })
             {
                 AuthStyle.ApplyPrimaryButton(btn);
             }
             btnForgotContinue.TextImageRelation = TextImageRelation.TextBeforeImage;
 
-            foreach (var btn in new[] { btnGoToRegister, btnGoToLogin, btnResendOtp })
+            foreach (var btn in new[] { btnGoToRegister, btnGoToLogin, btnResendOtp, btnRegSendOtp })
             {
                 AuthStyle.ApplyOutlineButton(btn, accent: true);
             }
@@ -138,13 +146,18 @@ namespace QuanLyVanTai.UI.Forms
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
             if (_authPhoto != null)
             {
-                // Phủ kín panel và cắt bớt phần dư (cover) để ảnh không bị kéo méo
-                float ratio = Math.Max(w / (float)_authPhoto.Width, h / (float)_authPhoto.Height);
-                float dw = _authPhoto.Width * ratio;
+                // Giữ tỉ lệ theo bề ngang để xe không bị phóng to khi panel cao lên (ở màn Đăng ký)
+                float ratio = w / (float)_authPhoto.Width;
                 float dh = _authPhoto.Height * ratio;
-                // Lệch về phía phải để giữ phần đầu xe khi panel hẹp
-                float x = -(dw - w) * 0.75f;
-                g.DrawImage(_authPhoto, x, (h - dh) / 2f, dw, dh);
+                float y = h - dh;
+                if (y > 0)
+                {
+                    // Lấp phần dư phía trên bằng cách kéo giãn dải trời trên cùng của ảnh
+                    float band = Math.Max(1f, _authPhoto.Height / 100f);
+                    g.DrawImage(_authPhoto, new RectangleF(0, 0, w, y + 1), new RectangleF(0, 0, _authPhoto.Width, band), GraphicsUnit.Pixel);
+                }
+                // Neo đáy để xe nằm cùng một vị trí ở mọi màn hình
+                g.DrawImage(_authPhoto, 0f, y, w, dh);
             }
             else
             {
@@ -230,7 +243,7 @@ namespace QuanLyVanTai.UI.Forms
             toolTipHelp.SetToolTip(inpRegPhone, T("TipPhone"));
             toolTipHelp.SetToolTip(inpRegPassword, T("TipPassword"));
             toolTipHelp.SetToolTip(inpRegConfirmPassword, T("TipConfirmPassword"));
-            toolTipHelp.SetToolTip(inpRegAnswer, T("TipSecurityAnswer"));
+            toolTipHelp.SetToolTip(inpRegOtp, T("TipOtp"));
             toolTipHelp.SetToolTip(inpForgotOtp, T("TipOtp"));
         }
 
@@ -292,22 +305,19 @@ namespace QuanLyVanTai.UI.Forms
             lblRegUsername.Text = T("Username") + " *";
             lblRegEmail.Text = T("EmailShort") + " *";
             lblRegPhone.Text = T("PhoneNumber") + " *";
+            lblRegOtp.Text = T("RegOtpLabel") + " *";
             lblRegPassword.Text = T("Password") + " *";
             lblRegConfirmPassword.Text = T("ConfirmPassword") + " *";
-            lblRegSecurityQuestion.Text = T("SecurityQuestion") + " *";
-            cboRegSecurityQuestion.Placeholder = T("RegQuestionPlaceholder");
-            lblRegAnswer.Text = T("SecurityAnswerLabel") + " *";
             inpRegFullName.Placeholder = T("RegFullNamePlaceholder");
             inpRegUsername.Placeholder = T("RegUsernamePlaceholder");
             inpRegEmail.Placeholder = T("RegEmailPlaceholder");
             inpRegPhone.Placeholder = T("RegPhonePlaceholder");
+            inpRegOtp.Placeholder = T("RegOtpPlaceholder");
             inpRegPassword.Placeholder = T("RegPasswordPlaceholder");
             inpRegConfirmPassword.Placeholder = T("RegConfirmPlaceholder");
-            inpRegAnswer.Placeholder = T("RegAnswerPlaceholder");
             lblRegPassHint.Text = T("HintPassword");
             btnSubmitRegister.Text = " " + T("BtnRegisterText");
             btnGoToLogin.Text = T("HaveAccountPrompt") + " " + T("LoginNow");
-            PopulateSecurityQuestions();
             ApplyRegBanner();
 
             // --- Forgot: stepper + step 1 ---
@@ -322,11 +332,6 @@ namespace QuanLyVanTai.UI.Forms
             lblForgotSub1.Text = T("ForgotSubtitleStep1");
             lblForgotTarget.Text = T("UsernameOrEmail") + " *";
             inpForgotTarget.Placeholder = T("LoginUserPlaceholder");
-            lblForgotMethod.Text = T("VerifyMethodLabel");
-            optMethodOtp.Title = T("MethodOtpTitle");
-            optMethodOtp.Description = T("MethodOtpDesc");
-            optMethodQuestion.Title = T("MethodQuestionTitle");
-            optMethodQuestion.Description = T("MethodQuestionDesc");
             btnForgotContinue.Text = " " + T("BtnContinue");
 
             string backText = " " + T("BackToLogin");
@@ -336,11 +341,15 @@ namespace QuanLyVanTai.UI.Forms
             }
 
             // --- Forgot: step 2 (OTP) ---
-            lblOtpTitle.Text = T("Step2Label");
-            lblOtpSub.Text = T("ForgotSubtitleStep2Otp");
+            lblOtpVerifyTitle.Text = T("ForgotOtpTitle");
+            lblOtpVerifySub.Text = T("ForgotSubtitleStep2Otp");
             lblOtpCode.Text = T("ForgotOtpLabel") + " *";
             inpForgotOtp.Placeholder = T("ForgotOtpPlaceholder");
-            btnResendOtp.Text = " " + T("ResendOtp");
+            btnVerifyOtp.Text = " " + T("BtnVerifyOtp");
+
+            // --- Forgot: step 3 (new password) ---
+            lblOtpTitle.Text = T("Step2Label");
+            lblOtpSub.Text = T("ForgotSubtitleStep3Password");
             lblOtpNewPass.Text = T("NewPassword") + " *";
             inpForgotNewPass.Placeholder = T("RegPasswordPlaceholder");
             lblOtpNewPassHint.Text = T("HintPassword");
@@ -348,40 +357,13 @@ namespace QuanLyVanTai.UI.Forms
             inpForgotConfirmPass.Placeholder = T("ConfirmNewPlaceholder");
             btnResetPasswordOtp.Text = " " + T("BtnResetPasswordText");
 
-            // --- Forgot: step 2 (Security question) ---
-            lblQTitle.Text = T("Step2Label");
-            lblQSub.Text = T("ForgotSubtitleStep2Question");
-            lblQuestionCaption.Text = string.Format(T("QuestionCaptionFormat"), _forgotTarget);
-            lblSecurityAnswerLbl.Text = T("SecurityAnswerLabel") + " *";
-            inpForgotSecurityAnswer.Placeholder = T("RegAnswerPlaceholder");
-            lblQNewPass.Text = T("NewPassword") + " *";
-            inpForgotNewPassQ.Placeholder = T("RegPasswordPlaceholder");
-            lblQNewPassHint.Text = T("HintPassword");
-            lblQConfirmPass.Text = T("ConfirmNewPassword") + " *";
-            inpForgotConfirmPassQ.Placeholder = T("ConfirmNewPlaceholder");
-            btnResetPasswordQuestion.Text = " " + T("BtnResetPasswordText");
-
             ApplyLoginNotice();
+            ApplyResetBanner();
+            RefreshOtpCooldownUi();
             SetupTooltips();
 
             ClearAllFieldErrors();
             LayoutCurrentView();
-        }
-
-        private void PopulateSecurityQuestions()
-        {
-            int selected = cboRegSecurityQuestion.SelectedIndex;
-            cboRegSecurityQuestion.SetItems(new[]
-            {
-                T("Question1"),
-                T("Question2"),
-                T("Question3"),
-                T("Question4")
-            });
-            if (selected >= 0 && selected < cboRegSecurityQuestion.Items.Count)
-            {
-                cboRegSecurityQuestion.SelectedIndex = selected;
-            }
         }
 
         private static string GetAppVersion()
@@ -414,7 +396,7 @@ namespace QuanLyVanTai.UI.Forms
                 ResetForgotForms();
                 if (!string.IsNullOrEmpty(prefill)) inpForgotTarget.Text = prefill;
                 ClearAllFieldErrors();
-                ShowForgotStep(1, false);
+                ShowForgotStep(1);
             }
             else
             {
@@ -439,39 +421,20 @@ namespace QuanLyVanTai.UI.Forms
             FocusDefaultForCurrentView();
         }
 
-        private void ShowForgotStep(int step, bool securityQuestion)
+        private void ShowForgotStep(int step)
         {
-            _forgotUseSecurityQuestion = securityQuestion;
             _forgotStep = step;
-            optMethodOtp.Selected = !securityQuestion;
-            optMethodQuestion.Selected = securityQuestion;
-
             pnlForgotStep1.Visible = step == 1;
-            pnlForgotStep2Otp.Visible = step == 2 && !securityQuestion;
-            pnlForgotStep2Question.Visible = step == 2 && securityQuestion;
+            pnlForgotStep2Otp.Visible = step == 2;
+            pnlForgotStep3Password.Visible = step == 3;
 
-            AcceptButton = step == 1
-                ? btnForgotContinue
-                : securityQuestion ? btnResetPasswordQuestion : btnResetPasswordOtp;
+            AcceptButton = step == 1 ? btnForgotContinue : step == 2 ? btnVerifyOtp : btnResetPasswordOtp;
 
             if (_currentView == AuthView.Forgot)
             {
                 LayoutCurrentView();
                 FocusDefaultForCurrentView();
             }
-        }
-
-        private void SelectForgotMethod(bool securityQuestion)
-        {
-            if (_forgotUseSecurityQuestion == securityQuestion)
-            {
-                optMethodOtp.Selected = !securityQuestion;
-                optMethodQuestion.Selected = securityQuestion;
-                return;
-            }
-            _forgotUseSecurityQuestion = securityQuestion;
-            optMethodOtp.Selected = !securityQuestion;
-            optMethodQuestion.Selected = securityQuestion;
         }
 
         private void BackToLoginFromForgot()
@@ -494,13 +457,12 @@ namespace QuanLyVanTai.UI.Forms
                     break;
                 case AuthView.Forgot:
                     if (pnlForgotStep1.Visible) inpForgotTarget.FocusInput();
-                    else if (pnlForgotStep2Otp.Visible)
+                    else if (pnlForgotStep2Otp.Visible) inpForgotOtp.FocusInput();
+                    else
                     {
                         if (string.IsNullOrEmpty(inpForgotNewPass.Text)) inpForgotNewPass.FocusInput();
-                        else if (string.IsNullOrEmpty(inpForgotConfirmPass.Text)) inpForgotConfirmPass.FocusInput();
-                        else inpForgotOtp.FocusInput();
+                        else inpForgotConfirmPass.FocusInput();
                     }
-                    else inpForgotSecurityAnswer.FocusInput();
                     break;
             }
         }
@@ -559,6 +521,11 @@ namespace QuanLyVanTai.UI.Forms
                     pnlRegBanner.Visible = true;
                     lblRegSub.Text = T("RegisterSubtitle");
                     break;
+                case RegBannerState.Info:
+                    pnlRegBanner.SetMessage(AuthBannerKind.Success, _regBannerRaw);
+                    pnlRegBanner.Visible = true;
+                    lblRegSub.Text = T("RegisterSubtitle");
+                    break;
                 default:
                     pnlRegBanner.Visible = false;
                     lblRegSub.Text = T("RegisterSubtitle");
@@ -575,13 +542,12 @@ namespace QuanLyVanTai.UI.Forms
             }
         }
 
-        private void SetQuestionBanner(string message)
+        private void ApplyResetBanner()
         {
-            _questionBannerText = message ?? string.Empty;
-            pnlQuestionBanner.Visible = !string.IsNullOrEmpty(_questionBannerText);
-            if (pnlQuestionBanner.Visible)
+            pnlResetBanner.Visible = _showResetBanner;
+            if (_showResetBanner)
             {
-                pnlQuestionBanner.SetMessage(AuthBannerKind.Error, _questionBannerText);
+                pnlResetBanner.SetMessage(AuthBannerKind.Error, _resetBannerText);
             }
         }
 
@@ -602,26 +568,11 @@ namespace QuanLyVanTai.UI.Forms
             errLabel.Text = string.Empty;
         }
 
-        private void ShowQuestionError(string message)
-        {
-            cboRegSecurityQuestion.HasError = true;
-            lblRegQuestionErr.Text = WarningGlyph + message;
-            lblRegQuestionErr.Visible = true;
-        }
-
-        private void ClearQuestionError()
-        {
-            cboRegSecurityQuestion.HasError = false;
-            lblRegQuestionErr.Visible = false;
-            lblRegQuestionErr.Text = string.Empty;
-        }
-
         private void RefreshRegValidationBanner()
         {
             if (_regBannerState != RegBannerState.Validation) return;
             bool hasErrors = inpRegFullName.HasError || inpRegUsername.HasError || inpRegEmail.HasError
-                || inpRegPhone.HasError || inpRegPassword.HasError || inpRegConfirmPassword.HasError
-                || cboRegSecurityQuestion.HasError || inpRegAnswer.HasError;
+                || inpRegPhone.HasError || inpRegOtp.HasError || inpRegPassword.HasError || inpRegConfirmPassword.HasError;
             if (hasErrors) return;
             _regBannerState = RegBannerState.None;
             ApplyRegBanner();
@@ -633,24 +584,21 @@ namespace QuanLyVanTai.UI.Forms
             ClearFieldError(inpRegUsername, lblRegUsernameErr);
             ClearFieldError(inpRegEmail, lblRegEmailErr);
             ClearFieldError(inpRegPhone, lblRegPhoneErr);
+            ClearFieldError(inpRegOtp, lblRegOtpErr);
             ClearFieldError(inpRegPassword, lblRegPasswordErr);
             ClearFieldError(inpRegConfirmPassword, lblRegConfirmPasswordErr);
-            ClearQuestionError();
-            ClearFieldError(inpRegAnswer, lblRegAnswerErr);
         }
 
         private void ClearForgotStep2OtpErrors()
         {
             ClearFieldError(inpForgotOtp, lblOtpErr);
-            ClearFieldError(inpForgotNewPass, lblOtpNewPassErr);
-            ClearFieldError(inpForgotConfirmPass, lblOtpConfirmErr);
+            ClearForgotPasswordErrors();
         }
 
-        private void ClearForgotStep2QuestionErrors()
+        private void ClearForgotPasswordErrors()
         {
-            ClearFieldError(inpForgotSecurityAnswer, lblSecurityAnswerErr);
-            ClearFieldError(inpForgotNewPassQ, lblQNewPassErr);
-            ClearFieldError(inpForgotConfirmPassQ, lblQConfirmErr);
+            ClearFieldError(inpForgotNewPass, lblOtpNewPassErr);
+            ClearFieldError(inpForgotConfirmPass, lblOtpConfirmErr);
         }
 
         private void ClearAllFieldErrors()
@@ -661,7 +609,6 @@ namespace QuanLyVanTai.UI.Forms
             ClearRegisterErrors();
             ClearFieldError(inpForgotTarget, lblForgotTargetErr);
             ClearForgotStep2OtpErrors();
-            ClearForgotStep2QuestionErrors();
         }
 
         // ----- Login -----
@@ -773,6 +720,23 @@ namespace QuanLyVanTai.UI.Forms
             return true;
         }
 
+        private bool ValidateRegOtp(bool show)
+        {
+            string val = inpRegOtp.Text.Trim();
+            if (val.Length == 0)
+            {
+                if (show || inpRegOtp.HasError) ShowFieldError(inpRegOtp, lblRegOtpErr, T("ValRequired"));
+                return false;
+            }
+            if (!Regex.IsMatch(val, @"^\d{6}$"))
+            {
+                ShowFieldError(inpRegOtp, lblRegOtpErr, T("ValOtpFormat"));
+                return false;
+            }
+            ClearFieldError(inpRegOtp, lblRegOtpErr);
+            return true;
+        }
+
         private bool ValidateRegPassword(bool show)
         {
             string val = inpRegPassword.Text;
@@ -807,29 +771,6 @@ namespace QuanLyVanTai.UI.Forms
             return true;
         }
 
-        private bool ValidateRegSecurityQuestion(bool show)
-        {
-            if (cboRegSecurityQuestion.SelectedIndex < 0)
-            {
-                if (show || lblRegQuestionErr.Visible) ShowQuestionError(T("ValSecurityQuestion"));
-                return false;
-            }
-            ClearQuestionError();
-            return true;
-        }
-
-        private bool ValidateRegSecurityAnswer(bool show)
-        {
-            string val = inpRegAnswer.Text.Trim();
-            if (val.Length == 0)
-            {
-                if (show || inpRegAnswer.HasError) ShowFieldError(inpRegAnswer, lblRegAnswerErr, T("ValSecurityAnswer"));
-                return false;
-            }
-            ClearFieldError(inpRegAnswer, lblRegAnswerErr);
-            return true;
-        }
-
         // ----- Forgot -----
         private bool ValidateForgotTarget(bool show)
         {
@@ -857,18 +798,6 @@ namespace QuanLyVanTai.UI.Forms
                 return false;
             }
             ClearFieldError(inpForgotOtp, lblOtpErr);
-            return true;
-        }
-
-        private bool ValidateForgotSecurityAnswer(bool show)
-        {
-            string val = inpForgotSecurityAnswer.Text.Trim();
-            if (val.Length == 0)
-            {
-                if (show || inpForgotSecurityAnswer.HasError) ShowFieldError(inpForgotSecurityAnswer, lblSecurityAnswerErr, T("ValSecurityAnswer"));
-                return false;
-            }
-            ClearFieldError(inpForgotSecurityAnswer, lblSecurityAnswerErr);
             return true;
         }
 
@@ -920,12 +849,11 @@ namespace QuanLyVanTai.UI.Forms
 
             btnSubmitLogin.Click += BtnSubmitLogin_Click;
             btnSubmitRegister.Click += BtnSubmitRegister_Click;
+            btnRegSendOtp.Click += BtnRegSendOtp_Click;
             btnForgotContinue.Click += BtnForgotContinue_Click;
+            btnVerifyOtp.Click += BtnVerifyOtp_Click;
             btnResetPasswordOtp.Click += BtnResetPasswordOtp_Click;
-            btnResetPasswordQuestion.Click += BtnResetPasswordQuestion_Click;
 
-            optMethodOtp.Click += (_, _) => SelectForgotMethod(false);
-            optMethodQuestion.Click += (_, _) => SelectForgotMethod(true);
             btnResendOtp.Click += (_, _) => BtnResendOtp_Click();
 
             inpLoginUser.ValueChanged += (_, _) => LiveValidate(inpLoginUser, ValidateLoginUsername);
@@ -935,21 +863,13 @@ namespace QuanLyVanTai.UI.Forms
             inpRegUsername.ValueChanged += (_, _) => LiveValidate(inpRegUsername, ValidateRegUsername);
             inpRegEmail.ValueChanged += (_, _) => LiveValidate(inpRegEmail, ValidateRegEmail);
             inpRegPhone.ValueChanged += (_, _) => LiveValidate(inpRegPhone, ValidateRegPhone);
+            inpRegOtp.ValueChanged += (_, _) => LiveValidate(inpRegOtp, ValidateRegOtp);
             inpRegPassword.ValueChanged += (_, _) =>
             {
                 LiveValidate(inpRegPassword, ValidateRegPassword);
                 if (inpRegConfirmPassword.HasError) LiveValidate(inpRegConfirmPassword, ValidateRegConfirmPassword);
             };
             inpRegConfirmPassword.ValueChanged += (_, _) => LiveValidate(inpRegConfirmPassword, ValidateRegConfirmPassword);
-            cboRegSecurityQuestion.SelectedIndexChanged += (_, _) =>
-            {
-                if (lblRegQuestionErr.Visible && ValidateRegSecurityQuestion(false))
-                {
-                    RefreshRegValidationBanner();
-                    LayoutCurrentView();
-                }
-            };
-            inpRegAnswer.ValueChanged += (_, _) => LiveValidate(inpRegAnswer, ValidateRegSecurityAnswer);
 
             inpForgotTarget.ValueChanged += (_, _) => LiveValidate(inpForgotTarget, ValidateForgotTarget);
             inpForgotOtp.ValueChanged += (_, _) => LiveValidate(inpForgotOtp, ValidateForgotOtp);
@@ -963,18 +883,6 @@ namespace QuanLyVanTai.UI.Forms
             };
             inpForgotConfirmPass.ValueChanged += (_, _) =>
                 LiveValidate(inpForgotConfirmPass, b => ValidateConfirmPassword(inpForgotNewPass, inpForgotConfirmPass, lblOtpConfirmErr, b));
-
-            inpForgotSecurityAnswer.ValueChanged += (_, _) => LiveValidate(inpForgotSecurityAnswer, ValidateForgotSecurityAnswer);
-            inpForgotNewPassQ.ValueChanged += (_, _) =>
-            {
-                LiveValidate(inpForgotNewPassQ, b => ValidateNewPassword(inpForgotNewPassQ, lblQNewPassErr, b));
-                if (inpForgotConfirmPassQ.HasError)
-                {
-                    LiveValidate(inpForgotConfirmPassQ, b => ValidateConfirmPassword(inpForgotNewPassQ, inpForgotConfirmPassQ, lblQConfirmErr, b));
-                }
-            };
-            inpForgotConfirmPassQ.ValueChanged += (_, _) =>
-                LiveValidate(inpForgotConfirmPassQ, b => ValidateConfirmPassword(inpForgotNewPassQ, inpForgotConfirmPassQ, lblQConfirmErr, b));
         }
 
         private void LiveValidate(AuthTextBox box, Func<bool, bool> validator)
@@ -990,6 +898,76 @@ namespace QuanLyVanTai.UI.Forms
         // ==========================================
         // 7. XỬ LÝ NGHIỆP VỤ
         // ==========================================
+        private void SetupOtpCooldownTimer()
+        {
+            _otpCooldownTimer = new System.Windows.Forms.Timer { Interval = 1000 };
+            _otpCooldownTimer.Tick += (_, _) =>
+            {
+                RefreshOtpCooldownUi();
+                LayoutCurrentView();
+            };
+        }
+
+        private static int RemainingCooldownSeconds(DateTime? until)
+        {
+            if (!until.HasValue) return 0;
+            double left = (until.Value - DateTime.UtcNow).TotalSeconds;
+            return left > 0 ? (int)Math.Ceiling(left) : 0;
+        }
+
+        private void StartOtpCooldown(bool register, int seconds)
+        {
+            if (seconds <= 0) seconds = 60;
+            DateTime until = DateTime.UtcNow.AddSeconds(seconds);
+            if (register)
+            {
+                _regOtpSent = true;
+                _regOtpCooldownUntil = until;
+            }
+            else
+            {
+                _forgotOtpCooldownUntil = until;
+            }
+            RefreshOtpCooldownUi();
+            _otpCooldownTimer?.Start();
+        }
+
+        private void RefreshOtpCooldownUi()
+        {
+            if (!_isLoaded) return;
+
+            int regRem = RemainingCooldownSeconds(_regOtpCooldownUntil);
+            if (regRem == 0) _regOtpCooldownUntil = null;
+            string regText = regRem > 0
+                ? string.Format(T("OtpResendCountdownFormat"), regRem)
+                : T(_regOtpSent ? "ResendOtp" : "SendOtp");
+            btnRegSendOtp.Text = " " + regText;
+            btnRegSendOtp.Enabled = !_regOtpSending && regRem == 0;
+
+            int forgotRem = RemainingCooldownSeconds(_forgotOtpCooldownUntil);
+            if (forgotRem == 0) _forgotOtpCooldownUntil = null;
+            string forgotText = forgotRem > 0
+                ? string.Format(T("OtpResendCountdownFormat"), forgotRem)
+                : T("ResendOtp");
+            btnResendOtp.Text = " " + forgotText;
+            btnResendOtp.Enabled = !_forgotOtpSending && forgotRem == 0;
+
+            if (_regOtpCooldownUntil == null && _forgotOtpCooldownUntil == null)
+            {
+                _otpCooldownTimer?.Stop();
+            }
+        }
+
+        private int OtpActionButtonWidth(Control btn)
+        {
+            var font = btn.Font;
+            int maxW = Math.Max(
+                TextRenderer.MeasureText(" " + T("SendOtp"), font).Width,
+                TextRenderer.MeasureText(" " + T("ResendOtp"), font).Width);
+            maxW = Math.Max(maxW, TextRenderer.MeasureText(" " + string.Format(T("OtpResendCountdownFormat"), 60), font).Width);
+            return Math.Min(Sc(220), maxW + Sc(64));
+        }
+
         private void SetBusy(Control control, bool busy)
         {
             control.Enabled = !busy;
@@ -1069,6 +1047,64 @@ namespace QuanLyVanTai.UI.Forms
             }
         }
 
+        private async void BtnRegSendOtp_Click(object? sender, EventArgs e)
+        {
+            if (!btnRegSendOtp.Enabled || _regOtpSending) return;
+            try
+            {
+                if (!ValidateRegEmail(true))
+                {
+                    LayoutCurrentView();
+                    return;
+                }
+                if (_regBannerState == RegBannerState.Info)
+                {
+                    _regBannerState = RegBannerState.None;
+                    _regBannerRaw = string.Empty;
+                    ApplyRegBanner();
+                }
+
+                _regOtpSending = true;
+                btnRegSendOtp.Enabled = false;
+                Cursor = Cursors.WaitCursor;
+
+                var result = await _authService.RequestRegistrationOtpAsync(inpRegEmail.Text.Trim());
+                if (result.Success)
+                {
+                    inpRegOtp.Clear();
+                    ClearFieldError(inpRegOtp, lblRegOtpErr);
+                    _regBannerState = RegBannerState.Info;
+                    _regBannerRaw = result.Message;
+                    ApplyRegBanner();
+                    StartOtpCooldown(true, result.ResendAfterSeconds > 0 ? result.ResendAfterSeconds : 60);
+                }
+                else if (result.ResendAfterSeconds > 0)
+                {
+                    _regBannerState = RegBannerState.Server;
+                    _regBannerRaw = result.Message;
+                    ApplyRegBanner();
+                    StartOtpCooldown(true, result.ResendAfterSeconds);
+                }
+                else
+                {
+                    ShowFieldError(inpRegEmail, lblRegEmailErr, result.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                _regBannerState = RegBannerState.Server;
+                _regBannerRaw = ex.Message;
+                ApplyRegBanner();
+            }
+            finally
+            {
+                _regOtpSending = false;
+                Cursor = Cursors.Default;
+                RefreshOtpCooldownUi();
+                LayoutCurrentView();
+            }
+        }
+
         private async void BtnSubmitRegister_Click(object? sender, EventArgs e)
         {
             if (!btnSubmitRegister.Enabled) return;
@@ -1085,12 +1121,11 @@ namespace QuanLyVanTai.UI.Forms
                 bool vUser = ValidateRegUsername(true);
                 bool vEmail = ValidateRegEmail(true);
                 bool vPhone = ValidateRegPhone(true);
+                bool vOtp = ValidateRegOtp(true);
                 bool vPass = ValidateRegPassword(true);
                 bool vConf = ValidateRegConfirmPassword(true);
-                bool vQuest = ValidateRegSecurityQuestion(true);
-                bool vAns = ValidateRegSecurityAnswer(true);
 
-                if (!vName || !vUser || !vEmail || !vPhone || !vPass || !vConf || !vQuest || !vAns)
+                if (!vName || !vUser || !vEmail || !vPhone || !vOtp || !vPass || !vConf)
                 {
                     _regBannerState = RegBannerState.Validation;
                     ApplyRegBanner();
@@ -1106,10 +1141,9 @@ namespace QuanLyVanTai.UI.Forms
                     Username = inpRegUsername.Text.Trim(),
                     Email = inpRegEmail.Text.Trim(),
                     PhoneNumber = inpRegPhone.Text.Trim(),
+                    Otp = inpRegOtp.Text.Trim(),
                     Password = inpRegPassword.Text,
-                    ConfirmPassword = inpRegConfirmPassword.Text,
-                    SecurityQuestion = cboRegSecurityQuestion.SelectedItem?.ToString(),
-                    SecurityAnswer = inpRegAnswer.Text.Trim()
+                    ConfirmPassword = inpRegConfirmPassword.Text
                 };
 
                 var result = await _authService.RegisterAsync(req);
@@ -1129,9 +1163,16 @@ namespace QuanLyVanTai.UI.Forms
                     return;
                 }
 
-                _regBannerState = RegBannerState.Server;
-                _regBannerRaw = result.Message;
-                ApplyRegBanner();
+                if (result.Message.Contains("OTP", StringComparison.OrdinalIgnoreCase))
+                {
+                    ShowFieldError(inpRegOtp, lblRegOtpErr, result.Message);
+                }
+                else
+                {
+                    _regBannerState = RegBannerState.Server;
+                    _regBannerRaw = result.Message;
+                    ApplyRegBanner();
+                }
                 LayoutCurrentView();
             }
             catch (Exception ex)
@@ -1161,44 +1202,34 @@ namespace QuanLyVanTai.UI.Forms
                 string target = inpForgotTarget.Text.Trim();
                 SetBusy(btnForgotContinue, true);
 
-                if (_forgotUseSecurityQuestion)
+                var result = await _authService.RequestPasswordResetOtpAsync(target);
+                if (result.Success)
                 {
-                    var result = await _authService.GetSecurityQuestionAsync(target);
-                    if (result.Success && !string.IsNullOrWhiteSpace(result.SecurityQuestion))
-                    {
-                        _forgotTarget = target;
-                        _forgotSecurityQuestion = result.SecurityQuestion!;
-                        lblQuestionCaption.Text = string.Format(T("QuestionCaptionFormat"), target);
-                        lblQuestionText.Text = _forgotSecurityQuestion;
-                        ClearForgotStep2QuestionErrors();
-                        SetQuestionBanner(string.Empty);
-                        ShowForgotStep(2, true);
-                    }
-                    else
-                    {
-                        ShowFieldError(inpForgotTarget, lblForgotTargetErr, result.Message);
-                        LayoutCurrentView();
-                    }
+                    _forgotTarget = target;
+                    inpForgotOtp.Clear();
+                    ClearForgotStep2OtpErrors();
+                    _showOtpBanner = true;
+                    _otpBannerKind = AuthBannerKind.Success;
+                    _otpBannerText = result.Message;
+                    ApplyOtpBanner();
+                    StartOtpCooldown(false, result.ResendAfterSeconds > 0 ? result.ResendAfterSeconds : 60);
+                    ShowForgotStep(2);
+                }
+                else if (result.ResendAfterSeconds > 0)
+                {
+                    _forgotTarget = target;
+                    ClearForgotStep2OtpErrors();
+                    _showOtpBanner = true;
+                    _otpBannerKind = AuthBannerKind.Error;
+                    _otpBannerText = result.Message;
+                    ApplyOtpBanner();
+                    StartOtpCooldown(false, result.ResendAfterSeconds);
+                    ShowForgotStep(2);
                 }
                 else
                 {
-                    var result = await _authService.RequestPasswordResetOtpAsync(target);
-                    if (result.Success)
-                    {
-                        _forgotTarget = target;
-                        inpForgotOtp.Text = result.GeneratedOtp ?? string.Empty;
-                        ClearForgotStep2OtpErrors();
-                        _showOtpBanner = true;
-                        _otpBannerKind = AuthBannerKind.Success;
-                        _otpBannerText = result.Message;
-                        ApplyOtpBanner();
-                        ShowForgotStep(2, false);
-                    }
-                    else
-                    {
-                        ShowFieldError(inpForgotTarget, lblForgotTargetErr, result.Message);
-                        LayoutCurrentView();
-                    }
+                    ShowFieldError(inpForgotTarget, lblForgotTargetErr, result.Message);
+                    LayoutCurrentView();
                 }
             }
             catch (Exception ex)
@@ -1214,26 +1245,83 @@ namespace QuanLyVanTai.UI.Forms
 
         private async void BtnResendOtp_Click()
         {
-            if (string.IsNullOrWhiteSpace(_forgotTarget)) return;
+            if (string.IsNullOrWhiteSpace(_forgotTarget) || !btnResendOtp.Enabled || _forgotOtpSending) return;
             try
             {
-                SetBusy(btnResendOtp, true);
+                _forgotOtpSending = true;
+                btnResendOtp.Enabled = false;
+                Cursor = Cursors.WaitCursor;
+
                 var result = await _authService.RequestPasswordResetOtpAsync(_forgotTarget);
                 if (result.Success)
                 {
-                    inpForgotOtp.Text = result.GeneratedOtp ?? string.Empty;
+                    inpForgotOtp.Clear();
                     ClearFieldError(inpForgotOtp, lblOtpErr);
                     _showOtpBanner = true;
                     _otpBannerKind = AuthBannerKind.Success;
                     _otpBannerText = result.Message;
                     ApplyOtpBanner();
-                    LayoutCurrentView();
+                    StartOtpCooldown(false, result.ResendAfterSeconds > 0 ? result.ResendAfterSeconds : 60);
+                }
+                else if (result.ResendAfterSeconds > 0)
+                {
+                    _showOtpBanner = true;
+                    _otpBannerKind = AuthBannerKind.Error;
+                    _otpBannerText = result.Message;
+                    ApplyOtpBanner();
+                    StartOtpCooldown(false, result.ResendAfterSeconds);
                 }
                 else
                 {
-                    ShowFieldError(inpForgotOtp, lblOtpErr, result.Message);
-                    LayoutCurrentView();
+                    _showOtpBanner = true;
+                    _otpBannerKind = AuthBannerKind.Error;
+                    _otpBannerText = result.Message;
+                    ApplyOtpBanner();
                 }
+            }
+            catch (Exception ex)
+            {
+                _showOtpBanner = true;
+                _otpBannerKind = AuthBannerKind.Error;
+                _otpBannerText = ex.Message;
+                ApplyOtpBanner();
+            }
+            finally
+            {
+                _forgotOtpSending = false;
+                Cursor = Cursors.Default;
+                RefreshOtpCooldownUi();
+                LayoutCurrentView();
+            }
+        }
+
+        private async void BtnVerifyOtp_Click(object? sender, EventArgs e)
+        {
+            if (!btnVerifyOtp.Enabled) return;
+            try
+            {
+                if (!ValidateForgotOtp(true))
+                {
+                    LayoutCurrentView();
+                    return;
+                }
+
+                SetBusy(btnVerifyOtp, true);
+                var result = await _authService.VerifyPasswordResetOtpAsync(_forgotTarget, inpForgotOtp.Text.Trim());
+
+                if (result.Success)
+                {
+                    ClearFieldError(inpForgotOtp, lblOtpErr);
+                    ClearForgotPasswordErrors();
+                    _showResetBanner = false;
+                    _resetBannerText = string.Empty;
+                    ApplyResetBanner();
+                    ShowForgotStep(3);
+                    return;
+                }
+
+                ShowFieldError(inpForgotOtp, lblOtpErr, result.Message);
+                LayoutCurrentView();
             }
             catch (Exception ex)
             {
@@ -1242,7 +1330,7 @@ namespace QuanLyVanTai.UI.Forms
             }
             finally
             {
-                SetBusy(btnResendOtp, false);
+                SetBusy(btnVerifyOtp, false);
             }
         }
 
@@ -1251,14 +1339,17 @@ namespace QuanLyVanTai.UI.Forms
             if (!btnResetPasswordOtp.Enabled) return;
             try
             {
-                bool vOtp = ValidateForgotOtp(true);
                 bool vNew = ValidateNewPassword(inpForgotNewPass, lblOtpNewPassErr, true);
                 bool vConf = ValidateConfirmPassword(inpForgotNewPass, inpForgotConfirmPass, lblOtpConfirmErr, true);
-                if (!vOtp || !vNew || !vConf)
+                if (!vNew || !vConf)
                 {
                     LayoutCurrentView();
                     return;
                 }
+
+                _showResetBanner = false;
+                _resetBannerText = string.Empty;
+                ApplyResetBanner();
 
                 SetBusy(btnResetPasswordOtp, true);
                 var result = await _authService.ResetPasswordWithOtpAsync(_forgotTarget, inpForgotOtp.Text.Trim(), inpForgotNewPass.Text);
@@ -1271,66 +1362,30 @@ namespace QuanLyVanTai.UI.Forms
 
                 if (result.Message.Contains("OTP", StringComparison.OrdinalIgnoreCase))
                 {
+                    _showOtpBanner = false;
+                    _otpBannerText = string.Empty;
+                    ApplyOtpBanner();
                     ShowFieldError(inpForgotOtp, lblOtpErr, result.Message);
+                    ShowForgotStep(2);
                 }
                 else
                 {
-                    _showOtpBanner = true;
-                    _otpBannerKind = AuthBannerKind.Error;
-                    _otpBannerText = result.Message;
-                    ApplyOtpBanner();
+                    _showResetBanner = true;
+                    _resetBannerText = result.Message;
+                    ApplyResetBanner();
+                    LayoutCurrentView();
                 }
-                LayoutCurrentView();
             }
             catch (Exception ex)
             {
-                _showOtpBanner = true;
-                _otpBannerKind = AuthBannerKind.Error;
-                _otpBannerText = ex.Message;
-                ApplyOtpBanner();
+                _showResetBanner = true;
+                _resetBannerText = ex.Message;
+                ApplyResetBanner();
                 LayoutCurrentView();
             }
             finally
             {
                 SetBusy(btnResetPasswordOtp, false);
-            }
-        }
-
-        private async void BtnResetPasswordQuestion_Click(object? sender, EventArgs e)
-        {
-            if (!btnResetPasswordQuestion.Enabled) return;
-            try
-            {
-                bool vAns = ValidateForgotSecurityAnswer(true);
-                bool vNew = ValidateNewPassword(inpForgotNewPassQ, lblQNewPassErr, true);
-                bool vConf = ValidateConfirmPassword(inpForgotNewPassQ, inpForgotConfirmPassQ, lblQConfirmErr, true);
-                if (!vAns || !vNew || !vConf)
-                {
-                    LayoutCurrentView();
-                    return;
-                }
-
-                SetBusy(btnResetPasswordQuestion, true);
-                var result = await _authService.ResetPasswordWithSecurityQuestionAsync(
-                    _forgotTarget, inpForgotSecurityAnswer.Text.Trim(), inpForgotNewPassQ.Text);
-
-                if (result.Success)
-                {
-                    CompletePasswordReset();
-                    return;
-                }
-
-                SetQuestionBanner(result.Message);
-                LayoutCurrentView();
-            }
-            catch (Exception ex)
-            {
-                SetQuestionBanner(ex.Message);
-                LayoutCurrentView();
-            }
-            finally
-            {
-                SetBusy(btnResetPasswordQuestion, false);
             }
         }
 
@@ -1363,14 +1418,16 @@ namespace QuanLyVanTai.UI.Forms
             inpRegUsername.Clear();
             inpRegEmail.Clear();
             inpRegPhone.Clear();
+            inpRegOtp.Clear();
             inpRegPassword.Clear();
             inpRegConfirmPassword.Clear();
-            inpRegAnswer.Clear();
-            cboRegSecurityQuestion.SelectedIndex = -1;
             ClearRegisterErrors();
             _regBannerState = RegBannerState.None;
             _regBannerRaw = string.Empty;
+            _regOtpSent = false;
+            _regOtpCooldownUntil = null;
             ApplyRegBanner();
+            RefreshOtpCooldownUi();
         }
 
         private void ResetForgotForms()
@@ -1379,32 +1436,34 @@ namespace QuanLyVanTai.UI.Forms
             inpForgotOtp.Clear();
             inpForgotNewPass.Clear();
             inpForgotConfirmPass.Clear();
-            inpForgotSecurityAnswer.Clear();
-            inpForgotNewPassQ.Clear();
-            inpForgotConfirmPassQ.Clear();
 
             _forgotTarget = string.Empty;
-            _forgotSecurityQuestion = string.Empty;
-            _forgotUseSecurityQuestion = false;
-            optMethodOtp.Selected = true;
-            optMethodQuestion.Selected = false;
+            _forgotOtpCooldownUntil = null;
 
             _showOtpBanner = false;
             _otpBannerText = string.Empty;
             pnlOtpBanner.Visible = false;
 
-            SetQuestionBanner(string.Empty);
-            lblQuestionText.Text = string.Empty;
-            lblQuestionCaption.Text = T("QuestionCaptionFormat").Replace("{0}", string.Empty).Trim();
+            _showResetBanner = false;
+            _resetBannerText = string.Empty;
+            pnlResetBanner.Visible = false;
 
             ClearFieldError(inpForgotTarget, lblForgotTargetErr);
             ClearForgotStep2OtpErrors();
-            ClearForgotStep2QuestionErrors();
+            RefreshOtpCooldownUi();
         }
 
         // ==========================================
         // 9. LAYOUT ĐỘNG (Responsive theo view + DPI)
         // ==========================================
+        private bool RegHasErrors()
+        {
+            return ErrShown(lblRegFullNameErr) || ErrShown(lblRegUsernameErr) || ErrShown(lblRegEmailErr)
+                || ErrShown(lblRegPhoneErr) || ErrShown(lblRegOtpErr) || ErrShown(lblRegPasswordErr) || ErrShown(lblRegConfirmPasswordErr);
+        }
+
+        private static bool ErrShown(Label label) => label.Visible && !string.IsNullOrWhiteSpace(label.Text);
+
         private int MeasureWrapped(Label label, int width, string text)
         {
             if (string.IsNullOrWhiteSpace(text)) return Sc(16);
@@ -1413,30 +1472,38 @@ namespace QuanLyVanTai.UI.Forms
             return Math.Max(Sc(16), measured.Height + Sc(2));
         }
 
-        private int LayoutFieldBlock(Label label, AuthTextBox box, Label errLabel, int x, int y, int width, Label? hintLabel = null)
+        private int LayoutFieldBlock(Label label, AuthTextBox box, Label errLabel, int x, int y, int width, Label? hintLabel = null, bool compact = false)
         {
             label.Location = new Point(x, y);
             int labelH = label.PreferredHeight > 0 ? label.PreferredHeight : Sc(16);
-            y += labelH + Sc(5);
+            y += labelH + (compact ? Sc(3) : Sc(5));
 
             box.Location = new Point(x, y);
             box.Size = new Size(width, Sc(42));
             y += Sc(42);
 
+            bool hasErrText = errLabel.Visible && !string.IsNullOrWhiteSpace(errLabel.Text);
             if (hintLabel != null)
             {
-                y += Sc(3);
-                hintLabel.Location = new Point(x + Sc(2), y);
-                hintLabel.Size = new Size(width - Sc(4), Sc(16));
-                y += Sc(16);
+                // Ô đang báo lỗi thì ẩn gợi ý để đỡ một dòng
+                bool showHint = !(compact && hasErrText);
+                hintLabel.Visible = showHint;
+                if (showHint)
+                {
+                    y += Sc(3);
+                    hintLabel.Location = new Point(x + Sc(2), y);
+                    hintLabel.Size = new Size(width - Sc(4), Sc(16));
+                    y += Sc(16);
+                }
             }
 
-            if (errLabel.Visible && !string.IsNullOrWhiteSpace(errLabel.Text))
+            if (hasErrText)
             {
                 int errH = MeasureWrapped(errLabel, width, errLabel.Text);
-                errLabel.Location = new Point(x, y + Sc(3));
+                int errGap = compact ? Sc(2) : Sc(3);
+                errLabel.Location = new Point(x, y + errGap);
                 errLabel.Size = new Size(width, errH);
-                y += Sc(3) + errH;
+                y += errGap + errH;
             }
             return y;
         }
@@ -1447,8 +1514,9 @@ namespace QuanLyVanTai.UI.Forms
 
             _scale = DeviceDpi > 0 ? DeviceDpi / 96f : 1f;
             int padX = Sc(36);
-            int top = Sc(24);
-            int bottom = Sc(20);
+            bool compactReg = _currentView == AuthView.Register && RegHasErrors();
+            int top = Sc(compactReg ? 14 : 24);
+            int bottom = Sc(compactReg ? 12 : 20);
             int footerH = Sc(40);
             int sideW = Sc(340);
 
@@ -1571,56 +1639,62 @@ namespace QuanLyVanTai.UI.Forms
             p.Width = W;
             int y = 0;
 
+            // Đang hiện lỗi thì thu gọn khoảng cách để form không dài quá màn hình
+            bool compact = RegHasErrors();
+            int rowGap = compact ? Sc(8) : Sc(14);
+
             lblRegTitle.Location = new Point(0, y);
             y += (lblRegTitle.PreferredHeight > 0 ? lblRegTitle.PreferredHeight : Sc(30)) + Sc(2);
             lblRegSub.Location = new Point(0, y);
             lblRegSub.MaximumSize = new Size(W, 0);
-            y += (lblRegSub.PreferredHeight > 0 ? lblRegSub.PreferredHeight : Sc(20)) + Sc(16);
+            y += (lblRegSub.PreferredHeight > 0 ? lblRegSub.PreferredHeight : Sc(20)) + (compact ? Sc(10) : Sc(16));
 
             if (pnlRegBanner.Visible)
             {
                 pnlRegBanner.Width = W;
                 pnlRegBanner.Height = pnlRegBanner.ComputeHeight(W);
                 pnlRegBanner.Location = new Point(0, y);
-                y += pnlRegBanner.Height + Sc(14);
+                y += pnlRegBanner.Height + (compact ? Sc(10) : Sc(14));
             }
 
             int col1 = 0;
             int col2 = Sc(303);
             int colW = Sc(285);
-            int rowGap = Sc(14);
 
             // Row 1: Họ và tên | Tên đăng nhập
-            int y1 = LayoutFieldBlock(lblRegFullName, inpRegFullName, lblRegFullNameErr, col1, y, colW);
-            int y2 = LayoutFieldBlock(lblRegUsername, inpRegUsername, lblRegUsernameErr, col2, y, colW);
+            int y1 = LayoutFieldBlock(lblRegFullName, inpRegFullName, lblRegFullNameErr, col1, y, colW, null, compact);
+            int y2 = LayoutFieldBlock(lblRegUsername, inpRegUsername, lblRegUsernameErr, col2, y, colW, null, compact);
             y = Math.Max(y1, y2) + rowGap;
 
             // Row 2: Email | Số điện thoại
-            y1 = LayoutFieldBlock(lblRegEmail, inpRegEmail, lblRegEmailErr, col1, y, colW);
-            y2 = LayoutFieldBlock(lblRegPhone, inpRegPhone, lblRegPhoneErr, col2, y, colW);
+            y1 = LayoutFieldBlock(lblRegEmail, inpRegEmail, lblRegEmailErr, col1, y, colW, null, compact);
+            y2 = LayoutFieldBlock(lblRegPhone, inpRegPhone, lblRegPhoneErr, col2, y, colW, null, compact);
             y = Math.Max(y1, y2) + rowGap;
 
             // Row 3: Mật khẩu | Xác nhận mật khẩu
-            y1 = LayoutFieldBlock(lblRegPassword, inpRegPassword, lblRegPasswordErr, col1, y, colW, lblRegPassHint);
-            y2 = LayoutFieldBlock(lblRegConfirmPassword, inpRegConfirmPassword, lblRegConfirmPasswordErr, col2, y, colW);
+            y1 = LayoutFieldBlock(lblRegPassword, inpRegPassword, lblRegPasswordErr, col1, y, colW, lblRegPassHint, compact);
+            y2 = LayoutFieldBlock(lblRegConfirmPassword, inpRegConfirmPassword, lblRegConfirmPasswordErr, col2, y, colW, null, compact);
             y = Math.Max(y1, y2) + rowGap;
 
-            // Row 4: Câu hỏi bảo mật (ComboBox) | Trả lời bảo mật
-            lblRegSecurityQuestion.Location = new Point(col1, y);
-            int labelH = lblRegSecurityQuestion.PreferredHeight > 0 ? lblRegSecurityQuestion.PreferredHeight : Sc(16);
-            int comboSlotY = y + labelH + Sc(5);
-            cboRegSecurityQuestion.Location = new Point(col1, comboSlotY);
-            cboRegSecurityQuestion.Size = new Size(colW, Sc(42));
-            y1 = comboSlotY + Sc(42);
-            if (lblRegQuestionErr.Visible && !string.IsNullOrWhiteSpace(lblRegQuestionErr.Text))
+            // Row 4: Mã OTP xác thực email + nút gửi mã
+            lblRegOtp.Location = new Point(col1, y);
+            y += (lblRegOtp.PreferredHeight > 0 ? lblRegOtp.PreferredHeight : Sc(16)) + (compact ? Sc(3) : Sc(5));
+            int sendW = OtpActionButtonWidth(btnRegSendOtp);
+            int sendGap = Sc(10);
+            inpRegOtp.Location = new Point(col1, y);
+            inpRegOtp.Size = new Size(W - sendW - sendGap, Sc(42));
+            btnRegSendOtp.Location = new Point(W - sendW, y);
+            btnRegSendOtp.Size = new Size(sendW, Sc(42));
+            y += Sc(42);
+            if (lblRegOtpErr.Visible && !string.IsNullOrWhiteSpace(lblRegOtpErr.Text))
             {
-                int errH = MeasureWrapped(lblRegQuestionErr, colW, lblRegQuestionErr.Text);
-                lblRegQuestionErr.Location = new Point(col1, y1 + Sc(3));
-                lblRegQuestionErr.Size = new Size(colW, errH);
-                y1 += Sc(3) + errH;
+                int errGap = compact ? Sc(2) : Sc(3);
+                int errH = MeasureWrapped(lblRegOtpErr, W, lblRegOtpErr.Text);
+                lblRegOtpErr.Location = new Point(col1, y + errGap);
+                lblRegOtpErr.Size = new Size(W, errH);
+                y += errGap + errH;
             }
-            y2 = LayoutFieldBlock(lblRegAnswer, inpRegAnswer, lblRegAnswerErr, col2, y, colW);
-            y = Math.Max(y1, y2) + Sc(18);
+            y += (compact ? Sc(10) : Sc(18));
 
             btnSubmitRegister.Location = new Point(0, y);
             btnSubmitRegister.Size = new Size(W, Sc(44));
@@ -1640,10 +1714,10 @@ namespace QuanLyVanTai.UI.Forms
             pnlViewForgot.Width = W;
             int h1 = LayoutForgotStep1();
             int h2 = LayoutForgotStep2Otp();
-            int h3 = LayoutForgotStep2Question();
+            int h3 = LayoutForgotStep3Password();
 
             // Chọn theo bước đã đặt thay vì .Visible: lúc panel cha còn ẩn, .Visible của panel con luôn false
-            int h = _forgotStep == 1 ? h1 : (_forgotUseSecurityQuestion ? h3 : h2);
+            int h = _forgotStep == 1 ? h1 : _forgotStep == 2 ? h2 : h3;
             pnlViewForgot.Height = h;
             return h;
         }
@@ -1666,18 +1740,7 @@ namespace QuanLyVanTai.UI.Forms
             y += (lblForgotSub1.PreferredHeight > 0 ? lblForgotSub1.PreferredHeight : Sc(20)) + Sc(18);
 
             y = LayoutFieldBlock(lblForgotTarget, inpForgotTarget, lblForgotTargetErr, 0, y, W);
-            y += Sc(14);
-
-            lblForgotMethod.Location = new Point(0, y);
-            y += (lblForgotMethod.PreferredHeight > 0 ? lblForgotMethod.PreferredHeight : Sc(16)) + Sc(8);
-
-            optMethodOtp.Location = new Point(0, y);
-            optMethodOtp.Size = new Size(W, Sc(58));
-            y += Sc(58) + Sc(8);
-
-            optMethodQuestion.Location = new Point(0, y);
-            optMethodQuestion.Size = new Size(W, Sc(58));
-            y += Sc(58) + Sc(18);
+            y += Sc(18);
 
             btnForgotContinue.Location = new Point(0, y);
             btnForgotContinue.Size = new Size(W, Sc(44));
@@ -1702,11 +1765,11 @@ namespace QuanLyVanTai.UI.Forms
             stepIndicator2.Size = new Size(W, Sc(28));
             y += Sc(28) + Sc(18);
 
-            lblOtpTitle.Location = new Point(0, y);
-            y += (lblOtpTitle.PreferredHeight > 0 ? lblOtpTitle.PreferredHeight : Sc(30)) + Sc(2);
-            lblOtpSub.Location = new Point(0, y);
-            lblOtpSub.MaximumSize = new Size(W, 0);
-            y += (lblOtpSub.PreferredHeight > 0 ? lblOtpSub.PreferredHeight : Sc(20)) + Sc(16);
+            lblOtpVerifyTitle.Location = new Point(0, y);
+            y += (lblOtpVerifyTitle.PreferredHeight > 0 ? lblOtpVerifyTitle.PreferredHeight : Sc(30)) + Sc(2);
+            lblOtpVerifySub.Location = new Point(0, y);
+            lblOtpVerifySub.MaximumSize = new Size(W, 0);
+            y += (lblOtpVerifySub.PreferredHeight > 0 ? lblOtpVerifySub.PreferredHeight : Sc(20)) + Sc(16);
 
             if (pnlOtpBanner.Visible)
             {
@@ -1716,15 +1779,9 @@ namespace QuanLyVanTai.UI.Forms
                 y += pnlOtpBanner.Height + Sc(14);
             }
 
-            y = LayoutFieldBlock(lblOtpNewPass, inpForgotNewPass, lblOtpNewPassErr, 0, y, W, lblOtpNewPassHint);
-            y += Sc(14);
-            y = LayoutFieldBlock(lblOtpConfirmPass, inpForgotConfirmPass, lblOtpConfirmErr, 0, y, W);
-            y += Sc(14);
-
-            // Mã OTP nằm sau xác nhận mật khẩu; ô nhập thu hẹp để nút "Gửi lại mã" cùng dòng bên phải
             lblOtpCode.Location = new Point(0, y);
             y += (lblOtpCode.PreferredHeight > 0 ? lblOtpCode.PreferredHeight : Sc(16)) + Sc(5);
-            int resendW = Math.Min(W, TextRenderer.MeasureText(btnResendOtp.Text, btnResendOtp.Font).Width + Sc(52));
+            int resendW = OtpActionButtonWidth(btnResendOtp);
             int resendGap = Sc(10);
             inpForgotOtp.Location = new Point(0, y);
             inpForgotOtp.Size = new Size(W - resendW - resendGap, Sc(42));
@@ -1740,8 +1797,8 @@ namespace QuanLyVanTai.UI.Forms
             }
             y += Sc(18);
 
-            btnResetPasswordOtp.Location = new Point(0, y);
-            btnResetPasswordOtp.Size = new Size(W, Sc(44));
+            btnVerifyOtp.Location = new Point(0, y);
+            btnVerifyOtp.Size = new Size(W, Sc(44));
             y += Sc(44) + Sc(12);
 
             btnBackToLogin2.Location = new Point(0, y);
@@ -1752,9 +1809,9 @@ namespace QuanLyVanTai.UI.Forms
             return y;
         }
 
-        private int LayoutForgotStep2Question()
+        private int LayoutForgotStep3Password()
         {
-            Panel p = pnlForgotStep2Question;
+            Panel p = pnlForgotStep3Password;
             int W = Sc(380);
             p.Width = W;
             int y = 0;
@@ -1763,43 +1820,27 @@ namespace QuanLyVanTai.UI.Forms
             stepIndicator3.Size = new Size(W, Sc(28));
             y += Sc(28) + Sc(18);
 
-            lblQTitle.Location = new Point(0, y);
-            y += (lblQTitle.PreferredHeight > 0 ? lblQTitle.PreferredHeight : Sc(30)) + Sc(2);
-            lblQSub.Location = new Point(0, y);
-            lblQSub.MaximumSize = new Size(W, 0);
-            y += (lblQSub.PreferredHeight > 0 ? lblQSub.PreferredHeight : Sc(20)) + Sc(16);
+            lblOtpTitle.Location = new Point(0, y);
+            y += (lblOtpTitle.PreferredHeight > 0 ? lblOtpTitle.PreferredHeight : Sc(30)) + Sc(2);
+            lblOtpSub.Location = new Point(0, y);
+            lblOtpSub.MaximumSize = new Size(W, 0);
+            y += (lblOtpSub.PreferredHeight > 0 ? lblOtpSub.PreferredHeight : Sc(20)) + Sc(16);
 
-            if (pnlQuestionBanner.Visible)
+            if (_showResetBanner)
             {
-                pnlQuestionBanner.Width = W;
-                pnlQuestionBanner.Height = pnlQuestionBanner.ComputeHeight(W);
-                pnlQuestionBanner.Location = new Point(0, y);
-                y += pnlQuestionBanner.Height + Sc(14);
+                pnlResetBanner.Width = W;
+                pnlResetBanner.Height = pnlResetBanner.ComputeHeight(W);
+                pnlResetBanner.Location = new Point(0, y);
+                y += pnlResetBanner.Height + Sc(14);
             }
 
-            // Question box (tự giãn theo độ dài câu hỏi)
-            int boxPadX = Sc(13);
-            int boxTextW = W - ReBoxPadX();
-            int capH = MeasureWrapped(lblQuestionCaption, boxTextW, lblQuestionCaption.Text);
-            int qH = MeasureWrapped(lblQuestionText, boxTextW, lblQuestionText.Text);
-            int boxH = Sc(10) + capH + Sc(2) + qH + Sc(10);
-            pnlQuestionBox.Location = new Point(0, y);
-            pnlQuestionBox.Size = new Size(W, boxH);
-            lblQuestionCaption.Location = new Point(boxPadX, Sc(10));
-            lblQuestionCaption.Size = new Size(boxTextW, capH);
-            lblQuestionText.Location = new Point(boxPadX, Sc(10) + capH + Sc(2));
-            lblQuestionText.Size = new Size(boxTextW, qH);
-            y += boxH + Sc(14);
-
-            y = LayoutFieldBlock(lblSecurityAnswerLbl, inpForgotSecurityAnswer, lblSecurityAnswerErr, 0, y, W);
+            y = LayoutFieldBlock(lblOtpNewPass, inpForgotNewPass, lblOtpNewPassErr, 0, y, W, lblOtpNewPassHint);
             y += Sc(14);
-            y = LayoutFieldBlock(lblQNewPass, inpForgotNewPassQ, lblQNewPassErr, 0, y, W, lblQNewPassHint);
-            y += Sc(14);
-            y = LayoutFieldBlock(lblQConfirmPass, inpForgotConfirmPassQ, lblQConfirmErr, 0, y, W);
+            y = LayoutFieldBlock(lblOtpConfirmPass, inpForgotConfirmPass, lblOtpConfirmErr, 0, y, W);
             y += Sc(18);
 
-            btnResetPasswordQuestion.Location = new Point(0, y);
-            btnResetPasswordQuestion.Size = new Size(W, Sc(44));
+            btnResetPasswordOtp.Location = new Point(0, y);
+            btnResetPasswordOtp.Size = new Size(W, Sc(44));
             y += Sc(44) + Sc(12);
 
             btnBackToLogin3.Location = new Point(0, y);
@@ -1808,8 +1849,6 @@ namespace QuanLyVanTai.UI.Forms
 
             p.Height = y;
             return y;
-
-            int ReBoxPadX() => Sc(26);
         }
 
         private void LayoutFooter(int formW, int footerH)
@@ -1858,6 +1897,8 @@ namespace QuanLyVanTai.UI.Forms
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             CultureHelper.CultureChanged -= OnCultureChanged;
+            _otpCooldownTimer?.Stop();
+            _otpCooldownTimer?.Dispose();
             base.OnFormClosed(e);
         }
     }

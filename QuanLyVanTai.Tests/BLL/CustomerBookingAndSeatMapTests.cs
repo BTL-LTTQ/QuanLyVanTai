@@ -169,9 +169,12 @@ namespace QuanLyVanTai.Tests.BLL
                 Password = "Password123@",
                 ConfirmPassword = "Password123@",
                 FullName = "Nguyễn Khách Hàng",
-                Email = "khachhang@test.com",
+                Email = "khachhang" + Guid.NewGuid().ToString("N")[..6] + "@test.com",
                 PhoneNumber = "0912345678"
             };
+            var otpRes = await authService.RequestRegistrationOtpAsync(req.Email!);
+            Assert.True(otpRes.Success);
+            req.Otp = otpRes.GeneratedOtp;
 
             var result = await authService.RegisterAsync(req);
 

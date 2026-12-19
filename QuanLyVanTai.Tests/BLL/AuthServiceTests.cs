@@ -183,17 +183,321 @@ namespace QuanLyVanTai.Tests.BLL
             await db.SaveChangesAsync();
 
             var service = new AuthService(db);
+            string email = "existing_otp@test.com";
+            var otpRes = await service.RequestRegistrationOtpAsync(email);
+            Assert.True(otpRes.Success);
             var req = new RegisterRequestDto
             {
                 Username = "existing_user",
                 Password = "Password123@",
-                ConfirmPassword = "Password123@"
+                ConfirmPassword = "Password123@",
+                Email = email,
+                Otp = otpRes.GeneratedOtp
             };
 
             var result = await service.RegisterAsync(req);
 
             Assert.False(result.Success);
             Assert.Contains("đã được sử dụng", result.Message);
+        }
+
+        private sealed class ManualTimeProvider : TimeProvider
+        {
+            public DateTime UtcNowValue { get; set; } = new DateTime(2026, 12, 19, 8, 0, 0, DateTimeKind.Utc);
+            public override DateTimeOffset GetUtcNow() => new DateTimeOffset(UtcNowValue);
+        }
+
+        [Fact]
+        public async Task RequestRegistrationOtpAsync_InvalidOrExistingEmail_ReturnsFailure()
+        {
+            using var db = TestDbContextFactory.Create();
+            db.Accounts.Add(new Account
+            {
+                Username = "taken_email_user",
+                FullName = "Taken Email",
+                Email = "taken@test.com",
+                PasswordHash = "dummy",
+                PasswordSalt = "dummy",
+                Role = SystemRoles.Customer,
+                Status = "Active"
+            });
+            await db.SaveChangesAsync();
+
+            var service = new AuthService(db);
+            var invalid = await service.RequestRegistrationOtpAsync("khong-phai-email");
+            Assert.False(invalid.Success);
+            Assert.Contains("không hợp lệ", invalid.Message);
+
+            var existing = await service.RequestRegistrationOtpAsync("taken@test.com");
+            Assert.False(existing.Success);
+            Assert.Contains("đã được đăng ký", existing.Message);
+        }
+
+        [Fact]
+        public async Task RequestRegistrationOtpAsync_CooldownOneMinute_BlocksResendUntilPassed()
+        {
+            using var db = TestDbContextFactory.Create();
+            var time = new ManualTimeProvider();
+            var service = new AuthService(db, timeProvider: time);
+            string email = "cooldown_reg@test.com";
+
+            var first = await service.RequestRegistrationOtpAsync(email);
+            Assert.True(first.Success);
+            Assert.Equal(60, first.ResendAfterSeconds);
+            Assert.False(string.IsNullOrWhiteSpace(first.GeneratedOtp));
+
+            time.UtcNowValue = time.UtcNowValue.AddSeconds(30);
+            var tooSoon = await service.RequestRegistrationOtpAsync(email);
+            Assert.False(tooSoon.Success);
+            Assert.InRange(tooSoon.ResendAfterSeconds, 1, 30);
+            Assert.Contains("đợi", tooSoon.Message);
+
+            time.UtcNowValue = time.UtcNowValue.AddSeconds(31);
+            var second = await service.RequestRegistrationOtpAsync(email);
+            Assert.True(second.Success);
+        }
+
+        [Fact]
+        public async Task RegisterAsync_ValidOtp_CreatesAccount_AndWrongOtpFiveTimesInvalidates()
+        {
+            using var db = TestDbContextFactory.Create();
+            var service = new AuthService(db);
+
+            string emailExhaust = "exhaust_otp@test.com";
+            var otpRes = await service.RequestRegistrationOtpAsync(emailExhaust);
+            Assert.True(otpRes.Success);
+
+            RegisterRequestDto Build(string username, string email, string otp) => new()
+            {
+                Username = username,
+                FullName = "Test User",
+                Email = email,
+                PhoneNumber = "0901234567",
+                Password = "Password123@",
+                ConfirmPassword = "Password123@",
+                Otp = otp
+            };
+
+            // Sai OTP 5 lần -> mã bị hủy
+            for (int i = 1; i <= 5; i++)
+            {
+                var wrong = await service.RegisterAsync(Build("exhaust_user", emailExhaust, "000000"));
+                Assert.False(wrong.Success);
+                Assert.Contains("OTP", wrong.Message);
+            }
+
+            var validAfterExhaust = await service.RegisterAsync(Build("exhaust_user", emailExhaust, otpRes.GeneratedOtp!));
+            Assert.False(validAfterExhaust.Success);
+            Assert.Contains("không tồn tại hoặc đã bị hủy", validAfterExhaust.Message);
+
+            // Gửi lại và đăng ký đúng
+            var second = await service.RequestRegistrationOtpAsync(emailExhaust);
+            Assert.True(second.Success);
+            var ok = await service.RegisterAsync(Build("exhaust_user", emailExhaust, second.GeneratedOtp!));
+            Assert.True(ok.Success);
+            Assert.True(ok.CreatedAccountId > 0);
+        }
+
+        [Fact]
+        public async Task RegisterAsync_ExpiredOtp_IsRejected()
+        {
+            using var db = TestDbContextFactory.Create();
+            var time = new ManualTimeProvider();
+            var service = new AuthService(db, timeProvider: time);
+            string email = "expired_reg@test.com";
+
+            var otpRes = await service.RequestRegistrationOtpAsync(email);
+            Assert.True(otpRes.Success);
+
+            time.UtcNowValue = time.UtcNowValue.AddMinutes(5).AddSeconds(1);
+            var result = await service.RegisterAsync(new RegisterRequestDto
+            {
+                Username = "expired_user",
+                FullName = "Expired OTP",
+                Email = email,
+                PhoneNumber = "0907654321",
+                Password = "Password123@",
+                ConfirmPassword = "Password123@",
+                Otp = otpRes.GeneratedOtp
+            });
+
+            Assert.False(result.Success);
+            Assert.Contains("hết hạn", result.Message);
+        }
+
+        [Fact]
+        public async Task PasswordResetOtp_ExpiresAfterFiveMinutes_AndCooldownIsOneMinute()
+        {
+            using var db = TestDbContextFactory.Create();
+            db.Accounts.Add(new Account
+            {
+                Username = "forgot_otp_user",
+                FullName = "Forgot OTP",
+                Email = "forgot_otp@test.com",
+                PasswordHash = "old",
+                PasswordSalt = "salt",
+                Role = SystemRoles.Customer,
+                Status = "Active"
+            });
+            await db.SaveChangesAsync();
+
+            var time = new ManualTimeProvider();
+            var service = new AuthService(db, timeProvider: time);
+
+            var first = await service.RequestPasswordResetOtpAsync("forgot_otp@test.com");
+            Assert.True(first.Success);
+            Assert.Equal(60, first.ResendAfterSeconds);
+
+            var saved = await db.Accounts.FirstAsync(a => a.Username == "forgot_otp_user");
+            Assert.NotNull(saved.ResetTokenExpiry);
+            Assert.True(saved.ResetTokenExpiry <= time.UtcNowValue.AddMinutes(5));
+            Assert.True(saved.ResetTokenExpiry > time.UtcNowValue.AddMinutes(4).AddSeconds(50));
+
+            time.UtcNowValue = time.UtcNowValue.AddSeconds(40);
+            var tooSoon = await service.RequestPasswordResetOtpAsync("forgot_otp@test.com");
+            Assert.False(tooSoon.Success);
+            Assert.InRange(tooSoon.ResendAfterSeconds, 1, 20);
+
+            time.UtcNowValue = time.UtcNowValue.AddSeconds(21);
+            var second = await service.RequestPasswordResetOtpAsync("forgot_otp@test.com");
+            Assert.True(second.Success);
+
+            time.UtcNowValue = time.UtcNowValue.AddMinutes(5).AddSeconds(1);
+            var verifyExpired = await service.VerifyPasswordResetOtpAsync("forgot_otp@test.com", second.GeneratedOtp!);
+            Assert.False(verifyExpired.Success);
+            Assert.Contains("hết hạn", verifyExpired.Message);
+        }
+
+        [Fact]
+        public async Task VerifyPasswordResetOtpAsync_CorrectOtp_AllowsResetPassword()
+        {
+            using var db = TestDbContextFactory.Create();
+            db.Accounts.Add(new Account
+            {
+                Username = "verify_otp_user",
+                FullName = "Verify OTP",
+                Email = "verify_otp@test.com",
+                PasswordHash = "old",
+                PasswordSalt = "salt",
+                Role = SystemRoles.Customer,
+                Status = "Active"
+            });
+            await db.SaveChangesAsync();
+
+            var service = new AuthService(db);
+            var otpRes = await service.RequestPasswordResetOtpAsync("verify_otp@test.com");
+            Assert.True(otpRes.Success);
+
+            var wrong = await service.VerifyPasswordResetOtpAsync("verify_otp@test.com", "000000");
+            Assert.False(wrong.Success);
+            Assert.Equal(4, wrong.RemainingOtpAttempts);
+
+            var verified = await service.VerifyPasswordResetOtpAsync("verify_otp@test.com", otpRes.GeneratedOtp!);
+            Assert.True(verified.Success);
+
+            // OTP chưa bị tiêu hao sau bước xác minh -> đặt mật khẩu mới thành công
+            var reset = await service.ResetPasswordWithOtpAsync("verify_otp@test.com", otpRes.GeneratedOtp!, "NewPass@123");
+            Assert.True(reset.Success);
+
+            var login = await service.LoginAsync(new LoginRequestDto { Username = "verify_otp_user", Password = "NewPass@123" });
+            Assert.True(login.Success);
+        }
+
+        private sealed class ToggleEmailService : IEmailService
+        {
+            public bool Success { get; set; } = true;
+            public List<EmailMessageDto> Sent { get; } = new();
+
+            public Task<EmailSendResultDto> SendEmailAsync(EmailMessageDto message, CancellationToken cancellationToken = default)
+            {
+                Sent.Add(message);
+                return Task.FromResult(new EmailSendResultDto
+                {
+                    Success = Success,
+                    MessageId = Success ? "ok-id" : null,
+                    ErrorMessage = Success ? null : "SMTP simulation failed"
+                });
+            }
+
+            public Task<EmailSendResultDto> SendTicketEmailAsync(
+                string toEmail,
+                string customerName,
+                List<TicketReceiptDto> tickets,
+                byte[]? pdfAttachment = null,
+                CancellationToken cancellationToken = default)
+                => Task.FromResult(new EmailSendResultDto { Success = Success });
+        }
+
+        [Fact]
+        public async Task RequestRegistrationOtpAsync_EmailSendFails_ReturnsErrorAndAllowsImmediateRetry()
+        {
+            using var db = TestDbContextFactory.Create();
+            var email = new ToggleEmailService { Success = false };
+            var service = new AuthService(db, email);
+
+            var failed = await service.RequestRegistrationOtpAsync("mail_fail@test.com");
+
+            Assert.False(failed.Success);
+            Assert.Contains("Không gửi được email xác thực", failed.Message);
+            Assert.Equal(0, failed.ResendAfterSeconds);
+            Assert.Single(email.Sent);
+
+            // Không được tự báo đã gửi OTP: không thể đăng ký khi chưa nhận được mã
+            var register = await service.RegisterAsync(new RegisterRequestDto
+            {
+                Username = "mail_fail_user",
+                FullName = "Mail Fail",
+                Email = "mail_fail@test.com",
+                PhoneNumber = "0901234567",
+                Password = "Password123@",
+                ConfirmPassword = "Password123@",
+                Otp = "123456"
+            });
+            Assert.False(register.Success);
+
+            // Gửi lại ngay lập tức được (không bị kẹt cooldown 60s) khi email hoạt động trở lại
+            email.Success = true;
+            var retry = await service.RequestRegistrationOtpAsync("mail_fail@test.com");
+            Assert.True(retry.Success);
+            Assert.Equal(60, retry.ResendAfterSeconds);
+            Assert.False(string.IsNullOrWhiteSpace(retry.GeneratedOtp));
+        }
+
+        [Fact]
+        public async Task RequestPasswordResetOtpAsync_EmailSendFails_ReturnsErrorAndClearsResetToken()
+        {
+            using var db = TestDbContextFactory.Create();
+            db.Accounts.Add(new Account
+            {
+                Username = "forgot_mail_fail",
+                FullName = "Forgot Mail Fail",
+                Email = "forgot_mail_fail@test.com",
+                PhoneNumber = "0901234567",
+                PasswordHash = "old",
+                PasswordSalt = "salt",
+                Role = SystemRoles.Customer,
+                Status = "Active"
+            });
+            await db.SaveChangesAsync();
+
+            var email = new ToggleEmailService { Success = false };
+            var service = new AuthService(db, email);
+
+            var failed = await service.RequestPasswordResetOtpAsync("forgot_mail_fail@test.com");
+
+            Assert.False(failed.Success);
+            Assert.Contains("Không gửi được email OTP", failed.Message);
+            Assert.Equal(0, failed.ResendAfterSeconds);
+            Assert.False(failed.SmsSent);
+
+            var saved = await db.Accounts.FirstAsync(a => a.Username == "forgot_mail_fail");
+            Assert.Null(saved.ResetToken);
+            Assert.Null(saved.ResetTokenExpiry);
+
+            email.Success = true;
+            var retry = await service.RequestPasswordResetOtpAsync("forgot_mail_fail@test.com");
+            Assert.True(retry.Success);
+            Assert.False(string.IsNullOrWhiteSpace(retry.GeneratedOtp));
         }
 
         [Fact]

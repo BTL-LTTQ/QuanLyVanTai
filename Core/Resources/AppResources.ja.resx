@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
     <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
@@ -120,12 +120,6 @@
   <data name="ConfirmPassword" xml:space="preserve">
     <value>パスワード再確認</value>
   </data>
-  <data name="SecurityQuestion" xml:space="preserve">
-    <value>秘密の質問</value>
-  </data>
-  <data name="SecurityAnswer" xml:space="preserve">
-    <value>秘密の質問の答え</value>
-  </data>
   <data name="BtnRegister" xml:space="preserve">
     <value>アカウントを登録</value>
   </data>
@@ -143,17 +137,11 @@
   <data name="MethodEmail" xml:space="preserve">
     <value>メール認証 (OTPコード)</value>
   </data>
-  <data name="MethodQuestion" xml:space="preserve">
-    <value>秘密の質問で復旧</value>
-  </data>
   <data name="SendOtp" xml:space="preserve">
     <value>OTPを送信</value>
   </data>
   <data name="OtpCode" xml:space="preserve">
     <value>OTPコード（6桁）</value>
-  </data>
-  <data name="CheckQuestion" xml:space="preserve">
-    <value>質問を確認</value>
   </data>
   <data name="NewPassword" xml:space="preserve">
     <value>新しいパスワード</value>
@@ -168,19 +156,6 @@
     <value>ログインに戻る</value>
   </data>
 
-  <!-- Security Questions -->
-  <data name="Question1" xml:space="preserve">
-    <value>最初に入学した小学校の名前は何ですか？</value>
-  </data>
-  <data name="Question2" xml:space="preserve">
-    <value>最初に飼ったペットの名前は何ですか？</value>
-  </data>
-  <data name="Question3" xml:space="preserve">
-    <value>両親が初めて出会った都市はどこですか？</value>
-  </data>
-  <data name="Question4" xml:space="preserve">
-    <value>子供の頃に一番好きだった食べ物は何ですか？</value>
-  </data>
 
   <!-- Validation Messages (ErrorProvider & Tooltip) -->
   <data name="ValRequired" xml:space="preserve">
@@ -204,12 +179,6 @@
   <data name="ValPhoneFormat" xml:space="preserve">
     <value>電話番号は0で始まる10桁である必要があります。</value>
   </data>
-  <data name="ValSecurityQuestion" xml:space="preserve">
-    <value>秘密の質問を選択してください。</value>
-  </data>
-  <data name="ValSecurityAnswer" xml:space="preserve">
-    <value>秘密の答えを入力してください。</value>
-  </data>
   <data name="ValOtpFormat" xml:space="preserve">
     <value>OTPコードは6桁の数字である必要があります。</value>
   </data>
@@ -232,9 +201,6 @@
   </data>
   <data name="TipConfirmPassword" xml:space="preserve">
     <value>上記と同じパスワードを再入力してください</value>
-  </data>
-  <data name="TipSecurityAnswer" xml:space="preserve">
-    <value>パスワード再設定に使用するため覚えておいてください</value>
   </data>
   <data name="TipOtp" xml:space="preserve">
     <value>受信した6桁の確認コードを入力してください</value>
@@ -290,9 +256,6 @@
   <data name="EmailShort" xml:space="preserve">
     <value>メールアドレス</value>
   </data>
-  <data name="SecurityAnswerLabel" xml:space="preserve">
-    <value>秘密の質問の回答</value>
-  </data>
   <data name="RegFullNamePlaceholder" xml:space="preserve">
     <value>氏名を入力</value>
   </data>
@@ -311,9 +274,6 @@
   <data name="RegConfirmPlaceholder" xml:space="preserve">
     <value>パスワードを再入力</value>
   </data>
-  <data name="RegAnswerPlaceholder" xml:space="preserve">
-    <value>回答を入力</value>
-  </data>
   <data name="HintPassword" xml:space="preserve">
     <value>6文字以上。</value>
   </data>
@@ -327,7 +287,7 @@
     <value>パスワードの復元</value>
   </data>
   <data name="ForgotSubtitleStep1" xml:space="preserve">
-    <value>復元するアカウントを入力し、認証方法を選択してください。</value>
+    <value>復元するアカウントを入力すると、メールでOTPコードが届きます。</value>
   </data>
   <data name="Step1Label" xml:space="preserve">
     <value>アカウント確認</value>
@@ -342,22 +302,13 @@
     <value>メールでOTPコードを送信</value>
   </data>
   <data name="MethodOtpDesc" xml:space="preserve">
-    <value>6桁のコード、有効期限15分、最大5回入力可能。</value>
-  </data>
-  <data name="MethodQuestionTitle" xml:space="preserve">
-    <value>秘密の質問を使用</value>
-  </data>
-  <data name="MethodQuestionDesc" xml:space="preserve">
-    <value>登録時に設定した質問に答えます。</value>
+    <value>6桁のコード、有効期限5分、最大5回入力可能。</value>
   </data>
   <data name="BtnContinue" xml:space="preserve">
     <value>続ける</value>
   </data>
   <data name="ForgotSubtitleStep2Otp" xml:space="preserve">
-    <value>受け取ったOTPと新しいパスワードを入力してください。</value>
-  </data>
-  <data name="ForgotSubtitleStep2Question" xml:space="preserve">
-    <value>アカウントの秘密の質問に答えてから、新しいパスワードを設定してください。</value>
+    <value>メールに送信された6桁のOTPを入力してください（有効期限5分）。</value>
   </data>
   <data name="ForgotOtpLabel" xml:space="preserve">
     <value>6桁のOTPコード</value>
@@ -367,9 +318,6 @@
   </data>
   <data name="ResendOtp" xml:space="preserve">
     <value>再送信</value>
-  </data>
-  <data name="QuestionCaptionFormat" xml:space="preserve">
-    <value>アカウント {0} の秘密の質問</value>
   </data>
   <data name="ConfirmNewPlaceholder" xml:space="preserve">
     <value>新しいパスワードを再入力</value>
@@ -386,7 +334,22 @@
   <data name="TipTitle" xml:space="preserve">
     <value>入力ガイド</value>
   </data>
-  <data name="RegQuestionPlaceholder" xml:space="preserve">
-    <value>秘密の質問を選択</value>
+  <data name="RegOtpLabel" xml:space="preserve">
+    <value>メール認証OTP</value>
+  </data>
+  <data name="RegOtpPlaceholder" xml:space="preserve">
+    <value>メールに送信された6桁のコードを入力</value>
+  </data>
+  <data name="ForgotOtpTitle" xml:space="preserve">
+    <value>OTPコードを確認</value>
+  </data>
+  <data name="ForgotSubtitleStep3Password" xml:space="preserve">
+    <value>OTPの確認が完了しました。新しいパスワードを入力してください。</value>
+  </data>
+  <data name="BtnVerifyOtp" xml:space="preserve">
+    <value>OTPを確認</value>
+  </data>
+  <data name="OtpResendCountdownFormat" xml:space="preserve">
+    <value>再送信 ({0}秒)</value>
   </data>
 </root>

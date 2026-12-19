@@ -125,7 +125,7 @@ namespace QuanLyVanTai.BLL.Services
                 ToName = string.IsNullOrWhiteSpace(customerName) ? first.CustomerName : customerName,
                 Subject = subject,
                 BodyHtml = html,
-                BodyText = $"Kính gửi {customerName},\nVé điện tử {primaryCode} của Quý khách đã thanh toán thành công.\nVui lòng xem file PDF đính kèm để lên xe.\nTổng đài: 1900 6868\nQLVT Bus Lines."
+                BodyText = $"Kính gửi {customerName},\nVé điện tử {primaryCode} của Quý khách đã thanh toán thành công.\nVui lòng xem file PDF đính kèm để lên xe.\nTổng đài: 1900 1234\nQLVT Bus Lines."
             };
 
             if (pdfAttachment != null && pdfAttachment.Length > 0)
@@ -282,7 +282,7 @@ namespace QuanLyVanTai.BLL.Services
                             <div style='color: #f8fafc; font-weight: bold; font-size: 14px; margin-bottom: 6px;'>
                                 CÔNG TY CỔ PHẦN VẬN TẢI HÀNH KHÁCH ĐƯỜNG BỘ QLVT
                             </div>
-                            <div>&#128222; Tổng đài CSKH 24/7: <strong style='color: #38bdf8;'>1900 6868</strong> | &#9993; Email: <a href='mailto:hotro@qlvt.vn' style='color: #38bdf8; text-decoration: none;'>hotro@qlvt.vn</a></div>
+                            <div>&#128222; Tổng đài CSKH 24/7: <strong style='color: #38bdf8;'>1900 1234</strong> | &#9993; Email: <a href='mailto:hotro@qlvt.vn' style='color: #38bdf8; text-decoration: none;'>hotro@qlvt.vn</a></div>
                             <div>&#127760; Website: <a href='https://qlvt.vn' style='color: #38bdf8; text-decoration: none;'>https://qlvt.vn</a> | Trụ sở: Hà Nội &bull; Đà Nẵng &bull; TP. Hồ Chí Minh</div>
                             <div style='margin-top: 10px; font-size: 11px; color: #64748b; border-top: 1px solid #334155; padding-top: 10px;'>
                                 Email này được gửi tự động từ hệ thống Quản Lý Vận Tải. Vui lòng không trả lời trực tiếp email này.
