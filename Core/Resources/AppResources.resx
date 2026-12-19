@@ -95,7 +95,7 @@
     <value>Ghi nhớ đăng nhập</value>
   </data>
   <data name="ForgotPasswordLink" xml:space="preserve">
-    <value>Quên mật khẩu?</value>
+    <value>Quên mật khẩu</value>
   </data>
   <data name="BtnLogin" xml:space="preserve">
     <value>ĐĂNG NHẬP</value>

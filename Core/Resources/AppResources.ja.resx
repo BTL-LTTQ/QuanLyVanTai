@@ -95,7 +95,7 @@
     <value>ログイン状態を保持する</value>
   </data>
   <data name="ForgotPasswordLink" xml:space="preserve">
-    <value>パスワードをお忘れですか？</value>
+    <value>パスワードを忘れた場合</value>
   </data>
   <data name="BtnLogin" xml:space="preserve">
     <value>ログイン</value>

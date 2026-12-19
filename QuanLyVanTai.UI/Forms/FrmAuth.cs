@@ -101,6 +101,15 @@ namespace QuanLyVanTai.UI.Forms
             }
             btnForgotContinue.TextImageRelation = TextImageRelation.TextBeforeImage;
 
+            foreach (var btn in new[] { btnGoToRegister, btnGoToLogin, btnResendOtp })
+            {
+                AuthStyle.ApplyOutlineButton(btn, accent: true);
+            }
+            foreach (var btn in new[] { btnForgotPassword, btnBackToLogin1, btnBackToLogin2, btnBackToLogin3 })
+            {
+                AuthStyle.ApplyOutlineButton(btn, accent: false);
+            }
+
             AuthStyle.ApplyRoundRegion(cboLanguage, 5);
 
             pnlFooter.Paint += PnlFooter_Paint;
@@ -216,12 +225,9 @@ namespace QuanLyVanTai.UI.Forms
             lblLoginPass.Text = T("Password") + " *";
             inpLoginPass.Placeholder = T("LoginPassPlaceholder");
             chkRememberMe.Text = T("RememberMe");
-            lnkForgotPassword.Text = T("ForgotPasswordLink");
+            btnForgotPassword.Text = T("ForgotPasswordLink");
             btnSubmitLogin.Text = " " + T("TabLogin");
-            string noAcc = T("NoAccountPrompt");
-            string regNow = T("RegisterNow");
-            lnkGoToRegister.Text = noAcc + " " + regNow;
-            lnkGoToRegister.LinkArea = new LinkArea(noAcc.Length + 1, regNow.Length);
+            btnGoToRegister.Text = T("BtnRegisterText");
 
             // --- Register ---
             lblRegTitle.Text = T("RegisterTitle");
@@ -243,10 +249,7 @@ namespace QuanLyVanTai.UI.Forms
             inpRegAnswer.Placeholder = T("RegAnswerPlaceholder");
             lblRegPassHint.Text = T("HintPassword");
             btnSubmitRegister.Text = " " + T("BtnRegisterText");
-            string haveAcc = T("HaveAccountPrompt");
-            string loginNow = T("LoginNow");
-            lnkGoToLogin.Text = haveAcc + " " + loginNow;
-            lnkGoToLogin.LinkArea = new LinkArea(haveAcc.Length + 1, loginNow.Length);
+            btnGoToLogin.Text = T("HaveAccountPrompt") + " " + T("LoginNow");
             PopulateSecurityQuestions();
             ApplyRegBanner();
 
@@ -269,11 +272,10 @@ namespace QuanLyVanTai.UI.Forms
             optMethodQuestion.Description = T("MethodQuestionDesc");
             btnForgotContinue.Text = " " + T("BtnContinue");
 
-            string backText = "← " + T("BackToLogin");
-            foreach (var lnk in new[] { lnkBackToLogin1, lnkBackToLogin2, lnkBackToLogin3 })
+            string backText = " " + T("BackToLogin");
+            foreach (var btn in new[] { btnBackToLogin1, btnBackToLogin2, btnBackToLogin3 })
             {
-                lnk.Text = backText;
-                lnk.LinkArea = new LinkArea(0, backText.Length);
+                btn.Text = backText;
             }
 
             // --- Forgot: step 2 (OTP) ---
@@ -281,7 +283,7 @@ namespace QuanLyVanTai.UI.Forms
             lblOtpSub.Text = T("ForgotSubtitleStep2Otp");
             lblOtpCode.Text = T("ForgotOtpLabel") + " *";
             inpForgotOtp.Placeholder = T("ForgotOtpPlaceholder");
-            inpForgotOtp.TrailingLinkText = T("ResendOtp");
+            btnResendOtp.Text = " " + T("ResendOtp");
             lblOtpNewPass.Text = T("NewPassword") + " *";
             inpForgotNewPass.Placeholder = T("RegPasswordPlaceholder");
             lblOtpNewPassHint.Text = T("HintPassword");
@@ -851,12 +853,12 @@ namespace QuanLyVanTai.UI.Forms
         // ==========================================
         private void RegisterHandlers()
         {
-            lnkGoToRegister.LinkClicked += (_, _) => ShowView(AuthView.Register);
-            lnkGoToLogin.LinkClicked += (_, _) => ShowView(AuthView.Login);
-            lnkForgotPassword.LinkClicked += (_, _) => ShowView(AuthView.Forgot);
-            lnkBackToLogin1.LinkClicked += (_, _) => BackToLoginFromForgot();
-            lnkBackToLogin2.LinkClicked += (_, _) => BackToLoginFromForgot();
-            lnkBackToLogin3.LinkClicked += (_, _) => BackToLoginFromForgot();
+            btnGoToRegister.Click += (_, _) => ShowView(AuthView.Register);
+            btnGoToLogin.Click += (_, _) => ShowView(AuthView.Login);
+            btnForgotPassword.Click += (_, _) => ShowView(AuthView.Forgot);
+            btnBackToLogin1.Click += (_, _) => BackToLoginFromForgot();
+            btnBackToLogin2.Click += (_, _) => BackToLoginFromForgot();
+            btnBackToLogin3.Click += (_, _) => BackToLoginFromForgot();
 
             btnSubmitLogin.Click += BtnSubmitLogin_Click;
             btnSubmitRegister.Click += BtnSubmitRegister_Click;
@@ -866,7 +868,7 @@ namespace QuanLyVanTai.UI.Forms
 
             optMethodOtp.Click += (_, _) => SelectForgotMethod(false);
             optMethodQuestion.Click += (_, _) => SelectForgotMethod(true);
-            inpForgotOtp.TrailingLink.LinkClicked += (_, _) => BtnResendOtp_Click();
+            btnResendOtp.Click += (_, _) => BtnResendOtp_Click();
 
             inpLoginUser.ValueChanged += (_, _) => LiveValidate(inpLoginUser, ValidateLoginUsername);
             inpLoginPass.ValueChanged += (_, _) => LiveValidate(inpLoginPass, ValidateLoginPassword);
@@ -1157,7 +1159,7 @@ namespace QuanLyVanTai.UI.Forms
             if (string.IsNullOrWhiteSpace(_forgotTarget)) return;
             try
             {
-                inpForgotOtp.TrailingLink.Enabled = false;
+                SetBusy(btnResendOtp, true);
                 var result = await _authService.RequestPasswordResetOtpAsync(_forgotTarget);
                 if (result.Success)
                 {
@@ -1182,7 +1184,7 @@ namespace QuanLyVanTai.UI.Forms
             }
             finally
             {
-                inpForgotOtp.TrailingLink.Enabled = true;
+                SetBusy(btnResendOtp, false);
             }
         }
 
@@ -1484,18 +1486,21 @@ namespace QuanLyVanTai.UI.Forms
             y += Sc(10);
 
             int rowY = y;
-            chkRememberMe.Location = new Point(0, rowY);
+            int forgotBtnH = Sc(36);
+            int forgotBtnW = Math.Min(W, TextRenderer.MeasureText(btnForgotPassword.Text, btnForgotPassword.Font).Width + Sc(44));
+            btnForgotPassword.Size = new Size(forgotBtnW, forgotBtnH);
+            btnForgotPassword.Location = new Point(W - forgotBtnW, rowY);
+            chkRememberMe.Location = new Point(0, rowY + (forgotBtnH - Sc(22)) / 2);
             chkRememberMe.Size = new Size(Sc(180), Sc(22));
-            lnkForgotPassword.Location = new Point(W - lnkForgotPassword.PreferredWidth, rowY + (Sc(22) - lnkForgotPassword.PreferredHeight) / 2);
-            y = rowY + Sc(22) + Sc(20);
+            y = rowY + forgotBtnH + Sc(16);
 
             btnSubmitLogin.Location = new Point(0, y);
             btnSubmitLogin.Size = new Size(W, Sc(44));
-            y += Sc(44) + Sc(18);
+            y += Sc(44) + Sc(14);
 
-            lnkGoToRegister.Location = new Point(0, y);
-            lnkGoToRegister.Size = new Size(W, Sc(22));
-            y += Sc(22);
+            btnGoToRegister.Location = new Point(0, y);
+            btnGoToRegister.Size = new Size(W, Sc(44));
+            y += Sc(44);
 
             p.Height = y;
             return y;
@@ -1561,11 +1566,11 @@ namespace QuanLyVanTai.UI.Forms
 
             btnSubmitRegister.Location = new Point(0, y);
             btnSubmitRegister.Size = new Size(W, Sc(44));
-            y += Sc(44) + Sc(18);
+            y += Sc(44) + Sc(12);
 
-            lnkGoToLogin.Location = new Point(0, y);
-            lnkGoToLogin.Size = new Size(W, Sc(22));
-            y += Sc(22);
+            btnGoToLogin.Location = new Point(0, y);
+            btnGoToLogin.Size = new Size(W, Sc(44));
+            y += Sc(44);
 
             p.Height = y;
             return y;
@@ -1617,11 +1622,11 @@ namespace QuanLyVanTai.UI.Forms
 
             btnForgotContinue.Location = new Point(0, y);
             btnForgotContinue.Size = new Size(W, Sc(44));
-            y += Sc(44) + Sc(18);
+            y += Sc(44) + Sc(12);
 
-            lnkBackToLogin1.Location = new Point(0, y);
-            lnkBackToLogin1.Size = new Size(W, Sc(22));
-            y += Sc(22);
+            btnBackToLogin1.Location = new Point(0, y);
+            btnBackToLogin1.Size = new Size(W, Sc(40));
+            y += Sc(40);
 
             p.Height = y;
             return y;
@@ -1653,7 +1658,10 @@ namespace QuanLyVanTai.UI.Forms
             }
 
             y = LayoutFieldBlock(lblOtpCode, inpForgotOtp, lblOtpErr, 0, y, W);
-            y += Sc(14);
+            int resendW = Math.Min(W, TextRenderer.MeasureText(btnResendOtp.Text, btnResendOtp.Font).Width + Sc(52));
+            btnResendOtp.Size = new Size(resendW, Sc(34));
+            btnResendOtp.Location = new Point(W - resendW, y + Sc(8));
+            y += Sc(8) + Sc(34) + Sc(14);
             y = LayoutFieldBlock(lblOtpNewPass, inpForgotNewPass, lblOtpNewPassErr, 0, y, W, lblOtpNewPassHint);
             y += Sc(14);
             y = LayoutFieldBlock(lblOtpConfirmPass, inpForgotConfirmPass, lblOtpConfirmErr, 0, y, W);
@@ -1661,11 +1669,11 @@ namespace QuanLyVanTai.UI.Forms
 
             btnResetPasswordOtp.Location = new Point(0, y);
             btnResetPasswordOtp.Size = new Size(W, Sc(44));
-            y += Sc(44) + Sc(18);
+            y += Sc(44) + Sc(12);
 
-            lnkBackToLogin2.Location = new Point(0, y);
-            lnkBackToLogin2.Size = new Size(W, Sc(22));
-            y += Sc(22);
+            btnBackToLogin2.Location = new Point(0, y);
+            btnBackToLogin2.Size = new Size(W, Sc(40));
+            y += Sc(40);
 
             p.Height = y;
             return y;
@@ -1719,11 +1727,11 @@ namespace QuanLyVanTai.UI.Forms
 
             btnResetPasswordQuestion.Location = new Point(0, y);
             btnResetPasswordQuestion.Size = new Size(W, Sc(44));
-            y += Sc(44) + Sc(18);
+            y += Sc(44) + Sc(12);
 
-            lnkBackToLogin3.Location = new Point(0, y);
-            lnkBackToLogin3.Size = new Size(W, Sc(22));
-            y += Sc(22);
+            btnBackToLogin3.Location = new Point(0, y);
+            btnBackToLogin3.Size = new Size(W, Sc(40));
+            y += Sc(40);
 
             p.Height = y;
             return y;
