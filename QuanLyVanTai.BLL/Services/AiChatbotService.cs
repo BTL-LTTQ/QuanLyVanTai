@@ -1,7 +1,9 @@
+using System.Globalization;
 using System.Net.Http.Headers;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Core.Logging;
 using QuanLyVanTai.BLL.DTOs;
 
@@ -652,6 +654,18 @@ namespace QuanLyVanTai.BLL.Services
         // ====================================================================================
         private static AiChatbotResponse GetOfflineFallbackResponse(string userMessage, string? errorDetails = null, string? contextInfo = null)
         {
+            var catalog = OfflineCatalog.TryParse(contextInfo);
+            if (catalog != null)
+            {
+                return new AiChatbotResponse
+                {
+                    Success = true,
+                    ResponseText = BuildOfflineReply(userMessage, catalog),
+                    ProviderUsed = "Offline-Fallback",
+                    IsFallback = true
+                };
+            }
+
             string text = userMessage.ToLower();
             string reply;
 
@@ -742,6 +756,399 @@ namespace QuanLyVanTai.BLL.Services
                 ProviderUsed = "Offline-Fallback",
                 IsFallback = true
             };
+        }
+
+        // ====================================================================================
+        // CHẾ ĐỘ NGOẠI TUYẾN THÔNG MINH: trả lời dựa trên dữ liệu thật của hệ thống
+        // Context do UI dựng theo dạng dòng có thẻ: [ROUTE] ...|...|...
+        // ====================================================================================
+        private sealed record OfflineRoute(string Name, string ShortName, string Km, string Hours, string Price, string[] Endpoints);
+        private sealed record OfflineVehicle(string Type, string Seats);
+        private sealed record OfflinePromo(string Code, string Name, string Value, string EndDate);
+        private sealed record OfflineStation(string Name, string City);
+        private sealed record OfflineSchedule(string Route, string Time, string Vehicle);
+
+        private sealed class OfflineCatalog
+        {
+            public List<OfflineRoute> Routes { get; } = new();
+            public Dictionary<string, List<string>> RouteVehicles { get; } = new(StringComparer.OrdinalIgnoreCase);
+            public Dictionary<string, List<string>> RouteStations { get; } = new(StringComparer.OrdinalIgnoreCase);
+            public List<OfflineVehicle> Vehicles { get; } = new();
+            public List<OfflinePromo> Promos { get; } = new();
+            public List<OfflineStation> Stations { get; } = new();
+            public List<OfflineSchedule> Schedules { get; } = new();
+
+            public static OfflineCatalog? TryParse(string? contextInfo)
+            {
+                if (string.IsNullOrWhiteSpace(contextInfo)) return null;
+                var cat = new OfflineCatalog();
+                foreach (string raw in contextInfo.Split('\n'))
+                {
+                    string line = raw.Trim();
+                    if (line.Length == 0 || line[0] != '[') continue;
+                    int close = line.IndexOf(']');
+                    if (close <= 1) continue;
+                    string tag = line[1..close].Trim().ToUpperInvariant();
+                    string[] p = line[(close + 1)..].Trim().Split('|');
+                    switch (tag)
+                    {
+                        case "ROUTE" when p.Length >= 4:
+                            string name = p[0].Trim();
+                            cat.Routes.Add(new OfflineRoute(name, ShortRouteName(name), p[1].Trim(), p[2].Trim(), p[3].Trim(), SplitEndpoints(name)));
+                            break;
+                        case "ROUTE_VEHICLE" when p.Length >= 2:
+                            AddToList(cat.RouteVehicles, p[0].Trim(), p[1].Trim());
+                            break;
+                        case "ROUTE_STATION" when p.Length >= 2:
+                            AddToList(cat.RouteStations, p[0].Trim(), p[1].Trim());
+                            break;
+                        case "VEHICLE" when p.Length >= 2:
+                            cat.Vehicles.Add(new OfflineVehicle(p[0].Trim(), p[1].Trim()));
+                            break;
+                        case "PROMO" when p.Length >= 4:
+                            cat.Promos.Add(new OfflinePromo(p[0].Trim(), p[1].Trim(), p[2].Trim(), p[3].Trim()));
+                            break;
+                        case "STATION" when p.Length >= 2:
+                            cat.Stations.Add(new OfflineStation(p[0].Trim(), p[1].Trim()));
+                            break;
+                        case "SCHEDULE" when p.Length >= 3:
+                            cat.Schedules.Add(new OfflineSchedule(p[0].Trim(), p[1].Trim(), p[2].Trim()));
+                            break;
+                    }
+                }
+
+                return cat.Routes.Count == 0 && cat.Vehicles.Count == 0 && cat.Stations.Count == 0 && cat.Schedules.Count == 0
+                    ? null
+                    : cat;
+            }
+
+            private static void AddToList(Dictionary<string, List<string>> map, string key, string value)
+            {
+                if (!map.TryGetValue(key, out var list))
+                    map[key] = list = new List<string>();
+                if (!list.Contains(value)) list.Add(value);
+            }
+        }
+
+        private static string BuildOfflineReply(string userMessage, OfflineCatalog cat)
+        {
+            string q = NormalizeText(userMessage);
+            bool Has(string key) => q.Contains(key);
+            bool HasWord(string word) => Regex.IsMatch(q, $@"\b{Regex.Escape(word)}\b");
+
+            var route = MatchRoute(q, cat);
+            string shortRoute = route?.ShortName ?? string.Empty;
+
+            bool isBooking = Has("dat ve") || Has("mua ve") || Has("booking") || Has("dat cho");
+            bool isRefund = Has("hoan") || Has("doi ve") || Has("tra ve") || Has("huy ve") || HasWord("huy");
+            bool isPromo = Has("khuyen mai") || Has("giam gia") || Has("uu dai") || Has("ma giam") || Has("voucher") || HasWord("ma");
+            bool isSchedule = Has("lich") || Has("khoi hanh") || Has("chuyen") || Has("xuat ben") || HasWord("gio") || Has("may gio");
+            bool isStation = Has("diem don") || Has("don khach") || Has("tra khach") || Has("ben xe") || Has("tram") || Has("diem tra") || Has("don o dau");
+            bool isVehicle = Has("loai xe") || Has("giuong") || Has("limousine") || Has("ghe") || Has("tien ich") || Has("xe gi") || Has("dong xe");
+            bool isFare = Has("gia") || Has("bao nhieu") || Has("cuoc") || Has("nhieu tien") || Has("bang gia") || HasWord("ve");
+            bool isGreeting = Regex.IsMatch(q, @"\b(xin chao|hello|hi|chao|alo)\b");
+
+            if (isBooking) return BuildBookingReply(shortRoute);
+            if (isRefund) return BuildRefundReply();
+            if (isPromo) return BuildPromoReply(cat);
+
+            if (route != null)
+            {
+                if (isSchedule) return BuildRouteScheduleReply(route, cat);
+                if (isStation) return BuildRouteStationReply(route, cat);
+                if (isVehicle) return BuildRouteVehicleReply(route, cat);
+                return BuildRouteFareReply(route, cat);
+            }
+
+            if (isFare) return BuildFareListReply(cat);
+            if (isSchedule) return BuildScheduleListReply(cat);
+            if (isStation) return BuildStationListReply(cat);
+            if (isVehicle) return BuildVehicleListReply(cat);
+            if (isGreeting) return BuildGreetingReply();
+
+            return BuildGenericReply(cat);
+        }
+
+        private static string BuildRouteFareReply(OfflineRoute route, OfflineCatalog cat)
+        {
+            var sb = new StringBuilder();
+            sb.Append($"Tuyến **{route.ShortName}** ({FormatKm(route.Km)} km, ~{FormatHours(route.Hours)}) có giá niêm yết **{FormatPrice(route.Price)}đ/vé**");
+            if (cat.RouteVehicles.TryGetValue(route.Name, out var vlist) && vlist.Count > 0)
+                sb.Append($" — xe {string.Join(", ", vlist)}");
+            sb.Append('.');
+            var promo = PickPromo(cat.Promos);
+            if (promo != null)
+                sb.Append($" Đặt hôm nay áp mã **{promo.Code}** được giảm thêm {promo.Value}.");
+            return sb.ToString();
+        }
+
+        private static string BuildFareListReply(OfflineCatalog cat)
+        {
+            var sb = new StringBuilder("💰 Giá vé các tuyến đang khai thác:\n");
+            foreach (var r in cat.Routes)
+            {
+                sb.Append($"• **{r.ShortName}**: {FormatPrice(r.Price)}đ/vé — {FormatKm(r.Km)} km, ~{FormatHours(r.Hours)}");
+                if (cat.RouteVehicles.TryGetValue(r.Name, out var vlist) && vlist.Count > 0)
+                    sb.Append($" (xe {string.Join(", ", vlist)})");
+                sb.Append('\n');
+            }
+            var promo = PickPromo(cat.Promos);
+            if (promo != null)
+                sb.Append($"\nĐặt hôm nay áp mã **{promo.Code}** được giảm thêm {promo.Value}. Bạn muốn đi tuyến nào ạ?");
+            return sb.ToString().TrimEnd();
+        }
+
+        private static string BuildRouteScheduleReply(OfflineRoute route, OfflineCatalog cat)
+        {
+            var list = cat.Schedules
+                .Where(s => string.Equals(s.Route, route.Name, StringComparison.OrdinalIgnoreCase))
+                .Take(6)
+                .ToList();
+            if (list.Count == 0)
+                return $"Hiện tuyến **{route.ShortName}** chưa có lịch khởi hành sắp tới. Vui lòng gọi hotline **1900 1234** để được hỗ trợ ạ.";
+
+            var sb = new StringBuilder($"🕐 Lịch khởi hành sắp tới của tuyến **{route.ShortName}**:\n");
+            foreach (var s in list)
+                sb.Append($"• {s.Time} — xe {s.Vehicle}\n");
+            sb.Append("Bạn muốn đặt vé chuyến nào ạ?");
+            return sb.ToString();
+        }
+
+        private static string BuildScheduleListReply(OfflineCatalog cat)
+        {
+            if (cat.Schedules.Count == 0)
+                return "🕐 Hiện chưa có lịch khởi hành sắp tới trong hệ thống. Vui lòng gọi hotline **1900 1234** để được hỗ trợ ạ.";
+
+            var sb = new StringBuilder("🕐 Lịch khởi hành sắp tới:\n");
+            foreach (var s in cat.Schedules.Take(6))
+            {
+                var r = cat.Routes.FirstOrDefault(x => string.Equals(x.Name, s.Route, StringComparison.OrdinalIgnoreCase));
+                sb.Append($"• **{r?.ShortName ?? s.Route}** – {s.Time} (xe {s.Vehicle})\n");
+            }
+            sb.Append("Bạn muốn đặt vé tuyến nào ạ?");
+            return sb.ToString();
+        }
+
+        private static string BuildRouteStationReply(OfflineRoute route, OfflineCatalog cat)
+        {
+            if (cat.RouteStations.TryGetValue(route.Name, out var list) && list.Count > 0)
+            {
+                var sb = new StringBuilder($"📍 Điểm đón/trả khách của tuyến **{route.ShortName}**:\n");
+                foreach (var s in list)
+                    sb.Append($"• {s}\n");
+                sb.Append("Bạn muốn lên xe tại điểm nào ạ?");
+                return sb.ToString();
+            }
+            return BuildStationListReply(cat);
+        }
+
+        private static string BuildStationListReply(OfflineCatalog cat)
+        {
+            if (cat.Stations.Count == 0)
+                return "Hiện chưa có thông tin bến xe. Vui lòng gọi hotline **1900 1234** để được hỗ trợ ạ.";
+
+            var sb = new StringBuilder("📍 Các bến xe & điểm đón trả khách:\n");
+            foreach (var st in cat.Stations)
+                sb.Append($"• **{st.Name}** ({st.City})\n");
+            sb.Append("Bạn cần tìm điểm đón cho tuyến nào ạ?");
+            return sb.ToString();
+        }
+
+        private static string BuildRouteVehicleReply(OfflineRoute route, OfflineCatalog cat)
+        {
+            if (cat.RouteVehicles.TryGetValue(route.Name, out var list) && list.Count > 0)
+                return $"🚌 Tuyến **{route.ShortName}** đang được phục vụ bởi: **{string.Join("**, **", list)}**. Bạn muốn chọn loại xe nào ạ?";
+            return BuildVehicleListReply(cat);
+        }
+
+        private static string BuildVehicleListReply(OfflineCatalog cat)
+        {
+            if (cat.Vehicles.Count == 0)
+                return "Hiện chưa có thông tin loại xe. Vui lòng gọi hotline **1900 1234** để được hỗ trợ ạ.";
+
+            var sb = new StringBuilder("🚌 Các loại xe nhà xe đang phục vụ:\n");
+            foreach (var v in cat.Vehicles)
+                sb.Append($"• **{v.Type}** — {v.Seats} chỗ\n");
+            sb.Append("Bạn ưu tiên loại xe nào cho chuyến đi ạ?");
+            return sb.ToString();
+        }
+
+        private static string BuildPromoReply(OfflineCatalog cat)
+        {
+            if (cat.Promos.Count == 0)
+                return "Hiện chưa có chương trình khuyến mãi nào đang áp dụng ạ.";
+
+            var sb = new StringBuilder("🎁 Chương trình ưu đãi đang áp dụng:\n");
+            foreach (var p in cat.Promos)
+                sb.Append($"• Mã **{p.Code}** — {p.Name} (giảm {p.Value}, đến {p.EndDate})\n");
+            sb.Append("Bạn nhập mã ở bước thanh toán khi đặt vé nhé. Cần tư vấn thêm gì không ạ?");
+            return sb.ToString();
+        }
+
+        private static string BuildBookingReply(string shortRoute)
+        {
+            string ending = string.IsNullOrEmpty(shortRoute)
+                ? "Bạn muốn đặt vé tuyến nào và ngày nào ạ?"
+                : $"Bạn muốn đặt vé tuyến **{shortRoute}** vào ngày nào ạ?";
+            return "🎫 Để đặt vé, bạn có thể:\n" +
+                   "• Vào mục **Đặt Vé Xe** trên thanh công cụ, chọn tuyến, chuyến và ghế mong muốn\n" +
+                   "• Hoặc gọi hotline **1900 1234** (miễn phí, 8:00–22:00)\n\n" +
+                   ending;
+        }
+
+        private static string BuildRefundReply()
+            => "🔄 Chính sách đổi/hoàn vé:\n" +
+               "• Trước 24h: hoàn 80% giá vé\n" +
+               "• Trước 12h: hoàn 50% giá vé\n" +
+               "• Dưới 12h: không hoàn tiền\n\n" +
+               "Để đổi/hoàn vé, vui lòng liên hệ hotline **1900 1234**. Bạn cần hỗ trợ thêm gì không ạ?";
+
+        private static string BuildGreetingReply()
+            => "👋 Xin chào! Tôi là trợ lý ảo của nhà xe **VanTai Express**.\n\n" +
+               "Tôi có thể giúp bạn tư vấn về:\n" +
+               "🎫 Giá vé & đặt vé\n" +
+               "🕐 Lịch trình xe chạy\n" +
+               "📍 Điểm đón/trả khách\n" +
+               "🚌 Các loại xe\n\n" +
+               "Bạn cần hỗ trợ gì ạ?";
+
+        private static string BuildGenericReply(OfflineCatalog cat)
+        {
+            var sb = new StringBuilder();
+            sb.Append("🤝 Cảm ơn bạn đã liên hệ nhà xe **VanTai Express**!\n\n");
+            sb.Append("Tôi chưa tìm thấy thông tin phù hợp cho câu hỏi này. Nhà xe hiện đang khai thác các tuyến:\n");
+            foreach (var r in cat.Routes)
+                sb.Append($"• **{r.ShortName}** — {FormatPrice(r.Price)}đ/vé ({FormatKm(r.Km)} km, ~{FormatHours(r.Hours)})\n");
+            sb.Append("\nBạn có thể hỏi về **giá vé**, **lịch trình**, **điểm đón** hoặc **loại xe** — hoặc gọi hotline **1900 1234** (8:00–22:00) để được hỗ trợ trực tiếp ạ.");
+            return sb.ToString();
+        }
+
+        private static OfflineRoute? MatchRoute(string q, OfflineCatalog cat)
+        {
+            OfflineRoute? best = null;
+            int bestScore = 0;
+            foreach (var r in cat.Routes)
+            {
+                int score = 0;
+                foreach (string ep in r.Endpoints)
+                {
+                    if (EndpointMatches(q, ep)) score++;
+                }
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = r;
+                }
+            }
+            return best;
+        }
+
+        private static bool EndpointMatches(string q, string endpoint)
+        {
+            foreach (string alias in EndpointAliases(endpoint))
+            {
+                if (alias.Length >= 2 && q.Contains(alias)) return true;
+            }
+            return false;
+        }
+
+        private static IEnumerable<string> EndpointAliases(string endpoint)
+        {
+            yield return endpoint;
+            if (endpoint.Contains("ho chi minh"))
+            {
+                yield return "sai gon";
+                yield return "tphcm";
+                yield return "hcm";
+            }
+        }
+
+        private static OfflinePromo? PickPromo(List<OfflinePromo> promos)
+        {
+            OfflinePromo? best = null;
+            decimal bestPct = -1;
+            foreach (var p in promos)
+            {
+                if (p.Value.EndsWith("%") &&
+                    decimal.TryParse(p.Value.TrimEnd('%').Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var pct) &&
+                    pct > bestPct)
+                {
+                    bestPct = pct;
+                    best = p;
+                }
+            }
+            return best ?? promos.FirstOrDefault();
+        }
+
+        private static string NormalizeText(string input)
+        {
+            if (string.IsNullOrEmpty(input)) return string.Empty;
+            string s = input.ToLowerInvariant().Replace('đ', 'd');
+            s = s.Normalize(NormalizationForm.FormD);
+            var sb = new StringBuilder(s.Length);
+            foreach (char c in s)
+            {
+                if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+                    sb.Append(c);
+            }
+            return Regex.Replace(sb.ToString().Normalize(NormalizationForm.FormC), @"\s+", " ").Trim();
+        }
+
+        private static string NormalizePlace(string s)
+        {
+            string n = NormalizeText(s);
+            foreach (string prefix in new[] { "tp. ", "tp ", "thanh pho " })
+            {
+                if (n.StartsWith(prefix, StringComparison.Ordinal))
+                    n = n[prefix.Length..].Trim();
+            }
+            return n;
+        }
+
+        private static string[] SplitEndpoints(string routeName)
+        {
+            string main = routeName;
+            int paren = main.IndexOf(" (", StringComparison.Ordinal);
+            if (paren > 0) main = main[..paren];
+            return main.Split(new[] { " - ", " – ", " — " }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(NormalizePlace)
+                .Where(s => s.Length > 0)
+                .ToArray();
+        }
+
+        private static string ShortRouteName(string routeName)
+        {
+            string main = routeName;
+            int paren = main.IndexOf(" (", StringComparison.Ordinal);
+            if (paren > 0) main = main[..paren];
+            return main.Replace(" - ", " – ").Trim();
+        }
+
+        private static decimal ParseInvariant(string raw)
+            => decimal.TryParse(raw.Replace(',', '.').Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var v) ? v : 0m;
+
+        private static string FormatKm(string raw)
+        {
+            decimal km = ParseInvariant(raw);
+            return km <= 0 ? raw : km.ToString("0.##", CultureInfo.GetCultureInfo("vi-VN"));
+        }
+
+        private static string FormatHours(string raw)
+        {
+            decimal h = ParseInvariant(raw);
+            if (h <= 0) return raw + "h";
+            int hours = (int)decimal.Truncate(h);
+            int mins = (int)Math.Round((h - hours) * 60m);
+            if (mins >= 60) { hours++; mins = 0; }
+            return mins == 0 ? $"{hours}h" : $"{hours}h{mins:00}";
+        }
+
+        private static string FormatPrice(string raw)
+        {
+            string s = raw.Replace(",", "").Trim();
+            if (decimal.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out var v))
+                return ((long)Math.Round(v)).ToString("N0", CultureInfo.GetCultureInfo("vi-VN"));
+            return raw;
         }
     }
 }
