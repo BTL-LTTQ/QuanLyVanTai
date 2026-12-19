@@ -60,11 +60,11 @@ public class ChangePasswordPresenterTests
         }
 
         public Task<LoginResultDto> LoginAsync(LoginRequestDto request) => throw new NotImplementedException();
+        public Task<PasswordResetResultDto> RequestRegistrationOtpAsync(string email) => throw new NotImplementedException();
         public Task<RegisterResultDto> RegisterAsync(RegisterRequestDto request) => throw new NotImplementedException();
         public Task<PasswordResetResultDto> RequestPasswordResetOtpAsync(string email) => throw new NotImplementedException();
+        public Task<PasswordResetResultDto> VerifyPasswordResetOtpAsync(string email, string otp) => throw new NotImplementedException();
         public Task<PasswordResetResultDto> ResetPasswordWithOtpAsync(string email, string otp, string newPassword) => throw new NotImplementedException();
-        public Task<SecurityQuestionResultDto> GetSecurityQuestionAsync(string usernameOrEmail) => throw new NotImplementedException();
-        public Task<PasswordResetResultDto> ResetPasswordWithSecurityQuestionAsync(string usernameOrEmail, string answer, string newPassword) => throw new NotImplementedException();
         public Task<UserProfileDto?> GetProfileAsync(int accountId) => throw new NotImplementedException();
         public Task<ProfileUpdateResultDto> UpdateProfileAsync(int accountId, string fullName, string? phone, string? email) => throw new NotImplementedException();
     }

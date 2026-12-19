@@ -99,7 +99,7 @@ namespace QuanLyVanTai.Tests.BLL
             Assert.Contains(ticket.SeatNumber, html);
             Assert.Contains(ticket.FinalPrice.ToString("N0"), html); // Giá tiền
             Assert.Contains("QLVT BUS LINES", html);
-            Assert.Contains("1900 6868", html); // Hotline
+            Assert.Contains("1900 1234", html); // Hotline
         }
 
         [Fact]

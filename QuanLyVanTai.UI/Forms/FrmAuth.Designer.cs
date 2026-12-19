@@ -57,6 +57,10 @@ namespace QuanLyVanTai.UI.Forms
         private Label lblRegPhone;
         private AuthTextBox inpRegPhone;
         private Label lblRegPhoneErr;
+        private Label lblRegOtp;
+        private AuthTextBox inpRegOtp;
+        private Label lblRegOtpErr;
+        private IconButton btnRegSendOtp;
         private Label lblRegPassword;
         private AuthTextBox inpRegPassword;
         private Label lblRegPassHint;
@@ -64,16 +68,10 @@ namespace QuanLyVanTai.UI.Forms
         private Label lblRegConfirmPassword;
         private AuthTextBox inpRegConfirmPassword;
         private Label lblRegConfirmPasswordErr;
-        private Label lblRegSecurityQuestion;
-        private AuthSelectBox cboRegSecurityQuestion;
-        private Label lblRegQuestionErr;
-        private Label lblRegAnswer;
-        private AuthTextBox inpRegAnswer;
-        private Label lblRegAnswerErr;
         private IconButton btnSubmitRegister;
         private IconButton btnGoToLogin;
 
-        // Forgot view (2 steps)
+        // Forgot view (verify account -> verify OTP -> new password)
         private Panel pnlViewForgot;
         private Panel pnlForgotStep1;
         private AuthStepper stepIndicator1;
@@ -82,21 +80,26 @@ namespace QuanLyVanTai.UI.Forms
         private Label lblForgotTarget;
         private AuthTextBox inpForgotTarget;
         private Label lblForgotTargetErr;
-        private Label lblForgotMethod;
-        private AuthOptionRow optMethodOtp;
-        private AuthOptionRow optMethodQuestion;
         private IconButton btnForgotContinue;
         private IconButton btnBackToLogin1;
 
         private Panel pnlForgotStep2Otp;
         private AuthStepper stepIndicator2;
-        private Label lblOtpTitle;
-        private Label lblOtpSub;
+        private Label lblOtpVerifyTitle;
+        private Label lblOtpVerifySub;
         private AuthBanner pnlOtpBanner;
         private Label lblOtpCode;
         private AuthTextBox inpForgotOtp;
         private IconButton btnResendOtp;
         private Label lblOtpErr;
+        private IconButton btnVerifyOtp;
+        private IconButton btnBackToLogin2;
+
+        private Panel pnlForgotStep3Password;
+        private AuthStepper stepIndicator3;
+        private Label lblOtpTitle;
+        private Label lblOtpSub;
+        private AuthBanner pnlResetBanner;
         private Label lblOtpNewPass;
         private AuthTextBox inpForgotNewPass;
         private Label lblOtpNewPassHint;
@@ -105,27 +108,6 @@ namespace QuanLyVanTai.UI.Forms
         private AuthTextBox inpForgotConfirmPass;
         private Label lblOtpConfirmErr;
         private IconButton btnResetPasswordOtp;
-        private IconButton btnBackToLogin2;
-
-        private Panel pnlForgotStep2Question;
-        private AuthStepper stepIndicator3;
-        private Label lblQTitle;
-        private Label lblQSub;
-        private AuthBanner pnlQuestionBanner;
-        private AuthRoundedBox pnlQuestionBox;
-        private Label lblQuestionCaption;
-        private Label lblQuestionText;
-        private Label lblSecurityAnswerLbl;
-        private AuthTextBox inpForgotSecurityAnswer;
-        private Label lblSecurityAnswerErr;
-        private Label lblQNewPass;
-        private AuthTextBox inpForgotNewPassQ;
-        private Label lblQNewPassHint;
-        private Label lblQNewPassErr;
-        private Label lblQConfirmPass;
-        private AuthTextBox inpForgotConfirmPassQ;
-        private Label lblQConfirmErr;
-        private IconButton btnResetPasswordQuestion;
         private IconButton btnBackToLogin3;
 
         // Providers
@@ -194,6 +176,10 @@ namespace QuanLyVanTai.UI.Forms
             lblRegPhone = new Label();
             inpRegPhone = new AuthTextBox();
             lblRegPhoneErr = new Label();
+            lblRegOtp = new Label();
+            inpRegOtp = new AuthTextBox();
+            lblRegOtpErr = new Label();
+            btnRegSendOtp = new IconButton();
             lblRegPassword = new Label();
             inpRegPassword = new AuthTextBox();
             lblRegPassHint = new Label();
@@ -201,12 +187,6 @@ namespace QuanLyVanTai.UI.Forms
             lblRegConfirmPassword = new Label();
             inpRegConfirmPassword = new AuthTextBox();
             lblRegConfirmPasswordErr = new Label();
-            lblRegSecurityQuestion = new Label();
-            cboRegSecurityQuestion = new AuthSelectBox();
-            lblRegQuestionErr = new Label();
-            lblRegAnswer = new Label();
-            inpRegAnswer = new AuthTextBox();
-            lblRegAnswerErr = new Label();
             btnSubmitRegister = new IconButton();
             btnGoToLogin = new IconButton();
 
@@ -218,22 +198,28 @@ namespace QuanLyVanTai.UI.Forms
             lblForgotTarget = new Label();
             inpForgotTarget = new AuthTextBox();
             lblForgotTargetErr = new Label();
-            lblForgotMethod = new Label();
-            optMethodOtp = new AuthOptionRow();
-            optMethodQuestion = new AuthOptionRow();
             btnForgotContinue = new IconButton();
             btnBackToLogin1 = new IconButton();
 
             // Forgot step 2 - OTP
             pnlForgotStep2Otp = new Panel();
             stepIndicator2 = new AuthStepper();
-            lblOtpTitle = new Label();
-            lblOtpSub = new Label();
+            lblOtpVerifyTitle = new Label();
+            lblOtpVerifySub = new Label();
             pnlOtpBanner = new AuthBanner();
             lblOtpCode = new Label();
             inpForgotOtp = new AuthTextBox();
             btnResendOtp = new IconButton();
             lblOtpErr = new Label();
+            btnVerifyOtp = new IconButton();
+            btnBackToLogin2 = new IconButton();
+
+            // Forgot step 3 - New password
+            pnlForgotStep3Password = new Panel();
+            stepIndicator3 = new AuthStepper();
+            lblOtpTitle = new Label();
+            lblOtpSub = new Label();
+            pnlResetBanner = new AuthBanner();
             lblOtpNewPass = new Label();
             inpForgotNewPass = new AuthTextBox();
             lblOtpNewPassHint = new Label();
@@ -242,28 +228,6 @@ namespace QuanLyVanTai.UI.Forms
             inpForgotConfirmPass = new AuthTextBox();
             lblOtpConfirmErr = new Label();
             btnResetPasswordOtp = new IconButton();
-            btnBackToLogin2 = new IconButton();
-
-            // Forgot step 2 - Security question
-            pnlForgotStep2Question = new Panel();
-            stepIndicator3 = new AuthStepper();
-            lblQTitle = new Label();
-            lblQSub = new Label();
-            pnlQuestionBanner = new AuthBanner();
-            pnlQuestionBox = new AuthRoundedBox();
-            lblQuestionCaption = new Label();
-            lblQuestionText = new Label();
-            lblSecurityAnswerLbl = new Label();
-            inpForgotSecurityAnswer = new AuthTextBox();
-            lblSecurityAnswerErr = new Label();
-            lblQNewPass = new Label();
-            inpForgotNewPassQ = new AuthTextBox();
-            lblQNewPassHint = new Label();
-            lblQNewPassErr = new Label();
-            lblQConfirmPass = new Label();
-            inpForgotConfirmPassQ = new AuthTextBox();
-            lblQConfirmErr = new Label();
-            btnResetPasswordQuestion = new IconButton();
             btnBackToLogin3 = new IconButton();
 
             ((System.ComponentModel.ISupportInitialize)epErrors).BeginInit();
@@ -280,8 +244,7 @@ namespace QuanLyVanTai.UI.Forms
             pnlViewForgot.SuspendLayout();
             pnlForgotStep1.SuspendLayout();
             pnlForgotStep2Otp.SuspendLayout();
-            pnlForgotStep2Question.SuspendLayout();
-            pnlQuestionBox.SuspendLayout();
+            pnlForgotStep3Password.SuspendLayout();
             SuspendLayout();
 
             // ============================================================
@@ -516,6 +479,10 @@ namespace QuanLyVanTai.UI.Forms
             pnlViewRegister.Controls.Add(lblRegPhone);
             pnlViewRegister.Controls.Add(inpRegPhone);
             pnlViewRegister.Controls.Add(lblRegPhoneErr);
+            pnlViewRegister.Controls.Add(lblRegOtp);
+            pnlViewRegister.Controls.Add(inpRegOtp);
+            pnlViewRegister.Controls.Add(lblRegOtpErr);
+            pnlViewRegister.Controls.Add(btnRegSendOtp);
             pnlViewRegister.Controls.Add(lblRegPassword);
             pnlViewRegister.Controls.Add(inpRegPassword);
             pnlViewRegister.Controls.Add(lblRegPassHint);
@@ -523,12 +490,6 @@ namespace QuanLyVanTai.UI.Forms
             pnlViewRegister.Controls.Add(lblRegConfirmPassword);
             pnlViewRegister.Controls.Add(inpRegConfirmPassword);
             pnlViewRegister.Controls.Add(lblRegConfirmPasswordErr);
-            pnlViewRegister.Controls.Add(lblRegSecurityQuestion);
-            pnlViewRegister.Controls.Add(cboRegSecurityQuestion);
-            pnlViewRegister.Controls.Add(lblRegQuestionErr);
-            pnlViewRegister.Controls.Add(lblRegAnswer);
-            pnlViewRegister.Controls.Add(inpRegAnswer);
-            pnlViewRegister.Controls.Add(lblRegAnswerErr);
             pnlViewRegister.Controls.Add(btnSubmitRegister);
             pnlViewRegister.Controls.Add(btnGoToLogin);
             pnlViewRegister.Location = new Point(36, 88);
@@ -660,6 +621,46 @@ namespace QuanLyVanTai.UI.Forms
             lblRegPhoneErr.Size = new Size(285, 16);
             lblRegPhoneErr.Visible = false;
 
+            lblRegOtp.AutoSize = true;
+            lblRegOtp.BackColor = Color.Transparent;
+            lblRegOtp.Font = AuthPalette.FieldLabel;
+            lblRegOtp.ForeColor = AuthPalette.LabelInk;
+            lblRegOtp.Location = new Point(0, 250);
+            lblRegOtp.Name = "lblRegOtp";
+            lblRegOtp.Text = "Mã OTP xác thực email *";
+
+            inpRegOtp.InputName = "txtRegOtp";
+            inpRegOtp.Location = new Point(0, 271);
+            inpRegOtp.Name = "inpRegOtp";
+            inpRegOtp.Placeholder = "Nhập mã 6 số đã gửi tới email";
+            inpRegOtp.ShowErrorBadge = false;
+            inpRegOtp.Size = new Size(410, 42);
+            inpRegOtp.TabIndex = 7;
+
+            lblRegOtpErr.AutoSize = false;
+            lblRegOtpErr.BackColor = Color.Transparent;
+            lblRegOtpErr.Font = AuthPalette.Small;
+            lblRegOtpErr.ForeColor = AuthPalette.Danger;
+            lblRegOtpErr.Location = new Point(0, 320);
+            lblRegOtpErr.Name = "lblRegOtpErr";
+            lblRegOtpErr.Size = new Size(588, 16);
+            lblRegOtpErr.Visible = false;
+
+            btnRegSendOtp.BackColor = Color.White;
+            btnRegSendOtp.Cursor = Cursors.Hand;
+            btnRegSendOtp.FlatStyle = FlatStyle.Flat;
+            btnRegSendOtp.Font = AuthPalette.Button;
+            btnRegSendOtp.ForeColor = AuthPalette.Accent;
+            btnRegSendOtp.IconChar = IconChar.Envelope;
+            btnRegSendOtp.IconColor = AuthPalette.Accent;
+            btnRegSendOtp.IconSize = 12;
+            btnRegSendOtp.Location = new Point(430, 271);
+            btnRegSendOtp.Name = "btnRegSendOtp";
+            btnRegSendOtp.Size = new Size(158, 42);
+            btnRegSendOtp.TabIndex = 8;
+            btnRegSendOtp.Text = "Gửi mã OTP";
+            btnRegSendOtp.TextAlign = ContentAlignment.MiddleCenter;
+
             lblRegPassword.AutoSize = true;
             lblRegPassword.BackColor = Color.Transparent;
             lblRegPassword.Font = AuthPalette.FieldLabel;
@@ -721,55 +722,6 @@ namespace QuanLyVanTai.UI.Forms
             lblRegConfirmPasswordErr.Size = new Size(285, 16);
             lblRegConfirmPasswordErr.Visible = false;
 
-            lblRegSecurityQuestion.AutoSize = true;
-            lblRegSecurityQuestion.BackColor = Color.Transparent;
-            lblRegSecurityQuestion.Font = AuthPalette.FieldLabel;
-            lblRegSecurityQuestion.ForeColor = AuthPalette.LabelInk;
-            lblRegSecurityQuestion.Location = new Point(0, 340);
-            lblRegSecurityQuestion.Name = "lblRegSecurityQuestion";
-            lblRegSecurityQuestion.Text = "Câu hỏi bảo mật *";
-
-            cboRegSecurityQuestion.BackColor = Color.Transparent;
-            cboRegSecurityQuestion.Font = AuthPalette.Input;
-            cboRegSecurityQuestion.Location = new Point(0, 360);
-            cboRegSecurityQuestion.Name = "cboRegSecurityQuestion";
-            cboRegSecurityQuestion.Size = new Size(285, 42);
-            cboRegSecurityQuestion.TabIndex = 7;
-
-            lblRegQuestionErr.AutoSize = false;
-            lblRegQuestionErr.BackColor = Color.Transparent;
-            lblRegQuestionErr.Font = AuthPalette.Small;
-            lblRegQuestionErr.ForeColor = AuthPalette.Danger;
-            lblRegQuestionErr.Location = new Point(0, 395);
-            lblRegQuestionErr.Name = "lblRegQuestionErr";
-            lblRegQuestionErr.Size = new Size(285, 16);
-            lblRegQuestionErr.Visible = false;
-
-            lblRegAnswer.AutoSize = true;
-            lblRegAnswer.BackColor = Color.Transparent;
-            lblRegAnswer.Font = AuthPalette.FieldLabel;
-            lblRegAnswer.ForeColor = AuthPalette.LabelInk;
-            lblRegAnswer.Location = new Point(303, 340);
-            lblRegAnswer.Name = "lblRegAnswer";
-            lblRegAnswer.Text = "Trả lời bảo mật *";
-
-            inpRegAnswer.IconChar = IconChar.ShieldHalved;
-            inpRegAnswer.InputName = "txtRegSecurityAnswer";
-            inpRegAnswer.Location = new Point(303, 361);
-            inpRegAnswer.Name = "inpRegAnswer";
-            inpRegAnswer.Placeholder = "Câu trả lời của bạn";
-            inpRegAnswer.Size = new Size(285, 42);
-            inpRegAnswer.TabIndex = 8;
-
-            lblRegAnswerErr.AutoSize = false;
-            lblRegAnswerErr.BackColor = Color.Transparent;
-            lblRegAnswerErr.Font = AuthPalette.Small;
-            lblRegAnswerErr.ForeColor = AuthPalette.Danger;
-            lblRegAnswerErr.Location = new Point(303, 407);
-            lblRegAnswerErr.Name = "lblRegAnswerErr";
-            lblRegAnswerErr.Size = new Size(285, 16);
-            lblRegAnswerErr.Visible = false;
-
             btnSubmitRegister.IconChar = IconChar.UserPlus;
             btnSubmitRegister.IconFont = IconFont.Auto;
             btnSubmitRegister.IconSize = 16;
@@ -800,7 +752,7 @@ namespace QuanLyVanTai.UI.Forms
             pnlViewForgot.BackColor = Color.White;
             pnlViewForgot.Controls.Add(pnlForgotStep1);
             pnlViewForgot.Controls.Add(pnlForgotStep2Otp);
-            pnlViewForgot.Controls.Add(pnlForgotStep2Question);
+            pnlViewForgot.Controls.Add(pnlForgotStep3Password);
             pnlViewForgot.Location = new Point(36, 24);
             pnlViewForgot.Name = "pnlViewForgot";
             pnlViewForgot.Size = new Size(380, 560);
@@ -814,9 +766,6 @@ namespace QuanLyVanTai.UI.Forms
             pnlForgotStep1.Controls.Add(lblForgotTarget);
             pnlForgotStep1.Controls.Add(inpForgotTarget);
             pnlForgotStep1.Controls.Add(lblForgotTargetErr);
-            pnlForgotStep1.Controls.Add(lblForgotMethod);
-            pnlForgotStep1.Controls.Add(optMethodOtp);
-            pnlForgotStep1.Controls.Add(optMethodQuestion);
             pnlForgotStep1.Controls.Add(btnForgotContinue);
             pnlForgotStep1.Controls.Add(btnBackToLogin1);
             pnlForgotStep1.Location = new Point(0, 0);
@@ -871,29 +820,6 @@ namespace QuanLyVanTai.UI.Forms
             lblForgotTargetErr.Size = new Size(380, 16);
             lblForgotTargetErr.Visible = false;
 
-            lblForgotMethod.AutoSize = true;
-            lblForgotMethod.BackColor = Color.Transparent;
-            lblForgotMethod.Font = AuthPalette.FieldLabel;
-            lblForgotMethod.ForeColor = AuthPalette.LabelInk;
-            lblForgotMethod.Location = new Point(0, 198);
-            lblForgotMethod.Name = "lblForgotMethod";
-            lblForgotMethod.Text = "Phương thức xác minh";
-
-            optMethodOtp.Description = "Mã 6 chữ số, hiệu lực 15 phút, tối đa 5 lần nhập.";
-            optMethodOtp.Location = new Point(0, 220);
-            optMethodOtp.Name = "optMethodOtp";
-            optMethodOtp.Selected = true;
-            optMethodOtp.Size = new Size(380, 58);
-            optMethodOtp.TabIndex = 2;
-            optMethodOtp.Title = "Gửi mã OTP qua Email";
-
-            optMethodQuestion.Description = "Trả lời câu hỏi đã đặt khi đăng ký tài khoản.";
-            optMethodQuestion.Location = new Point(0, 288);
-            optMethodQuestion.Name = "optMethodQuestion";
-            optMethodQuestion.Size = new Size(380, 58);
-            optMethodQuestion.TabIndex = 3;
-            optMethodQuestion.Title = "Dùng câu hỏi bảo mật";
-
             btnForgotContinue.IconChar = IconChar.ArrowRight;
             btnForgotContinue.IconFont = IconFont.Auto;
             btnForgotContinue.IconSize = 16;
@@ -918,52 +844,45 @@ namespace QuanLyVanTai.UI.Forms
             btnBackToLogin1.Text = "Quay lại Đăng nhập";
             btnBackToLogin1.TextAlign = ContentAlignment.MiddleCenter;
 
-            // --- Step 2 (OTP): OTP + new password ---
+            // --- Step 2 (OTP): verify OTP ---
             pnlForgotStep2Otp.BackColor = Color.White;
             pnlForgotStep2Otp.Controls.Add(stepIndicator2);
-            pnlForgotStep2Otp.Controls.Add(lblOtpTitle);
-            pnlForgotStep2Otp.Controls.Add(lblOtpSub);
+            pnlForgotStep2Otp.Controls.Add(lblOtpVerifyTitle);
+            pnlForgotStep2Otp.Controls.Add(lblOtpVerifySub);
             pnlForgotStep2Otp.Controls.Add(pnlOtpBanner);
             pnlForgotStep2Otp.Controls.Add(lblOtpCode);
             pnlForgotStep2Otp.Controls.Add(inpForgotOtp);
             pnlForgotStep2Otp.Controls.Add(btnResendOtp);
             pnlForgotStep2Otp.Controls.Add(lblOtpErr);
-            pnlForgotStep2Otp.Controls.Add(lblOtpNewPass);
-            pnlForgotStep2Otp.Controls.Add(inpForgotNewPass);
-            pnlForgotStep2Otp.Controls.Add(lblOtpNewPassHint);
-            pnlForgotStep2Otp.Controls.Add(lblOtpNewPassErr);
-            pnlForgotStep2Otp.Controls.Add(lblOtpConfirmPass);
-            pnlForgotStep2Otp.Controls.Add(inpForgotConfirmPass);
-            pnlForgotStep2Otp.Controls.Add(lblOtpConfirmErr);
-            pnlForgotStep2Otp.Controls.Add(btnResetPasswordOtp);
+            pnlForgotStep2Otp.Controls.Add(btnVerifyOtp);
             pnlForgotStep2Otp.Controls.Add(btnBackToLogin2);
             pnlForgotStep2Otp.Location = new Point(0, 0);
             pnlForgotStep2Otp.Name = "pnlForgotStep2Otp";
             pnlForgotStep2Otp.Size = new Size(380, 560);
             pnlForgotStep2Otp.Visible = false;
 
-            stepIndicator2.CurrentStep = 2;
+            stepIndicator2.CurrentStep = 1;
             stepIndicator2.Location = new Point(0, 0);
             stepIndicator2.Name = "stepIndicator2";
             stepIndicator2.Size = new Size(380, 28);
             stepIndicator2.Step1Text = "Xác minh tài khoản";
             stepIndicator2.Step2Text = "Đặt mật khẩu mới";
 
-            lblOtpTitle.AutoSize = true;
-            lblOtpTitle.BackColor = Color.Transparent;
-            lblOtpTitle.Font = AuthPalette.Title;
-            lblOtpTitle.ForeColor = AuthPalette.Ink;
-            lblOtpTitle.Location = new Point(0, 46);
-            lblOtpTitle.Name = "lblOtpTitle";
-            lblOtpTitle.Text = "Đặt mật khẩu mới";
+            lblOtpVerifyTitle.AutoSize = true;
+            lblOtpVerifyTitle.BackColor = Color.Transparent;
+            lblOtpVerifyTitle.Font = AuthPalette.Title;
+            lblOtpVerifyTitle.ForeColor = AuthPalette.Ink;
+            lblOtpVerifyTitle.Location = new Point(0, 46);
+            lblOtpVerifyTitle.Name = "lblOtpVerifyTitle";
+            lblOtpVerifyTitle.Text = "Xác minh mã OTP";
 
-            lblOtpSub.AutoSize = true;
-            lblOtpSub.BackColor = Color.Transparent;
-            lblOtpSub.Font = AuthPalette.Subtitle;
-            lblOtpSub.ForeColor = AuthPalette.Muted;
-            lblOtpSub.Location = new Point(0, 78);
-            lblOtpSub.Name = "lblOtpSub";
-            lblOtpSub.Text = "Nhập mã OTP vừa nhận và mật khẩu mới của bạn.";
+            lblOtpVerifySub.AutoSize = true;
+            lblOtpVerifySub.BackColor = Color.Transparent;
+            lblOtpVerifySub.Font = AuthPalette.Subtitle;
+            lblOtpVerifySub.ForeColor = AuthPalette.Muted;
+            lblOtpVerifySub.Location = new Point(0, 78);
+            lblOtpVerifySub.Name = "lblOtpVerifySub";
+            lblOtpVerifySub.Text = "Nhập mã OTP 6 chữ số đã được gửi tới email của bạn (hiệu lực 5 phút).";
 
             pnlOtpBanner.BorderWidth = 1f;
             pnlOtpBanner.CornerRadius = 8;
@@ -987,20 +906,20 @@ namespace QuanLyVanTai.UI.Forms
             inpForgotOtp.Placeholder = "Nhập 6 chữ số";
             inpForgotOtp.ShowErrorBadge = false;
             inpForgotOtp.Size = new Size(380, 42);
-            inpForgotOtp.TabIndex = 3;
+            inpForgotOtp.TabIndex = 1;
 
             btnResendOtp.BackColor = Color.White;
             btnResendOtp.Cursor = Cursors.Hand;
             btnResendOtp.FlatStyle = FlatStyle.Flat;
-            btnResendOtp.Font = AuthPalette.Link;
+            btnResendOtp.Font = AuthPalette.Button;
             btnResendOtp.ForeColor = AuthPalette.Accent;
             btnResendOtp.IconChar = IconChar.ArrowsRotate;
             btnResendOtp.IconColor = AuthPalette.Accent;
             btnResendOtp.IconSize = 12;
-            btnResendOtp.Location = new Point(254, 183);
+            btnResendOtp.Location = new Point(254, 133);
             btnResendOtp.Name = "btnResendOtp";
-            btnResendOtp.Size = new Size(126, 36);
-            btnResendOtp.TabIndex = 4;
+            btnResendOtp.Size = new Size(126, 42);
+            btnResendOtp.TabIndex = 2;
             btnResendOtp.Text = "Gửi lại mã";
             btnResendOtp.TextAlign = ContentAlignment.MiddleCenter;
 
@@ -1012,6 +931,81 @@ namespace QuanLyVanTai.UI.Forms
             lblOtpErr.Name = "lblOtpErr";
             lblOtpErr.Size = new Size(380, 16);
             lblOtpErr.Visible = false;
+
+            btnVerifyOtp.IconChar = IconChar.ArrowRight;
+            btnVerifyOtp.IconFont = IconFont.Auto;
+            btnVerifyOtp.IconSize = 16;
+            btnVerifyOtp.Location = new Point(0, 203);
+            btnVerifyOtp.Name = "btnVerifyOtp";
+            btnVerifyOtp.Size = new Size(380, 44);
+            btnVerifyOtp.TabIndex = 3;
+            btnVerifyOtp.Text = "Xác nhận OTP";
+
+            // --- Step 3: new password (only after OTP verified) ---
+            pnlForgotStep3Password.BackColor = Color.White;
+            pnlForgotStep3Password.Controls.Add(stepIndicator3);
+            pnlForgotStep3Password.Controls.Add(lblOtpTitle);
+            pnlForgotStep3Password.Controls.Add(lblOtpSub);
+            pnlForgotStep3Password.Controls.Add(pnlResetBanner);
+            pnlForgotStep3Password.Controls.Add(lblOtpNewPass);
+            pnlForgotStep3Password.Controls.Add(inpForgotNewPass);
+            pnlForgotStep3Password.Controls.Add(lblOtpNewPassHint);
+            pnlForgotStep3Password.Controls.Add(lblOtpNewPassErr);
+            pnlForgotStep3Password.Controls.Add(lblOtpConfirmPass);
+            pnlForgotStep3Password.Controls.Add(inpForgotConfirmPass);
+            pnlForgotStep3Password.Controls.Add(lblOtpConfirmErr);
+            pnlForgotStep3Password.Controls.Add(btnResetPasswordOtp);
+            pnlForgotStep3Password.Controls.Add(btnBackToLogin3);
+            pnlForgotStep3Password.Location = new Point(0, 0);
+            pnlForgotStep3Password.Name = "pnlForgotStep3Password";
+            pnlForgotStep3Password.Size = new Size(380, 560);
+            pnlForgotStep3Password.Visible = false;
+
+            stepIndicator3.CurrentStep = 2;
+            stepIndicator3.Location = new Point(0, 0);
+            stepIndicator3.Name = "stepIndicator3";
+            stepIndicator3.Size = new Size(380, 28);
+            stepIndicator3.Step1Text = "Xác minh tài khoản";
+            stepIndicator3.Step2Text = "Đặt mật khẩu mới";
+
+            pnlResetBanner.BorderWidth = 1f;
+            pnlResetBanner.CornerRadius = 8;
+            pnlResetBanner.Kind = AuthBannerKind.Error;
+            pnlResetBanner.Location = new Point(0, 100);
+            pnlResetBanner.Name = "pnlResetBanner";
+            pnlResetBanner.Size = new Size(380, 44);
+            pnlResetBanner.Visible = false;
+
+            btnBackToLogin3.BackColor = Color.White;
+            btnBackToLogin3.Cursor = Cursors.Hand;
+            btnBackToLogin3.FlatStyle = FlatStyle.Flat;
+            btnBackToLogin3.Font = AuthPalette.Link;
+            btnBackToLogin3.ForeColor = AuthPalette.Ink;
+            btnBackToLogin3.IconChar = IconChar.ArrowLeft;
+            btnBackToLogin3.IconColor = AuthPalette.Ink;
+            btnBackToLogin3.IconSize = 12;
+            btnBackToLogin3.Location = new Point(0, 450);
+            btnBackToLogin3.Name = "btnBackToLogin3";
+            btnBackToLogin3.Size = new Size(380, 40);
+            btnBackToLogin3.TabIndex = 5;
+            btnBackToLogin3.Text = "Quay lại Đăng nhập";
+            btnBackToLogin3.TextAlign = ContentAlignment.MiddleCenter;
+
+            lblOtpTitle.AutoSize = true;
+            lblOtpTitle.BackColor = Color.Transparent;
+            lblOtpTitle.Font = AuthPalette.Title;
+            lblOtpTitle.ForeColor = AuthPalette.Ink;
+            lblOtpTitle.Location = new Point(0, 46);
+            lblOtpTitle.Name = "lblOtpTitle";
+            lblOtpTitle.Text = "Đặt mật khẩu mới";
+
+            lblOtpSub.AutoSize = true;
+            lblOtpSub.BackColor = Color.Transparent;
+            lblOtpSub.Font = AuthPalette.Subtitle;
+            lblOtpSub.ForeColor = AuthPalette.Muted;
+            lblOtpSub.Location = new Point(0, 78);
+            lblOtpSub.Name = "lblOtpSub";
+            lblOtpSub.Text = "Mã OTP đã được xác minh. Vui lòng nhập mật khẩu mới cho tài khoản của bạn.";
 
             lblOtpNewPass.AutoSize = true;
             lblOtpNewPass.BackColor = Color.Transparent;
@@ -1098,198 +1092,6 @@ namespace QuanLyVanTai.UI.Forms
             btnBackToLogin2.Text = "Quay lại Đăng nhập";
             btnBackToLogin2.TextAlign = ContentAlignment.MiddleCenter;
 
-            // --- Step 2 (Security question): question box + answer + new password ---
-            pnlForgotStep2Question.BackColor = Color.White;
-            pnlForgotStep2Question.Controls.Add(stepIndicator3);
-            pnlForgotStep2Question.Controls.Add(lblQTitle);
-            pnlForgotStep2Question.Controls.Add(lblQSub);
-            pnlForgotStep2Question.Controls.Add(pnlQuestionBanner);
-            pnlForgotStep2Question.Controls.Add(pnlQuestionBox);
-            pnlForgotStep2Question.Controls.Add(lblSecurityAnswerLbl);
-            pnlForgotStep2Question.Controls.Add(inpForgotSecurityAnswer);
-            pnlForgotStep2Question.Controls.Add(lblSecurityAnswerErr);
-            pnlForgotStep2Question.Controls.Add(lblQNewPass);
-            pnlForgotStep2Question.Controls.Add(inpForgotNewPassQ);
-            pnlForgotStep2Question.Controls.Add(lblQNewPassHint);
-            pnlForgotStep2Question.Controls.Add(lblQNewPassErr);
-            pnlForgotStep2Question.Controls.Add(lblQConfirmPass);
-            pnlForgotStep2Question.Controls.Add(inpForgotConfirmPassQ);
-            pnlForgotStep2Question.Controls.Add(lblQConfirmErr);
-            pnlForgotStep2Question.Controls.Add(btnResetPasswordQuestion);
-            pnlForgotStep2Question.Controls.Add(btnBackToLogin3);
-            pnlForgotStep2Question.Location = new Point(0, 0);
-            pnlForgotStep2Question.Name = "pnlForgotStep2Question";
-            pnlForgotStep2Question.Size = new Size(380, 560);
-            pnlForgotStep2Question.Visible = false;
-
-            stepIndicator3.CurrentStep = 2;
-            stepIndicator3.Location = new Point(0, 0);
-            stepIndicator3.Name = "stepIndicator3";
-            stepIndicator3.Size = new Size(380, 28);
-            stepIndicator3.Step1Text = "Xác minh tài khoản";
-            stepIndicator3.Step2Text = "Đặt mật khẩu mới";
-
-            lblQTitle.AutoSize = true;
-            lblQTitle.BackColor = Color.Transparent;
-            lblQTitle.Font = AuthPalette.Title;
-            lblQTitle.ForeColor = AuthPalette.Ink;
-            lblQTitle.Location = new Point(0, 46);
-            lblQTitle.Name = "lblQTitle";
-            lblQTitle.Text = "Đặt mật khẩu mới";
-
-            lblQSub.AutoSize = true;
-            lblQSub.BackColor = Color.Transparent;
-            lblQSub.Font = AuthPalette.Subtitle;
-            lblQSub.ForeColor = AuthPalette.Muted;
-            lblQSub.Location = new Point(0, 78);
-            lblQSub.Name = "lblQSub";
-            lblQSub.Text = "Trả lời câu hỏi bảo mật của tài khoản rồi đặt mật khẩu mới.";
-
-            pnlQuestionBanner.BorderWidth = 1f;
-            pnlQuestionBanner.CornerRadius = 8;
-            pnlQuestionBanner.Kind = AuthBannerKind.Error;
-            pnlQuestionBanner.Location = new Point(0, 100);
-            pnlQuestionBanner.Name = "pnlQuestionBanner";
-            pnlQuestionBanner.Size = new Size(380, 38);
-            pnlQuestionBanner.Visible = false;
-
-            pnlQuestionBox.BorderColor = AuthPalette.SoftLine;
-            pnlQuestionBox.BorderWidth = 1f;
-            pnlQuestionBox.Controls.Add(lblQuestionCaption);
-            pnlQuestionBox.Controls.Add(lblQuestionText);
-            pnlQuestionBox.CornerRadius = 8;
-            pnlQuestionBox.FillColor = AuthPalette.QBoxBg;
-            pnlQuestionBox.Location = new Point(0, 106);
-            pnlQuestionBox.Name = "pnlQuestionBox";
-            pnlQuestionBox.Size = new Size(380, 58);
-
-            lblQuestionCaption.AutoSize = false;
-            lblQuestionCaption.BackColor = Color.Transparent;
-            lblQuestionCaption.Font = AuthPalette.Small;
-            lblQuestionCaption.ForeColor = AuthPalette.Muted;
-            lblQuestionCaption.Location = new Point(13, 9);
-            lblQuestionCaption.Name = "lblQuestionCaption";
-            lblQuestionCaption.Size = new Size(354, 16);
-            lblQuestionCaption.Text = "Câu hỏi bảo mật của tài khoản";
-
-            lblQuestionText.AutoSize = false;
-            lblQuestionText.BackColor = Color.Transparent;
-            lblQuestionText.Font = AuthPalette.Link;
-            lblQuestionText.ForeColor = AuthPalette.Ink;
-            lblQuestionText.Location = new Point(13, 28);
-            lblQuestionText.Name = "lblQuestionText";
-            lblQuestionText.Size = new Size(354, 20);
-
-            lblSecurityAnswerLbl.AutoSize = true;
-            lblSecurityAnswerLbl.BackColor = Color.Transparent;
-            lblSecurityAnswerLbl.Font = AuthPalette.FieldLabel;
-            lblSecurityAnswerLbl.ForeColor = AuthPalette.LabelInk;
-            lblSecurityAnswerLbl.Location = new Point(0, 180);
-            lblSecurityAnswerLbl.Name = "lblSecurityAnswerLbl";
-            lblSecurityAnswerLbl.Text = "Trả lời bảo mật *";
-
-            inpForgotSecurityAnswer.IconChar = IconChar.ShieldHalved;
-            inpForgotSecurityAnswer.InputName = "txtForgotSecurityAnswer";
-            inpForgotSecurityAnswer.Location = new Point(0, 201);
-            inpForgotSecurityAnswer.Name = "inpForgotSecurityAnswer";
-            inpForgotSecurityAnswer.Placeholder = "Nhập câu trả lời";
-            inpForgotSecurityAnswer.Size = new Size(380, 42);
-            inpForgotSecurityAnswer.TabIndex = 1;
-
-            lblSecurityAnswerErr.AutoSize = false;
-            lblSecurityAnswerErr.BackColor = Color.Transparent;
-            lblSecurityAnswerErr.Font = AuthPalette.Small;
-            lblSecurityAnswerErr.ForeColor = AuthPalette.Danger;
-            lblSecurityAnswerErr.Location = new Point(0, 247);
-            lblSecurityAnswerErr.Name = "lblSecurityAnswerErr";
-            lblSecurityAnswerErr.Size = new Size(380, 16);
-            lblSecurityAnswerErr.Visible = false;
-
-            lblQNewPass.AutoSize = true;
-            lblQNewPass.BackColor = Color.Transparent;
-            lblQNewPass.Font = AuthPalette.FieldLabel;
-            lblQNewPass.ForeColor = AuthPalette.LabelInk;
-            lblQNewPass.Location = new Point(0, 263);
-            lblQNewPass.Name = "lblQNewPass";
-            lblQNewPass.Text = "Mật khẩu mới *";
-
-            inpForgotNewPassQ.IconChar = IconChar.Lock;
-            inpForgotNewPassQ.InputName = "txtForgotNewPassQ";
-            inpForgotNewPassQ.IsPassword = true;
-            inpForgotNewPassQ.Location = new Point(0, 284);
-            inpForgotNewPassQ.Name = "inpForgotNewPassQ";
-            inpForgotNewPassQ.Placeholder = "Tối thiểu 6 ký tự";
-            inpForgotNewPassQ.Size = new Size(380, 42);
-            inpForgotNewPassQ.TabIndex = 2;
-
-            lblQNewPassHint.AutoSize = false;
-            lblQNewPassHint.BackColor = Color.Transparent;
-            lblQNewPassHint.Font = AuthPalette.HintFont;
-            lblQNewPassHint.ForeColor = AuthPalette.Hint;
-            lblQNewPassHint.Location = new Point(2, 329);
-            lblQNewPassHint.Name = "lblQNewPassHint";
-            lblQNewPassHint.Size = new Size(378, 16);
-            lblQNewPassHint.Text = "Tối thiểu 6 ký tự.";
-
-            lblQNewPassErr.AutoSize = false;
-            lblQNewPassErr.BackColor = Color.Transparent;
-            lblQNewPassErr.Font = AuthPalette.Small;
-            lblQNewPassErr.ForeColor = AuthPalette.Danger;
-            lblQNewPassErr.Location = new Point(0, 347);
-            lblQNewPassErr.Name = "lblQNewPassErr";
-            lblQNewPassErr.Size = new Size(380, 16);
-            lblQNewPassErr.Visible = false;
-
-            lblQConfirmPass.AutoSize = true;
-            lblQConfirmPass.BackColor = Color.Transparent;
-            lblQConfirmPass.Font = AuthPalette.FieldLabel;
-            lblQConfirmPass.ForeColor = AuthPalette.LabelInk;
-            lblQConfirmPass.Location = new Point(0, 363);
-            lblQConfirmPass.Name = "lblQConfirmPass";
-            lblQConfirmPass.Text = "Xác nhận mật khẩu mới *";
-
-            inpForgotConfirmPassQ.IconChar = IconChar.Lock;
-            inpForgotConfirmPassQ.InputName = "txtForgotConfirmPassQ";
-            inpForgotConfirmPassQ.IsPassword = true;
-            inpForgotConfirmPassQ.Location = new Point(0, 384);
-            inpForgotConfirmPassQ.Name = "inpForgotConfirmPassQ";
-            inpForgotConfirmPassQ.Placeholder = "Nhập lại mật khẩu mới";
-            inpForgotConfirmPassQ.Size = new Size(380, 42);
-            inpForgotConfirmPassQ.TabIndex = 3;
-
-            lblQConfirmErr.AutoSize = false;
-            lblQConfirmErr.BackColor = Color.Transparent;
-            lblQConfirmErr.Font = AuthPalette.Small;
-            lblQConfirmErr.ForeColor = AuthPalette.Danger;
-            lblQConfirmErr.Location = new Point(0, 430);
-            lblQConfirmErr.Name = "lblQConfirmErr";
-            lblQConfirmErr.Size = new Size(380, 16);
-            lblQConfirmErr.Visible = false;
-
-            btnResetPasswordQuestion.IconChar = IconChar.Key;
-            btnResetPasswordQuestion.IconFont = IconFont.Auto;
-            btnResetPasswordQuestion.IconSize = 16;
-            btnResetPasswordQuestion.Location = new Point(0, 456);
-            btnResetPasswordQuestion.Name = "btnResetPasswordQuestion";
-            btnResetPasswordQuestion.Size = new Size(380, 44);
-            btnResetPasswordQuestion.TabIndex = 4;
-            btnResetPasswordQuestion.Text = "Đặt lại mật khẩu";
-
-            btnBackToLogin3.BackColor = Color.White;
-            btnBackToLogin3.Cursor = Cursors.Hand;
-            btnBackToLogin3.FlatStyle = FlatStyle.Flat;
-            btnBackToLogin3.Font = AuthPalette.Link;
-            btnBackToLogin3.ForeColor = AuthPalette.Ink;
-            btnBackToLogin3.IconChar = IconChar.ArrowLeft;
-            btnBackToLogin3.IconColor = AuthPalette.Ink;
-            btnBackToLogin3.IconSize = 12;
-            btnBackToLogin3.Location = new Point(0, 518);
-            btnBackToLogin3.Name = "btnBackToLogin3";
-            btnBackToLogin3.Size = new Size(380, 40);
-            btnBackToLogin3.TabIndex = 5;
-            btnBackToLogin3.Text = "Quay lại Đăng nhập";
-            btnBackToLogin3.TextAlign = ContentAlignment.MiddleCenter;
-
             // ============================================================
             // FOOTER
             // ============================================================
@@ -1371,7 +1173,6 @@ namespace QuanLyVanTai.UI.Forms
             ((System.ComponentModel.ISupportInitialize)picBrandLogo).EndInit();
             ((System.ComponentModel.ISupportInitialize)picFooterPhone).EndInit();
             ((System.ComponentModel.ISupportInitialize)picFooterGlobe).EndInit();
-            pnlQuestionBox.ResumeLayout(false);
             pnlBrandTile.ResumeLayout(false);
             pnlBrandHeader.ResumeLayout(false);
             pnlBrandHeader.PerformLayout();
@@ -1379,8 +1180,8 @@ namespace QuanLyVanTai.UI.Forms
             pnlForgotStep1.PerformLayout();
             pnlForgotStep2Otp.ResumeLayout(false);
             pnlForgotStep2Otp.PerformLayout();
-            pnlForgotStep2Question.ResumeLayout(false);
-            pnlForgotStep2Question.PerformLayout();
+            pnlForgotStep3Password.ResumeLayout(false);
+            pnlForgotStep3Password.PerformLayout();
             pnlViewLogin.ResumeLayout(false);
             pnlViewLogin.PerformLayout();
             pnlViewRegister.ResumeLayout(false);

@@ -83,45 +83,6 @@ namespace Core.Helpers
         }
 
         /// <summary>
-        /// Băm câu trả lời bí mật (sử dụng salt độc lập gắn với username để không bị mất hiệu lực khi đổi mật khẩu)
-        /// </summary>
-        public static string HashSecurityAnswer(string answer, string usernameOrKey)
-        {
-            string normalized = answer.Trim().ToLowerInvariant();
-            byte[] saltBytes = SHA256.HashData(Encoding.UTF8.GetBytes(usernameOrKey.Trim().ToLowerInvariant() + "_security_salt_v1"));
-            byte[] hash = Rfc2898DeriveBytes.Pbkdf2(
-                password: Encoding.UTF8.GetBytes(normalized),
-                salt: saltBytes,
-                iterations: 50_000,
-                hashAlgorithm: HashAlgorithmName.SHA256,
-                outputLength: KeySize
-            );
-            return Convert.ToBase64String(hash);
-        }
-
-        /// <summary>
-        /// Xác thực câu trả lời bí mật
-        /// </summary>
-        public static bool VerifySecurityAnswer(string inputAnswer, string storedAnswerHash, string usernameOrKey)
-        {
-            if (string.IsNullOrWhiteSpace(inputAnswer) || string.IsNullOrEmpty(storedAnswerHash))
-                return false;
-
-            try
-            {
-                string computed = HashSecurityAnswer(inputAnswer, usernameOrKey);
-                byte[] computedBytes = Convert.FromBase64String(computed);
-                byte[] storedBytes = Convert.FromBase64String(storedAnswerHash);
-
-                return CryptographicOperations.FixedTimeEquals(computedBytes, storedBytes);
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        /// <summary>
         /// Tạo mã số xác thực OTP gồm các chữ số ngẫu nhiên an toàn
         /// </summary>
         public static string GenerateNumericOtp(int length = 6)

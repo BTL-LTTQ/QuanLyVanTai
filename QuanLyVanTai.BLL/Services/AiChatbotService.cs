@@ -617,7 +617,7 @@ namespace QuanLyVanTai.BLL.Services
             sb.AppendLine("Quy tắc trả lời:");
             sb.AppendLine("- Luôn dùng tiếng Việt, thân thiện, lịch sự");
             sb.AppendLine("- Ưu tiên trả lời ngắn gọn, đúng trọng tâm câu hỏi");
-            sb.AppendLine("- Nếu không có thông tin cụ thể, hướng khách gọi Hotline: 1800-1234");
+            sb.AppendLine("- Nếu không có thông tin cụ thể, hướng khách gọi Hotline: 1900 1234");
             sb.AppendLine("- Không tự bịa thông tin giá vé/lịch trình nếu không chắc chắn");
             sb.AppendLine("- Kết thúc mỗi câu trả lời bằng câu hỏi mở để giữ cuộc trò chuyện");
 
@@ -686,7 +686,7 @@ namespace QuanLyVanTai.BLL.Services
             else if (text.Contains("đặt vé") || text.Contains("mua vé") || text.Contains("booking"))
             {
                 reply = "🎫 Để đặt vé, bạn có thể:\n" +
-                        "1. Gọi Hotline: **1800-1234** (miễn phí 8:00-22:00)\n" +
+                        "1. Gọi Hotline: **1900 1234** (miễn phí 8:00-22:00)\n" +
                         "2. Đến trực tiếp văn phòng nhà xe\n" +
                         "3. Nhờ nhân viên tại đây hỗ trợ đặt vé\n\n" +
                         "Bạn muốn đặt vé tuyến nào và ngày nào ạ?";
@@ -697,7 +697,7 @@ namespace QuanLyVanTai.BLL.Services
                         "• Trước 24h: Hoàn 80% giá vé\n" +
                         "• Trước 12h: Hoàn 50% giá vé\n" +
                         "• Dưới 12h: Không hoàn tiền\n\n" +
-                        "Để đổi/hoàn vé, vui lòng liên hệ Hotline: 1800-1234. Bạn cần hỗ trợ thêm gì không ạ?";
+                        "Để đổi/hoàn vé, vui lòng liên hệ Hotline: 1900 1234. Bạn cần hỗ trợ thêm gì không ạ?";
             }
             else if (text.Contains("điểm đón") || text.Contains("trạm") || text.Contains("bến xe") || text.Contains("lên xe"))
             {
@@ -730,7 +730,7 @@ namespace QuanLyVanTai.BLL.Services
             {
                 reply = "🤝 Cảm ơn bạn đã liên hệ nhà xe **VanTai Express**!\n\n" +
                         "Hiện tại hệ thống AI đang bảo trì tạm thời. Để được hỗ trợ nhanh nhất, vui lòng:\n" +
-                        "📞 Gọi Hotline: **1800-1234** (miễn phí, 8:00-22:00)\n" +
+                        "📞 Gọi Hotline: **1900 1234** (miễn phí, 8:00-22:00)\n" +
                         "💬 Nhắn tin Fanpage: **facebook.com/VanTaiExpress**\n\n" +
                         "Bạn có câu hỏi nào khác không ạ?";
             }

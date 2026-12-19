@@ -27,8 +27,7 @@ namespace QuanLyVanTai.BLL.DTOs
         public string FullName { get; set; } = string.Empty;
         public string? Email { get; set; }
         public string? PhoneNumber { get; set; }
-        public string? SecurityQuestion { get; set; }
-        public string? SecurityAnswer { get; set; }
+        public string? Otp { get; set; }
     }
 
     public class RegisterResultDto
@@ -48,13 +47,7 @@ namespace QuanLyVanTai.BLL.DTOs
         public bool SmsSimulated { get; set; }
         public string? SmsStatusMessage { get; set; }
         public int RemainingOtpAttempts { get; set; }
-    }
-
-    public class SecurityQuestionResultDto
-    {
-        public bool Success { get; set; }
-        public string Message { get; set; } = string.Empty;
-        public string? SecurityQuestion { get; set; }
+        public int ResendAfterSeconds { get; set; }
     }
 
     public class ChangePasswordResultDto

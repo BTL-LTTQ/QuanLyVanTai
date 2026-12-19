@@ -285,7 +285,7 @@ namespace QuanLyVanTai.BLL.Services
                     var sizeHlLbl = g.MeasureString(hotlineLbl, fontHotlineLbl);
                     g.DrawString(hotlineLbl, fontHotlineLbl, brushPrimary, right - sizeHlLbl.Width - 15, curY);
 
-                    string hotlineNum = "1900 6868";
+                    string hotlineNum = "1900 1234";
                     var sizeHlNum = g.MeasureString(hotlineNum, fontHotline);
                     g.DrawString(hotlineNum, fontHotline, brushAccent, right - sizeHlNum.Width - 15, curY + 14);
                 }

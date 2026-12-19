@@ -62,12 +62,6 @@ namespace QuanLyVanTai.DAL.Models
 
         public DateTime? LockoutEndTime { get; set; }
 
-        [MaxLength(255)]
-        public string? SecurityQuestion { get; set; }
-
-        [MaxLength(255)]
-        public string? SecurityAnswerHash { get; set; }
-
         [MaxLength(100)]
         public string? ResetToken { get; set; }
 

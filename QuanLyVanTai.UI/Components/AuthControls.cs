@@ -168,7 +168,7 @@ namespace QuanLyVanTai.UI.Components
         }
     }
 
-    /// <summary>Panel bo góc đơn giản (nền + viền) dùng cho ô câu hỏi bảo mật, logo...</summary>
+    /// <summary>Panel bo góc đơn giản (nền + viền) dùng cho logo...</summary>
     public class AuthRoundedBox : Panel
     {
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)] public int CornerRadius { get; set; } = 8;

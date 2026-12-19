@@ -67,7 +67,7 @@ namespace QuanLyVanTai.BLL.Services
             int expiryMinutes = 15,
             CancellationToken cancellationToken = default)
         {
-            string message = $"[QLVT Bus Lines] Ma OTP khoi phuc mat khau cua ban la: {otpCode}. Hieu luc trong {expiryMinutes} phut.";
+            string message = $"QLVTBUSLINE - Ma OTP xac thuc ung dung QLVT: {otpCode}. Quy khach vui long su dung ma nay de xac nhan. Moi thac mac xin lien he 1900 1234";
             return SendSmsAsync(phoneNumber, message, purpose: "SMS OTP Quên mật khẩu", cancellationToken);
         }
 

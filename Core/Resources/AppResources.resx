@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
     <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
@@ -120,12 +120,6 @@
   <data name="ConfirmPassword" xml:space="preserve">
     <value>Xác nhận mật khẩu</value>
   </data>
-  <data name="SecurityQuestion" xml:space="preserve">
-    <value>Câu hỏi bảo mật</value>
-  </data>
-  <data name="SecurityAnswer" xml:space="preserve">
-    <value>Câu trả lời bí mật</value>
-  </data>
   <data name="BtnRegister" xml:space="preserve">
     <value>ĐĂNG KÝ TÀI KHOẢN</value>
   </data>
@@ -143,17 +137,11 @@
   <data name="MethodEmail" xml:space="preserve">
     <value>Xác thực qua Email (Mã OTP)</value>
   </data>
-  <data name="MethodQuestion" xml:space="preserve">
-    <value>Qua câu hỏi bảo mật</value>
-  </data>
   <data name="SendOtp" xml:space="preserve">
     <value>Gửi mã OTP</value>
   </data>
   <data name="OtpCode" xml:space="preserve">
     <value>Mã xác thực OTP (6 chữ số)</value>
-  </data>
-  <data name="CheckQuestion" xml:space="preserve">
-    <value>Kiểm tra câu hỏi</value>
   </data>
   <data name="NewPassword" xml:space="preserve">
     <value>Mật khẩu mới</value>
@@ -168,19 +156,6 @@
     <value>Quay lại Đăng nhập</value>
   </data>
 
-  <!-- Security Questions -->
-  <data name="Question1" xml:space="preserve">
-    <value>Tên trường tiểu học đầu tiên của bạn là gì?</value>
-  </data>
-  <data name="Question2" xml:space="preserve">
-    <value>Tên thú cưng đầu tiên của bạn là gì?</value>
-  </data>
-  <data name="Question3" xml:space="preserve">
-    <value>Thành phố nơi cha mẹ bạn gặp nhau lần đầu?</value>
-  </data>
-  <data name="Question4" xml:space="preserve">
-    <value>Món ăn yêu thích nhất thời thơ ấu của bạn?</value>
-  </data>
 
   <!-- Validation Messages (ErrorProvider & Tooltip) -->
   <data name="ValRequired" xml:space="preserve">
@@ -204,12 +179,6 @@
   <data name="ValPhoneFormat" xml:space="preserve">
     <value>Số điện thoại phải gồm 10 chữ số (bắt đầu bằng số 0).</value>
   </data>
-  <data name="ValSecurityQuestion" xml:space="preserve">
-    <value>Vui lòng chọn một câu hỏi bảo mật.</value>
-  </data>
-  <data name="ValSecurityAnswer" xml:space="preserve">
-    <value>Vui lòng nhập câu trả lời bảo mật.</value>
-  </data>
   <data name="ValOtpFormat" xml:space="preserve">
     <value>Mã OTP phải gồm 6 chữ số.</value>
   </data>
@@ -232,9 +201,6 @@
   </data>
   <data name="TipConfirmPassword" xml:space="preserve">
     <value>Nhập lại chính xác mật khẩu vừa nhập ở trên</value>
-  </data>
-  <data name="TipSecurityAnswer" xml:space="preserve">
-    <value>Ghi nhớ câu trả lời này để có thể khôi phục tài khoản</value>
   </data>
   <data name="TipOtp" xml:space="preserve">
     <value>Nhập mã xác thực gồm 6 số đã được gửi</value>
@@ -290,9 +256,6 @@
   <data name="EmailShort" xml:space="preserve">
     <value>Email</value>
   </data>
-  <data name="SecurityAnswerLabel" xml:space="preserve">
-    <value>Trả lời bảo mật</value>
-  </data>
   <data name="RegFullNamePlaceholder" xml:space="preserve">
     <value>Nhập họ và tên</value>
   </data>
@@ -311,9 +274,6 @@
   <data name="RegConfirmPlaceholder" xml:space="preserve">
     <value>Nhập lại mật khẩu</value>
   </data>
-  <data name="RegAnswerPlaceholder" xml:space="preserve">
-    <value>Câu trả lời của bạn</value>
-  </data>
   <data name="HintPassword" xml:space="preserve">
     <value>Tối thiểu 6 ký tự.</value>
   </data>
@@ -327,7 +287,7 @@
     <value>Khôi phục mật khẩu</value>
   </data>
   <data name="ForgotSubtitleStep1" xml:space="preserve">
-    <value>Nhập tài khoản cần khôi phục rồi chọn cách xác minh.</value>
+    <value>Nhập tài khoản cần khôi phục để nhận mã OTP qua email.</value>
   </data>
   <data name="Step1Label" xml:space="preserve">
     <value>Xác minh tài khoản</value>
@@ -342,22 +302,13 @@
     <value>Gửi mã OTP qua Email</value>
   </data>
   <data name="MethodOtpDesc" xml:space="preserve">
-    <value>Mã 6 chữ số, hiệu lực 15 phút, tối đa 5 lần nhập.</value>
-  </data>
-  <data name="MethodQuestionTitle" xml:space="preserve">
-    <value>Dùng câu hỏi bảo mật</value>
-  </data>
-  <data name="MethodQuestionDesc" xml:space="preserve">
-    <value>Trả lời câu hỏi đã đặt khi đăng ký tài khoản.</value>
+    <value>Mã 6 chữ số, hiệu lực 5 phút, tối đa 5 lần nhập.</value>
   </data>
   <data name="BtnContinue" xml:space="preserve">
     <value>Tiếp tục</value>
   </data>
   <data name="ForgotSubtitleStep2Otp" xml:space="preserve">
-    <value>Nhập mã OTP vừa nhận và mật khẩu mới của bạn.</value>
-  </data>
-  <data name="ForgotSubtitleStep2Question" xml:space="preserve">
-    <value>Trả lời câu hỏi bảo mật của tài khoản rồi đặt mật khẩu mới.</value>
+    <value>Nhập mã OTP 6 chữ số đã được gửi tới email của bạn (hiệu lực 5 phút).</value>
   </data>
   <data name="ForgotOtpLabel" xml:space="preserve">
     <value>Mã OTP 6 chữ số</value>
@@ -367,9 +318,6 @@
   </data>
   <data name="ResendOtp" xml:space="preserve">
     <value>Gửi lại mã</value>
-  </data>
-  <data name="QuestionCaptionFormat" xml:space="preserve">
-    <value>Câu hỏi bảo mật của tài khoản {0}</value>
   </data>
   <data name="ConfirmNewPlaceholder" xml:space="preserve">
     <value>Nhập lại mật khẩu mới</value>
@@ -386,7 +334,22 @@
   <data name="TipTitle" xml:space="preserve">
     <value>Hướng dẫn nhập</value>
   </data>
-  <data name="RegQuestionPlaceholder" xml:space="preserve">
-    <value>Chọn câu hỏi bảo mật</value>
+  <data name="RegOtpLabel" xml:space="preserve">
+    <value>Mã OTP xác thực email</value>
+  </data>
+  <data name="RegOtpPlaceholder" xml:space="preserve">
+    <value>Nhập mã 6 số đã gửi tới email</value>
+  </data>
+  <data name="ForgotOtpTitle" xml:space="preserve">
+    <value>Xác minh mã OTP</value>
+  </data>
+  <data name="ForgotSubtitleStep3Password" xml:space="preserve">
+    <value>Mã OTP đã được xác minh. Vui lòng nhập mật khẩu mới cho tài khoản của bạn.</value>
+  </data>
+  <data name="BtnVerifyOtp" xml:space="preserve">
+    <value>Xác nhận OTP</value>
+  </data>
+  <data name="OtpResendCountdownFormat" xml:space="preserve">
+    <value>Gửi lại ({0}s)</value>
   </data>
 </root>
