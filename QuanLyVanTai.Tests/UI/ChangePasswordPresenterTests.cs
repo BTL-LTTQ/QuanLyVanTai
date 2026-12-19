@@ -60,7 +60,7 @@ public class ChangePasswordPresenterTests
         }
 
         public Task<LoginResultDto> LoginAsync(LoginRequestDto request) => throw new NotImplementedException();
-        public Task<PasswordResetResultDto> RequestRegistrationOtpAsync(string email) => throw new NotImplementedException();
+        public Task<PasswordResetResultDto> RequestRegistrationOtpAsync(string email, string? username = null) => throw new NotImplementedException();
         public Task<RegisterResultDto> RegisterAsync(RegisterRequestDto request) => throw new NotImplementedException();
         public Task<PasswordResetResultDto> RequestPasswordResetOtpAsync(string email) => throw new NotImplementedException();
         public Task<PasswordResetResultDto> VerifyPasswordResetOtpAsync(string email, string otp) => throw new NotImplementedException();

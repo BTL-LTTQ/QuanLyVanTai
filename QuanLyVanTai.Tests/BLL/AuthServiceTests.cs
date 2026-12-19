@@ -201,6 +201,84 @@ namespace QuanLyVanTai.Tests.BLL
             Assert.Contains("đã được sử dụng", result.Message);
         }
 
+        [Fact]
+        public async Task RequestRegistrationOtpAsync_DuplicateUsername_ReturnsFailureWithoutEmailOrCooldown()
+        {
+            using var db = TestDbContextFactory.Create();
+            db.Accounts.Add(new Account
+            {
+                Username = "taken_name",
+                FullName = "Taken Name",
+                Email = "taken_name@test.com",
+                PasswordHash = "dummy",
+                PasswordSalt = "dummy",
+                Role = SystemRoles.Customer,
+                Status = "Active"
+            });
+            await db.SaveChangesAsync();
+
+            var email = new ToggleEmailService { Success = true };
+            var service = new AuthService(db, email);
+            string newEmail = "fresh_email@test.com";
+
+            var dup = await service.RequestRegistrationOtpAsync(newEmail, "taken_name");
+            Assert.False(dup.Success);
+            Assert.Contains("Tên đăng nhập đã được sử dụng", dup.Message);
+            Assert.Equal(0, dup.ResendAfterSeconds);
+            Assert.Empty(email.Sent);
+
+            // Không bị kẹt cooldown: đổi sang tên đăng nhập khác thì gửi mã được ngay
+            var ok = await service.RequestRegistrationOtpAsync(newEmail, "free_name");
+            Assert.True(ok.Success);
+            Assert.Single(email.Sent);
+        }
+
+        [Fact]
+        public async Task RegisterAsync_DuplicateUsername_KeepsOtpValidForRetryWithAnotherUsername()
+        {
+            using var db = TestDbContextFactory.Create();
+            db.Accounts.Add(new Account
+            {
+                Username = "existing_user",
+                FullName = "Existing User",
+                PasswordHash = "dummy",
+                PasswordSalt = "dummy",
+                Role = SystemRoles.Customer,
+                Status = "Active"
+            });
+            await db.SaveChangesAsync();
+
+            var service = new AuthService(db);
+            string emailNew = "retry_otp@test.com";
+            var otpRes = await service.RequestRegistrationOtpAsync(emailNew, "free_user");
+            Assert.True(otpRes.Success);
+
+            RegisterRequestDto Build(string username) => new()
+            {
+                Username = username,
+                FullName = "Retry User",
+                Email = emailNew,
+                PhoneNumber = "0901234567",
+                Password = "Password123@",
+                ConfirmPassword = "Password123@",
+                Otp = otpRes.GeneratedOtp
+            };
+
+            var dup = await service.RegisterAsync(Build("existing_user"));
+            Assert.False(dup.Success);
+            Assert.Contains("Tên đăng nhập đã được sử dụng", dup.Message);
+
+            // Đổi tên đăng nhập, dùng lại đúng mã OTP cũ -> thành công, không cần gửi mã mới
+            var ok = await service.RegisterAsync(Build("free_user"));
+            Assert.True(ok.Success);
+            Assert.True(ok.CreatedAccountId > 0);
+
+            // OTP đã bị tiêu thụ sau khi đăng ký thành công
+            var reused = await service.RegisterAsync(Build("free_user_2"));
+            Assert.False(reused.Success);
+            Assert.Contains("không tồn tại hoặc đã bị hủy", reused.Message);
+        }
+
         private sealed class ManualTimeProvider : TimeProvider
         {
             public DateTime UtcNowValue { get; set; } = new DateTime(2026, 12, 19, 8, 0, 0, DateTimeKind.Utc);

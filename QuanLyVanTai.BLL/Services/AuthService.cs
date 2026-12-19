@@ -263,6 +263,19 @@ namespace QuanLyVanTai.BLL.Services
                     return new RegisterResultDto { Success = false, Message = "Mã xác thực OTP đã hết hạn. Vui lòng gửi lại mã mới." };
                 }
 
+                bool usernameExists = await _db.Accounts.AnyAsync(a => a.Username.ToLower() == cleanUsername);
+                if (usernameExists)
+                {
+                    return new RegisterResultDto { Success = false, Message = "Tên đăng nhập đã được sử dụng. Vui lòng chọn tên khác." };
+                }
+
+                // Kiểm tra email đã có tài khoản nào dùng chưa
+                bool emailExists = await _db.Accounts.AnyAsync(a => a.Email != null && a.Email.ToLower() == cleanEmail);
+                if (emailExists)
+                {
+                    return new RegisterResultDto { Success = false, Message = "Email này đã được đăng ký trong hệ thống." };
+                }
+
                 if (!string.Equals(pending.Otp, inputOtp, StringComparison.Ordinal))
                 {
                     pending.FailedAttempts++;
@@ -274,22 +287,6 @@ namespace QuanLyVanTai.BLL.Services
                     }
 
                     return new RegisterResultDto { Success = false, Message = $"Mã xác thực OTP không chính xác. Bạn còn {remaining} lần thử." };
-                }
-
-                _pendingRegistrationOtps.TryRemove(cleanEmail, out _);
-
-                // Kiểm tra tên đăng nhập đã tồn tại chưa
-                bool userExists = await _db.Accounts.AnyAsync(a => a.Username.ToLower() == cleanUsername);
-                if (userExists)
-                {
-                    return new RegisterResultDto { Success = false, Message = "Tên đăng nhập đã được sử dụng. Vui lòng chọn tên khác." };
-                }
-
-                // Kiểm tra email đã có tài khoản nào dùng chưa
-                bool emailExists = await _db.Accounts.AnyAsync(a => a.Email != null && a.Email.ToLower() == cleanEmail);
-                if (emailExists)
-                {
-                    return new RegisterResultDto { Success = false, Message = "Email này đã được đăng ký trong hệ thống." };
                 }
 
                 // Sinh Salt và băm mật khẩu
@@ -312,6 +309,7 @@ namespace QuanLyVanTai.BLL.Services
 
                 _db.Accounts.Add(newAccount);
                 await _db.SaveChangesAsync();
+                _pendingRegistrationOtps.TryRemove(cleanEmail, out _);
 
                 // [SECURITY LOG] Tài khoản mới được tạo thành công
                 LoggerService.Info(
@@ -339,7 +337,7 @@ namespace QuanLyVanTai.BLL.Services
         private static bool IsValidEmail(string email) =>
             Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$");
 
-        public async Task<PasswordResetResultDto> RequestRegistrationOtpAsync(string email)
+        public async Task<PasswordResetResultDto> RequestRegistrationOtpAsync(string email, string? username = null)
         {
             if (string.IsNullOrWhiteSpace(email))
             {
@@ -359,6 +357,16 @@ namespace QuanLyVanTai.BLL.Services
                 if (emailExists)
                 {
                     return new PasswordResetResultDto { Success = false, Message = "Email này đã được đăng ký trong hệ thống." };
+                }
+
+                if (!string.IsNullOrWhiteSpace(username))
+                {
+                    string cleanUsername = username.Trim().ToLower();
+                    bool usernameExists = await _db.Accounts.AnyAsync(a => a.Username.ToLower() == cleanUsername);
+                    if (usernameExists)
+                    {
+                        return new PasswordResetResultDto { Success = false, Message = "Tên đăng nhập đã được sử dụng. Vui lòng chọn tên khác." };
+                    }
                 }
 
                 DateTime now = UtcNow;
