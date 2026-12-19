@@ -439,8 +439,9 @@ namespace QuanLyVanTai.UI.Forms
                     if (pnlForgotStep1.Visible) inpForgotTarget.FocusInput();
                     else if (pnlForgotStep2Otp.Visible)
                     {
-                        if (string.IsNullOrEmpty(inpForgotOtp.Text)) inpForgotOtp.FocusInput();
-                        else inpForgotNewPass.FocusInput();
+                        if (string.IsNullOrEmpty(inpForgotNewPass.Text)) inpForgotNewPass.FocusInput();
+                        else if (string.IsNullOrEmpty(inpForgotConfirmPass.Text)) inpForgotConfirmPass.FocusInput();
+                        else inpForgotOtp.FocusInput();
                     }
                     else inpForgotSecurityAnswer.FocusInput();
                     break;
@@ -1657,14 +1658,28 @@ namespace QuanLyVanTai.UI.Forms
                 y += pnlOtpBanner.Height + Sc(14);
             }
 
-            y = LayoutFieldBlock(lblOtpCode, inpForgotOtp, lblOtpErr, 0, y, W);
-            int resendW = Math.Min(W, TextRenderer.MeasureText(btnResendOtp.Text, btnResendOtp.Font).Width + Sc(52));
-            btnResendOtp.Size = new Size(resendW, Sc(34));
-            btnResendOtp.Location = new Point(W - resendW, y + Sc(8));
-            y += Sc(8) + Sc(34) + Sc(14);
             y = LayoutFieldBlock(lblOtpNewPass, inpForgotNewPass, lblOtpNewPassErr, 0, y, W, lblOtpNewPassHint);
             y += Sc(14);
             y = LayoutFieldBlock(lblOtpConfirmPass, inpForgotConfirmPass, lblOtpConfirmErr, 0, y, W);
+            y += Sc(14);
+
+            // Mã OTP nằm sau xác nhận mật khẩu; ô nhập thu hẹp để nút "Gửi lại mã" cùng dòng bên phải
+            lblOtpCode.Location = new Point(0, y);
+            y += (lblOtpCode.PreferredHeight > 0 ? lblOtpCode.PreferredHeight : Sc(16)) + Sc(5);
+            int resendW = Math.Min(W, TextRenderer.MeasureText(btnResendOtp.Text, btnResendOtp.Font).Width + Sc(52));
+            int resendGap = Sc(10);
+            inpForgotOtp.Location = new Point(0, y);
+            inpForgotOtp.Size = new Size(W - resendW - resendGap, Sc(42));
+            btnResendOtp.Location = new Point(W - resendW, y);
+            btnResendOtp.Size = new Size(resendW, Sc(42));
+            y += Sc(42);
+            if (lblOtpErr.Visible && !string.IsNullOrWhiteSpace(lblOtpErr.Text))
+            {
+                int errH = MeasureWrapped(lblOtpErr, W, lblOtpErr.Text);
+                lblOtpErr.Location = new Point(0, y + Sc(3));
+                lblOtpErr.Size = new Size(W, errH);
+                y += Sc(3) + errH;
+            }
             y += Sc(18);
 
             btnResetPasswordOtp.Location = new Point(0, y);
