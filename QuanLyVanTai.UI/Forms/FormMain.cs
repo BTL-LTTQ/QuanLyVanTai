@@ -582,6 +582,11 @@ namespace QuanLyVanTai.UI
         private void PositionChatbotWidget()
         {
             if (_chatbotWidget == null) return;
+            if (_chatbotWidget.UserPositioned)
+            {
+                _chatbotWidget.ApplyUserPosition();
+                return;
+            }
             // Căn lề góc dưới phải của Form, nằm phía trên StatusStrip (22px) + action bar đáy (~60px)
             // để không che nút Lưu của các màn hình (content host Dock=Fill kết thúc ngay trên status bar).
             // ponytail: hardcode offset theo layout hiện tại; nếu action bar thay đổi thì tính từ control thực.

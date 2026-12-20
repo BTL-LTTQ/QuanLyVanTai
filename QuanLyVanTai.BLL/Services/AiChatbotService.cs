@@ -422,7 +422,7 @@ namespace QuanLyVanTai.BLL.Services
             string? contextInfo,
             bool stream)
         {
-            string model = string.IsNullOrWhiteSpace(_config.Model) ? "gemini-1.5-flash" : _config.Model;
+            string model = string.IsNullOrWhiteSpace(_config.Model) ? "gemini-3.5-flash-lite" : _config.Model;
             string endpoint;
 
             if (!string.IsNullOrWhiteSpace(_config.CustomApiUrl))
@@ -846,6 +846,8 @@ namespace QuanLyVanTai.BLL.Services
             bool isStation = Has("diem don") || Has("don khach") || Has("tra khach") || Has("ben xe") || Has("tram") || Has("diem tra") || Has("don o dau");
             bool isVehicle = Has("loai xe") || Has("giuong") || Has("limousine") || Has("ghe") || Has("tien ich") || Has("xe gi") || Has("dong xe");
             bool isFare = Has("gia") || Has("bao nhieu") || Has("cuoc") || Has("nhieu tien") || Has("bang gia") || HasWord("ve");
+            bool isTravel = Regex.IsMatch(q, @"\b(muon di|muon den|muon toi|muon dat|co xe di|co chuyen di|di den|di toi|di dau|tuyen)\b")
+                || Regex.IsMatch(q, @"\b(?:di|den|toi)\s+[a-z]");
             bool isGreeting = Regex.IsMatch(q, @"\b(xin chao|hello|hi|chao|alo)\b");
 
             if (isBooking) return BuildBookingReply(shortRoute);
@@ -864,9 +866,33 @@ namespace QuanLyVanTai.BLL.Services
             if (isSchedule) return BuildScheduleListReply(cat);
             if (isStation) return BuildStationListReply(cat);
             if (isVehicle) return BuildVehicleListReply(cat);
+            if (isTravel) return BuildUnknownRouteReply(ExtractDestination(userMessage), cat);
             if (isGreeting) return BuildGreetingReply();
 
-            return BuildGenericReply(cat);
+            return BuildGenericReply();
+        }
+
+        private static readonly HashSet<string> DestinationStopWords = new(StringComparer.Ordinal)
+        {
+            "khong", "ko", "a", "vay", "nhe", "the", "nhi", "nao", "bao", "gio", "khi",
+            "ngay", "hom", "nay", "mai", "tuan", "thang", "duoc", "muon", "can"
+        };
+
+        private static string? ExtractDestination(string userMessage)
+        {
+            var match = Regex.Match(userMessage, @"(?:muốn|muon|mún)\s+(?:đi|di|đến|den|tới|toi)\s+([\p{L}][\p{L}\s]{1,40})", RegexOptions.IgnoreCase);
+            if (!match.Success)
+                match = Regex.Match(userMessage, @"\b(?:đi|di|đến|den|tới|toi|tuyến|tuyen)\s+([\p{L}][\p{L}\s]{1,40})", RegexOptions.IgnoreCase);
+            if (!match.Success) return null;
+
+            string raw = Regex.Replace(match.Groups[1].Value, @"[?.!,;:].*$", string.Empty).Trim();
+            raw = Regex.Split(raw, @"\s+(?:vào|vao|ngày|ngay|trong|lúc|luc|khoảng|khoang|bằng|bang|với|voi)\s+", RegexOptions.IgnoreCase)[0].Trim();
+            var tokens = raw.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+            while (tokens.Count > 0 && DestinationStopWords.Contains(NormalizeText(tokens[^1])))
+                tokens.RemoveAt(tokens.Count - 1);
+            if (tokens.Count == 0) return null;
+
+            return CultureInfo.GetCultureInfo("vi-VN").TextInfo.ToTitleCase(string.Join(" ", tokens));
         }
 
         private static string BuildRouteFareReply(OfflineRoute route, OfflineCatalog cat)
@@ -1012,16 +1038,27 @@ namespace QuanLyVanTai.BLL.Services
                "🚌 Các loại xe\n\n" +
                "Bạn cần hỗ trợ gì ạ?";
 
-        private static string BuildGenericReply(OfflineCatalog cat)
+        private static string BuildUnknownRouteReply(string? destination, OfflineCatalog cat)
         {
             var sb = new StringBuilder();
-            sb.Append("🤝 Cảm ơn bạn đã liên hệ nhà xe **VanTai Express**!\n\n");
-            sb.Append("Tôi chưa tìm thấy thông tin phù hợp cho câu hỏi này. Nhà xe hiện đang khai thác các tuyến:\n");
-            foreach (var r in cat.Routes)
-                sb.Append($"• **{r.ShortName}** — {FormatPrice(r.Price)}đ/vé ({FormatKm(r.Km)} km, ~{FormatHours(r.Hours)})\n");
-            sb.Append("\nBạn có thể hỏi về **giá vé**, **lịch trình**, **điểm đón** hoặc **loại xe** — hoặc gọi hotline **1900 1234** (8:00–22:00) để được hỗ trợ trực tiếp ạ.");
+            sb.Append(string.IsNullOrWhiteSpace(destination)
+                ? "Xin lỗi, nhà xe **VanTai Express** hiện chưa khai thác tuyến đến địa điểm bạn hỏi.\n\n"
+                : $"Xin lỗi, nhà xe **VanTai Express** hiện chưa khai thác tuyến đến **{destination}**.\n\n");
+            if (cat.Routes.Count > 0)
+            {
+                sb.Append("Các tuyến nhà xe đang khai thác:\n");
+                foreach (var r in cat.Routes)
+                    sb.Append($"• {r.ShortName} — {FormatPrice(r.Price)}đ/vé ({FormatKm(r.Km)} km, ~{FormatHours(r.Hours)})\n");
+                sb.Append('\n');
+            }
+            sb.Append("Bạn có thể chọn một tuyến phù hợp hoặc gọi hotline **1900 1234** (8:00–22:00) để được tư vấn thêm ạ.");
             return sb.ToString();
         }
+
+        private static string BuildGenericReply()
+            => "Xin lỗi, câu hỏi này nằm ngoài phạm vi hỗ trợ của trợ lý ảo **VanTai Express**.\n\n" +
+               "Tôi chỉ có thể tư vấn về tuyến xe, **giá vé**, **lịch trình**, **điểm đón**, **loại xe** và **khuyến mãi** của nhà xe.\n\n" +
+               "Bạn cần thông tin gì cho chuyến đi ạ?";
 
         private static OfflineRoute? MatchRoute(string q, OfflineCatalog cat)
         {

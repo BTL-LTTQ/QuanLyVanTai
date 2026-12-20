@@ -16,7 +16,6 @@ namespace QuanLyVanTai.UI.UserControls
     public partial class UcAdoReport : UserControl
     {
         private readonly IReportAdoService _reportService;
-        private CancellationTokenSource _cts = new();
 
         // ─────────────────────────────────────────────────────────────────────
         //  Constructor — resolve service từ DI container (Repository → Service)
@@ -50,9 +49,7 @@ namespace QuanLyVanTai.UI.UserControls
             this.BackColor = ThemeConfig.BackgroundColor;
 
             ThemeConfig.StyleButton(btnLoad, ButtonRole.Primary, IconChar.Search);
-            ThemeConfig.StyleButton(btnCancelLoad, ButtonRole.Danger, IconChar.Stop);
-            btnCancelLoad.Enabled = false;
-            btnCancelLoad.Click += (_, _) => _cts.Cancel();
+            ThemeConfig.StyleButton(btnRefresh, ButtonRole.Secondary, IconChar.Rotate);
             ThemeConfig.StyleDataGridView(dgvMonthly, rowHeight: 34, headerHeight: 38);
             ThemeConfig.StyleDataGridView(dgvRoutes, rowHeight: 34, headerHeight: 38);
         }
@@ -81,25 +78,15 @@ namespace QuanLyVanTai.UI.UserControls
         private async void BtnLoad_Click(object sender, EventArgs e)
             => await LoadReportAsync();
 
+        private async void BtnRefresh_Click(object sender, EventArgs e)
+            => await LoadReportAsync();
+
         // ─────────────────────────────────────────────────────────────────────
         //  Nạp dữ liệu — async, có ProgressBar, không đóng băng UI
         // ─────────────────────────────────────────────────────────────────────
-        private static readonly TimeSpan ReportTimeout = TimeSpan.FromSeconds(60);
-
         private async Task LoadReportAsync()
         {
-            // Hủy request cũ nếu đang chạy
-            _cts.Cancel();
-            _cts = new CancellationTokenSource();
-            var userCts = _cts;
-            var ct = userCts.Token;
-
             SetLoadingState(true);
-
-            // Timeout: nếu truy vấn chạy quá lâu sẽ tự hủy mềm qua CancellationToken
-            using var timeoutCts = new CancellationTokenSource(ReportTimeout);
-            using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct, timeoutCts.Token);
-            var linkedToken = linkedCts.Token;
 
             try
             {
@@ -108,19 +95,17 @@ namespace QuanLyVanTai.UI.UserControls
 
                 if (from > to)
                 {
-                    MessageBox.Show("Ngày bắt đầu phải nhỏ hơn ngày kết thúc.",
-                        "Lỗi bộ lọc", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(UiTranslator.Translate("Ngày bắt đầu phải nhỏ hơn ngày kết thúc."),
+                        UiTranslator.Translate("Lỗi bộ lọc"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
-                // Gọi 3 phương thức ADO.NET song song (có thể hủy hoặc hết thời gian chờ)
-                var monthlyTask = _reportService.GetMonthlyRevenueAsync(from, to, linkedToken);
-                var routeTask   = _reportService.GetRevenueByRouteAsync(from, to, linkedToken);
-                var totalTask   = _reportService.GetTotalRevenueAsync(from, to, linkedToken);
+                // Gọi 3 phương thức ADO.NET song song
+                var monthlyTask = _reportService.GetMonthlyRevenueAsync(from, to);
+                var routeTask   = _reportService.GetRevenueByRouteAsync(from, to);
+                var totalTask   = _reportService.GetTotalRevenueAsync(from, to);
 
                 await Task.WhenAll(monthlyTask, routeTask, totalTask);
-
-                if (linkedToken.IsCancellationRequested) return;
 
                 var monthly = await monthlyTask;
                 var routes  = await routeTask;
@@ -131,7 +116,7 @@ namespace QuanLyVanTai.UI.UserControls
                 // Bảng 1: doanh thu theo tháng
                 dgvMonthly.DataSource = monthly.Select(m => new
                 {
-                    m.MonthLabel,
+                    MonthLabel = LocalizeMonthLabel(m.MonthLabel),
                     DoanhThu  = m.Revenue.ToString("N0") + " ₫",
                     SoVe      = m.TicketCount,
                     TrungBinh = m.TicketCount > 0
@@ -167,26 +152,12 @@ namespace QuanLyVanTai.UI.UserControls
                     UiTranslator.Translate("✅  Truy vấn bằng SqlCommand + SqlDataReader (doanh thu tháng) và SqlDataAdapter + DataTable (theo tuyến). Khoảng: {0} → {1}. Cập nhật lúc {2}."),
                     from.ToString("dd/MM/yyyy"), to.ToString("dd/MM/yyyy"), DateTime.Now.ToString("HH:mm:ss"));
             }
-            catch (OperationCanceledException)
-            {
-                if (timeoutCts.IsCancellationRequested && !userCts.IsCancellationRequested)
-                {
-                    LoggerService.Warning("Truy vấn báo cáo ADO.NET bị hủy do quá thời gian chờ {Seconds} giây.", ReportTimeout.TotalSeconds);
-                    lblNote.Text = string.Format(
-                        UiTranslator.Translate("⏱️ Truy vấn đã bị hủy do quá thời gian chờ ({0} giây). Hãy thu hẹp khoảng ngày và thử lại."),
-                        ReportTimeout.TotalSeconds);
-                }
-                else
-                {
-                    lblNote.Text = UiTranslator.Translate("⏹️ Đã hủy truy vấn theo yêu cầu.");
-                }
-            }
             catch (Exception ex)
             {
                 LoggerService.Error(ex, "Lỗi truy vấn báo cáo ADO.NET.");
-                MessageBox.Show($"Lỗi truy vấn ADO.NET:\n{ex.Message}",
-                    "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                lblNote.Text = $"❌ Lỗi: {ex.Message}";
+                MessageBox.Show(string.Format(UiTranslator.Translate("Lỗi truy vấn ADO.NET:\n{0}"), ex.Message),
+                    UiTranslator.Translate("Lỗi"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                lblNote.Text = string.Format(UiTranslator.Translate("❌ Lỗi: {0}"), ex.Message);
             }
             finally
             {
@@ -194,11 +165,19 @@ namespace QuanLyVanTai.UI.UserControls
             }
         }
 
+        private static string LocalizeMonthLabel(string label)
+        {
+            const string prefix = "Tháng ";
+            return label.StartsWith(prefix, StringComparison.Ordinal)
+                ? string.Format(UiTranslator.Translate("Tháng {0}"), label[prefix.Length..])
+                : label;
+        }
+
         private void SetLoadingState(bool loading)
         {
             progressBar.Visible    = loading;
             btnLoad.Enabled        = !loading;
-            btnCancelLoad.Enabled  = loading;
+            btnRefresh.Enabled     = !loading;
             dtpFrom.Enabled        = !loading;
             dtpTo.Enabled          = !loading;
         }

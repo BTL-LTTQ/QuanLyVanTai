@@ -39,9 +39,11 @@ namespace QuanLyVanTai.UI.UserControls
             SetupRuntimeUi();
             WireEvents();
             ApplySecurity();
+            CultureHelper.CultureChanged += OnCultureChanged;
 
             Disposed += (_, _) =>
             {
+                CultureHelper.CultureChanged -= OnCultureChanged;
                 _debounceTimer?.Stop();
                 _lifetimeCts.Cancel();
             };
@@ -53,6 +55,8 @@ namespace QuanLyVanTai.UI.UserControls
         {
             Font = ThemeConfig.MainFont;
             BackColor = ThemeConfig.BackgroundColor;
+            // Tắt mnemonic để dấu & trong "Cự Ly & Thời Gian Chạy:" hiển thị đúng
+            lblDistanceHours.UseMnemonic = false;
 
             pnlStats.Controls.Clear();
             pnlStats.Controls.AddRange([
@@ -63,11 +67,11 @@ namespace QuanLyVanTai.UI.UserControls
             ]);
 
             cboStatusFilter.Items.Clear();
-            cboStatusFilter.Items.AddRange(["Tất cả", "Active", "Suspended"]);
+            cboStatusFilter.Items.AddRange(["Tất cả", "Đang khai thác", "Tạm ngưng"]);
             cboStatusFilter.SelectedIndex = 0;
 
             cboDetailStatus.Items.Clear();
-            cboDetailStatus.Items.AddRange(["Active", "Suspended"]);
+            cboDetailStatus.Items.AddRange(["Đang khai thác", "Tạm ngưng"]);
             cboDetailStatus.SelectedIndex = 0;
 
             ThemeConfig.StyleActionBar(flpDetailButtons);
@@ -182,7 +186,13 @@ namespace QuanLyVanTai.UI.UserControls
             try
             {
                 string? keyword = txtKeyword.Text.Trim();
-                string? status = cboStatusFilter.SelectedItem?.ToString();
+                // Đọc mã trạng thái theo vị trí combo để không phụ thuộc chữ hiển thị (bị dịch khi đổi ngôn ngữ)
+                string? status = cboStatusFilter.SelectedIndex switch
+                {
+                    1 => "Active",
+                    2 => "Suspended",
+                    _ => null
+                };
                 var list = await _routeService.GetFareTableAsync(keyword, status);
                 if (IsDisposed || _lifetimeCts.IsCancellationRequested || dgvFares.IsDisposed || dgvFares.Columns.Count == 0)
                     return;
@@ -208,8 +218,7 @@ namespace QuanLyVanTai.UI.UserControls
 
                 lblStatTotal.Text = list.Count.ToString();
                 lblStatActive.Text = list.Count(r => r.Status == "Active").ToString();
-                lblStatMin.Text = list.Count > 0 ? $"{list.Min(r => r.BasePrice):N0} đ" : "0 đ";
-                lblStatMax.Text = list.Count > 0 ? $"{list.Max(r => r.BasePrice):N0} đ" : "0 đ";
+                UpdateFareRangeStats();
 
                 if (_selectedRouteId.HasValue)
                 {
@@ -223,7 +232,8 @@ namespace QuanLyVanTai.UI.UserControls
             catch (Exception ex)
             {
                 if (!IsDisposed)
-                    MessageBox.Show($"Lỗi tải bảng giá vé: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(string.Format(UiTranslator.Translate("Lỗi tải bảng giá vé: {0}"), ex.Message),
+                        UiTranslator.Translate("Lỗi"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -246,7 +256,40 @@ namespace QuanLyVanTai.UI.UserControls
                     e.CellStyle!.ForeColor = Color.FromArgb(185, 28, 28);
                     e.CellStyle.BackColor = Color.FromArgb(254, 226, 226);
                 }
+
+                string localized = UiTranslator.Translate(status);
+                if (localized != status)
+                {
+                    e.Value = localized;
+                    e.FormattingApplied = true;
+                }
             }
+        }
+
+        private void UpdateFareRangeStats()
+        {
+            lblStatMin.Text = _fares.Count > 0
+                ? string.Format(UiTranslator.Translate("{0:N0} đ"), _fares.Min(r => r.BasePrice))
+                : UiTranslator.Translate("0 đ");
+            lblStatMax.Text = _fares.Count > 0
+                ? string.Format(UiTranslator.Translate("{0:N0} đ"), _fares.Max(r => r.BasePrice))
+                : UiTranslator.Translate("0 đ");
+        }
+
+        private void OnCultureChanged()
+        {
+            if (IsDisposed || Disposing) return;
+            if (InvokeRequired)
+            {
+                Invoke(new Action(OnCultureChanged));
+                return;
+            }
+            dgvFares.Invalidate();
+            UpdateFareRangeStats();
+            if (!_isEditing)
+                DgvFares_SelectionChanged(null, EventArgs.Empty);
+            else
+                UpdateComputedPricePerKm();
         }
 
         private void DgvFares_SelectionChanged(object? sender, EventArgs e)
@@ -264,9 +307,11 @@ namespace QuanLyVanTai.UI.UserControls
             _selectedRouteId = fare.Id;
             txtRouteCode.Text = fare.RouteCode;
             txtRouteName.Text = fare.RouteName;
-            txtDistanceHours.Text = $"{fare.DistanceKm:N0} km  •  {fare.EstimatedHours:0.#} giờ";
+            txtDistanceHours.Text = string.Format(
+                UiTranslator.Translate("{0:N0} km  •  {1:0.#} giờ"),
+                fare.DistanceKm, fare.EstimatedHours);
             numBasePrice.Value = Math.Clamp(fare.BasePrice, numBasePrice.Minimum, numBasePrice.Maximum);
-            cboDetailStatus.SelectedItem = fare.Status == "Suspended" ? "Suspended" : "Active";
+            cboDetailStatus.SelectedIndex = fare.Status == "Suspended" ? 1 : 0;
             UpdateComputedPricePerKm();
             SetDetailMode(isEditing: false);
         }
@@ -277,7 +322,7 @@ namespace QuanLyVanTai.UI.UserControls
             if (current != null && current.DistanceKm > 0)
             {
                 decimal perKm = Math.Round(numBasePrice.Value / current.DistanceKm, 0);
-                txtPricePerKm.Text = $"{perKm:N0} VNĐ/km";
+                txtPricePerKm.Text = string.Format(UiTranslator.Translate("{0:N0} VNĐ/km"), perKm);
             }
             else
             {
@@ -305,7 +350,8 @@ namespace QuanLyVanTai.UI.UserControls
 
             if (!_selectedRouteId.HasValue)
             {
-                MessageBox.Show("Vui lòng chọn tuyến xe cần điều chỉnh giá vé.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(UiTranslator.Translate("Vui lòng chọn tuyến xe cần điều chỉnh giá vé."),
+                    UiTranslator.Translate("Thông báo"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
@@ -325,7 +371,7 @@ namespace QuanLyVanTai.UI.UserControls
         {
             if (numBasePrice.Value <= 0)
             {
-                errorProviderMain.SetError(numBasePrice, "Giá vé niêm yết phải lớn hơn 0 VNĐ.");
+                errorProviderMain.SetError(numBasePrice, UiTranslator.Translate("Giá vé niêm yết phải lớn hơn 0 VNĐ."));
                 return false;
             }
 
@@ -350,14 +396,15 @@ namespace QuanLyVanTai.UI.UserControls
             try
             {
                 btnSaveFare.Enabled = false;
-                string? status = cboDetailStatus.SelectedItem?.ToString();
+                string? status = cboDetailStatus.SelectedIndex == 1 ? "Suspended" : "Active";
                 string updatedBy = string.IsNullOrWhiteSpace(UserSession.CurrentUsername) ? "quanly" : UserSession.CurrentUsername;
 
                 var updated = await _routeService.UpdateRouteFareAsync(_selectedRouteId.Value, numBasePrice.Value, status, updatedBy);
                 errorProviderMain.Clear();
                 MessageBox.Show(
-                    $"Đã cập nhật giá vé tuyến {updated.RouteCode} ({updated.RouteName}) thành {updated.BasePrice:N0} VNĐ.",
-                    "Cập Nhật Thành Công",
+                    string.Format(UiTranslator.Translate("Đã cập nhật giá vé tuyến {0} ({1}) thành {2:N0} VNĐ."),
+                        updated.RouteCode, updated.RouteName, updated.BasePrice),
+                    UiTranslator.Translate("Cập Nhật Thành Công"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
 
@@ -367,7 +414,8 @@ namespace QuanLyVanTai.UI.UserControls
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Không thể lưu giá vé mới: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(string.Format(UiTranslator.Translate("Không thể lưu giá vé mới: {0}"), ex.Message),
+                    UiTranslator.Translate("Lỗi"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 SetDetailMode(isEditing: true);
             }
         }

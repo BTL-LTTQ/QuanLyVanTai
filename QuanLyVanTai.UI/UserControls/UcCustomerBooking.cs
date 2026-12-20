@@ -6,6 +6,7 @@ using FontAwesome.Sharp;
 using QuanLyVanTai.BLL.DTOs;
 using QuanLyVanTai.BLL.Services;
 using QuanLyVanTai.DAL.Models;
+using QuanLyVanTai.UI.Components;
 using QuanLyVanTai.UI.Forms;
 
 namespace QuanLyVanTai.UI.UserControls
@@ -19,13 +20,14 @@ namespace QuanLyVanTai.UI.UserControls
 
         private List<Route> _routes = new();
         private List<RouteLocationPair> _routePairs = new();
-        private List<TripGridItem> _availableTrips = new();
-        private TripGridItem? _selectedTrip;
+        private List<TripItem> _availableTrips = new();
+        private TripItem? _selectedTrip;
         private VehicleSeatMapDto? _currentSeatMap;
         private PromotionVerifyResultDto? _currentPromotion;
         private int? _initialRouteId;
         private readonly bool _isCounterStaff;
         private bool _suppressEvents;
+        private bool _resizingTripCards;
 
         public event Action<string, bool>? OnStatusChanged;
         public event Action? OnNavigateToHistory;
@@ -56,16 +58,8 @@ namespace QuanLyVanTai.UI.UserControls
             this.Font = ThemeConfig.MainFont;
             this.BackColor = ThemeConfig.BackgroundColor;
 
-            // Chuẩn hóa màu nút theo ThemeConfig.ButtonRole
-            ThemeConfig.StyleButton(btnDatVe, ButtonRole.Success, IconChar.CircleCheck);
-            ThemeConfig.StyleButton(btnHuyChon, ButtonRole.Secondary, IconChar.RotateLeft);
-            ThemeConfig.StyleButton(btnXemLichSu, ButtonRole.Outline, IconChar.ClockRotateLeft);
-            ThemeConfig.StyleButton(btnXemBanDo, ButtonRole.Outline, IconChar.MapLocationDot);
-            ThemeConfig.StyleButton(btnTimChuyen, ButtonRole.Outline, IconChar.TableList);
-            ThemeConfig.StyleButton(btnApDungKhuyenMai, ButtonRole.Primary, IconChar.Tag);
-
-            // Style DataGridView chuyến xe
-            ThemeConfig.StyleDataGridView(dgvChuyenXe, rowHeight: 36, headerHeight: 40, preserveCellAlignment: true);
+            // Bo góc nút & ô nhập theo phong cách màn đăng nhập
+            ApplyRoundedControls();
 
             // Cấu hình phương thức thanh toán
             cboPhuongThucThanhToan.Items.Clear();
@@ -135,17 +129,8 @@ namespace QuanLyVanTai.UI.UserControls
             btnNgaySau.Click += async (s, e) => await ShiftDateAsync(1);
             btnTimChuyen.Click += async (s, e) => await OpenSearchTripsModalAsync();
 
-            // ② Chọn chuyến -> tự động nạp sơ đồ ghế ngay bên dưới
-            dgvChuyenXe.SelectionChanged += async (s, e) =>
-            {
-                if (_suppressEvents) return;
-                if (dgvChuyenXe.CurrentRow?.DataBoundItem is TripGridItem item &&
-                    (_selectedTrip == null || _selectedTrip.ScheduleId != item.ScheduleId))
-                {
-                    _selectedTrip = item;
-                    await LoadSeatMapForSelectedTripAsync();
-                }
-            };
+            // ② Chọn thẻ chuyến -> tự động nạp sơ đồ ghế ngay bên dưới
+            flpTrips.Resize += (s, e) => ResizeTripCards();
 
             // ③ Chọn ghế -> tự động cập nhật tóm tắt & tiền bên phải
             seatMapControl.SelectionChanged += (s, selectedSeats) => OnSeatSelectionChanged(selectedSeats);
@@ -180,6 +165,101 @@ namespace QuanLyVanTai.UI.UserControls
             txtEmail.KeyDown += OnInputEnterNextControl;
             txtGhiChu.KeyDown += OnInputEnterNextControl;
         }
+
+        #region Giao diện bo góc (đồng bộ màn đăng nhập)
+
+        private void ApplyRoundedControls()
+        {
+            RoundedStyle.ApplyRoundedButton(btnDatVe, ButtonRole.Success, IconChar.CircleCheck);
+            RoundedStyle.ApplyRoundedButton(btnHuyChon, ButtonRole.Secondary, IconChar.RotateLeft);
+            RoundedStyle.ApplyRoundedButton(btnXemLichSu, ButtonRole.Outline, IconChar.ClockRotateLeft);
+            RoundedStyle.ApplyRoundedButton(btnXemBanDo, ButtonRole.Outline, IconChar.MapLocationDot);
+            RoundedStyle.ApplyRoundedButton(btnTimChuyen, ButtonRole.Outline, IconChar.TableList);
+            RoundedStyle.ApplyRoundedButton(btnApDungKhuyenMai, ButtonRole.Primary, IconChar.Tag);
+
+            btnDoiChieu.FlatAppearance.MouseOverBackColor = Color.FromArgb(255, 247, 237);
+            RoundedStyle.ApplyRoundedIconButton(btnDoiChieu, Color.FromArgb(203, 213, 225));
+            btnNgayTruoc.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
+            RoundedStyle.ApplyRoundedIconButton(btnNgayTruoc, Color.FromArgb(203, 213, 225));
+            btnNgaySau.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
+            RoundedStyle.ApplyRoundedIconButton(btnNgaySau, Color.FromArgb(203, 213, 225));
+
+            WrapRoundedInput(txtTenKhachHang);
+            WrapRoundedInput(txtSoDienThoai);
+            WrapRoundedInput(txtEmail);
+            WrapRoundedInput(txtGhiChu);
+            WrapRoundedInput(txtMaKhuyenMai);
+        }
+
+        private void WrapRoundedInput(TextBox txt)
+        {
+            Control? parent = txt.Parent;
+            if (parent == null || parent is RoundedInputHost) return;
+
+            int childIndex = parent.Controls.GetChildIndex(txt);
+            TableLayoutPanel? tlp = parent as TableLayoutPanel;
+            int col = tlp?.GetColumn(txt) ?? -1;
+            int row = tlp?.GetRow(txt) ?? -1;
+
+            Padding margin = txt.Margin;
+            AnchorStyles anchor = txt.Anchor;
+            DockStyle dock = txt.Dock;
+            int tabIndex = txt.TabIndex;
+            int width = txt.Width;
+
+            var host = new RoundedInputHost(txt)
+            {
+                Name = txt.Name + "Host",
+                TabIndex = tabIndex,
+                Margin = margin,
+                Anchor = anchor,
+                Dock = dock
+            };
+            txt.TabIndex = 0;
+
+            if (txt.Multiline || tlp == null)
+            {
+                // Ghi chú (nhiều dòng) và mã khuyến mãi (cạnh nút Áp dụng) điền kín ô chứa
+                host.Dock = DockStyle.Fill;
+                host.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            }
+            else
+            {
+                float s = RoundedStyle.Scale(this);
+                host.Dock = DockStyle.None;
+                host.Width = Math.Max(width, (int)Math.Round(160 * s));
+                host.Height = (int)Math.Round(34 * s);
+            }
+
+            if (tlp != null)
+            {
+                tlp.Controls.Add(host, col, row);
+            }
+            else
+            {
+                parent.Controls.Add(host);
+                parent.Controls.SetChildIndex(host, Math.Min(childIndex, parent.Controls.Count - 1));
+            }
+        }
+
+        private void SetFieldError(TextBox txt, string message)
+        {
+            if (txt.Parent is RoundedInputHost host)
+            {
+                host.HasError = !string.IsNullOrEmpty(message);
+                errorProviderMain.SetError(host, message);
+                errorProviderMain.SetError(txt, string.Empty);
+            }
+            else
+            {
+                errorProviderMain.SetError(txt, message);
+            }
+        }
+
+        private string GetFieldError(TextBox txt) =>
+            txt.Parent is RoundedInputHost host ? errorProviderMain.GetError(host) : errorProviderMain.GetError(txt);
+
+        #endregion
 
         #region ① Chọn nơi đi - nơi đến & ② Nạp chuyến tự động
 
@@ -273,28 +353,40 @@ namespace QuanLyVanTai.UI.UserControls
             string? origin = cboNoiDi.SelectedItem?.ToString();
             string? dest = cboNoiDen.SelectedItem?.ToString();
             if (string.IsNullOrWhiteSpace(origin) || string.IsNullOrWhiteSpace(dest)) return;
+            if (string.Equals(origin, dest, StringComparison.CurrentCultureIgnoreCase)) return;
 
-            bool hasReverse = _routePairs.Any(p =>
-                string.Equals(p.Origin, dest, StringComparison.CurrentCultureIgnoreCase) &&
-                string.Equals(p.Destination, origin, StringComparison.CurrentCultureIgnoreCase));
-
-            if (!hasReverse)
-            {
-                SetStatus($"Chưa có tuyến chiều ngược ({dest} → {origin}).", false);
-                return;
-            }
-
+            bool prev = _suppressEvents;
             _suppressEvents = true;
-            for (int i = 0; i < cboNoiDi.Items.Count; i++)
+            try
             {
-                if (string.Equals(cboNoiDi.Items[i]?.ToString(), dest, StringComparison.CurrentCultureIgnoreCase))
+                // Nơi đi luôn lấy từ tuyến thật; nếu chưa có tuyến xuất phát từ "dest"
+                // thì vẫn đổi chỗ 2 ô chọn để người dùng thấy nút hoạt động, khu chuyến sẽ báo chưa có tuyến.
+                var origins = _routePairs
+                    .Select(p => p.Origin)
+                    .Distinct(StringComparer.CurrentCultureIgnoreCase)
+                    .OrderBy(x => x)
+                    .ToList();
+                if (!origins.Any(o => string.Equals(o, dest, StringComparison.CurrentCultureIgnoreCase)))
+                    origins.Insert(0, dest);
+
+                cboNoiDi.DataSource = null;
+                cboNoiDi.DataSource = origins;
+                int originIdx = origins.FindIndex(o => string.Equals(o, dest, StringComparison.CurrentCultureIgnoreCase));
+                if (originIdx >= 0) cboNoiDi.SelectedIndex = originIdx;
+
+                PopulateDestinations(origin);
+                if (!cboNoiDen.Items.Cast<object>().Any(x => string.Equals(x?.ToString(), origin, StringComparison.CurrentCultureIgnoreCase)))
                 {
-                    cboNoiDi.SelectedIndex = i;
-                    break;
+                    var dests = cboNoiDen.Items.Cast<object>().Select(x => x?.ToString() ?? string.Empty).ToList();
+                    dests.Insert(0, origin);
+                    cboNoiDen.DataSource = null;
+                    cboNoiDen.DataSource = dests;
                 }
             }
-            PopulateDestinations(origin);
-            _suppressEvents = false;
+            finally
+            {
+                _suppressEvents = prev;
+            }
 
             await LoadTripsForSelectionAsync();
         }
@@ -326,9 +418,16 @@ namespace QuanLyVanTai.UI.UserControls
             var matched = GetMatchedRoutes();
             if (matched.Count == 0)
             {
+                string origin = cboNoiDi.SelectedItem?.ToString() ?? string.Empty;
+                string dest = cboNoiDen.SelectedItem?.ToString() ?? string.Empty;
+                bool hasOpposite = _routePairs.Any(p =>
+                    string.Equals(p.Origin, dest, StringComparison.CurrentCultureIgnoreCase) &&
+                    string.Equals(p.Destination, origin, StringComparison.CurrentCultureIgnoreCase));
                 lblStep1Badge.Text = "Chưa có tuyến phù hợp";
                 lblStep1Badge.ForeColor = ThemeConfig.DangerColor;
-                ClearTripsAndSeatMap("Chưa có tuyến xe phù hợp với nơi đi / nơi đến đã chọn.");
+                ClearTripsAndSeatMap(hasOpposite
+                    ? $"Chưa có tuyến chiều ngược ({origin} → {dest}). Hiện chỉ có tuyến {dest} → {origin}."
+                    : "Chưa có tuyến xe phù hợp với nơi đi / nơi đến đã chọn.");
                 return;
             }
 
@@ -355,12 +454,11 @@ namespace QuanLyVanTai.UI.UserControls
 
                 _availableTrips = trips
                     .OrderBy(t => t.DepartureTime)
-                    .Select(TripGridItem.FromDto)
+                    .Select(CreateTripItem)
                     .ToList();
 
                 _suppressEvents = true;
-                dgvChuyenXe.DataSource = null;
-                dgvChuyenXe.DataSource = _availableTrips;
+                RebuildTripCards();
                 _suppressEvents = false;
 
                 if (_availableTrips.Count > 0)
@@ -372,14 +470,9 @@ namespace QuanLyVanTai.UI.UserControls
                         if (found >= 0) targetIdx = found;
                     }
 
-                    _suppressEvents = true;
-                    dgvChuyenXe.ClearSelection();
-                    dgvChuyenXe.Rows[targetIdx].Selected = true;
-                    dgvChuyenXe.CurrentCell = dgvChuyenXe.Rows[targetIdx].Cells[0];
-                    _suppressEvents = false;
-
                     _selectedTrip = _availableTrips[targetIdx];
-                    lblSoChuyen.Text = $"Tìm thấy {_availableTrips.Count} chuyến ngày {dtpNgayDi.Value:dd/MM/yyyy} — nhấp dòng để xem sơ đồ ghế bên cạnh.";
+                    UpdateTripCardSelection();
+                    lblSoChuyen.Text = $"Tìm thấy {_availableTrips.Count} chuyến ngày {dtpNgayDi.Value:dd/MM/yyyy} — nhấp thẻ chuyến để xem sơ đồ ghế bên cạnh.";
                     lblSoChuyen.ForeColor = Color.FromArgb(6, 95, 70);
 
                     await LoadSeatMapForSelectedTripAsync();
@@ -391,11 +484,103 @@ namespace QuanLyVanTai.UI.UserControls
             }
             catch (Exception ex)
             {
+                Serilog.Log.Error(ex, "[UcCustomerBooking] Lỗi tìm chuyến xe");
                 SetStatus("Lỗi tìm chuyến xe: " + ex.Message, false);
             }
             finally
             {
                 SetStatus("Sẵn sàng", false);
+            }
+        }
+
+        private TripItem CreateTripItem(AvailableTripDto dto)
+        {
+            var item = TripItem.FromDto(dto);
+            var route = _routes.FirstOrDefault(r => r.Id == dto.RouteId);
+            if (route != null)
+            {
+                item.DistanceKm = route.DistanceKm;
+                item.EstimatedHours = route.EstimatedHours;
+            }
+            var pair = _routePairs.FirstOrDefault(p => p.Route.Id == dto.RouteId);
+            if (pair != null)
+            {
+                item.Origin = pair.Origin;
+                item.Destination = pair.Destination;
+            }
+            return item;
+        }
+
+        private void RebuildTripCards()
+        {
+            flpTrips.SuspendLayout();
+            ClearTripCards();
+
+            foreach (var item in _availableTrips)
+            {
+                var card = new TripCardControl(item.ToCardInfo())
+                {
+                    Name = "tripCard_" + item.ScheduleId,
+                    Margin = new Padding(4)
+                };
+                int scheduleId = item.ScheduleId;
+                card.TripSelected += async (_, _) => await SelectTripCardAsync(scheduleId);
+                flpTrips.Controls.Add(card);
+            }
+
+            flpTrips.ResumeLayout();
+            ResizeTripCards();
+        }
+
+        private void ClearTripCards()
+        {
+            while (flpTrips.Controls.Count > 0)
+            {
+                var card = flpTrips.Controls[0];
+                flpTrips.Controls.RemoveAt(0);
+                card.Dispose();
+            }
+        }
+
+        private void UpdateTripCardSelection()
+        {
+            foreach (Control control in flpTrips.Controls)
+            {
+                if (control is TripCardControl card)
+                    card.IsSelected = _selectedTrip != null && card.Info.ScheduleId == _selectedTrip.ScheduleId;
+            }
+        }
+
+        private async Task SelectTripCardAsync(int scheduleId)
+        {
+            if (_suppressEvents) return;
+            var item = _availableTrips.FirstOrDefault(t => t.ScheduleId == scheduleId);
+            if (item == null) return;
+            if (_selectedTrip != null && _selectedTrip.ScheduleId == item.ScheduleId) return;
+
+            _selectedTrip = item;
+            UpdateTripCardSelection();
+            await LoadSeatMapForSelectedTripAsync();
+        }
+
+        private void ResizeTripCards()
+        {
+            if (_resizingTripCards || flpTrips.IsDisposed) return;
+            _resizingTripCards = true;
+            try
+            {
+                int scrollBar = flpTrips.VerticalScroll.Visible ? SystemInformation.VerticalScrollBarWidth : 0;
+                int available = flpTrips.ClientSize.Width - flpTrips.Padding.Horizontal - scrollBar;
+                foreach (Control control in flpTrips.Controls)
+                {
+                    if (control is not TripCardControl card) continue;
+                    int width = Math.Max(220, available - card.Margin.Horizontal);
+                    if (card.Width != width) card.Width = width;
+                }
+            }
+            finally
+            {
+                _resizingTripCards = false;
             }
         }
 
@@ -405,7 +590,7 @@ namespace QuanLyVanTai.UI.UserControls
             _selectedTrip = null;
             _currentSeatMap = null;
             _suppressEvents = true;
-            dgvChuyenXe.DataSource = null;
+            ClearTripCards();
             _suppressEvents = false;
             lblSoChuyen.Text = message;
             lblSoChuyen.ForeColor = ThemeConfig.DangerColor;
@@ -623,31 +808,31 @@ namespace QuanLyVanTai.UI.UserControls
         {
             string name = txtTenKhachHang.Text.Trim();
             if (string.IsNullOrEmpty(name))
-                errorProviderMain.SetError(txtTenKhachHang, "Họ và tên khách hàng không được để trống!");
+                SetFieldError(txtTenKhachHang, "Họ và tên khách hàng không được để trống!");
             else if (name.Length < 2)
-                errorProviderMain.SetError(txtTenKhachHang, "Họ và tên phải có tối thiểu 2 ký tự!");
+                SetFieldError(txtTenKhachHang, "Họ và tên phải có tối thiểu 2 ký tự!");
             else
-                errorProviderMain.SetError(txtTenKhachHang, string.Empty);
+                SetFieldError(txtTenKhachHang, string.Empty);
         }
 
         private void TxtSoDienThoai_Validating(object? sender, CancelEventArgs e)
         {
             string phone = txtSoDienThoai.Text.Trim();
             if (string.IsNullOrEmpty(phone))
-                errorProviderMain.SetError(txtSoDienThoai, "Số điện thoại không được để trống!");
+                SetFieldError(txtSoDienThoai, "Số điện thoại không được để trống!");
             else if (!Regex.IsMatch(phone, @"^0\d{9}$"))
-                errorProviderMain.SetError(txtSoDienThoai, "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng số 0 (VD: 0912345678)!");
+                SetFieldError(txtSoDienThoai, "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng số 0 (VD: 0912345678)!");
             else
-                errorProviderMain.SetError(txtSoDienThoai, string.Empty);
+                SetFieldError(txtSoDienThoai, string.Empty);
         }
 
         private void TxtEmail_Validating(object? sender, CancelEventArgs e)
         {
             string email = txtEmail.Text.Trim();
             if (!string.IsNullOrEmpty(email) && !Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
-                errorProviderMain.SetError(txtEmail, "Địa chỉ email không đúng định dạng (Ví dụ: khachhang@gmail.com)!");
+                SetFieldError(txtEmail, "Địa chỉ email không đúng định dạng (Ví dụ: khachhang@gmail.com)!");
             else
-                errorProviderMain.SetError(txtEmail, string.Empty);
+                SetFieldError(txtEmail, string.Empty);
         }
 
         private bool ValidateAllInputs()
@@ -656,9 +841,9 @@ namespace QuanLyVanTai.UI.UserControls
             TxtSoDienThoai_Validating(txtSoDienThoai, new CancelEventArgs());
             TxtEmail_Validating(txtEmail, new CancelEventArgs());
 
-            if (!string.IsNullOrEmpty(errorProviderMain.GetError(txtTenKhachHang)) ||
-                !string.IsNullOrEmpty(errorProviderMain.GetError(txtSoDienThoai)) ||
-                !string.IsNullOrEmpty(errorProviderMain.GetError(txtEmail)))
+            if (!string.IsNullOrEmpty(GetFieldError(txtTenKhachHang)) ||
+                !string.IsNullOrEmpty(GetFieldError(txtSoDienThoai)) ||
+                !string.IsNullOrEmpty(GetFieldError(txtEmail)))
             {
                 return false;
             }
@@ -884,11 +1069,15 @@ namespace QuanLyVanTai.UI.UserControls
 
         private sealed record RouteLocationPair(Route Route, string Origin, string Destination);
 
-        private sealed class TripGridItem
+        private sealed class TripItem
         {
             public int ScheduleId { get; set; }
             public int RouteId { get; set; }
             public string RouteName { get; set; } = string.Empty;
+            public string Origin { get; set; } = string.Empty;
+            public string Destination { get; set; } = string.Empty;
+            public decimal DistanceKm { get; set; }
+            public decimal EstimatedHours { get; set; }
             public int VehicleId { get; set; }
             public string LicensePlate { get; set; } = string.Empty;
             public string VehicleType { get; set; } = string.Empty;
@@ -897,9 +1086,8 @@ namespace QuanLyVanTai.UI.UserControls
             public decimal BasePrice { get; set; }
             public DateTime DepartureTime { get; set; }
             public DateTime ArrivalTime { get; set; }
-            public string SeatsText => $"{AvailableSeats}/{TotalSeats} chỗ";
 
-            public static TripGridItem FromDto(AvailableTripDto dto) => new()
+            public static TripItem FromDto(AvailableTripDto dto) => new()
             {
                 ScheduleId = dto.ScheduleId,
                 RouteId = dto.RouteId,
@@ -912,6 +1100,23 @@ namespace QuanLyVanTai.UI.UserControls
                 BasePrice = dto.BasePrice,
                 DepartureTime = dto.DepartureTime,
                 ArrivalTime = dto.EstimatedArrivalTime
+            };
+
+            public TripCardInfo ToCardInfo() => new()
+            {
+                ScheduleId = ScheduleId,
+                DepartureTime = DepartureTime,
+                ArrivalTime = ArrivalTime,
+                RouteName = RouteName,
+                Origin = Origin,
+                Destination = Destination,
+                DistanceKm = DistanceKm,
+                EstimatedHours = EstimatedHours,
+                VehicleType = VehicleType,
+                LicensePlate = LicensePlate,
+                AvailableSeats = AvailableSeats,
+                TotalSeats = TotalSeats,
+                BasePrice = BasePrice
             };
         }
     }

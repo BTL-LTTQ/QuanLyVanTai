@@ -183,22 +183,22 @@ Kết quả xuất ra tại `QuanLyVanTai.UI\bin\Release\net10.0-windows\publish
 ## 🗄️ 7. Khởi Tạo Cơ Sở Dữ Liệu Bằng Script SQL
 
 Ứng dụng hỗ trợ **2 cách** khởi tạo CSDL:
-1. **Tự động 100% khi chạy app**: Khi mở `QuanLyVanTai.UI.exe`, hệ thống tự động gọi `db.Database.Migrate()` và `DatabaseSeeder.SeedSampleData(db)` để tạo DB `QuanLyVanTaiDb` và dữ liệu mẫu.
-2. **Chạy thủ công bằng bộ script `.sql` chuẩn (Idempotent)** trong thư mục [`Database/`](Database):
+1. **Tự động khi chạy app**: Khi mở `QuanLyVanTai.UI.exe`, hệ thống tự động gọi `db.Database.Migrate()` và `DatabaseSeeder.SeedSampleData(db)` để tạo khung DB `QuanLyVanTaiDb` kèm dữ liệu tối thiểu (trạm, tuyến, xe, tài xế mẫu, vài chuyến demo và lịch chạy hằng ngày cho các tuyến đang có). Muốn có đầy đủ dữ liệu mẫu như liệt kê bên dưới thì dùng cách 2.
+2. **Chạy thủ công bằng bộ script `.sql` chuẩn** trong thư mục [`Database/`](Database):
 
 | Thứ tự | Tệp Script | Nội dung | Đặc tính |
 | --- | --- | --- | --- |
 | **Bước 1** | [`Database/QuanLyVanTaiDb.sql`](Database/QuanLyVanTaiDb.sql) | Sinh từ `dotnet ef migrations script --idempotent` gồm đủ 16 bản Migration, toàn bộ bảng, khóa ngoại, chỉ mục và bảng lịch sử `__EFMigrationsHistory`. | **Idempotent** — chạy lại nhiều lần không lỗi. |
-| **Bước 2** | [`Database/QuanLyVanTai_Data.sql`](Database/QuanLyVanTai_Data.sql) | Nạp 3 tài khoản mẫu (`quanly`, `nhanvien`, `khachhang`), 20 dòng phân quyền RBAC, 12 trạm dừng có tọa độ GPS, 5 tuyến xe, 5 phương tiện, 5 tài xế, 6 lịch trình, khuyến mãi và vé mẫu. | **Idempotent** (`IF NOT EXISTS`) — chạy lại lần 2 không trùng khóa. |
+| **Bước 2** | [`Database/QuanLyVanTai_Data.sql`](Database/QuanLyVanTai_Data.sql) | Nạp 3 tài khoản mẫu (`quanly`, `nhanvien`, `khachhang`) nếu chưa có, 40 dòng phân quyền RBAC, 22 trạm dừng có tọa độ GPS, 17 tuyến xe, 23 phương tiện, 24 tài xế, lịch trình 14 ngày tới theo mẫu cố định mỗi ngày (16 tuyến × 1 chuyến/ngày, không chồng giờ xe/tài xế) kèm dữ liệu quá khứ – hôm nay, 8 chương trình khuyến mãi và 4.283 vé mẫu. | Reset sạch dữ liệu nghiệp vụ rồi nạp lại (giữ nguyên `Accounts`, `RolePermissions`, `__EFMigrationsHistory`); có kiểm tra toàn vẹn cuối script, lỗi sẽ tự rollback. |
 
 **Lệnh chạy nhanh bằng `sqlcmd` (hoặc mở trong SSMS và bấm Execute theo thứ tự):**
 
 ```powershell
-sqlcmd -S . -C -Q "IF DB_ID(N'QuanLyVanTaiDb') IS NULL CREATE DATABASE [QuanLyVanTaiDb];"
-sqlcmd -S . -C -d QuanLyVanTaiDb -i .\Database\QuanLyVanTaiDb.sql
-sqlcmd -S . -C -d QuanLyVanTaiDb -i .\Database\QuanLyVanTai_Data.sql
+sqlcmd -S . -C -I -Q "IF DB_ID(N'QuanLyVanTaiDb') IS NULL CREATE DATABASE [QuanLyVanTaiDb];"
+sqlcmd -S . -C -I -f 65001 -d QuanLyVanTaiDb -i .\Database\QuanLyVanTaiDb.sql
+sqlcmd -S . -C -I -f 65001 -d QuanLyVanTaiDb -i .\Database\QuanLyVanTai_Data.sql
 ```
-*(Thay `-S .` bằng `-S .\SQLEXPRESS` hoặc `-S (localdb)\MSSQLLocalDB` tùy instance SQL Server trên máy).*
+*(Thay `-S .` bằng `-S .\SQLEXPRESS` hoặc `-S (localdb)\MSSQLLocalDB` tùy instance SQL Server trên máy. Cờ `-I` bật `QUOTED_IDENTIFIER` — bắt buộc với script cấu trúc bảng; `-f 65001` đọc đúng tiếng Việt UTF-8. Chạy Bước 2 vào ban ngày (sau ~06:00): cuối script có kiểm tra phải có vé đã check-in của hôm nay, mà chuyến hôm nay bắt đầu từ 06:00 nên chạy sớm hơn sẽ bị rollback.)*
 
 ---
 

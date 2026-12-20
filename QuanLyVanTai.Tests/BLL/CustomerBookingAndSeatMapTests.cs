@@ -13,10 +13,47 @@ namespace QuanLyVanTai.Tests.BLL
         [InlineData("Limousine 9 chỗ", 9, VehicleLayoutType.Seater9)]
         [InlineData("Giường nằm 34 chỗ", 34, VehicleLayoutType.Sleeper34)]
         [InlineData("Giường nằm 24 chỗ", 24, VehicleLayoutType.Sleeper24)]
+        [InlineData("Giường nằm 40 chỗ", 40, VehicleLayoutType.Sleeper40)]
         public void DetermineLayoutType_ReturnsCorrectLayoutType(string vehicleType, int totalSeats, VehicleLayoutType expected)
         {
             var actual = SeatMapService.DetermineLayoutType(vehicleType, totalSeats);
             Assert.Equal(expected, actual);
+        }
+
+        [Fact]
+        public void DetermineLayoutType_LegacyTypeName_FallsBackToSeatCount()
+        {
+            Assert.Equal(VehicleLayoutType.Sleeper40, SeatMapService.DetermineLayoutType("Giường nằm", 40));
+        }
+
+        [Fact]
+        public void VehicleTypeCatalog_EveryTypeLayoutMatchesSeatCount()
+        {
+            Assert.Equal(VehicleTypeCatalog.All.Count, VehicleTypeCatalog.All.Select(t => t.Name).Distinct().Count());
+
+            foreach (var info in VehicleTypeCatalog.All)
+            {
+                Assert.Equal(info.LayoutType, SeatMapService.DetermineLayoutType(info.Name, info.TotalSeats));
+                Assert.Equal(info.LayoutType is not (VehicleLayoutType.Seater9 or VehicleLayoutType.Seater28 or VehicleLayoutType.Seater45),
+                    SeatMapService.IsSleeperLayout(info.LayoutType));
+
+                var seats = SeatMapService.GenerateSeatTemplate(info.LayoutType, info.TotalSeats, 200000);
+                Assert.Equal(info.TotalSeats, seats.Count);
+                Assert.Equal(seats.Count, seats.Select(s => s.SeatCode).Distinct().Count());
+            }
+        }
+
+        [Theory]
+        [InlineData("Ghế ngồi 28 chỗ", 28)]
+        [InlineData("Giường nằm 24 chỗ", 24)]
+        [InlineData("Giường nằm 40 chỗ", 40)]
+        [InlineData("Limousine 9 chỗ", 9)]
+        [InlineData("Giường nằm 34 chỗ", 34)]
+        public void SeededVehicleTypes_AreSupportedWithMatchingSeatCount(string vehicleType, int totalSeats)
+        {
+            var info = VehicleTypeCatalog.FindByName(vehicleType);
+            Assert.NotNull(info);
+            Assert.Equal(totalSeats, info!.TotalSeats);
         }
 
         [Fact]

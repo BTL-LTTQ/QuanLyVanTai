@@ -48,10 +48,11 @@ namespace QuanLyVanTai.UI.Utils
             else
             {
                 apiKey = section["ApiKey"] ?? string.Empty;
-                model = section["Model"] ?? "gemini-1.5-flash";
+                model = section["Model"] ?? "gemini-3.5-flash-lite";
             }
 
-            if (double.TryParse(section["Temperature"], out double temp) == false)
+            if (double.TryParse(section["Temperature"], System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out double temp) == false)
                 temp = 0.7;
 
             if (int.TryParse(section["MaxTokens"], out int maxTokens) == false)

@@ -362,7 +362,7 @@ namespace QuanLyVanTai.UI.UserControls
             cboVehEditType.DropDownStyle = ComboBoxStyle.DropDownList;
             cboVehEditType.Font = new Font("Segoe UI", 9.5F);
             cboVehEditType.FormattingEnabled = true;
-            cboVehEditType.Items.AddRange(new object[] { "Limousine 9 chỗ", "Giường nằm 24 chỗ", "Ghế ngồi 28 chỗ", "Giường nằm 34 chỗ", "Ghế ngồi 45 chỗ" });
+            cboVehEditType.Items.AddRange(new object[] { "Limousine 9 chỗ", "Giường nằm 24 chỗ", "Ghế ngồi 28 chỗ", "Giường nằm 34 chỗ", "Giường nằm 40 chỗ", "Ghế ngồi 45 chỗ" });
             cboVehEditType.Location = new Point(18, 152);
             cboVehEditType.Name = "cboVehEditType";
             cboVehEditType.Size = new Size(330, 29);
@@ -630,7 +630,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblVehFilterManufacturer.AutoSize = true;
             lblVehFilterManufacturer.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblVehFilterManufacturer.ForeColor = Color.FromArgb(71, 85, 105);
-            lblVehFilterManufacturer.Location = new Point(495, 41);
+            lblVehFilterManufacturer.Location = new Point(672, 16);
             lblVehFilterManufacturer.Name = "lblVehFilterManufacturer";
             lblVehFilterManufacturer.Size = new Size(70, 20);
             lblVehFilterManufacturer.TabIndex = 10;
@@ -641,7 +641,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblVehFilterStatus.AutoSize = true;
             lblVehFilterStatus.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblVehFilterStatus.ForeColor = Color.FromArgb(71, 85, 105);
-            lblVehFilterStatus.Location = new Point(355, 41);
+            lblVehFilterStatus.Location = new Point(436, 16);
             lblVehFilterStatus.Name = "lblVehFilterStatus";
             lblVehFilterStatus.Size = new Size(84, 20);
             lblVehFilterStatus.TabIndex = 9;
@@ -652,7 +652,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblVehFilterType.AutoSize = true;
             lblVehFilterType.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblVehFilterType.ForeColor = Color.FromArgb(71, 85, 105);
-            lblVehFilterType.Location = new Point(205, 41);
+            lblVehFilterType.Location = new Point(205, 16);
             lblVehFilterType.Name = "lblVehFilterType";
             lblVehFilterType.Size = new Size(62, 20);
             lblVehFilterType.TabIndex = 8;
@@ -664,7 +664,7 @@ namespace QuanLyVanTai.UI.UserControls
             cboVehManufacturer.Font = new Font("Segoe UI", 9.5F);
             cboVehManufacturer.FormattingEnabled = true;
             cboVehManufacturer.Items.AddRange(new object[] { "Tất cả", "Hyundai Universe", "Ford Transit DCar", "Thaco Mobihome", "Tracomeco", "Samco" });
-            cboVehManufacturer.Location = new Point(495, 12);
+            cboVehManufacturer.Location = new Point(760, 12);
             cboVehManufacturer.Name = "cboVehManufacturer";
             cboVehManufacturer.Size = new Size(140, 29);
             cboVehManufacturer.TabIndex = 3;
@@ -675,7 +675,7 @@ namespace QuanLyVanTai.UI.UserControls
             cboVehStatus.Font = new Font("Segoe UI", 9.5F);
             cboVehStatus.FormattingEnabled = true;
             cboVehStatus.Items.AddRange(new object[] { "Tất cả", "Ready", "InTransit", "Maintenance" });
-            cboVehStatus.Location = new Point(355, 12);
+            cboVehStatus.Location = new Point(526, 12);
             cboVehStatus.Name = "cboVehStatus";
             cboVehStatus.Size = new Size(130, 29);
             cboVehStatus.TabIndex = 2;
@@ -685,8 +685,8 @@ namespace QuanLyVanTai.UI.UserControls
             cboVehType.DropDownStyle = ComboBoxStyle.DropDownList;
             cboVehType.Font = new Font("Segoe UI", 9.5F);
             cboVehType.FormattingEnabled = true;
-            cboVehType.Items.AddRange(new object[] { "Tất cả", "Limousine 9 chỗ", "Giường nằm 24 chỗ", "Ghế ngồi 28 chỗ", "Giường nằm 34 chỗ", "Ghế ngồi 45 chỗ" });
-            cboVehType.Location = new Point(205, 12);
+            cboVehType.Items.AddRange(new object[] { "Tất cả", "Limousine 9 chỗ", "Giường nằm 24 chỗ", "Ghế ngồi 28 chỗ", "Giường nằm 34 chỗ", "Giường nằm 40 chỗ", "Ghế ngồi 45 chỗ" });
+            cboVehType.Location = new Point(280, 12);
             cboVehType.Name = "cboVehType";
             cboVehType.Size = new Size(140, 29);
             cboVehType.TabIndex = 1;
@@ -1207,7 +1207,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblStFilterStatus.AutoSize = true;
             lblStFilterStatus.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblStFilterStatus.ForeColor = Color.FromArgb(71, 85, 105);
-            lblStFilterStatus.Location = new Point(415, 41);
+            lblStFilterStatus.Location = new Point(506, 16);
             lblStFilterStatus.Name = "lblStFilterStatus";
             lblStFilterStatus.Size = new Size(84, 20);
             lblStFilterStatus.TabIndex = 8;
@@ -1218,7 +1218,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblStFilterCity.AutoSize = true;
             lblStFilterCity.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblStFilterCity.ForeColor = Color.FromArgb(71, 85, 105);
-            lblStFilterCity.Location = new Point(245, 41);
+            lblStFilterCity.Location = new Point(247, 16);
             lblStFilterCity.Name = "lblStFilterCity";
             lblStFilterCity.Size = new Size(77, 20);
             lblStFilterCity.TabIndex = 7;
@@ -1230,7 +1230,7 @@ namespace QuanLyVanTai.UI.UserControls
             cboStStatus.Font = new Font("Segoe UI", 9.5F);
             cboStStatus.FormattingEnabled = true;
             cboStStatus.Items.AddRange(new object[] { "Tất cả", "Active", "Inactive" });
-            cboStStatus.Location = new Point(415, 12);
+            cboStStatus.Location = new Point(596, 12);
             cboStStatus.Name = "cboStStatus";
             cboStStatus.Size = new Size(130, 29);
             cboStStatus.TabIndex = 2;
@@ -1241,7 +1241,7 @@ namespace QuanLyVanTai.UI.UserControls
             cboStCity.Font = new Font("Segoe UI", 9.5F);
             cboStCity.FormattingEnabled = true;
             cboStCity.Items.AddRange(new object[] { "Tất cả", "Hà Nội", "Hải Phòng", "Đà Nẵng", "TP. Hồ Chí Minh", "Nghệ An" });
-            cboStCity.Location = new Point(245, 12);
+            cboStCity.Location = new Point(330, 12);
             cboStCity.Name = "cboStCity";
             cboStCity.Size = new Size(160, 29);
             cboStCity.TabIndex = 1;

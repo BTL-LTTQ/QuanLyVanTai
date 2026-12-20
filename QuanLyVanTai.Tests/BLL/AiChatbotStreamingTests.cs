@@ -297,5 +297,51 @@ namespace QuanLyVanTai.Tests.BLL
             Assert.True(service.LastResponseUsedFallback);
             Assert.Contains("Xe xuất bến hàng ngày", combined);
         }
+
+        private const string SampleCatalog =
+            "[DATA] Nhà xe VanTai Express\n" +
+            "[ROUTE] Hà Nội - Đà Nẵng|760|14.5|380000\n" +
+            "[ROUTE] TP. Hồ Chí Minh - Vũng Tàu|95|2|150000\n";
+
+        [Fact]
+        public async Task Stream_OfflineUnknownDestination_RepliesNoRouteInsteadOfGenericFallback()
+        {
+            var service = new AiChatbotService(new AiChatbotConfig
+            {
+                Provider = "Gemini",
+                ApiKey = "offline"
+            });
+
+            var chunks = new List<string>();
+            await foreach (var chunk in service.SendMessageStreamAsync("tôi muốn đi bình định", contextInfo: SampleCatalog))
+            {
+                chunks.Add(chunk);
+            }
+
+            string combined = string.Concat(chunks);
+            Assert.True(service.LastResponseUsedFallback);
+            Assert.Contains("chưa khai thác tuyến đến **Bình Định**", combined);
+            Assert.Contains("Hà Nội – Đà Nẵng", combined);
+        }
+
+        [Fact]
+        public async Task Stream_OfflineOffTopicQuestion_RepliesOutOfScopeWithoutRouteDump()
+        {
+            var service = new AiChatbotService(new AiChatbotConfig
+            {
+                Provider = "Gemini",
+                ApiKey = "offline"
+            });
+
+            var chunks = new List<string>();
+            await foreach (var chunk in service.SendMessageStreamAsync("Khi nào trời mưa", contextInfo: SampleCatalog))
+            {
+                chunks.Add(chunk);
+            }
+
+            string combined = string.Concat(chunks);
+            Assert.Contains("ngoài phạm vi hỗ trợ", combined);
+            Assert.DoesNotContain("Hà Nội – Đà Nẵng", combined);
+        }
     }
 }

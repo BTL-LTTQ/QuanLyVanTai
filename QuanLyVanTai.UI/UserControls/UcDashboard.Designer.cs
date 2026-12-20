@@ -578,7 +578,7 @@
             lblCardRevenueSub.Name = "lblCardRevenueSub";
             lblCardRevenueSub.Size = new Size(162, 17);
             lblCardRevenueSub.TabIndex = 4;
-            lblCardRevenueSub.Text = "Từ vé đã thanh toán (Paid)";
+            lblCardRevenueSub.Text = "Từ vé đã thanh toán";
             // 
             // pnlCardTickets
             // 

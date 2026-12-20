@@ -11,7 +11,7 @@ namespace QuanLyVanTai.BLL.DTOs
     {
         public string Provider { get; set; } = "Gemini"; // "Gemini" hoặc "OpenAI"
         public string ApiKey { get; set; } = string.Empty;
-        public string Model { get; set; } = "gemini-1.5-flash"; // gemini-1.5-flash, gemini-2.0-flash, gpt-4o-mini
+        public string Model { get; set; } = "gemini-3.5-flash-lite"; // gemini-3.5-flash-lite, gemini-flash-lite-latest, gpt-4o-mini
         public string? CustomApiUrl { get; set; }
         public double Temperature { get; set; } = 0.7;
         public int MaxTokens { get; set; } = 1000;

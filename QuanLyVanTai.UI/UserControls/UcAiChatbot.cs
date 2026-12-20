@@ -85,7 +85,27 @@ namespace QuanLyVanTai.UI.UserControls
         private string? _context;
         private readonly List<MessageRow> _rows = new();
 
+        // === Kéo thả nút chat tự do trong form ===
+        private bool _draggingFab;
+        private bool _dragMoved;
+        private bool _userPositioned;
+        private Point _dragStartCursor;
+        private Point _dragStartLocation;
+        private Point _fabAnchor;
+
         public bool IsOpen => _isOpen;
+
+        public bool UserPositioned => _userPositioned;
+
+        /// <summary>Giữ nút chat đúng chỗ người dùng đã kéo khi panel mở/đóng hoặc form resize.</summary>
+        public void ApplyUserPosition()
+        {
+            if (!_userPositioned || Parent == null) return;
+            var offset = new Point(btnFab.Left, btnFab.Top);
+            Location = ClampToParent(new Point(_fabAnchor.X - offset.X, _fabAnchor.Y - offset.Y));
+            _fabAnchor = new Point(Left + btnFab.Left, Top + btnFab.Top);
+            BringToFront();
+        }
 
         public UcAiChatbot()
         {
@@ -157,10 +177,71 @@ namespace QuanLyVanTai.UI.UserControls
 
             ApplyCircleRegion(btnFab);
             btnFab.SizeChanged += (s, e) => ApplyCircleRegion(btnFab);
-            btnFab.Click += (s, e) => ToggleChat();
+            btnFab.Click += (s, e) =>
+            {
+                // Button bắn Click trước MouseUp: vừa kéo thả xong thì không coi là bấm mở/đóng chat
+                if (_dragMoved) return;
+                ToggleChat();
+            };
+            btnFab.MouseDown += BtnFab_MouseDown;
+            btnFab.MouseMove += BtnFab_MouseMove;
+            btnFab.MouseUp += BtnFab_MouseUp;
+            btnFab.MouseCaptureChanged += (s, e) =>
+            {
+                if (_draggingFab && !btnFab.Capture) EndDrag();
+            };
 
             toolTip.SetToolTip(btnFab, "Chatbot AI - Tư vấn lịch trình & giá vé nhà xe");
             this.Controls.Add(btnFab);
+        }
+
+        private void BtnFab_MouseDown(object? sender, MouseEventArgs e)
+        {
+            _dragMoved = false;
+            if (e.Button != MouseButtons.Left || Parent == null) return;
+            _draggingFab = true;
+            _dragStartCursor = Cursor.Position;
+            _dragStartLocation = Location;
+            // Giữ chuột trên nút: nếu không, kéo nhanh làm con trỏ rời khỏi nút và mất MouseMove
+            btnFab.Capture = true;
+        }
+
+        private void BtnFab_MouseMove(object? sender, MouseEventArgs e)
+        {
+            if (!_draggingFab || Parent == null) return;
+            Point now = Cursor.Position;
+            int dx = now.X - _dragStartCursor.X;
+            int dy = now.Y - _dragStartCursor.Y;
+            if (!_dragMoved && Math.Abs(dx) + Math.Abs(dy) < 5) return;
+            if (!_dragMoved)
+            {
+                _dragMoved = true;
+                btnFab.Cursor = Cursors.SizeAll;
+            }
+            Location = ClampToParent(new Point(_dragStartLocation.X + dx, _dragStartLocation.Y + dy));
+        }
+
+        private void BtnFab_MouseUp(object? sender, MouseEventArgs e)
+        {
+            if (btnFab.Capture) btnFab.Capture = false;
+            EndDrag();
+        }
+
+        private void EndDrag()
+        {
+            _draggingFab = false;
+            btnFab.Cursor = Cursors.Hand;
+            if (!_dragMoved) return;
+            _userPositioned = true;
+            _fabAnchor = new Point(Left + btnFab.Left, Top + btnFab.Top);
+        }
+
+        private Point ClampToParent(Point location)
+        {
+            if (Parent == null) return location;
+            int maxX = Math.Max(0, Parent.ClientSize.Width - Width);
+            int maxY = Math.Max(0, Parent.ClientSize.Height - Height);
+            return new Point(Math.Clamp(location.X, 0, maxX), Math.Clamp(location.Y, 0, maxY));
         }
 
         private void BuildChatPanel()

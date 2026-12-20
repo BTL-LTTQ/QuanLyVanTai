@@ -87,11 +87,11 @@ namespace QuanLyVanTai.BLL.Services
 
                 var vehicles = new List<Vehicle>
                 {
-                    new Vehicle { LicensePlate = "29B-123.45", VehicleType = "Ghế ngồi cao cấp", TotalSeats = 29, Manufacturer = "Hyundai Universe", Status = "Ready", RouteId = route1?.Id },
-                    new Vehicle { LicensePlate = "29B-888.88", VehicleType = "Limousine VIP", TotalSeats = 16, Manufacturer = "Ford Transit DCar", Status = "InTransit", RouteId = route1?.Id },
+                    new Vehicle { LicensePlate = "29B-123.45", VehicleType = "Ghế ngồi 28 chỗ", TotalSeats = 28, Manufacturer = "Hyundai Universe", Status = "Ready", RouteId = route1?.Id },
+                    new Vehicle { LicensePlate = "29B-888.88", VehicleType = "Limousine 9 chỗ", TotalSeats = 9, Manufacturer = "Ford Transit DCar", Status = "InTransit", RouteId = route1?.Id },
                     new Vehicle { LicensePlate = "43B-567.89", VehicleType = "Giường nằm 40 chỗ", TotalSeats = 40, Manufacturer = "Thaco Mobihome", Status = "Ready", RouteId = route2?.Id },
-                    new Vehicle { LicensePlate = "51B-999.99", VehicleType = "Giường nằm VIP 32 phòng", TotalSeats = 32, Manufacturer = "Tracomeco", Status = "Ready", RouteId = route2?.Id },
-                    new Vehicle { LicensePlate = "30E-333.33", VehicleType = "Ghế ngồi", TotalSeats = 34, Manufacturer = "Samco", Status = "Maintenance", RouteId = null }
+                    new Vehicle { LicensePlate = "51B-999.99", VehicleType = "Giường nằm 24 chỗ", TotalSeats = 24, Manufacturer = "Tracomeco", Status = "Ready", RouteId = route2?.Id },
+                    new Vehicle { LicensePlate = "30E-333.33", VehicleType = "Ghế ngồi 45 chỗ", TotalSeats = 45, Manufacturer = "Samco", Status = "Maintenance", RouteId = null }
                 };
 
                 context.Vehicles.AddRange(vehicles);
