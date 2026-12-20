@@ -107,7 +107,7 @@ namespace QuanLyVanTai.BLL.Services
             if (criteria.MaxPrice.HasValue)
                 query = query.Where(t => t.Price <= criteria.MaxPrice.Value);
 
-            return await query.OrderByDescending(t => t.Id).Take(500).ToListAsync();
+            return await query.OrderByDescending(t => t.Id).ToListAsync();
         }
         finally
         {

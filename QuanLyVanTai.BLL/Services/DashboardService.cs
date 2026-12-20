@@ -242,15 +242,29 @@ namespace QuanLyVanTai.BLL.Services
                 .ToListAsync();
         }
 
-        public async Task<List<RecentTransactionDto>> GetRecentTransactionsAsync(int limit = 10)
+        public async Task<List<RecentTransactionDto>> GetRecentTransactionsAsync(int limit = 10, DateTime? fromDate = null, DateTime? toDate = null)
         {
             using var db = CreateContext();
 
-            return await db.Tickets
+            var query = db.Tickets
                 .Include(t => t.Route)
                 .Include(t => t.Vehicle)
                 .AsNoTracking()
-                .Where(t => !t.IsDeleted)
+                .Where(t => !t.IsDeleted);
+
+            if (fromDate.HasValue)
+            {
+                var start = fromDate.Value.Date;
+                query = query.Where(t => t.DepartureTime >= start);
+            }
+
+            if (toDate.HasValue)
+            {
+                var end = toDate.Value.Date.AddDays(1).AddTicks(-1);
+                query = query.Where(t => t.DepartureTime <= end);
+            }
+
+            return await query
                 .OrderByDescending(t => t.Id)
                 .Take(limit)
                 .Select(t => new RecentTransactionDto
