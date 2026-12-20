@@ -71,6 +71,7 @@ namespace QuanLyVanTai.UI.UserControls
             ThemeConfig.StyleButton(btnExportRouteChart, ButtonRole.Outline, IconChar.FileImage);
 
             ThemeConfig.StyleDataGridView(dgvRecentTransactions, rowHeight: 34, headerHeight: 38, headerFontSize: 9F, cellFontSize: 9F);
+            dgvRecentTransactions.CellFormatting += DgvRecentTransactions_CellFormatting;
 
             // Bật DoubleBuffered chống nhấp nháy cho các canvas GDI+
             EnableDoubleBuffering(pnlTimeChartGdi);
@@ -513,8 +514,29 @@ namespace QuanLyVanTai.UI.UserControls
             cartesianChartTime.TooltipPosition = LiveChartsCore.Measure.TooltipPosition.Top;
         }
 
+        // SkiaSharp không tự fallback font CJK: chữ Nhật sẽ thành ô vuông nếu vẫn vẽ bằng Segoe UI.
+        private static string ChartFontFamily =>
+            CultureHelper.CurrentCulture.Name.StartsWith("ja", StringComparison.OrdinalIgnoreCase)
+                ? "Yu Gothic UI"
+                : "Segoe UI";
+
+        // Tên tuyến là dữ liệu tiếng Việt nên biểu đồ tuyến luôn dùng Segoe UI (Yu Gothic UI thiếu dấu tiếng Việt).
+        private static SKTypeface RouteChartTypeface()
+            => SKTypeface.FromFamilyName("Segoe UI")
+                ?? SKFontManager.Default.MatchCharacter('ệ')
+                ?? SKTypeface.FromFamilyName(ChartFontFamily)!;
+
+        private static void ApplyChartTypeface()
+        {
+            var typeface = SKTypeface.FromFamilyName(ChartFontFamily)
+                ?? SKFontManager.Default.MatchCharacter('あ');
+            if (typeface is null) return;
+            LiveCharts.Configure(config => config.HasGlobalSKTypeface(typeface));
+        }
+
         private static ISeries[] CreateTimeSeries(List<RevenueByDateDto> data)
         {
+            ApplyChartTypeface();
             var revenues = data.Select(d => (double)d.Revenue).ToArray();
             var ticketCounts = data.Select(d => (double)d.TicketCount).ToArray();
             double maxRevenue = revenues.Length > 0 ? revenues.Max() : 0;
@@ -642,12 +664,14 @@ namespace QuanLyVanTai.UI.UserControls
             pieChartRoutes.InitialRotation = 45;
             pieChartRoutes.LegendPosition = LiveChartsCore.Measure.LegendPosition.Right;
             pieChartRoutes.LegendTextSize = 13;
-            pieChartRoutes.LegendTextPaint = new SolidColorPaint(new SKColor(30, 41, 59));
+            pieChartRoutes.LegendTextPaint = new SolidColorPaint(new SKColor(30, 41, 59)) { SKTypeface = RouteChartTypeface() };
+            pieChartRoutes.TooltipTextPaint = new SolidColorPaint(new SKColor(30, 41, 59)) { SKTypeface = RouteChartTypeface() };
             pieChartRoutes.TooltipPosition = LiveChartsCore.Measure.TooltipPosition.Top;
         }
 
         private static ISeries[] CreateRouteSeries(List<RevenueByRouteDto> data)
         {
+            ApplyChartTypeface();
             var palette = new SKColor[]
             {
                 new(234, 88, 12),    // Orange
@@ -824,6 +848,7 @@ namespace QuanLyVanTai.UI.UserControls
                         Series = CreateRouteSeries(_routeRevenueData),
                         InitialRotation = 45,
                         LegendPosition = LiveChartsCore.Measure.LegendPosition.Bottom,
+                        LegendTextPaint = new SolidColorPaint(new SKColor(30, 41, 59)) { SKTypeface = RouteChartTypeface() },
                         Width = 1000,
                         Height = 700,
                         AnimationsSpeed = TimeSpan.Zero
@@ -872,8 +897,8 @@ namespace QuanLyVanTai.UI.UserControls
             float step = cw / (float)Math.Max(1, count);
             float barWidth = Math.Min(34f * s, step * 0.6f);
 
-            using var axisFont = new Font("Segoe UI", 7.8F);
-            using var valFont = new Font("Segoe UI", 7.2F, FontStyle.Bold);
+            using var axisFont = new Font(ChartFontFamily, 7.8F);
+            using var valFont = new Font(ChartFontFamily, 7.2F, FontStyle.Bold);
             using var labelBrush = new SolidBrush(Color.FromArgb(148, 163, 184));
             using var xBrush = new SolidBrush(Color.FromArgb(100, 116, 139));
             using var valBrush = new SolidBrush(Color.FromArgb(30, 41, 59));
@@ -1077,8 +1102,8 @@ namespace QuanLyVanTai.UI.UserControls
             }
 
             // Text tổng doanh thu ở tâm Donut
-            using (var tf1 = new Font("Segoe UI", 7.5F, FontStyle.Bold))
-            using (var tf2 = new Font("Segoe UI", 8.8F, FontStyle.Bold))
+            using (var tf1 = new Font(ChartFontFamily, 7.5F, FontStyle.Bold))
+            using (var tf2 = new Font(ChartFontFamily, 8.8F, FontStyle.Bold))
             using (var tb1 = new SolidBrush(Color.FromArgb(100, 116, 139)))
             using (var tb2 = new SolidBrush(Color.FromArgb(15, 23, 42)))
             {
@@ -1097,8 +1122,8 @@ namespace QuanLyVanTai.UI.UserControls
             // Legend bên phải (đo theo chiều cao font thực tế để không đè chữ khi DPI > 100%)
             if (legendRect.Width <= 10 || legendRect.Height <= 10) return;
 
-            using var nameFont = new Font("Segoe UI", 8.2F, FontStyle.Bold);
-            using var subFont = new Font("Segoe UI", 7.8F);
+            using var nameFont = new Font(ChartFontFamily, 8.2F, FontStyle.Bold);
+            using var subFont = new Font(ChartFontFamily, 7.8F);
             using var nameBrush = new SolidBrush(Color.FromArgb(30, 41, 59));
             using var subBrush = new SolidBrush(Color.FromArgb(100, 116, 139));
 
@@ -1169,6 +1194,25 @@ namespace QuanLyVanTai.UI.UserControls
                 _summary.TotalTickets, _summary.AverageTicketPrice);
         }
 
+        private void DgvRecentTransactions_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.ColumnIndex < 0 || dgvRecentTransactions.Columns[e.ColumnIndex].Name != "colPaymentStatus") return;
+            if (e.Value is not string status) return;
+
+            string localized = status switch
+            {
+                "Paid" => UiTranslator.Translate("Đã thanh toán"),
+                "Pending" => UiTranslator.Translate("Chờ thanh toán"),
+                "Refunded" => UiTranslator.Translate("Đã hoàn tiền"),
+                _ => status
+            };
+            if (localized != status)
+            {
+                e.Value = localized;
+                e.FormattingApplied = true;
+            }
+        }
+
         private void HandleCultureChanged()
         {
             if (IsDisposed || Disposing) return;
@@ -1179,6 +1223,7 @@ namespace QuanLyVanTai.UI.UserControls
             }
 
             RefreshLocalizedTexts();
+            dgvRecentTransactions.Invalidate();
             if (!_isGdiMode)
             {
                 RenderLiveChartsTime(_dateRevenueData);

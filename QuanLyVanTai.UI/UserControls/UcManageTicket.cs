@@ -33,6 +33,13 @@ namespace QuanLyVanTai.UI.UserControls
         private List<Vehicle> _vehiclesForRoute = [];
         private readonly CancellationTokenSource _lifetimeCts = new();
 
+        // Mã trạng thái trong DB luôn là tiếng Anh; combobox chỉ đổi nhãn hiển thị theo ngôn ngữ
+        // nên lọc/lưu phải dựa theo SelectedIndex, không dùng text đã dịch.
+        private static readonly string?[] PayFilterCodes = [null, "Pending", "Paid", "Refunded"];
+        private static readonly string?[] TicketFilterCodes = [null, "Booked", "Boarded", "Completed", "Cancelled"];
+        private static readonly string[] DetailPayCodes = ["Pending", "Paid", "Refunded"];
+        private static readonly string[] DetailTicketCodes = ["Booked", "Boarded", "Completed", "Cancelled"];
+
         public UcManageTicket()
         {
             InitializeComponent();
@@ -48,11 +55,13 @@ namespace QuanLyVanTai.UI.UserControls
             SetupRuntimeUI();
             WireEvents();
             ApplySecurity();
+            CultureHelper.CultureChanged += OnCultureChanged;
 
             // Bấm mở màn hình nhiều lần sẽ Dispose view cũ trong khi tác vụ nạp vé còn chạy.
             // Huỷ token để continuation không ghi vào DataGridView đã bị dispose (Columns = 0).
             this.Disposed += (_, _) =>
             {
+                CultureHelper.CultureChanged -= OnCultureChanged;
                 _debounceTimer?.Stop();
                 _lifetimeCts.Cancel();
             };
@@ -78,11 +87,11 @@ namespace QuanLyVanTai.UI.UserControls
 
             // Toolbar items
             cboPayStatus.Items.Clear();
-            cboPayStatus.Items.AddRange(["Tất cả", "Pending", "Paid", "Refunded"]);
+            cboPayStatus.Items.AddRange(["Tất cả", "Chờ thanh toán", "Đã thanh toán", "Đã hoàn tiền"]);
             cboPayStatus.SelectedIndex = 0;
 
             cboTicketStatus.Items.Clear();
-            cboTicketStatus.Items.AddRange(["Tất cả", "Booked", "Boarded", "Completed", "Cancelled"]);
+            cboTicketStatus.Items.AddRange(["Tất cả", "Đã đặt", "Đã lên xe", "Đã hoàn thành", "Đã hủy"]);
             cboTicketStatus.SelectedIndex = 0;
 
             cboPriceRange.Items.Clear();
@@ -118,11 +127,11 @@ namespace QuanLyVanTai.UI.UserControls
 
             // Detail items
             cboDetailPayStatus.Items.Clear();
-            cboDetailPayStatus.Items.AddRange(["Pending", "Paid", "Refunded"]);
+            cboDetailPayStatus.Items.AddRange(["Chờ thanh toán", "Đã thanh toán", "Đã hoàn tiền"]);
             cboDetailPayStatus.SelectedIndex = 0;
 
             cboDetailTicketStatus.Items.Clear();
-            cboDetailTicketStatus.Items.AddRange(["Booked", "Boarded", "Completed", "Cancelled"]);
+            cboDetailTicketStatus.Items.AddRange(["Đã đặt", "Đã lên xe", "Đã hoàn thành", "Đã hủy"]);
             cboDetailTicketStatus.SelectedIndex = 0;
 
             ThemeConfig.StyleButton(btnEdit, ButtonRole.Warning, IconChar.PenToSquare);
@@ -334,8 +343,8 @@ namespace QuanLyVanTai.UI.UserControls
                 {
                     Keyword = txtKeyword.Text,
                     RouteId = routeId,
-                    PaymentStatus = cboPayStatus.SelectedItem?.ToString(),
-                    TicketStatus = cboTicketStatus.SelectedItem?.ToString(),
+                    PaymentStatus = PayStatusCodeAt(cboPayStatus.SelectedIndex),
+                    TicketStatus = TicketStatusCodeAt(cboTicketStatus.SelectedIndex),
                     DepartureFrom = chkUseDateFilter.Checked ? dtpFrom.Value.Date : null,
                     DepartureTo = chkUseDateFilter.Checked ? dtpTo.Value.Date : null,
                     MinPrice = minPrice,
@@ -391,12 +400,89 @@ namespace QuanLyVanTai.UI.UserControls
                 .ToList();
 
             RenderGrid(pageItems);
+            UpdatePageInfo();
+        }
 
+        private void UpdatePageInfo()
+        {
             lblPageInfo.Text = _loadedTickets.Count == 0
-                ? "Trang 1/1 • 0 bản ghi"
-                : $"Trang {_currentPage}/{_totalPages} • {_loadedTickets.Count} bản ghi";
+                ? UiTranslator.Translate("Trang 1/1 • 0 bản ghi")
+                : string.Format(UiTranslator.Translate("Trang {0}/{1} • {2} bản ghi"), _currentPage, _totalPages, _loadedTickets.Count);
             btnPrevPage.Enabled = _currentPage > 1;
             btnNextPage.Enabled = _currentPage < _totalPages;
+        }
+
+        private static string? PayStatusCodeAt(int index)
+            => index >= 1 && index < PayFilterCodes.Length ? PayFilterCodes[index] : null;
+
+        private static string? TicketStatusCodeAt(int index)
+            => index >= 1 && index < TicketFilterCodes.Length ? TicketFilterCodes[index] : null;
+
+        private static string? DetailPayCode(ComboBox combo)
+            => combo.SelectedIndex >= 0 && combo.SelectedIndex < DetailPayCodes.Length ? DetailPayCodes[combo.SelectedIndex] : null;
+
+        private static string? DetailTicketCode(ComboBox combo)
+            => combo.SelectedIndex >= 0 && combo.SelectedIndex < DetailTicketCodes.Length ? DetailTicketCodes[combo.SelectedIndex] : null;
+
+        private static int IndexOfCode(string[] codes, string? code)
+            => string.IsNullOrEmpty(code) ? -1 : Array.IndexOf(codes, code);
+
+        private static string LocalizePayStatus(string? status) => status switch
+        {
+            "Pending" => UiTranslator.Translate("Chờ thanh toán"),
+            "Paid" => UiTranslator.Translate("Đã thanh toán"),
+            "Refunded" => UiTranslator.Translate("Đã hoàn tiền"),
+            _ => status ?? string.Empty
+        };
+
+        private static string LocalizeTicketStatus(string? status) => status switch
+        {
+            "Booked" => UiTranslator.Translate("Đã đặt"),
+            "Boarded" => UiTranslator.Translate("Đã lên xe"),
+            "Completed" => UiTranslator.Translate("Đã hoàn thành"),
+            "Cancelled" => UiTranslator.Translate("Đã hủy"),
+            _ => status ?? string.Empty
+        };
+
+        private void OnCultureChanged()
+        {
+            if (IsDisposed || Disposing) return;
+            if (InvokeRequired)
+            {
+                Invoke(new Action(OnCultureChanged));
+                return;
+            }
+
+            // Nhãn động (trạng thái trong bảng, phân trang, tiêu đề chi tiết) không dịch được bằng quét từ điển.
+            RefreshLocalizedCells();
+            UpdatePageInfo();
+            RefreshDetailTitle();
+        }
+
+        private void RefreshLocalizedCells()
+        {
+            if (dgvTickets.IsDisposed || dgvTickets.Columns.Count == 0) return;
+
+            int start = (_currentPage - 1) * TicketPageSize;
+            for (int i = 0; i < dgvTickets.Rows.Count; i++)
+            {
+                int ticketIndex = start + i;
+                if (ticketIndex < 0 || ticketIndex >= _loadedTickets.Count) continue;
+
+                var t = _loadedTickets[ticketIndex];
+                dgvTickets.Rows[i].Cells["colPayStatus"].Value = LocalizePayStatus(t.PaymentStatus);
+                dgvTickets.Rows[i].Cells["colTicketStatus"].Value = LocalizeTicketStatus(t.TicketStatus);
+            }
+        }
+
+        private void RefreshDetailTitle()
+        {
+            if (_isAdding)
+                lblDetailTitle.Text = UiTranslator.Translate("BÁN / ĐẶT VÉ MỚI");
+            else if (_isEditing)
+                lblDetailTitle.Text = string.Format(UiTranslator.Translate("CHỈNH SỬA VÉ #{0}"), txtTicketCode.Text);
+            else
+                lblDetailTitle.Text = UiTranslator.Translate("CHI TIẾT VÉ XE");
         }
 
         private void RenderGrid(List<Ticket> tickets)
@@ -418,8 +504,8 @@ namespace QuanLyVanTai.UI.UserControls
                     t.SeatNumber,
                     t.DepartureTime.ToString("dd/MM/yyyy HH:mm"),
                     t.Price.ToString("N0"),
-                    t.PaymentStatus,
-                    t.TicketStatus
+                    LocalizePayStatus(t.PaymentStatus),
+                    LocalizeTicketStatus(t.TicketStatus)
                 );
 
                 var row = dgvTickets.Rows[idx];
@@ -531,11 +617,11 @@ namespace QuanLyVanTai.UI.UserControls
                 _suppressRouteChange = false;
             }
 
-            string ps = ticket?.PaymentStatus ?? row.Cells["colPayStatus"].Value?.ToString() ?? "";
-            cboDetailPayStatus.SelectedItem = ps;
+            int payIdx = IndexOfCode(DetailPayCodes, ticket?.PaymentStatus);
+            if (payIdx >= 0) cboDetailPayStatus.SelectedIndex = payIdx;
 
-            string ts = ticket?.TicketStatus ?? row.Cells["colTicketStatus"].Value?.ToString() ?? "";
-            cboDetailTicketStatus.SelectedItem = ts;
+            int ticketIdx = IndexOfCode(DetailTicketCodes, ticket?.TicketStatus);
+            if (ticketIdx >= 0) cboDetailTicketStatus.SelectedIndex = ticketIdx;
         }
 
         private void SetDetailMode(bool isEditing)
@@ -585,7 +671,7 @@ namespace QuanLyVanTai.UI.UserControls
             _selectedTicketId = null;
             dgvTickets.ClearSelection();
 
-            lblDetailTitle.Text = "BÁN / ĐẶT VÉ MỚI";
+            lblDetailTitle.Text = UiTranslator.Translate("BÁN / ĐẶT VÉ MỚI");
             txtTicketCode.Text = "(Tự động sinh)";
             txtCustomerName.Text = "";
             txtCustomerPhone.Text = "";
@@ -594,8 +680,8 @@ namespace QuanLyVanTai.UI.UserControls
             numPrice.Value = _routes.FirstOrDefault()?.BasePrice ?? 0;
             dtpDeparture.Value = DateTime.Now.AddHours(2);
             if (cboDetailRoute.Items.Count > 0) cboDetailRoute.SelectedIndex = 0;
-            cboDetailPayStatus.SelectedItem = "Paid";
-            cboDetailTicketStatus.SelectedItem = "Booked";
+            cboDetailPayStatus.SelectedIndex = IndexOfCode(DetailPayCodes, "Paid");
+            cboDetailTicketStatus.SelectedIndex = IndexOfCode(DetailTicketCodes, "Booked");
 
             ClearErrors();
             SetDetailMode(isEditing: true);
@@ -612,7 +698,7 @@ namespace QuanLyVanTai.UI.UserControls
             }
 
             _isAdding = false;
-            lblDetailTitle.Text = $"CHỈNH SỬA VÉ #{txtTicketCode.Text}";
+            lblDetailTitle.Text = string.Format(UiTranslator.Translate("CHỈNH SỬA VÉ #{0}"), txtTicketCode.Text);
             ClearErrors();
             SetDetailMode(isEditing: true);
             txtCustomerPhone.Focus();
@@ -622,7 +708,7 @@ namespace QuanLyVanTai.UI.UserControls
         {
             _isAdding = false;
             _isEditing = false;
-            lblDetailTitle.Text = "CHI TIẾT VÉ XE";
+            lblDetailTitle.Text = UiTranslator.Translate("CHI TIẾT VÉ XE");
             SetDetailMode(isEditing: false);
             if (dgvTickets.SelectedRows.Count > 0)
             {
@@ -699,8 +785,8 @@ namespace QuanLyVanTai.UI.UserControls
                     DepartureTime = dtpDeparture.Value,
                     RouteId = _routes[routeIdx].Id,
                     VehicleId = _vehiclesForRoute[vehicleIdx].Id,
-                    PaymentStatus = cboDetailPayStatus.SelectedItem?.ToString() ?? "Pending",
-                    TicketStatus = cboDetailTicketStatus.SelectedItem?.ToString() ?? "Booked",
+                    PaymentStatus = DetailPayCode(cboDetailPayStatus) ?? "Pending",
+                    TicketStatus = DetailTicketCode(cboDetailTicketStatus) ?? "Booked",
                     AccountId = UserSession.CurrentUserId > 0 ? UserSession.CurrentUserId : null
                 };
 
@@ -714,7 +800,7 @@ namespace QuanLyVanTai.UI.UserControls
                     _isAdding = false;
                     _isEditing = false;
                     _selectedTicketId = created.Id;
-                    lblDetailTitle.Text = "CHI TIẾT VÉ XE";
+                    lblDetailTitle.Text = UiTranslator.Translate("CHI TIẾT VÉ XE");
                     await RefreshGridAsync();
                     SelectTicketRowById(created.Id);
                 }
@@ -742,7 +828,7 @@ namespace QuanLyVanTai.UI.UserControls
                     _ = WriteAuditAsync("Sửa", updatedCustomerInfo.Id.ToString(), $"Cập nhật thông tin khách hàng vé #{updatedCustomerInfo.Id} ({updatedCustomerInfo.CustomerName} - {updatedCustomerInfo.CustomerPhone})");
                     MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     _isEditing = false;
-                    lblDetailTitle.Text = "CHI TIẾT VÉ XE";
+                    lblDetailTitle.Text = UiTranslator.Translate("CHI TIẾT VÉ XE");
                     await RefreshGridAsync();
                     SelectTicketRowById(updatedCustomerInfo.Id);
                 }

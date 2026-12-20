@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Core.Configs;
+using Core.Helpers;
 using Core.Security;
 using FontAwesome.Sharp;
 using QuanLyVanTai.BLL.Services;
@@ -45,6 +46,9 @@ namespace QuanLyVanTai.UI.UserControls
             ApplyPromotionRoleUi();
             this.Load += UcManagePromotion_Load;
 
+            CultureHelper.CultureChanged += OnCultureChanged;
+            Disposed += (_, _) => CultureHelper.CultureChanged -= OnCultureChanged;
+
             cboTrangThai.SelectedIndex = 0;
 
             UpdatePromotionStats();
@@ -74,6 +78,7 @@ namespace QuanLyVanTai.UI.UserControls
             txtKeyword.TextChanged += (_, _) => ApplyPromotionFilter();
             cboTrangThai.SelectedIndexChanged += (_, _) => ApplyPromotionFilter();
             dgvKhuyenMai.SelectionChanged += DgvKhuyenMai_SelectionChanged;
+            dgvKhuyenMai.CellFormatting += DgvKhuyenMai_CellFormatting;
 
             txtDetailMa.Validating += (_, _) => ValidateDetailMa();
             txtDetailTen.Validating += (_, _) => ValidateDetailTen();
@@ -147,10 +152,42 @@ namespace QuanLyVanTai.UI.UserControls
             lblStatEnded.Text = (total - active).ToString();
         }
 
+        private void DgvKhuyenMai_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+            string colName = dgvKhuyenMai.Columns[e.ColumnIndex].Name;
+            if ((colName == colLoai.Name || colName == ColTrangThai.Name) && e.Value is string raw)
+            {
+                string localized = UiTranslator.Translate(raw);
+                if (localized != raw)
+                {
+                    e.Value = localized;
+                    e.FormattingApplied = true;
+                }
+            }
+        }
+
+        private void OnCultureChanged()
+        {
+            if (IsDisposed || Disposing) return;
+            if (InvokeRequired)
+            {
+                Invoke(new Action(OnCultureChanged));
+                return;
+            }
+            dgvKhuyenMai.Invalidate();
+        }
+
         private void ApplyPromotionFilter()
         {
             string keyword = txtKeyword.Text.Trim();
-            string status = cboTrangThai.SelectedItem?.ToString() ?? "Tất cả trạng thái";
+            // Lọc theo vị trí combo để không phụ thuộc chữ hiển thị (bị dịch khi đổi ngôn ngữ)
+            string? statusFilter = cboTrangThai.SelectedIndex switch
+            {
+                1 => "Đang áp dụng",
+                2 => "Đã kết thúc",
+                _ => null
+            };
 
             foreach (DataGridViewRow row in dgvKhuyenMai.Rows)
             {
@@ -161,7 +198,7 @@ namespace QuanLyVanTai.UI.UserControls
                 bool matchKeyword = keyword.Length == 0 ||
                     ten.Contains(keyword, StringComparison.CurrentCultureIgnoreCase) ||
                     ma.Contains(keyword, StringComparison.CurrentCultureIgnoreCase);
-                bool matchStatus = status == "Tất cả trạng thái" || trangThai == status;
+                bool matchStatus = statusFilter == null || trangThai == statusFilter;
 
                 row.Visible = matchKeyword && matchStatus;
             }
@@ -183,7 +220,8 @@ namespace QuanLyVanTai.UI.UserControls
             catch (Exception ex)
             {
                 if (!IsDisposed)
-                    MessageBox.Show($"Không tải được danh sách khuyến mãi: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(string.Format(UiTranslator.Translate("Không tải được danh sách khuyến mãi: {0}"), ex.Message),
+                        UiTranslator.Translate("Lỗi"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -249,26 +287,19 @@ namespace QuanLyVanTai.UI.UserControls
         {
             txtDetailMa.Text = row.Cells[colMa.Name].Value?.ToString() ?? "";
             txtDetailTen.Text = row.Cells[colTen.Name].Value?.ToString() ?? "";
-            SetComboValue(cboDetailLoai, row.Cells[colLoai.Name].Value?.ToString(), "Giảm giá %");
+            cboDetailLoai.SelectedIndex = IsFixedAmountType(row.Cells[colLoai.Name].Value?.ToString()) ? 1 : 0;
             txtDetailGiaTri.Text = row.Cells[colGiaTri.Name].Value?.ToString() ?? "";
             ParsePeriod(row.Cells[colThoiGian.Name].Value?.ToString(), out DateTime tuNgay, out DateTime denNgay);
             dtpDetailTuNgay.Value = tuNgay;
             dtpDetailDenNgay.Value = denNgay;
-            SetComboValue(cboDetailTrangThai, row.Cells[ColTrangThai.Name].Value?.ToString(), "Đang áp dụng");
+            cboDetailTrangThai.SelectedIndex = row.Cells[ColTrangThai.Name].Value?.ToString() == "Đã kết thúc" ? 1 : 0;
         }
 
-        private static void SetComboValue(ComboBox combo, string? value, string fallback)
-        {
-            if (string.IsNullOrWhiteSpace(value))
-            {
-                combo.SelectedItem = fallback;
-                return;
-            }
-
-            if (!combo.Items.Contains(value))
-                combo.Items.Add(value);
-            combo.SelectedItem = value;
-        }
+        // Dữ liệu cũ có thể lưu "Số tiền cố định (VNĐ)" thay vì "Giảm giá tiền"
+        private static bool IsFixedAmountType(string? discountType) =>
+            !string.IsNullOrWhiteSpace(discountType)
+            && (discountType.Contains("tiền", StringComparison.OrdinalIgnoreCase)
+                || discountType.Contains("cố định", StringComparison.OrdinalIgnoreCase));
 
         private static void ParsePeriod(string? text, out DateTime tuNgay, out DateTime denNgay)
         {
@@ -316,13 +347,13 @@ namespace QuanLyVanTai.UI.UserControls
             string ma = txtDetailMa.Text.Trim().ToUpperInvariant();
             if (ma.Length == 0)
             {
-                errorProviderMain.SetError(txtDetailMa, "Vui lòng nhập mã khuyến mãi.");
+                errorProviderMain.SetError(txtDetailMa, UiTranslator.Translate("Vui lòng nhập mã khuyến mãi."));
                 return false;
             }
 
             if (!System.Text.RegularExpressions.Regex.IsMatch(ma, "^[A-Z0-9]+$"))
             {
-                errorProviderMain.SetError(txtDetailMa, "Mã chỉ gồm chữ không dấu và số (VD: TET2026).");
+                errorProviderMain.SetError(txtDetailMa, UiTranslator.Translate("Mã chỉ gồm chữ không dấu và số (VD: TET2026)."));
                 return false;
             }
 
@@ -337,7 +368,7 @@ namespace QuanLyVanTai.UI.UserControls
 
             if (string.IsNullOrWhiteSpace(txtDetailTen.Text))
             {
-                errorProviderMain.SetError(txtDetailTen, "Vui lòng nhập tên chương trình khuyến mãi.");
+                errorProviderMain.SetError(txtDetailTen, UiTranslator.Translate("Vui lòng nhập tên chương trình khuyến mãi."));
                 return false;
             }
 
@@ -352,7 +383,7 @@ namespace QuanLyVanTai.UI.UserControls
 
             if (string.IsNullOrWhiteSpace(txtDetailGiaTri.Text))
             {
-                errorProviderMain.SetError(txtDetailGiaTri, "Vui lòng nhập giá trị khuyến mãi.");
+                errorProviderMain.SetError(txtDetailGiaTri, UiTranslator.Translate("Vui lòng nhập giá trị khuyến mãi."));
                 return false;
             }
 
@@ -367,7 +398,7 @@ namespace QuanLyVanTai.UI.UserControls
 
             if (dtpDetailDenNgay.Value.Date < dtpDetailTuNgay.Value.Date)
             {
-                errorProviderMain.SetError(dtpDetailDenNgay, "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.");
+                errorProviderMain.SetError(dtpDetailDenNgay, UiTranslator.Translate("Ngày kết thúc phải sau hoặc bằng ngày bắt đầu."));
                 return false;
             }
 
@@ -453,11 +484,12 @@ namespace QuanLyVanTai.UI.UserControls
                 Id = _selectedPromotionId ?? 0,
                 Code = ma,
                 Name = ten,
-                DiscountType = cboDetailLoai.SelectedItem?.ToString() ?? "Giảm giá %",
+                // Lưu mã loại/trạng thái chuẩn (không lấy chữ hiển thị trong combo vì bị dịch theo ngôn ngữ)
+                DiscountType = cboDetailLoai.SelectedIndex == 1 ? "Giảm giá tiền" : "Giảm giá %",
                 DiscountValue = giaTri,
                 StartDate = dtpDetailTuNgay.Value.Date,
                 EndDate = dtpDetailDenNgay.Value.Date,
-                Status = cboDetailTrangThai.SelectedItem?.ToString() ?? "Đang áp dụng"
+                Status = cboDetailTrangThai.SelectedIndex == 1 ? "Đã kết thúc" : "Đang áp dụng"
             };
 
             try
@@ -467,25 +499,25 @@ namespace QuanLyVanTai.UI.UserControls
                     var (ok, msg, created) = await _promotionService.CreatePromotionAsync(promotion);
                     if (!ok)
                     {
-                        MessageBox.Show(msg, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show(msg, UiTranslator.Translate("Lỗi"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
 
                     _selectedPromotionId = created!.Id;
                     _ = WriteAuditTrailAsync("Thêm", created.Id.ToString(), $"Thêm khuyến mãi [{ten}] loại [{promotion.DiscountType}] giá trị [{giaTri}]");
-                    MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(msg, UiTranslator.Translate("Thành công"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else
                 {
                     var (ok, msg) = await _promotionService.UpdatePromotionAsync(promotion);
                     if (!ok)
                     {
-                        MessageBox.Show(msg, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show(msg, UiTranslator.Translate("Lỗi"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
 
                     _ = WriteAuditTrailAsync("Sửa", promotion.Id.ToString(), $"Sửa khuyến mãi [{ten}] loại [{promotion.DiscountType}] giá trị [{giaTri}]");
-                    MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(msg, UiTranslator.Translate("Thành công"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
 
                 lblDetailTitle.Text = "CHI TIẾT KHUYẾN MÃI";
@@ -503,7 +535,8 @@ namespace QuanLyVanTai.UI.UserControls
                 _isAdding = false;
                 _isEditing = false;
                 SetDetailMode(false);
-                MessageBox.Show($"Không lưu được khuyến mãi: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(string.Format(UiTranslator.Translate("Không lưu được khuyến mãi: {0}"), ex.Message),
+                    UiTranslator.Translate("Lỗi"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -552,8 +585,8 @@ namespace QuanLyVanTai.UI.UserControls
             string ten = row?.Cells[colTen.Name].Value?.ToString() ?? "";
 
             DialogResult result = MessageBox.Show(
-                "Bạn có chắc muốn xóa chương trình khuyến mãi này?",
-                "Xác nhận xóa",
+                UiTranslator.Translate("Bạn có chắc muốn xóa chương trình khuyến mãi này?"),
+                UiTranslator.Translate("Xác nhận xóa"),
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning);
 
@@ -565,12 +598,12 @@ namespace QuanLyVanTai.UI.UserControls
                 var (ok, msg) = await _promotionService.DeletePromotionAsync(_selectedPromotionId.Value);
                 if (!ok)
                 {
-                    MessageBox.Show(msg, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(msg, UiTranslator.Translate("Lỗi"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
                 _ = WriteAuditTrailAsync("Xóa", _selectedPromotionId.Value.ToString(), $"Xóa khuyến mãi [{ten}]");
-                MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(msg, UiTranslator.Translate("Thành công"), MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 _selectedPromotionId = null;
                 ClearDetailInputs();
@@ -579,7 +612,8 @@ namespace QuanLyVanTai.UI.UserControls
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Không xóa được khuyến mãi: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(string.Format(UiTranslator.Translate("Không xóa được khuyến mãi: {0}"), ex.Message),
+                    UiTranslator.Translate("Lỗi"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

@@ -18,6 +18,9 @@ namespace QuanLyVanTai.UI.UserControls
         private List<TicketDisplayModel> _displayedTickets = new();
         private readonly int? _accountScopeId;
 
+        // Mã lọc theo vị trí combo: không phụ thuộc chữ hiển thị (bị dịch khi đổi ngôn ngữ)
+        private static readonly string?[] StatusFilterCodes = [null, "Booked", "Cancelled", "Completed"];
+
         public event Action<string, bool>? OnStatusChanged;
         public event Action? OnNavigateToBooking;
 
@@ -71,7 +74,7 @@ namespace QuanLyVanTai.UI.UserControls
             ThemeConfig.StyleButton(btnQuayLai, ButtonRole.Secondary, IconChar.ArrowLeft);
 
             cboTrangThai.Items.Clear();
-            cboTrangThai.Items.AddRange(new object[] { "Tất cả", "Booked", "Cancelled", "Completed" });
+            cboTrangThai.Items.AddRange(new object[] { "Tất cả", "Đã đặt", "Đã hủy", "Đã hoàn thành" });
             cboTrangThai.SelectedIndex = 0;
 
             dgvTickets.AutoGenerateColumns = false;
@@ -127,7 +130,10 @@ namespace QuanLyVanTai.UI.UserControls
             try
             {
                 string kw = txtTimKiem.Text.Trim();
-                string status = cboTrangThai.SelectedItem?.ToString() ?? "Tất cả";
+                int statusIdx = cboTrangThai.SelectedIndex;
+                string status = statusIdx > 0 && statusIdx < StatusFilterCodes.Length
+                    ? StatusFilterCodes[statusIdx]!
+                    : "Tất cả";
 
                 var criteria = new TicketFilterCriteria
                 {

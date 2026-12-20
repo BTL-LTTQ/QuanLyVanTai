@@ -310,6 +310,8 @@ namespace QuanLyVanTai.UI.UserControls
 
             if (dgvRoutes.SelectedRows.Count == 0 && dgvRoutes.Rows.Count > 0)
                 dgvRoutes.Rows[0].Selected = true;
+
+            SetFormEditable(false);
         }
 
         /// <summary>

@@ -19,8 +19,9 @@ namespace QuanLyVanTai.BLL.DTOs
         Seater9,       // Ghế ngồi 9 chỗ (Limousine)
         Seater28,      // Ghế ngồi 28 chỗ (sửa lại như ảnh)
         Seater45,      // Ghế ngồi 45 chỗ (4 hàng dọc + 1 ghế cuối)
-        Sleeper24,     // Giường nằm 24 chỗ (ổn)
-        Sleeper34      // Giường nằm 34 (hàng giữa lùi xuống 1)
+        Sleeper24,     // Giường nằm 24 chỗ (6 hàng, 2 dãy cabin, 2 tầng)
+        Sleeper34,     // Giường nằm 34 (hàng giữa lùi xuống 1)
+        Sleeper40      // Giường nằm 40 (2 tầng, hàng đầu 2 giường + 6 hàng × 3 dãy)
     }
 
     /// <summary>

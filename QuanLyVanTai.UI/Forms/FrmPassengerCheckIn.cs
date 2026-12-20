@@ -264,8 +264,8 @@ namespace QuanLyVanTai.UI.Forms
             string rawInput = txtQrInput.Text.Trim();
             if (string.IsNullOrWhiteSpace(rawInput))
             {
-                MessageBox.Show("Vui lòng nhập mã vé hoặc đưa mã QR trước đầu đọc scanner!",
-                                "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(UiTranslator.Translate("Vui lòng nhập mã vé hoặc đưa mã QR trước đầu đọc scanner!"),
+                                UiTranslator.Translate("Thông báo"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtQrInput.Focus();
                 return;
             }
@@ -281,7 +281,9 @@ namespace QuanLyVanTai.UI.Forms
                 if (result.Success)
                 {
                     _lastScannedTicketCode = result.TicketCode;
-                    lblFooterStatus.Text = $"Check-in thành công vé {result.TicketCode} lúc {DateTime.Now:HH:mm:ss}";
+                    lblFooterStatus.Text = string.Format(
+                        UiTranslator.Translate("Check-in thành công vé {0} lúc {1}"),
+                        result.TicketCode, DateTime.Now.ToString("HH:mm:ss"));
                     await RefreshRealtimeDataAsync();
                 }
                 else
@@ -291,8 +293,9 @@ namespace QuanLyVanTai.UI.Forms
             }
             catch (Exception ex)
             {
-                lblFooterStatus.Text = $"Lỗi xử lý: {ex.Message}";
-                MessageBox.Show($"Lỗi trong quá trình check-in: {ex.Message}", "Lỗi hệ thống", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                lblFooterStatus.Text = string.Format(UiTranslator.Translate("Lỗi xử lý: {0}"), ex.Message);
+                MessageBox.Show(string.Format(UiTranslator.Translate("Lỗi trong quá trình check-in: {0}"), ex.Message),
+                    UiTranslator.Translate("Lỗi hệ thống"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -319,27 +322,30 @@ namespace QuanLyVanTai.UI.Forms
         {
             if (string.IsNullOrWhiteSpace(_lastScannedTicketCode))
             {
-                MessageBox.Show("Chưa có lượt check-in nào trong phiên để hoàn tác!",
-                                "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(UiTranslator.Translate("Chưa có lượt check-in nào trong phiên để hoàn tác!"),
+                                UiTranslator.Translate("Thông báo"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
-            var confirm = MessageBox.Show($"Bạn có chắc chắn muốn hoàn tác trạng thái check-in của vé '{_lastScannedTicketCode}' trở lại 'Booked'?",
-                                          "Xác nhận hoàn tác", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            var confirm = MessageBox.Show(
+                string.Format(UiTranslator.Translate("Bạn có chắc chắn muốn hoàn tác trạng thái check-in của vé '{0}' trở lại 'Booked'?"), _lastScannedTicketCode),
+                UiTranslator.Translate("Xác nhận hoàn tác"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
             if (confirm == DialogResult.Yes)
             {
                 bool reverted = await _checkInService.RevertCheckInAsync(_lastScannedTicketCode, UserSession.CurrentUsername);
                 if (reverted)
                 {
-                    MessageBox.Show($"Đã hoàn tác check-in vé {_lastScannedTicketCode} thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(string.Format(UiTranslator.Translate("Đã hoàn tác check-in vé {0} thành công!"), _lastScannedTicketCode),
+                        UiTranslator.Translate("Thông báo"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                     ResetCardStatus();
                     _lastScannedTicketCode = null;
                     await RefreshRealtimeDataAsync();
                 }
                 else
                 {
-                    MessageBox.Show("Không thể hoàn tác vé này (có thể vé không ở trạng thái Boarded).", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(UiTranslator.Translate("Không thể hoàn tác vé này (có thể vé không ở trạng thái Boarded)."),
+                        UiTranslator.Translate("Lỗi"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }
@@ -447,14 +453,16 @@ namespace QuanLyVanTai.UI.Forms
 
                 int totalCheckedIn = stats.Sum(s => s.CheckedInCount);
                 int totalPaid = stats.Sum(s => s.PaidTicketsCount);
-                lblTripSummaryBadge.Text = $"{stats.Count} chuyến | {totalCheckedIn}/{totalPaid} khách";
+                lblTripSummaryBadge.Text = string.Format(
+                    UiTranslator.Translate("{0} chuyến | {1}/{2} khách"),
+                    stats.Count, totalCheckedIn, totalPaid);
 
                 await LoadCheckedInListAsync();
                 lblRealtimeStatus.Text = $"● Realtime ({DateTime.Now:HH:mm:ss})";
             }
             catch (Exception ex)
             {
-                lblFooterStatus.Text = $"Lỗi cập nhật realtime: {ex.Message}";
+                lblFooterStatus.Text = string.Format(UiTranslator.Translate("Lỗi cập nhật realtime: {0}"), ex.Message);
             }
             finally
             {
@@ -473,7 +481,7 @@ namespace QuanLyVanTai.UI.Forms
             }
             catch (Exception ex)
             {
-                lblFooterStatus.Text = $"Lỗi tải danh sách: {ex.Message}";
+                lblFooterStatus.Text = string.Format(UiTranslator.Translate("Lỗi tải danh sách: {0}"), ex.Message);
             }
         }
     }

@@ -19,6 +19,7 @@ public static class UiTranslator
     }
 
     private static readonly ConditionalWeakTable<Control, Slot> ControlSlots = new();
+    private static readonly ConditionalWeakTable<Control, Slot> PlaceholderSlots = new();
     private static readonly ConditionalWeakTable<ToolStripItem, Slot> ItemSlots = new();
     private static readonly ConditionalWeakTable<DataGridViewColumn, Slot> ColumnSlots = new();
     private static readonly ConditionalWeakTable<Control, List<Slot>> ListSlots = new();
@@ -45,7 +46,7 @@ public static class UiTranslator
     public static string Translate(string text)
     {
         if (string.IsNullOrEmpty(text) || _language == "vi") return text;
-        return TryTranslate(text, out string translated) ? translated : text;
+        return TryTranslateLoose(text, out string translated) ? translated : text;
     }
 
     private static void OnCultureChanged()
@@ -129,6 +130,13 @@ public static class UiTranslator
             case ComboBox combo when combo.DataSource == null:
                 ApplyStringItems(combo, combo.Items);
                 break;
+            case TextBox textBox:
+                if (!string.IsNullOrEmpty(textBox.PlaceholderText))
+                {
+                    var slot = PlaceholderSlots.GetValue(textBox, _ => new Slot());
+                    ApplySlot(slot, textBox.PlaceholderText!, value => textBox.PlaceholderText = value);
+                }
+                break;
         }
     }
 
@@ -181,7 +189,7 @@ public static class UiTranslator
             return;
         }
 
-        if (TryTranslate(baseText, out string translated))
+        if (TryTranslateLoose(baseText, out string translated))
         {
             slot.Original = baseText;
             slot.Applied = translated;
@@ -203,7 +211,7 @@ public static class UiTranslator
         // thử dịch lại từ bản gốc, nếu vẫn không được thì trả về tiếng Việt.
         if (current == slot.Applied && slot.Original.Length > 0)
         {
-            if (TryTranslate(slot.Original, out string retranslated))
+            if (TryTranslateLoose(slot.Original, out string retranslated))
             {
                 slot.Applied = retranslated;
                 set(retranslated);
@@ -239,7 +247,7 @@ public static class UiTranslator
                 continue;
             }
 
-            if (TryTranslate(baseText, out string translated))
+            if (TryTranslateLoose(baseText, out string translated))
             {
                 slot.Original = baseText;
                 slot.Applied = translated;
@@ -253,6 +261,21 @@ public static class UiTranslator
                 slot.HasOriginal = true;
             }
         }
+    }
+
+    /// <summary>Tra từ điển; nếu chuỗi có khoảng trắng đệm (vd nút " Lọc", " PDF") thì thử bản đã cắt và giữ lại khoảng trắng.</summary>
+    private static bool TryTranslateLoose(string text, out string translated)
+    {
+        if (TryTranslate(text, out translated)) return true;
+
+        string trimmed = text.Trim();
+        if (trimmed.Length == 0 || trimmed.Length == text.Length) return false;
+        if (!TryTranslate(trimmed, out string inner)) return false;
+
+        int lead = text.Length - text.TrimStart().Length;
+        int trail = text.Length - text.TrimEnd().Length;
+        translated = text[..lead] + inner + text[(text.Length - trail)..];
+        return true;
     }
 
     private static bool TryTranslate(string text, out string translated)

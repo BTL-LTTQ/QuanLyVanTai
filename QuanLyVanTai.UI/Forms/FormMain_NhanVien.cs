@@ -350,6 +350,11 @@ namespace QuanLyVanTai.UI.Forms
         private void PositionChatbotWidget()
         {
             if (_chatbotWidget == null) return;
+            if (_chatbotWidget.UserPositioned)
+            {
+                _chatbotWidget.ApplyUserPosition();
+                return;
+            }
             double scale = this.DeviceDpi > 0 ? this.DeviceDpi / 96.0 : 1.0;
             int margin = (int)Math.Round(18 * scale);
             int bottomOffset = (int)Math.Round(156 * scale);

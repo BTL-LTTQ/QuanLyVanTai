@@ -43,7 +43,7 @@ namespace QuanLyVanTai.UI.UserControls
             splitMain = new SplitContainer();
             splitLeft = new SplitContainer();
             grpChonChuyen = new GroupBox();
-            dgvChuyenXe = new DataGridView();
+            flpTrips = new FlowLayoutPanel();
             lblSoChuyen = new Label();
             grpChonCho = new GroupBox();
             seatMapControl = new QuanLyVanTai.UI.Components.SeatMapControl();
@@ -102,7 +102,6 @@ namespace QuanLyVanTai.UI.UserControls
             splitLeft.Panel2.SuspendLayout();
             splitLeft.SuspendLayout();
             grpChonChuyen.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)dgvChuyenXe).BeginInit();
             grpChonCho.SuspendLayout();
             pnlLegend.SuspendLayout();
             flpLegend.SuspendLayout();
@@ -521,7 +520,7 @@ namespace QuanLyVanTai.UI.UserControls
             // grpChonChuyen
             // 
             grpChonChuyen.BackColor = Color.White;
-            grpChonChuyen.Controls.Add(dgvChuyenXe);
+            grpChonChuyen.Controls.Add(flpTrips);
             grpChonChuyen.Controls.Add(lblSoChuyen);
             grpChonChuyen.Dock = DockStyle.Fill;
             grpChonChuyen.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
@@ -534,25 +533,18 @@ namespace QuanLyVanTai.UI.UserControls
             grpChonChuyen.TabStop = false;
             grpChonChuyen.Text = " ② Chọn Chuyến Xe ";
             // 
-            // dgvChuyenXe
+            // flpTrips
             // 
-            dgvChuyenXe.AllowUserToAddRows = false;
-            dgvChuyenXe.AllowUserToDeleteRows = false;
-            dgvChuyenXe.AllowUserToResizeRows = false;
-            dgvChuyenXe.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvChuyenXe.BackgroundColor = Color.White;
-            dgvChuyenXe.BorderStyle = BorderStyle.None;
-            dgvChuyenXe.ColumnHeadersHeight = 29;
-            dgvChuyenXe.Dock = DockStyle.Fill;
-            dgvChuyenXe.Location = new Point(10, 52);
-            dgvChuyenXe.MultiSelect = false;
-            dgvChuyenXe.Name = "dgvChuyenXe";
-            dgvChuyenXe.ReadOnly = true;
-            dgvChuyenXe.RowHeadersVisible = false;
-            dgvChuyenXe.RowHeadersWidth = 51;
-            dgvChuyenXe.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvChuyenXe.Size = new Size(416, 628);
-            dgvChuyenXe.TabIndex = 1;
+            flpTrips.AutoScroll = true;
+            flpTrips.BackColor = Color.White;
+            flpTrips.Dock = DockStyle.Fill;
+            flpTrips.FlowDirection = FlowDirection.TopDown;
+            flpTrips.Location = new Point(10, 52);
+            flpTrips.Name = "flpTrips";
+            flpTrips.Padding = new Padding(4);
+            flpTrips.Size = new Size(416, 628);
+            flpTrips.TabIndex = 1;
+            flpTrips.WrapContents = false;
             // 
             // lblSoChuyen
             // 
@@ -1120,7 +1112,6 @@ namespace QuanLyVanTai.UI.UserControls
             ((System.ComponentModel.ISupportInitialize)splitLeft).EndInit();
             splitLeft.ResumeLayout(false);
             grpChonChuyen.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)dgvChuyenXe).EndInit();
             grpChonCho.ResumeLayout(false);
             pnlLegend.ResumeLayout(false);
             flpLegend.ResumeLayout(false);
@@ -1172,13 +1163,7 @@ namespace QuanLyVanTai.UI.UserControls
 
         // ② Chọn chuyến xe
         private GroupBox grpChonChuyen;
-        private DataGridView dgvChuyenXe;
-        private DataGridViewTextBoxColumn colGioDi;
-        private DataGridViewTextBoxColumn colGioDen;
-        private DataGridViewTextBoxColumn colBienSo;
-        private DataGridViewTextBoxColumn colLoaiXe;
-        private DataGridViewTextBoxColumn colChoTrong;
-        private DataGridViewTextBoxColumn colGiaVe;
+        private FlowLayoutPanel flpTrips;
         private Label lblSoChuyen;
 
         // ③ Chọn chỗ ngồi

@@ -319,7 +319,7 @@
             lblPageTitle.Name = "lblPageTitle";
             lblPageTitle.Size = new Size(544, 30);
             lblPageTitle.TabIndex = 0;
-            lblPageTitle.Text = "📊 TRANG CHỦ - DASHBOARD QUẢN LÝ TUYẾN XE";
+            lblPageTitle.Text = "🗺️ QUẢN LÝ TUYẾN XE - LỘ TRÌNH";
             // 
             // pnlToolbar
             // 

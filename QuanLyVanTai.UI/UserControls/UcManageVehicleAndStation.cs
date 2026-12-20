@@ -28,14 +28,26 @@ namespace QuanLyVanTai.UI.UserControls
         private bool _isStAdding = false;
         private int? _selectedStId = null;
 
-        private static readonly Dictionary<string, int> SupportedVehicleTypes = new(StringComparer.OrdinalIgnoreCase)
-        {
-            { "Limousine 9 chỗ", 9 },
-            { "Giường nằm 24 chỗ", 24 },
-            { "Ghế ngồi 28 chỗ", 28 },
-            { "Giường nằm 34 chỗ", 34 },
-            { "Ghế ngồi 45 chỗ", 45 }
-        };
+        private const string DefaultVehicleTypeName = "Ghế ngồi 28 chỗ";
+
+        // Mã lọc theo vị trí combo: không phụ thuộc chữ hiển thị (bị dịch khi đổi ngôn ngữ)
+        private static readonly string?[] VehStatusFilterCodes = [null, "Ready", "InTransit", "Maintenance"];
+        private static readonly string?[] VehManufacturerFilterCodes = [null, "Hyundai Universe", "Ford Transit DCar", "Thaco Mobihome", "Tracomeco", "Samco"];
+        private static readonly string?[] StCityFilterCodes = [null, "Hà Nội", "Hải Phòng", "Đà Nẵng", "TP. Hồ Chí Minh", "Nghệ An"];
+        private static readonly string?[] StStatusFilterCodes = [null, "Active", "Inactive"];
+
+        // Mã trạng thái lưu CSDL theo vị trí combo hiển thị (nhãn tiếng Việt được UiTranslator dịch theo ngôn ngữ)
+        private static readonly string[] VehStatusCodes = ["Ready", "InTransit", "Maintenance"];
+        private static readonly string[] StStatusCodes = ["Active", "Inactive"];
+
+        private Label lblVehStatTotal = null!;
+        private Label lblVehStatReady = null!;
+        private Label lblVehStatTransit = null!;
+        private Label lblVehStatMaint = null!;
+        private Label lblStStatTotal = null!;
+        private Label lblStStatActive = null!;
+        private Label lblStStatInactive = null!;
+        private Label lblStStatCities = null!;
 
         public UcManageVehicleAndStation()
         {
@@ -45,6 +57,8 @@ namespace QuanLyVanTai.UI.UserControls
             SetupRuntimeUI();
             WireEvents();
             ApplySecurity();
+            CultureHelper.CultureChanged += OnCultureChanged;
+            this.Disposed += (_, _) => CultureHelper.CultureChanged -= OnCultureChanged;
             _ = LoadInitialDataAsync();
         }
 
@@ -56,6 +70,23 @@ namespace QuanLyVanTai.UI.UserControls
             // Highlight Search & uniform grid theme
             ThemeConfig.StyleDataGridView(dgvVehicles);
             ThemeConfig.StyleDataGridView(dgvStations);
+            PopulateVehicleTypeCombos();
+            // Hiển thị trạng thái bằng nhãn tiếng Việt để UiTranslator dịch theo ngôn ngữ; logic luôn đọc theo chỉ mục.
+            cboVehStatus.Items.Clear();
+            cboVehStatus.Items.AddRange(["Tất cả", "Sẵn sàng", "Đang vận hành", "Bảo trì"]);
+            cboVehEditStatus.Items.Clear();
+            cboVehEditStatus.Items.AddRange(["Sẵn sàng", "Đang vận hành", "Bảo trì"]);
+            cboStStatus.Items.Clear();
+            cboStStatus.Items.AddRange(["Tất cả", "Đang hoạt động", "Ngừng hoạt động"]);
+            cboStEditStatus.Items.Clear();
+            cboStEditStatus.Items.AddRange(["Đang hoạt động", "Ngừng hoạt động"]);
+            dgvVehicles.CellFormatting += DgvVehicles_CellFormatting;
+            dgvStations.CellFormatting += DgvStations_CellFormatting;
+            cboVehStatus.SelectedIndex = 0;
+            cboVehManufacturer.SelectedIndex = 0;
+            cboStCity.SelectedIndex = 0;
+            cboStStatus.SelectedIndex = 0;
+            BuildStatPanels();
             DataGridViewHighlightHelper.AttachSearchHighlighter(dgvVehicles, () => txtVehKeyword.Text);
             DataGridViewHighlightHelper.AttachSearchHighlighter(dgvStations, () => txtStKeyword.Text);
 
@@ -94,6 +125,181 @@ namespace QuanLyVanTai.UI.UserControls
                 (txtStLatitude, 18), (txtStLongitude, 195));
         }
 
+        private void PopulateVehicleTypeCombos()
+        {
+            cboVehEditType.Items.Clear();
+            cboVehType.Items.Clear();
+            cboVehType.Items.Add("Tất cả");
+            foreach (var info in VehicleTypeCatalog.All)
+            {
+                cboVehEditType.Items.Add(info.Name);
+                cboVehType.Items.Add(info.Name);
+            }
+            cboVehType.SelectedIndex = 0;
+            cboVehEditType.SelectedItem = DefaultVehicleTypeName;
+        }
+
+        private void BuildStatPanels()
+        {
+            var pnlVehStats = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 80,
+                BackColor = Color.FromArgb(248, 250, 252),
+                Padding = new Padding(15, 8, 15, 8),
+                Name = "pnlVehStats"
+            };
+            pnlVehStats.Controls.Add(CreateStatCard("🚌 Tổng phương tiện", Color.FromArgb(234, 88, 12), 0, out lblVehStatTotal));
+            pnlVehStats.Controls.Add(CreateStatCard("✅ Sẵn sàng", Color.FromArgb(16, 185, 129), 230, out lblVehStatReady));
+            pnlVehStats.Controls.Add(CreateStatCard("🚚 Đang vận hành", Color.FromArgb(245, 158, 11), 460, out lblVehStatTransit));
+            pnlVehStats.Controls.Add(CreateStatCard("🔧 Bảo trì", Color.FromArgb(239, 68, 68), 690, out lblVehStatMaint));
+            tabVehicles.Controls.Add(pnlVehStats);
+
+            var pnlStStats = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 80,
+                BackColor = Color.FromArgb(248, 250, 252),
+                Padding = new Padding(15, 8, 15, 8),
+                Name = "pnlStStats"
+            };
+            pnlStStats.Controls.Add(CreateStatCard("📍 Tổng trạm", Color.FromArgb(234, 88, 12), 0, out lblStStatTotal));
+            pnlStStats.Controls.Add(CreateStatCard("✅ Đang hoạt động", Color.FromArgb(16, 185, 129), 230, out lblStStatActive));
+            pnlStStats.Controls.Add(CreateStatCard("⛔ Ngừng hoạt động", Color.FromArgb(239, 68, 68), 460, out lblStStatInactive));
+            pnlStStats.Controls.Add(CreateStatCard("🏙️ Tỉnh / thành", Color.FromArgb(245, 158, 11), 690, out lblStStatCities));
+            tabStations.Controls.Add(pnlStStats);
+        }
+
+        private Panel CreateStatCard(string title, Color accent, int x, out Label valueLabel)
+        {
+            var card = new Panel
+            {
+                Size = new Size(215, 64),
+                Location = new Point(x, 0),
+                BackColor = Color.White
+            };
+
+            card.Controls.Add(new Panel { Size = new Size(4, 64), Location = new Point(0, 0), BackColor = accent });
+            card.Controls.Add(new Label
+            {
+                Text = title,
+                Font = new Font("Segoe UI", 8F),
+                ForeColor = Color.FromArgb(100, 116, 139),
+                Location = new Point(14, 10),
+                AutoSize = true
+            });
+
+            valueLabel = new Label
+            {
+                Text = "0",
+                Font = new Font("Segoe UI", 18F, FontStyle.Bold),
+                ForeColor = accent,
+                Location = new Point(14, 28),
+                AutoSize = true
+            };
+            card.Controls.Add(valueLabel);
+
+            card.Paint += (s, e) =>
+            {
+                using var pen = new Pen(Color.FromArgb(226, 232, 240), 1);
+                e.Graphics.DrawRectangle(pen, 0, 0, card.Width - 1, card.Height - 1);
+            };
+
+            return card;
+        }
+
+        private static string? FilterCodeAt(int index, string?[] codes) =>
+            index > 0 && index < codes.Length ? codes[index] : null;
+
+        private static int IndexOfCode(string[] codes, string? code)
+        {
+            int idx = string.IsNullOrEmpty(code) ? -1 : Array.IndexOf(codes, code);
+            return idx >= 0 ? idx : 0;
+        }
+
+        private static string CodeAt(string[] codes, int index, string fallback) =>
+            index >= 0 && index < codes.Length ? codes[index] : fallback;
+
+        private static string LocalizeVehStatus(string? status) => status switch
+        {
+            "Ready" => UiTranslator.Translate("Sẵn sàng"),
+            "InTransit" => UiTranslator.Translate("Đang vận hành"),
+            "Maintenance" => UiTranslator.Translate("Bảo trì"),
+            _ => status ?? string.Empty
+        };
+
+        private static string LocalizeStStatus(string? status) => status switch
+        {
+            "Active" => UiTranslator.Translate("Đang hoạt động"),
+            "Inactive" => UiTranslator.Translate("Ngừng hoạt động"),
+            _ => status ?? string.Empty
+        };
+
+        private void DgvVehicles_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.Value is not string value) return;
+
+            string colName = dgvVehicles.Columns[e.ColumnIndex].Name;
+            string localized = colName switch
+            {
+                "colVehStatus" => LocalizeVehStatus(value),
+                "colVehMfr" when value == "Chưa rõ" => UiTranslator.Translate(value),
+                "colVehRoute" when value == "Chưa phân công" => UiTranslator.Translate(value),
+                _ => value
+            };
+            if (localized != value)
+            {
+                e.Value = localized;
+                e.FormattingApplied = true;
+            }
+        }
+
+        private void DgvStations_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.Value is not string value) return;
+            if (dgvStations.Columns[e.ColumnIndex].Name != "colStStatus") return;
+
+            string localized = LocalizeStStatus(value);
+            if (localized != value)
+            {
+                e.Value = localized;
+                e.FormattingApplied = true;
+            }
+        }
+
+        private void OnCultureChanged()
+        {
+            if (IsDisposed || Disposing) return;
+            if (InvokeRequired)
+            {
+                Invoke(new Action(OnCultureChanged));
+                return;
+            }
+            dgvVehicles.Invalidate();
+            dgvStations.Invalidate();
+        }
+
+        private void UpdateVehicleStats(List<VehicleListDto> all)
+        {
+            lblVehStatTotal.Text = all.Count.ToString("N0");
+            lblVehStatReady.Text = all.Count(v => v.Status == "Ready").ToString("N0");
+            lblVehStatTransit.Text = all.Count(v => v.Status == "InTransit").ToString("N0");
+            lblVehStatMaint.Text = all.Count(v => v.Status == "Maintenance").ToString("N0");
+        }
+
+        private void UpdateStationStats(List<StationListDto> all)
+        {
+            lblStStatTotal.Text = all.Count.ToString("N0");
+            lblStStatActive.Text = all.Count(s => s.Status == "Active").ToString("N0");
+            lblStStatInactive.Text = all.Count(s => s.Status != "Active").ToString("N0");
+            lblStStatCities.Text = all
+                .Where(s => !string.IsNullOrWhiteSpace(s.City))
+                .Select(s => s.City)
+                .Distinct()
+                .Count()
+                .ToString("N0");
+        }
+
         private bool _isVehRefreshing = false;
         private bool _isStRefreshing = false;
         private System.Windows.Forms.Timer? _vehDebounce;
@@ -125,11 +331,9 @@ namespace QuanLyVanTai.UI.UserControls
 
             cboVehEditType.SelectedIndexChanged += (s, e) =>
             {
-                var selected = cboVehEditType.SelectedItem?.ToString();
-                if (!string.IsNullOrEmpty(selected) && SupportedVehicleTypes.TryGetValue(selected, out int seats))
-                {
-                    numVehSeats.Value = seats;
-                }
+                var info = VehicleTypeCatalog.FindByName(cboVehEditType.SelectedItem?.ToString());
+                if (info != null)
+                    numVehSeats.Value = info.TotalSeats;
             };
 
             // Validation Tab Phương tiện
@@ -251,12 +455,15 @@ namespace QuanLyVanTai.UI.UserControls
             try
             {
                 var allVehicles = await _vehicleService.GetVehicleListAsync();
+                UpdateVehicleStats(allVehicles);
 
                 // Client-side filter
                 var keyword  = txtVehKeyword.Text.Trim().ToLower();
-                var typeFilter   = cboVehType.SelectedItem?.ToString();
-                var statusFilter = cboVehStatus.SelectedItem?.ToString();
-                var mfrFilter    = cboVehManufacturer.SelectedItem?.ToString();
+                var typeFilter = cboVehType.SelectedIndex > 0 && cboVehType.SelectedIndex <= VehicleTypeCatalog.All.Count
+                    ? VehicleTypeCatalog.All[cboVehType.SelectedIndex - 1].Name
+                    : null;
+                var statusFilter = FilterCodeAt(cboVehStatus.SelectedIndex, VehStatusFilterCodes);
+                var mfrFilter    = FilterCodeAt(cboVehManufacturer.SelectedIndex, VehManufacturerFilterCodes);
                 bool useAnd  = radVehAnd.Checked;
 
                 var filtered = allVehicles.Where(v =>
@@ -264,9 +471,9 @@ namespace QuanLyVanTai.UI.UserControls
                     bool matchKeyword = string.IsNullOrEmpty(keyword)
                         || v.LicensePlate.ToLower().Contains(keyword)
                         || (v.VehicleType?.ToLower().Contains(keyword) ?? false);
-                    bool matchType   = string.IsNullOrEmpty(typeFilter) || typeFilter == "Tất cả" || v.VehicleType == typeFilter;
-                    bool matchStatus = string.IsNullOrEmpty(statusFilter) || statusFilter == "Tất cả" || v.Status == statusFilter;
-                    bool matchMfr    = string.IsNullOrEmpty(mfrFilter) || mfrFilter == "Tất cả"
+                    bool matchType   = string.IsNullOrEmpty(typeFilter) || v.VehicleType == typeFilter;
+                    bool matchStatus = string.IsNullOrEmpty(statusFilter) || v.Status == statusFilter;
+                    bool matchMfr    = string.IsNullOrEmpty(mfrFilter)
                         || (v.Manufacturer?.Contains(mfrFilter, StringComparison.OrdinalIgnoreCase) ?? false);
 
                     return useAnd
@@ -328,27 +535,21 @@ namespace QuanLyVanTai.UI.UserControls
             txtVehLicense.Text = row.Cells["colVehPlate"].Value?.ToString() ?? "";
             var vType = row.Cells["colVehType"].Value?.ToString() ?? "";
             int seats = Convert.ToInt32(row.Cells["colVehSeats"].Value ?? 28);
-            if (SupportedVehicleTypes.ContainsKey(vType))
+            var typeInfo = VehicleTypeCatalog.FindByName(vType) ?? VehicleTypeCatalog.FindBySeats(seats);
+            if (typeInfo != null)
             {
-                cboVehEditType.SelectedItem = vType;
+                cboVehEditType.SelectedItem = typeInfo.Name;
+                numVehSeats.Value = typeInfo.TotalSeats;
             }
             else
             {
-                // Fallback matching by seat count if legacy type name was stored
-                var matched = SupportedVehicleTypes.FirstOrDefault(kv => kv.Value == seats);
-                if (!string.IsNullOrEmpty(matched.Key))
-                {
-                    cboVehEditType.SelectedItem = matched.Key;
-                }
-                else
-                {
-                    cboVehEditType.SelectedIndex = 2; // "Ghế ngồi 28 chỗ"
-                }
+                // Loại xe cũ không có trong danh mục: chọn loại mặc định, vẫn giữ số chỗ thực tế của xe
+                cboVehEditType.SelectedItem = DefaultVehicleTypeName;
+                numVehSeats.Value = Math.Clamp(seats, (int)numVehSeats.Minimum, (int)numVehSeats.Maximum);
             }
 
-            numVehSeats.Value = Math.Clamp(seats, (int)numVehSeats.Minimum, (int)numVehSeats.Maximum);
             txtVehManufacturer.Text = row.Cells["colVehMfr"].Value?.ToString() ?? "";
-            cboVehEditStatus.SelectedItem = row.Cells["colVehStatus"].Value?.ToString() ?? "Ready";
+            cboVehEditStatus.SelectedIndex = IndexOfCode(VehStatusCodes, row.Cells["colVehStatus"].Value?.ToString());
 
             // Đồng bộ combo phân công tuyến theo RouteId của xe (lưu trong Tag của dòng).
             // Trước đây không set -> luôn hiện "Chưa phân công" và Lưu sẽ xóa tuyến xe.
@@ -372,8 +573,9 @@ namespace QuanLyVanTai.UI.UserControls
             txtVehLicense.Clear();
             txtVehManufacturer.Clear();
             cboVehRoute.SelectedIndex = 0;
-            cboVehEditType.SelectedIndex = 2; // "Ghế ngồi 28 chỗ"
-            numVehSeats.Value = 28;
+            var defaultType = VehicleTypeCatalog.FindByName(DefaultVehicleTypeName) ?? VehicleTypeCatalog.All[0];
+            cboVehEditType.SelectedItem = defaultType.Name;
+            numVehSeats.Value = defaultType.TotalSeats;
             cboVehEditStatus.SelectedIndex = 0; // "Ready"
             ClearVehicleErrors();
             btnVehSave.Enabled = true;
@@ -409,7 +611,7 @@ namespace QuanLyVanTai.UI.UserControls
                 // giữ nguyên RouteId gốc của xe để tránh xóa tuyến oan.
                 assignedRouteId = _selectedVehRouteId;
 
-            string selectedType = cboVehEditType.SelectedItem?.ToString() ?? "Ghế ngồi 28 chỗ";
+            string selectedType = cboVehEditType.SelectedItem?.ToString() ?? DefaultVehicleTypeName;
 
             var dto = new VehicleFormDto
             {
@@ -418,7 +620,7 @@ namespace QuanLyVanTai.UI.UserControls
                 VehicleType  = selectedType,
                 TotalSeats   = totalSeats,
                 Manufacturer = txtVehManufacturer.Text.Trim(),
-                Status       = cboVehEditStatus.SelectedItem?.ToString() ?? "Ready",
+                Status       = CodeAt(VehStatusCodes, cboVehEditStatus.SelectedIndex, "Ready"),
                 RouteId      = assignedRouteId
             };
 
@@ -508,16 +710,19 @@ namespace QuanLyVanTai.UI.UserControls
             {
                 var keyword = txtStKeyword.Text.Trim();
                 var allStations = await _stationService.GetStationListAsync(string.IsNullOrWhiteSpace(keyword) ? null : keyword);
+                UpdateStationStats(string.IsNullOrWhiteSpace(keyword)
+                    ? allStations
+                    : await _stationService.GetStationListAsync());
 
                 // Client-side filter for city and status combos
-                var cityFilter   = cboStCity.SelectedItem?.ToString();
-                var statusFilter = cboStStatus.SelectedItem?.ToString();
+                var cityFilter   = FilterCodeAt(cboStCity.SelectedIndex, StCityFilterCodes);
+                var statusFilter = FilterCodeAt(cboStStatus.SelectedIndex, StStatusFilterCodes);
                 bool useAnd      = radStAnd.Checked;
 
                 var filtered = allStations.Where(s =>
                 {
-                    bool matchCity   = string.IsNullOrEmpty(cityFilter) || cityFilter == "Tất cả" || s.City == cityFilter;
-                    bool matchStatus = string.IsNullOrEmpty(statusFilter) || statusFilter == "Tất cả" || s.Status == statusFilter;
+                    bool matchCity   = string.IsNullOrEmpty(cityFilter) || s.City == cityFilter;
+                    bool matchStatus = string.IsNullOrEmpty(statusFilter) || s.Status == statusFilter;
                     return useAnd ? matchCity && matchStatus : matchCity || matchStatus;
                 }).ToList();
 
@@ -568,7 +773,7 @@ namespace QuanLyVanTai.UI.UserControls
             txtStName.Text = row.Cells["colStName"].Value?.ToString() ?? "";
             txtStAddress.Text = row.Cells["colStAddress"].Value?.ToString() ?? "";
             cboStEditCity.Text = row.Cells["colStCity"].Value?.ToString() ?? "Hà Nội";
-            cboStEditStatus.SelectedItem = row.Cells["colStStatus"].Value?.ToString() ?? "Active";
+            cboStEditStatus.SelectedIndex = IndexOfCode(StStatusCodes, row.Cells["colStStatus"].Value?.ToString());
 
             if (row.Tag is StationListDto dto)
             {
@@ -635,7 +840,7 @@ namespace QuanLyVanTai.UI.UserControls
                 StationName = name,
                 Address     = txtStAddress.Text.Trim(),
                 City        = city,
-                Status      = cboStEditStatus.SelectedItem?.ToString() ?? "Active",
+                Status      = CodeAt(StStatusCodes, cboStEditStatus.SelectedIndex, "Active"),
                 Latitude    = latitude,
                 Longitude   = longitude
             };
@@ -723,7 +928,9 @@ namespace QuanLyVanTai.UI.UserControls
             txtVehLicense.Clear();
             txtVehManufacturer.Clear();
             cboVehRoute.SelectedIndex = 0;
-            numVehSeats.Value = 28;
+            var defaultType = VehicleTypeCatalog.FindByName(DefaultVehicleTypeName) ?? VehicleTypeCatalog.All[0];
+            cboVehEditType.SelectedItem = defaultType.Name;
+            numVehSeats.Value = defaultType.TotalSeats;
             btnVehSave.Enabled = false;
             btnVehCancel.Enabled = false;
             dgvVehicles.ClearSelection();
@@ -804,6 +1011,13 @@ namespace QuanLyVanTai.UI.UserControls
             {
                 seats = 0;
                 errorProviderMain.SetError(numVehSeats, ErrVehSeatsInvalid);
+                return false;
+            }
+
+            var typeInfo = VehicleTypeCatalog.FindByName(cboVehEditType.SelectedItem?.ToString());
+            if (typeInfo != null && seats != typeInfo.TotalSeats)
+            {
+                errorProviderMain.SetError(numVehSeats, $"Loại \"{typeInfo.Name}\" phải có đúng {typeInfo.TotalSeats} chỗ");
                 return false;
             }
 

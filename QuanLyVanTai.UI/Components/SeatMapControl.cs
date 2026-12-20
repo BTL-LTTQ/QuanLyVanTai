@@ -5,6 +5,7 @@ using System.Drawing.Text;
 using System.Windows.Forms;
 using Core.Helpers;
 using QuanLyVanTai.BLL.DTOs;
+using QuanLyVanTai.BLL.Services;
 
 namespace QuanLyVanTai.UI.Components
 {
@@ -105,8 +106,7 @@ namespace QuanLyVanTai.UI.Components
                 return;
             }
 
-            bool isSleeper = (_seatMap.LayoutType == VehicleLayoutType.Sleeper24 ||
-                              _seatMap.LayoutType == VehicleLayoutType.Sleeper34);
+            bool isSleeper = SeatMapService.IsSleeperLayout(_seatMap.LayoutType);
 
             // Kích thước chuẩn cho từng ô ghế
             float seatWidth = isSleeper ? 58f : 52f;
@@ -176,8 +176,7 @@ namespace QuanLyVanTai.UI.Components
             }
 
             int totalFloors = _seatMap.TotalFloors;
-            bool isSleeper = (_seatMap.LayoutType == VehicleLayoutType.Sleeper24 ||
-                              _seatMap.LayoutType == VehicleLayoutType.Sleeper34);
+            bool isSleeper = SeatMapService.IsSleeperLayout(_seatMap.LayoutType);
 
             float seatWidth = isSleeper ? 58f : 52f;
             float seatHeight = isSleeper ? 72f : 60f;

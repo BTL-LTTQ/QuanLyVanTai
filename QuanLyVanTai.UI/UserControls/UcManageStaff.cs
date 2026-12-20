@@ -32,6 +32,10 @@ namespace QuanLyVanTai.UI.UserControls
             SystemRoles.TicketStaff
         ];
 
+        // Nhãn tiếng Việt tương ứng Roles (UiTranslator dịch theo ngôn ngữ); logic đọc mã theo vị trí.
+        private static readonly string[] RoleLabels = ["Quản lý", "Nhân viên bán vé"];
+        private static readonly string[] StatusLabels = ["Đang hoạt động", "Bị khóa"];
+
         public UcManageStaff()
         {
             InitializeComponent();
@@ -47,7 +51,52 @@ namespace QuanLyVanTai.UI.UserControls
             SetupRuntimeUI();
             WireEvents();
             ApplySecurity();
+            CultureHelper.CultureChanged += OnCultureChanged;
+            this.Disposed += (_, _) => CultureHelper.CultureChanged -= OnCultureChanged;
             _ = LoadDataAsync();
+        }
+
+        private void OnCultureChanged()
+        {
+            if (IsDisposed || Disposing) return;
+            if (InvokeRequired)
+            {
+                Invoke(new Action(OnCultureChanged));
+                return;
+            }
+            dgvStaff.Invalidate();
+        }
+
+        private static string LocalizeRole(string role) => role switch
+        {
+            SystemRoles.Manager => UiTranslator.Translate(SystemRoles.Manager),
+            SystemRoles.TicketStaff => UiTranslator.Translate(SystemRoles.TicketStaff),
+            SystemRoles.Customer => UiTranslator.Translate(SystemRoles.Customer),
+            _ => role
+        };
+
+        private static string LocalizeStatus(string status) => status switch
+        {
+            "Active" => UiTranslator.Translate("Đang hoạt động"),
+            "Locked" => UiTranslator.Translate("Bị khóa"),
+            _ => status
+        };
+
+        private void DgvStaff_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.Value is not string value) return;
+            string colName = dgvStaff.Columns[e.ColumnIndex].Name;
+            string localized = colName switch
+            {
+                "colRole" => LocalizeRole(value),
+                "colStatus" => LocalizeStatus(value),
+                _ => value
+            };
+            if (localized != value)
+            {
+                e.Value = localized;
+                e.FormattingApplied = true;
+            }
         }
 
         // ==========================================
@@ -69,11 +118,12 @@ namespace QuanLyVanTai.UI.UserControls
             // Toolbar items
             cboRole.Items.Clear();
             cboRole.Items.Add("Tất cả vai trò");
-            foreach (var r in Roles) cboRole.Items.Add(r);
+            foreach (var r in RoleLabels) cboRole.Items.Add(r);
             cboRole.SelectedIndex = 0;
 
             cboStatus.Items.Clear();
-            cboStatus.Items.AddRange(["Tất cả", "Active", "Locked"]);
+            cboStatus.Items.Add("Tất cả");
+            foreach (var s in StatusLabels) cboStatus.Items.Add(s);
             cboStatus.SelectedIndex = 0;
 
             ThemeConfig.StyleActionBar(pnlActions, alignRight: true);
@@ -97,15 +147,16 @@ namespace QuanLyVanTai.UI.UserControls
             }
 
             ThemeConfig.StyleDataGridView(dgvStaff);
+            dgvStaff.CellFormatting += DgvStaff_CellFormatting;
             DataGridViewHighlightHelper.AttachSearchHighlighter(dgvStaff, () => txtKeyword.Text);
 
             // Detail items
             cboDetailStatus.Items.Clear();
-            cboDetailStatus.Items.AddRange(["Active", "Locked"]);
+            foreach (var s in StatusLabels) cboDetailStatus.Items.Add(s);
             cboDetailStatus.SelectedIndex = 0;
 
             cboRole2.Items.Clear();
-            foreach (var r in Roles) cboRole2.Items.Add(r);
+            foreach (var r in RoleLabels) cboRole2.Items.Add(r);
             cboRole2.SelectedIndex = Roles.Length > 0 ? Roles.Length - 1 : 0;
 
             ThemeConfig.StyleButton(btnSave, ButtonRole.Primary, IconChar.FloppyDisk);
@@ -243,7 +294,7 @@ namespace QuanLyVanTai.UI.UserControls
                 {
                     Keyword = txtKeyword.Text,
                     Role = cboRole.SelectedIndex > 0 ? Roles[cboRole.SelectedIndex - 1] : "Tất cả",
-                    Status = cboStatus.SelectedItem?.ToString()
+                    Status = cboStatus.SelectedIndex switch { 1 => "Active", 2 => "Locked", _ => "Tất cả" }
                 };
 
                 var accounts = await _accountService.SearchAndFilterAccountsAsync(criteria);
@@ -330,7 +381,7 @@ namespace QuanLyVanTai.UI.UserControls
             cboRole2.SelectedIndex = roleIdx >= 0 ? roleIdx : 0;
 
             string status = row.Cells["colStatus"].Value?.ToString() ?? "Active";
-            cboDetailStatus.SelectedItem = status;
+            cboDetailStatus.SelectedIndex = status == "Locked" ? 1 : 0;
         }
 
         private void SetDetailMode(bool isEditing)
@@ -430,8 +481,8 @@ namespace QuanLyVanTai.UI.UserControls
                 FullName = txtFullName.Text.Trim(),
                 Email = string.IsNullOrWhiteSpace(txtEmail.Text) ? null : txtEmail.Text.Trim(),
                 PhoneNumber = string.IsNullOrWhiteSpace(txtPhone.Text) ? null : txtPhone.Text.Trim(),
-                Role = cboRole2.SelectedItem?.ToString() ?? SystemRoles.TicketStaff,
-                Status = cboDetailStatus.SelectedItem?.ToString() ?? "Active"
+                Role = cboRole2.SelectedIndex >= 0 && cboRole2.SelectedIndex < Roles.Length ? Roles[cboRole2.SelectedIndex] : SystemRoles.TicketStaff,
+                Status = cboDetailStatus.SelectedIndex == 1 ? "Locked" : "Active"
             };
 
             if (_isAdding)
