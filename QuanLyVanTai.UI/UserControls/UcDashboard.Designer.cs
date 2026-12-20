@@ -76,6 +76,7 @@
         private System.Windows.Forms.Panel pnlRouteChartContainer;
         private LiveChartsCore.SkiaSharpView.WinForms.PieChart pieChartRoutes;
         private System.Windows.Forms.Panel pnlRouteChartGdi;
+        private System.Windows.Forms.Panel pnlRouteLegend;
 
         // Recent Transactions Table (Bottom)
         private System.Windows.Forms.Panel pnlTableWrap;
@@ -174,6 +175,7 @@
             pnlRouteChartContainer = new Panel();
             pieChartRoutes = new LiveChartsCore.SkiaSharpView.WinForms.PieChart();
             pnlRouteChartGdi = new Panel();
+            pnlRouteLegend = new Panel();
             pnlTableWrap = new Panel();
             dgvRecentTransactions = new DataGridView();
             colTicketCode = new DataGridViewTextBoxColumn();
@@ -977,6 +979,7 @@
             pnlRouteChartContainer.BackColor = Color.White;
             pnlRouteChartContainer.Controls.Add(pieChartRoutes);
             pnlRouteChartContainer.Controls.Add(pnlRouteChartGdi);
+            pnlRouteChartContainer.Controls.Add(pnlRouteLegend);
             pnlRouteChartContainer.Dock = DockStyle.Fill;
             pnlRouteChartContainer.Location = new Point(16, 58);
             pnlRouteChartContainer.Name = "pnlRouteChartContainer";
@@ -1005,6 +1008,15 @@
             pnlRouteChartGdi.Size = new Size(456, 282);
             pnlRouteChartGdi.TabIndex = 1;
             pnlRouteChartGdi.Visible = false;
+            // 
+            // pnlRouteLegend
+            // 
+            pnlRouteLegend.BackColor = Color.White;
+            pnlRouteLegend.Dock = DockStyle.Right;
+            pnlRouteLegend.Location = new Point(256, 0);
+            pnlRouteLegend.Name = "pnlRouteLegend";
+            pnlRouteLegend.Size = new Size(200, 282);
+            pnlRouteLegend.TabIndex = 2;
             // 
             // pnlTableWrap
             // 
