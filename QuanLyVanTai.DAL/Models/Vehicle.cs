@@ -17,7 +17,7 @@ namespace QuanLyVanTai.DAL.Models
 
         [Required]
         [MaxLength(50)]
-        public string VehicleType { get; set; } = string.Empty; // Giường nằm, Ghế ngồi, Limousine...
+        public string VehicleType { get; set; } = string.Empty; // Loại xe theo VehicleTypeCatalog (VD: Giường nằm 22 chỗ + WC)
 
         [Required]
         public int TotalSeats { get; set; } // Tổng số ghế/giường

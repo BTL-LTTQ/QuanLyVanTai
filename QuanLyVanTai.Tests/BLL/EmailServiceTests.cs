@@ -22,7 +22,7 @@ namespace QuanLyVanTai.Tests.BLL
                 RouteName = "Hà Nội - Đà Nẵng",
                 RouteCode = "HN-DN-01",
                 LicensePlate = "29B-999.88",
-                VehicleType = "Giường nằm 40 chỗ",
+                VehicleType = "Giường nằm 34 chỗ",
                 SeatNumber = "A05",
                 Floor = 1,
                 DepartureTime = DateTime.Now.AddDays(2),

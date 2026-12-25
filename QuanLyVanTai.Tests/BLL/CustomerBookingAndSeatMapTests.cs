@@ -8,12 +8,10 @@ namespace QuanLyVanTai.Tests.BLL
     public class CustomerBookingAndSeatMapTests
     {
         [Theory]
-        [InlineData("Ghế ngồi 28 chỗ", 28, VehicleLayoutType.Seater28)]
-        [InlineData("Ghế ngồi 45 chỗ", 45, VehicleLayoutType.Seater45)]
-        [InlineData("Limousine 9 chỗ", 9, VehicleLayoutType.Seater9)]
-        [InlineData("Giường nằm 34 chỗ", 34, VehicleLayoutType.Sleeper34)]
+        [InlineData("Giường nằm 22 chỗ + WC", 22, VehicleLayoutType.Sleeper22WC)]
         [InlineData("Giường nằm 24 chỗ", 24, VehicleLayoutType.Sleeper24)]
-        [InlineData("Giường nằm 40 chỗ", 40, VehicleLayoutType.Sleeper40)]
+        [InlineData("Giường nằm 32 chỗ + WC", 32, VehicleLayoutType.Sleeper32WC)]
+        [InlineData("Giường nằm 34 chỗ", 34, VehicleLayoutType.Sleeper34)]
         public void DetermineLayoutType_ReturnsCorrectLayoutType(string vehicleType, int totalSeats, VehicleLayoutType expected)
         {
             var actual = SeatMapService.DetermineLayoutType(vehicleType, totalSeats);
@@ -23,7 +21,7 @@ namespace QuanLyVanTai.Tests.BLL
         [Fact]
         public void DetermineLayoutType_LegacyTypeName_FallsBackToSeatCount()
         {
-            Assert.Equal(VehicleLayoutType.Sleeper40, SeatMapService.DetermineLayoutType("Giường nằm", 40));
+            Assert.Equal(VehicleLayoutType.Sleeper34, SeatMapService.DetermineLayoutType("Giường nằm", 34));
         }
 
         [Fact]
@@ -34,20 +32,22 @@ namespace QuanLyVanTai.Tests.BLL
             foreach (var info in VehicleTypeCatalog.All)
             {
                 Assert.Equal(info.LayoutType, SeatMapService.DetermineLayoutType(info.Name, info.TotalSeats));
-                Assert.Equal(info.LayoutType is not (VehicleLayoutType.Seater9 or VehicleLayoutType.Seater28 or VehicleLayoutType.Seater45),
-                    SeatMapService.IsSleeperLayout(info.LayoutType));
+                Assert.True(SeatMapService.IsSleeperLayout(info.LayoutType));
 
                 var seats = SeatMapService.GenerateSeatTemplate(info.LayoutType, info.TotalSeats, 200000);
                 Assert.Equal(info.TotalSeats, seats.Count);
                 Assert.Equal(seats.Count, seats.Select(s => s.SeatCode).Distinct().Count());
+
+                var facilities = SeatMapService.GenerateFacilityTemplate(info.LayoutType);
+                Assert.All(facilities, f =>
+                    Assert.DoesNotContain(seats, s => s.Floor == f.Floor && s.Row == f.Row && s.Column == f.Column));
             }
         }
 
         [Theory]
-        [InlineData("Ghế ngồi 28 chỗ", 28)]
+        [InlineData("Giường nằm 22 chỗ + WC", 22)]
         [InlineData("Giường nằm 24 chỗ", 24)]
-        [InlineData("Giường nằm 40 chỗ", 40)]
-        [InlineData("Limousine 9 chỗ", 9)]
+        [InlineData("Giường nằm 32 chỗ + WC", 32)]
         [InlineData("Giường nằm 34 chỗ", 34)]
         public void SeededVehicleTypes_AreSupportedWithMatchingSeatCount(string vehicleType, int totalSeats)
         {
@@ -57,20 +57,43 @@ namespace QuanLyVanTai.Tests.BLL
         }
 
         [Fact]
-        public void GenerateSeatTemplate_Seater28_GeneratesExpectedSeatCount()
+        public void GenerateSeatTemplate_Sleeper22WC_GeneratesTwoFloorsAndWc()
         {
-            var seats = SeatMapService.GenerateSeatTemplate(VehicleLayoutType.Seater28, 28, 150000);
-            Assert.Equal(28, seats.Count);
-            Assert.All(seats, s => Assert.Equal(1, s.Floor));
-            Assert.Contains(seats, s => s.SeatCode == "01");
+            var seats = SeatMapService.GenerateSeatTemplate(VehicleLayoutType.Sleeper22WC, 22, 300000);
+            Assert.Equal(22, seats.Count);
+
+            var floor1 = seats.Where(s => s.Floor == 1).ToList();
+            var floor2 = seats.Where(s => s.Floor == 2).ToList();
+            Assert.Equal(11, floor1.Count);
+            Assert.Equal(11, floor2.Count);
+            Assert.All(floor1, s => Assert.StartsWith("A", s.SeatCode));
+            Assert.All(floor2, s => Assert.StartsWith("B", s.SeatCode));
+            Assert.Contains(seats, s => s.SeatCode == "A01");
+            Assert.Contains(seats, s => s.SeatCode == "B11");
+
+            var facility = Assert.Single(SeatMapService.GenerateFacilityTemplate(VehicleLayoutType.Sleeper22WC));
+            Assert.Equal("WC", facility.Label);
+            Assert.Equal(1, facility.Floor);
         }
 
         [Fact]
-        public void GenerateSeatTemplate_Seater9_GeneratesExpectedSeats()
+        public void GenerateSeatTemplate_Sleeper32WC_GeneratesTwoFloorsAndWc()
         {
-            var seats = SeatMapService.GenerateSeatTemplate(VehicleLayoutType.Seater9, 9, 250000);
-            Assert.Equal(9, seats.Count);
-            Assert.Contains(seats, s => s.SeatCode == "01");
+            var seats = SeatMapService.GenerateSeatTemplate(VehicleLayoutType.Sleeper32WC, 32, 350000);
+            Assert.Equal(32, seats.Count);
+
+            var floor1 = seats.Where(s => s.Floor == 1).ToList();
+            var floor2 = seats.Where(s => s.Floor == 2).ToList();
+            Assert.Equal(16, floor1.Count);
+            Assert.Equal(16, floor2.Count);
+            Assert.All(floor1, s => Assert.StartsWith("A", s.SeatCode));
+            Assert.All(floor2, s => Assert.StartsWith("B", s.SeatCode));
+            Assert.Contains(seats, s => s.SeatCode == "A01");
+            Assert.Contains(seats, s => s.SeatCode == "B16");
+
+            var facility = Assert.Single(SeatMapService.GenerateFacilityTemplate(VehicleLayoutType.Sleeper32WC));
+            Assert.Equal("WC", facility.Label);
+            Assert.Equal(1, facility.Floor);
         }
 
         [Fact]
@@ -87,6 +110,7 @@ namespace QuanLyVanTai.Tests.BLL
 
             Assert.All(floor1, s => Assert.StartsWith("A", s.SeatCode));
             Assert.All(floor2, s => Assert.StartsWith("B", s.SeatCode));
+            Assert.Empty(SeatMapService.GenerateFacilityTemplate(VehicleLayoutType.Sleeper34));
         }
 
         [Fact]
@@ -173,7 +197,7 @@ namespace QuanLyVanTai.Tests.BLL
                 RouteName = "Hà Nội - Đà Nẵng",
                 RouteCode = "HN-DN-01",
                 LicensePlate = "29B-123.45",
-                VehicleType = "Giường nằm 40 chỗ",
+                VehicleType = "Giường nằm 34 chỗ",
                 SeatNumber = "A01",
                 Floor = 1,
                 DepartureTime = DateTime.Now.AddDays(1),

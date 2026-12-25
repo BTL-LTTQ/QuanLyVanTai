@@ -48,18 +48,18 @@ namespace QuanLyVanTai.Tests.Helpers
             db.Vehicles.AddRange(
                 new Vehicle
                 {
-                    Id = 10, LicensePlate = "29B-11111", VehicleType = "Giường nằm",
-                    TotalSeats = 40, Status = "Ready"
+                    Id = 10, LicensePlate = "29B-11111", VehicleType = "Giường nằm 34 chỗ",
+                    TotalSeats = 34, Status = "Ready"
                 },
                 new Vehicle
                 {
-                    Id = 11, LicensePlate = "29B-22222", VehicleType = "Ghế ngồi",
-                    TotalSeats = 45, Status = "Ready"
+                    Id = 11, LicensePlate = "29B-22222", VehicleType = "Giường nằm 24 chỗ",
+                    TotalSeats = 24, Status = "Ready"
                 },
                 new Vehicle
                 {
-                    Id = 12, LicensePlate = "51A-33333", VehicleType = "Limousine",
-                    TotalSeats = 20, Status = "Maintenance" // xe đang bảo dưỡng
+                    Id = 12, LicensePlate = "51A-33333", VehicleType = "Giường nằm 22 chỗ + WC",
+                    TotalSeats = 22, Status = "Maintenance" // xe đang bảo dưỡng
                 }
             );
 

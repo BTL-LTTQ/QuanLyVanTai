@@ -362,7 +362,7 @@ namespace QuanLyVanTai.UI.UserControls
             cboVehEditType.DropDownStyle = ComboBoxStyle.DropDownList;
             cboVehEditType.Font = new Font("Segoe UI", 9.5F);
             cboVehEditType.FormattingEnabled = true;
-            cboVehEditType.Items.AddRange(new object[] { "Limousine 9 chỗ", "Giường nằm 24 chỗ", "Ghế ngồi 28 chỗ", "Giường nằm 34 chỗ", "Giường nằm 40 chỗ", "Ghế ngồi 45 chỗ" });
+            cboVehEditType.Items.AddRange(new object[] { "Giường nằm 22 chỗ + WC", "Giường nằm 24 chỗ", "Giường nằm 32 chỗ + WC", "Giường nằm 34 chỗ" });
             cboVehEditType.Location = new Point(18, 152);
             cboVehEditType.Name = "cboVehEditType";
             cboVehEditType.Size = new Size(330, 29);
@@ -685,7 +685,7 @@ namespace QuanLyVanTai.UI.UserControls
             cboVehType.DropDownStyle = ComboBoxStyle.DropDownList;
             cboVehType.Font = new Font("Segoe UI", 9.5F);
             cboVehType.FormattingEnabled = true;
-            cboVehType.Items.AddRange(new object[] { "Tất cả", "Limousine 9 chỗ", "Giường nằm 24 chỗ", "Ghế ngồi 28 chỗ", "Giường nằm 34 chỗ", "Giường nằm 40 chỗ", "Ghế ngồi 45 chỗ" });
+            cboVehType.Items.AddRange(new object[] { "Tất cả", "Giường nằm 22 chỗ + WC", "Giường nằm 24 chỗ", "Giường nằm 32 chỗ + WC", "Giường nằm 34 chỗ" });
             cboVehType.Location = new Point(280, 12);
             cboVehType.Name = "cboVehType";
             cboVehType.Size = new Size(140, 29);

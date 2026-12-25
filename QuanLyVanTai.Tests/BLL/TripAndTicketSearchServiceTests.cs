@@ -149,9 +149,9 @@ namespace QuanLyVanTai.Tests.BLL
             var trips = await service.SearchAvailableTripsAsync(new TripSearchCriteriaDto());
 
             var trip = Assert.Single(trips);
-            Assert.Equal(40, trip.TotalSeats);
+            Assert.Equal(34, trip.TotalSeats);
             Assert.Equal(2, trip.BookedSeats); // 2 vé (Booked + Boarded), không tính vé Cancelled
-            Assert.Equal(38, trip.AvailableSeats); // 40 - 2 = 38
+            Assert.Equal(32, trip.AvailableSeats); // 34 - 2 = 32
         }
 
         [Fact]

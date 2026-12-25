@@ -33,10 +33,10 @@ namespace QuanLyVanTai.DAL
                 {
                     var vehicles = new List<Vehicle>
                     {
-                        new Vehicle { LicensePlate = "29B-123.45", VehicleType = "Ghế ngồi 28 chỗ", TotalSeats = 28, Status = "Ready" },
+                        new Vehicle { LicensePlate = "29B-123.45", VehicleType = "Giường nằm 22 chỗ + WC", TotalSeats = 22, Status = "Ready" },
                         new Vehicle { LicensePlate = "29B-678.90", VehicleType = "Giường nằm 24 chỗ", TotalSeats = 24, Status = "Ready" },
-                        new Vehicle { LicensePlate = "43B-555.88", VehicleType = "Giường nằm 40 chỗ", TotalSeats = 40, Status = "Ready" },
-                        new Vehicle { LicensePlate = "51B-999.66", VehicleType = "Limousine 9 chỗ", TotalSeats = 9, Status = "Ready" }
+                        new Vehicle { LicensePlate = "43B-555.88", VehicleType = "Giường nằm 32 chỗ + WC", TotalSeats = 32, Status = "Ready" },
+                        new Vehicle { LicensePlate = "51B-999.66", VehicleType = "Giường nằm 34 chỗ", TotalSeats = 34, Status = "Ready" }
                     };
                     db.Vehicles.AddRange(vehicles);
                     db.SaveChanges();

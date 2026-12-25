@@ -612,7 +612,7 @@ namespace QuanLyVanTai.BLL.Services
             sb.AppendLine("1. Lịch trình chạy xe: Giờ xuất phát, hành trình, thời gian di chuyển ước tính");
             sb.AppendLine("2. Giá vé: Giá cước, phụ thu, ưu đãi (nếu có)");
             sb.AppendLine("3. Thông tin tuyến đường: Điểm đón, trả khách, các trạm trung chuyển");
-            sb.AppendLine("4. Loại xe: Ghế ngồi, giường nằm, limousine, số chỗ");
+            sb.AppendLine("4. Loại xe: giường nằm 22 chỗ + WC, giường nằm 24 chỗ, giường nằm 32 chỗ + WC, giường nằm 34 chỗ");
             sb.AppendLine("5. Hướng dẫn đặt vé, thanh toán, hoàn/đổi vé");
             sb.AppendLine("6. Thông tin liên hệ hỗ trợ: Hotline, địa chỉ văn phòng");
             sb.AppendLine();
@@ -722,12 +722,13 @@ namespace QuanLyVanTai.BLL.Services
                         "• **Đà Lạt**: Bến xe Liên tỉnh Đà Lạt\n\n" +
                         "Bạn cần thông tin điểm đón cho tuyến cụ thể nào ạ?";
             }
-            else if (text.Contains("loại xe") || text.Contains("ghế") || text.Contains("giường") || text.Contains("limousine"))
+            else if (text.Contains("loại xe") || text.Contains("ghế") || text.Contains("giường") || text.Contains("wc"))
             {
                 reply = "🚌 Các loại xe phục vụ:\n" +
-                        "• **Ghế ngồi**: Xe 45-50 chỗ, tiết kiệm\n" +
-                        "• **Giường nằm**: Xe 36-40 chỗ, thoải mái cho chuyến dài\n" +
-                        "• **Limousine VIP**: Xe 22-24 phòng, cao cấp, WiFi, nước uống\n\n" +
+                        "• **Giường nằm 22 chỗ + WC**: 2 tầng, 11 giường mỗi tầng, có WC trên xe\n" +
+                        "• **Giường nằm 24 chỗ**: 2 tầng, 12 cabin VIP mỗi tầng\n" +
+                        "• **Giường nằm 32 chỗ + WC**: 2 tầng, 16 giường mỗi tầng, có WC trên xe\n" +
+                        "• **Giường nằm 34 chỗ**: 2 tầng, 17 giường mỗi tầng\n\n" +
                         "Bạn ưu tiên loại xe nào cho chuyến đi ạ?";
             }
             else if (text.Contains("xin chào") || text.Contains("hello") || text.Contains("hi") || text.Contains("chào"))

@@ -723,7 +723,7 @@ namespace QuanLyVanTai.UI.UserControls
                         "🎫 Giá vé các tuyến & chương trình ưu đãi\n" +
                         "🕐 Lịch trình xe chạy & giờ khởi hành\n" +
                         "📍 Bến xe & điểm đón trả khách\n" +
-                        "🚌 Tiện ích loại xe (Giường nằm, Limousine VIP)\n\n" +
+                        "🚌 Tiện ích loại xe (Giường nằm 22-34 chỗ, có WC)\n\n" +
                         "Bạn cần nhà xe hỗ trợ thông tin gì ạ?");
                 }
                 txtInput.Focus();

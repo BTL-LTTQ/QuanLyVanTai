@@ -34,13 +34,13 @@ namespace QuanLyVanTai.Tests.Helpers
 
             var vehicleAssigned = new Vehicle
             {
-                Id = 1, LicensePlate = "29B-12345", VehicleType = "Giường nằm",
-                TotalSeats = 40, Manufacturer = "Thaco", Status = "Ready", RouteId = 1
+                Id = 1, LicensePlate = "29B-12345", VehicleType = "Giường nằm 34 chỗ",
+                TotalSeats = 34, Manufacturer = "Thaco", Status = "Ready", RouteId = 1
             };
             var vehicleFree = new Vehicle
             {
-                Id = 2, LicensePlate = "51A-99999", VehicleType = "Ghế ngồi",
-                TotalSeats = 45, Manufacturer = "Hyundai", Status = "Ready", RouteId = null
+                Id = 2, LicensePlate = "51A-99999", VehicleType = "Giường nằm 24 chỗ",
+                TotalSeats = 24, Manufacturer = "Hyundai", Status = "Ready", RouteId = null
             };
 
             db.Stations.AddRange(stationA, stationB);
@@ -85,8 +85,8 @@ namespace QuanLyVanTai.Tests.Helpers
         {
             db.Vehicles.Add(new Vehicle
             {
-                Id = 3, LicensePlate = "30A-77777", VehicleType = "Limousine",
-                TotalSeats = 20, Status = "InTransit", RouteId = 1
+                Id = 3, LicensePlate = "30A-77777", VehicleType = "Giường nằm 22 chỗ + WC",
+                TotalSeats = 22, Status = "InTransit", RouteId = 1
             });
             await db.SaveChangesAsync();
         }
