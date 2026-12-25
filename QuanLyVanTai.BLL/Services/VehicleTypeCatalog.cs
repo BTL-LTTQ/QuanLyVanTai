@@ -16,12 +16,10 @@ namespace QuanLyVanTai.BLL.Services
     {
         public static readonly IReadOnlyList<VehicleTypeInfo> All = new List<VehicleTypeInfo>
         {
-            new() { Name = "Limousine 9 chỗ", TotalSeats = 9, LayoutType = VehicleLayoutType.Seater9 },
+            new() { Name = "Giường nằm 22 chỗ + WC", TotalSeats = 22, LayoutType = VehicleLayoutType.Sleeper22WC },
             new() { Name = "Giường nằm 24 chỗ", TotalSeats = 24, LayoutType = VehicleLayoutType.Sleeper24 },
-            new() { Name = "Ghế ngồi 28 chỗ", TotalSeats = 28, LayoutType = VehicleLayoutType.Seater28 },
-            new() { Name = "Giường nằm 34 chỗ", TotalSeats = 34, LayoutType = VehicleLayoutType.Sleeper34 },
-            new() { Name = "Giường nằm 40 chỗ", TotalSeats = 40, LayoutType = VehicleLayoutType.Sleeper40 },
-            new() { Name = "Ghế ngồi 45 chỗ", TotalSeats = 45, LayoutType = VehicleLayoutType.Seater45 }
+            new() { Name = "Giường nằm 32 chỗ + WC", TotalSeats = 32, LayoutType = VehicleLayoutType.Sleeper32WC },
+            new() { Name = "Giường nằm 34 chỗ", TotalSeats = 34, LayoutType = VehicleLayoutType.Sleeper34 }
         };
 
         public static VehicleTypeInfo? FindByName(string? name)

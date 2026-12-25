@@ -286,30 +286,30 @@ BEGIN TRY
     );
 
     INSERT INTO @Vehicles VALUES
-        (N'29B-123.45', N'Ghế ngồi 28 chỗ',   N'Thaco Mobihome',    28, N'Ready',       N'HN-HP-01'),
-        (N'29B-678.90', N'Giường nằm 24 chỗ', N'Hyundai Universe',  24, N'Ready',       N'HN-SG-01'),
-        (N'43B-555.88', N'Giường nằm 40 chỗ', N'Thaco Mobihome',    40, N'Ready',       N'HN-DN-01'),
-        (N'51B-999.66', N'Limousine 9 chỗ',   N'Ford Transit',       9, N'Ready',       N'SG-VT-01'),
-        (N'49B-222.33', N'Giường nằm 34 chỗ', N'Hyundai Tracomeco', 34, N'Ready',       N'SG-DL-01'),
-        (N'29B-210.01', N'Giường nằm 40 chỗ', N'Thaco Mobihome',    40, N'Ready',       N'HN-DN-01'),
-        (N'29B-210.02', N'Ghế ngồi 45 chỗ',   N'Samco',             45, N'Ready',       N'HN-TH-01'),
-        (N'29B-210.03', N'Ghế ngồi 28 chỗ',   N'Thaco Mobihome',    28, N'Ready',       N'HN-NB-01'),
-        (N'29B-210.04', N'Ghế ngồi 28 chỗ',   N'Hyundai County',    28, N'Ready',       N'HN-HL-01'),
-        (N'29B-210.05', N'Limousine 9 chỗ',   N'Ford Transit',       9, N'InTransit',   N'HN-HP-01'),
-        (N'30F-110.01', N'Giường nằm 34 chỗ', N'Hyundai Tracomeco', 34, N'Ready',       N'HN-DN-01'),
-        (N'30F-110.02', N'Limousine 9 chỗ',   N'Ford Transit',       9, N'Ready',       N'HN-HL-01'),
-        (N'43B-666.01', N'Giường nằm 40 chỗ', N'Thaco Mobihome',    40, N'Ready',       N'DN-NT-01'),
-        (N'43B-666.02', N'Ghế ngồi 45 chỗ',   N'Samco',             45, N'Ready',       N'DN-HUE-01'),
-        (N'43B-666.03', N'Ghế ngồi 28 chỗ',   N'Thaco Mobihome',    28, N'Ready',       N'DN-NT-01'),
-        (N'51B-888.01', N'Giường nằm 34 chỗ', N'Hyundai Tracomeco', 34, N'InTransit',   N'SG-NT-01'),
-        (N'51B-888.02', N'Ghế ngồi 45 chỗ',   N'Thaco Mobihome',    45, N'Ready',       N'SG-CT-01'),
-        (N'51B-888.03', N'Ghế ngồi 28 chỗ',   N'Hyundai County',    28, N'Ready',       N'SG-PT-01'),
-        (N'51B-888.04', N'Limousine 9 chỗ',   N'Ford Transit',       9, N'Ready',       N'SG-RG-01'),
-        (N'49B-333.01', N'Giường nằm 24 chỗ', N'Hyundai Universe',  24, N'Ready',       N'NT-DL-01'),
-        (N'65B-777.01', N'Ghế ngồi 28 chỗ',   N'Samco',             28, N'Maintenance', N'CT-RG-01'),
-        (N'65B-777.02', N'Ghế ngồi 28 chỗ',   N'Samco',             28, N'Ready',       N'CT-RG-01'),
+        (N'29B-123.45', N'Giường nằm 22 chỗ + WC', N'Thaco Mobihome',    22, N'Ready',       N'HN-HP-01'),
+        (N'29B-678.90', N'Giường nằm 24 chỗ',      N'Hyundai Universe',  24, N'Ready',       N'HN-SG-01'),
+        (N'43B-555.88', N'Giường nằm 32 chỗ + WC', N'Thaco Mobihome',    32, N'Ready',       N'HN-DN-01'),
+        (N'51B-999.66', N'Giường nằm 34 chỗ',      N'Ford Transit',      34, N'Ready',       N'SG-VT-01'),
+        (N'49B-222.33', N'Giường nằm 34 chỗ',      N'Hyundai Tracomeco', 34, N'Ready',       N'SG-DL-01'),
+        (N'29B-210.01', N'Giường nằm 22 chỗ + WC', N'Thaco Mobihome',    22, N'Ready',       N'HN-DN-01'),
+        (N'29B-210.02', N'Giường nằm 24 chỗ',      N'Samco',             24, N'Ready',       N'HN-TH-01'),
+        (N'29B-210.03', N'Giường nằm 32 chỗ + WC', N'Thaco Mobihome',    32, N'Ready',       N'HN-NB-01'),
+        (N'29B-210.04', N'Giường nằm 34 chỗ',      N'Hyundai County',    34, N'Ready',       N'HN-HL-01'),
+        (N'29B-210.05', N'Giường nằm 24 chỗ',      N'Ford Transit',      24, N'InTransit',   N'HN-HP-01'),
+        (N'30F-110.01', N'Giường nằm 32 chỗ + WC', N'Hyundai Tracomeco', 32, N'Ready',       N'HN-DN-01'),
+        (N'30F-110.02', N'Giường nằm 22 chỗ + WC', N'Ford Transit',      22, N'Ready',       N'HN-HL-01'),
+        (N'43B-666.01', N'Giường nằm 24 chỗ',      N'Thaco Mobihome',    24, N'Ready',       N'DN-NT-01'),
+        (N'43B-666.02', N'Giường nằm 34 chỗ',      N'Samco',             34, N'Ready',       N'DN-HUE-01'),
+        (N'43B-666.03', N'Giường nằm 32 chỗ + WC', N'Thaco Mobihome',    32, N'Ready',       N'DN-NT-01'),
+        (N'51B-888.01', N'Giường nằm 22 chỗ + WC', N'Hyundai Tracomeco', 22, N'InTransit',   N'SG-NT-01'),
+        (N'51B-888.02', N'Giường nằm 24 chỗ',      N'Thaco Mobihome',    24, N'Ready',       N'SG-CT-01'),
+        (N'51B-888.03', N'Giường nằm 32 chỗ + WC', N'Hyundai County',    32, N'Ready',       N'SG-PT-01'),
+        (N'51B-888.04', N'Giường nằm 34 chỗ',      N'Ford Transit',      34, N'Ready',       N'SG-RG-01'),
+        (N'49B-333.01', N'Giường nằm 24 chỗ',      N'Hyundai Universe',  24, N'Ready',       N'NT-DL-01'),
+        (N'65B-777.01', N'Giường nằm 22 chỗ + WC', N'Samco',             22, N'Maintenance', N'CT-RG-01'),
+        (N'65B-777.02', N'Giường nằm 32 chỗ + WC', N'Samco',             32, N'Ready',       N'CT-RG-01'),
         -- Xe thứ 2 của tuyến HN-SG (chạy 32 giờ): 2 xe luân phiên để ngày nào cũng có chuyến HN-SG
-        (N'29B-678.91', N'Giường nằm 24 chỗ', N'Hyundai Universe',  24, N'Ready',       N'HN-SG-01');
+        (N'29B-678.91', N'Giường nằm 24 chỗ',      N'Hyundai Universe',  24, N'Ready',       N'HN-SG-01');
 
     INSERT INTO [Vehicles]
         ([LicensePlate], [VehicleType], [Manufacturer], [TotalSeats], [Status], [RouteId], [IsDeleted], [CreatedAt], [CreatedBy])
@@ -813,8 +813,9 @@ BEGIN TRY
     -- 11. VÉ XE (Tickets) — ~4.500 vé trải đều quá khứ / hôm nay / 14 ngày tới
     --     Quy tắc chống xung đột:
     --       • Ghế sinh theo công thức ((Seq*7 + k*5) % TotalSeats) + 1 → không trùng ghế
-    --         trên cùng chuyến (bước nhảy 5 nguyên tố cùng 9/24/28/34 và đủ chu kỳ cho 40/45)
-    --       • Ghế đúng định dạng sơ đồ từng loại xe (01..N, P01..P24, A01.. / B01..)
+    --         trên cùng chuyến (bước nhảy 5 nguyên tố cùng 22/24/32/34)
+    --       • Ghế đúng định dạng sơ đồ từng loại xe: giường nằm 24 chỗ dùng P01..P24;
+    --         các loại 22+WC, 32+WC, 34 dùng A01../B01.. (mỗi tầng TotalSeats/2 giường)
     --       • Trạng thái vé khớp mốc giờ chạy thực tế lúc nạp:
     --           Quá khứ  → Paid/Completed, hủy ~9% → Refunded/Cancelled
     --           Hôm nay đã chạy → Paid/Boarded (có UpdatedAt để Check-in thống kê được)
@@ -892,12 +893,9 @@ BEGIN TRY
         SELECT b.*,
                CASE WHEN b.VehicleType = N'Giường nằm 24 chỗ'
                       THEN CONCAT(N'P', RIGHT(N'0' + CAST(b.SeatIdx AS NVARCHAR(2)), 2))
-                    WHEN b.VehicleType = N'Giường nằm 34 chỗ'
-                      THEN CONCAT(CASE WHEN b.SeatIdx <= 17 THEN N'A' ELSE N'B' END,
-                                  RIGHT(N'0' + CAST(CASE WHEN b.SeatIdx <= 17 THEN b.SeatIdx ELSE b.SeatIdx - 17 END AS NVARCHAR(2)), 2))
-                    WHEN b.VehicleType = N'Giường nằm 40 chỗ'
-                      THEN CONCAT(CASE WHEN b.SeatIdx <= 20 THEN N'A' ELSE N'B' END,
-                                  RIGHT(N'0' + CAST(CASE WHEN b.SeatIdx <= 20 THEN b.SeatIdx ELSE b.SeatIdx - 20 END AS NVARCHAR(2)), 2))
+                    WHEN b.VehicleType IN (N'Giường nằm 22 chỗ + WC', N'Giường nằm 32 chỗ + WC', N'Giường nằm 34 chỗ')
+                      THEN CONCAT(CASE WHEN b.SeatIdx <= (b.TotalSeats / 2) THEN N'A' ELSE N'B' END,
+                                  RIGHT(N'0' + CAST(CASE WHEN b.SeatIdx <= (b.TotalSeats / 2) THEN b.SeatIdx ELSE b.SeatIdx - (b.TotalSeats / 2) END AS NVARCHAR(2)), 2))
                     ELSE RIGHT(N'0' + CAST(b.SeatIdx AS NVARCHAR(2)), 2)
                END AS SeatNumber,
                CASE WHEN (b.Seq * 13 + b.k * 7) % 11 = 0 THEN 1 ELSE 0 END AS IsCancelled,
@@ -1102,8 +1100,8 @@ BEGIN TRY
         WHERE v.[IsDeleted] = 0
           AND NOT EXISTS (
               SELECT 1 FROM (VALUES
-                  (N'Limousine 9 chỗ', 9), (N'Giường nằm 24 chỗ', 24), (N'Ghế ngồi 28 chỗ', 28),
-                  (N'Giường nằm 34 chỗ', 34), (N'Giường nằm 40 chỗ', 40), (N'Ghế ngồi 45 chỗ', 45)
+                  (N'Giường nằm 22 chỗ + WC', 22), (N'Giường nằm 24 chỗ', 24),
+                  (N'Giường nằm 32 chỗ + WC', 32), (N'Giường nằm 34 chỗ', 34)
               ) c(VehicleType, TotalSeats)
               WHERE c.VehicleType = v.[VehicleType] AND c.TotalSeats = v.[TotalSeats]))
         THROW 51000, N'Lỗi: phương tiện có loại xe/số chỗ không khớp VehicleTypeCatalog.', 1;
@@ -1133,10 +1131,7 @@ BEGIN TRY
             (v.[VehicleType] = N'Giường nằm 24 chỗ'
                 AND t.SeatNumber LIKE N'P[0-9][0-9]'
                 AND TRY_CAST(SUBSTRING(t.SeatNumber, 2, 2) AS INT) BETWEEN 1 AND 24)
-            OR (v.[VehicleType] IN (N'Limousine 9 chỗ', N'Ghế ngồi 28 chỗ', N'Ghế ngồi 45 chỗ')
-                AND t.SeatNumber NOT LIKE N'%[^0-9]%'
-                AND TRY_CAST(t.SeatNumber AS INT) BETWEEN 1 AND v.TotalSeats)
-            OR (v.[VehicleType] IN (N'Giường nằm 34 chỗ', N'Giường nằm 40 chỗ')
+            OR (v.[VehicleType] IN (N'Giường nằm 22 chỗ + WC', N'Giường nằm 32 chỗ + WC', N'Giường nằm 34 chỗ')
                 AND LEFT(t.SeatNumber, 1) IN (N'A', N'B')
                 AND TRY_CAST(SUBSTRING(t.SeatNumber, 2, 2) AS INT) BETWEEN 1 AND (v.TotalSeats / 2))
         ))

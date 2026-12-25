@@ -115,8 +115,9 @@ namespace QuanLyVanTai.UI.Components
             float gapY = 16f;
 
             int totalFloors = _seatMap.TotalFloors;
-            int maxRow = _seats.Max(s => s.Row);
-            int maxCol = _seats.Max(s => s.Column);
+            var facilities = _seatMap.Facilities ?? new List<VehicleFacilityItem>();
+            int maxRow = Math.Max(_seats.Max(s => s.Row), facilities.Count > 0 ? facilities.Max(f => f.Row) : 0);
+            int maxCol = Math.Max(_seats.Max(s => s.Column), facilities.Count > 0 ? facilities.Max(f => f.Column) : 0);
 
             float floorWidth = (maxCol * (seatWidth + gapX)) + 40f;
             float floorHeight = (maxRow * (seatHeight + gapY)) + 90f; // Bổ sung khoảng trống cho đầu xe & vô lăng
@@ -183,8 +184,8 @@ namespace QuanLyVanTai.UI.Components
             float gapX = 14f;
             float gapY = 16f;
 
-            int maxRow = _seats.Max(s => s.Row);
-            int maxCol = _seats.Max(s => s.Column);
+            int maxRow = Math.Max(_seats.Max(s => s.Row), _seatMap.Facilities?.Count > 0 ? _seatMap.Facilities.Max(f => f.Row) : 0);
+            int maxCol = Math.Max(_seats.Max(s => s.Column), _seatMap.Facilities?.Count > 0 ? _seatMap.Facilities.Max(f => f.Column) : 0);
             float floorWidth = (maxCol * (seatWidth + gapX)) + 40f;
             float floorHeight = (maxRow * (seatHeight + gapY)) + 90f;
 
@@ -243,6 +244,38 @@ namespace QuanLyVanTai.UI.Components
                 bool isHovered = (_hoveredSeat == seat);
                 DrawSingleSeat(g, seat, bounds, isHovered, isSleeper);
             }
+
+            // 3. Vẽ tiện ích cố định (WC) — không tương tác chọn
+            if (_seatMap.Facilities != null)
+            {
+                foreach (var facility in _seatMap.Facilities)
+                {
+                    float floorOffsetX = startX + (facility.Floor - 1) * (floorWidth + 40f);
+                    float x = floorOffsetX + 20f + (facility.Column - 1) * (seatWidth + gapX);
+                    float y = startY + 70f + (facility.Row - 1) * (seatHeight + gapY);
+
+                    DrawFacility(g, facility, new RectangleF(x, y, seatWidth, seatHeight));
+                }
+            }
+        }
+
+        /// <summary>
+        /// Vẽ tiện ích cố định trên xe (WC)
+        /// </summary>
+        private static void DrawFacility(Graphics g, VehicleFacilityItem facility, RectangleF bounds)
+        {
+            using var path = CreateRoundedRectangle(bounds, 8);
+            using var fill = new SolidBrush(Color.FromArgb(241, 245, 249));
+            using var border = new Pen(Color.FromArgb(148, 163, 184), 1.5f);
+            g.FillPath(fill, path);
+            g.DrawPath(border, path);
+
+            using var font = new Font("Segoe UI", 10f, FontStyle.Bold);
+            using var textBrush = new SolidBrush(Color.FromArgb(71, 85, 105));
+            var textSize = g.MeasureString(facility.Label, font);
+            g.DrawString(facility.Label, font, textBrush,
+                bounds.X + (bounds.Width - textSize.Width) / 2,
+                bounds.Y + (bounds.Height - textSize.Height) / 2);
         }
 
         /// <summary>

@@ -20,16 +20,17 @@ namespace QuanLyVanTai.BLL.Services
             var info = VehicleTypeCatalog.FindByName(vehicleType) ?? VehicleTypeCatalog.FindBySeats(totalSeats);
             if (info != null) return info.LayoutType;
 
-            return VehicleLayoutType.Seater28; // Fallback cho loại chưa hỗ trợ
+            return VehicleLayoutType.Sleeper24; // Fallback cho loại chưa hỗ trợ
         }
 
         /// <summary>
-        /// Layout xe 2 tầng (giường nằm) hay xe ghế ngồi 1 tầng
+        /// Layout xe 2 tầng (giường nằm)
         /// </summary>
         public static bool IsSleeperLayout(VehicleLayoutType layoutType)
-            => layoutType is VehicleLayoutType.Sleeper24
-                or VehicleLayoutType.Sleeper34
-                or VehicleLayoutType.Sleeper40;
+            => layoutType is VehicleLayoutType.Sleeper22WC
+                or VehicleLayoutType.Sleeper24
+                or VehicleLayoutType.Sleeper32WC
+                or VehicleLayoutType.Sleeper34;
 
         /// <summary>
         /// Tạo danh sách ghế theo loại layout phương tiện
@@ -40,53 +41,24 @@ namespace QuanLyVanTai.BLL.Services
 
             switch (layoutType)
             {
-                case VehicleLayoutType.Seater9:
-                    // Ghế ngồi 9 chỗ: Row 1(C3,4), Row 2,3(C1,4), Row 4(C1,3,4)
-                    seats.Add(new SeatVisualItem { SeatCode = "01", Row = 1, Column = 3, FinalPrice = basePrice * 1.1m, Description = "Ghế cạnh tài xế" });
-                    seats.Add(new SeatVisualItem { SeatCode = "02", Row = 1, Column = 4, FinalPrice = basePrice * 1.1m, Description = "Ghế cạnh tài xế" });
-                    
-                    seats.Add(new SeatVisualItem { SeatCode = "03", Row = 2, Column = 1, FinalPrice = basePrice, Description = "Ghế Limousine đơn" });
-                    seats.Add(new SeatVisualItem { SeatCode = "04", Row = 2, Column = 4, FinalPrice = basePrice, Description = "Ghế Limousine đơn" });
-                    
-                    seats.Add(new SeatVisualItem { SeatCode = "05", Row = 3, Column = 1, FinalPrice = basePrice, Description = "Ghế Limousine đơn" });
-                    seats.Add(new SeatVisualItem { SeatCode = "06", Row = 3, Column = 4, FinalPrice = basePrice, Description = "Ghế Limousine đơn" });
-                    
-                    seats.Add(new SeatVisualItem { SeatCode = "07", Row = 4, Column = 1, FinalPrice = basePrice, Description = "Ghế Limousine băng cuối" });
-                    seats.Add(new SeatVisualItem { SeatCode = "08", Row = 4, Column = 3, FinalPrice = basePrice, Description = "Ghế Limousine băng cuối" });
-                    seats.Add(new SeatVisualItem { SeatCode = "09", Row = 4, Column = 4, FinalPrice = basePrice, Description = "Ghế Limousine băng cuối" });
-                    break;
+                case VehicleLayoutType.Sleeper22WC:
+                    // Giường nằm 22 chỗ + WC: 2 tầng, mỗi tầng 11 giường
+                    // 5 hàng đầu 2 dãy (Cột 1, 4); hàng 6 chỉ còn Cột 1 (Cột 4 tầng 1 là WC)
+                    for (int floor = 1; floor <= 2; floor++)
+                    {
+                        string prefix = (floor == 1) ? "A" : "B";
+                        decimal floorPrice = (floor == 1) ? basePrice : (basePrice * 0.95m);
+                        int gCount = 1;
 
-                case VehicleLayoutType.Seater28:
-                    // Ghế ngồi 28 chỗ: 8 hàng đầu cột 1,2, 4. Hàng cuối cột 1,2,3,4.
-                    int s28 = 1;
-                    for (int r = 1; r <= 8; r++)
-                    {
-                        seats.Add(new SeatVisualItem { SeatCode = $"{s28:D2}", Row = r, Column = 1, FinalPrice = basePrice, Description = "Ghế cửa sổ trái" }); s28++;
-                        seats.Add(new SeatVisualItem { SeatCode = $"{s28:D2}", Row = r, Column = 2, FinalPrice = basePrice, Description = "Ghế lối đi trái" }); s28++;
-                        seats.Add(new SeatVisualItem { SeatCode = $"{s28:D2}", Row = r, Column = 4, FinalPrice = basePrice, Description = "Ghế phải" }); s28++;
-                    }
-                    // Hàng 9
-                    seats.Add(new SeatVisualItem { SeatCode = $"{s28:D2}", Row = 9, Column = 1, FinalPrice = basePrice, Description = "Ghế hàng cuối" }); s28++;
-                    seats.Add(new SeatVisualItem { SeatCode = $"{s28:D2}", Row = 9, Column = 2, FinalPrice = basePrice, Description = "Ghế hàng cuối" }); s28++;
-                    seats.Add(new SeatVisualItem { SeatCode = $"{s28:D2}", Row = 9, Column = 3, FinalPrice = basePrice, Description = "Ghế hàng cuối" }); s28++;
-                    seats.Add(new SeatVisualItem { SeatCode = $"{s28:D2}", Row = 9, Column = 4, FinalPrice = basePrice, Description = "Ghế hàng cuối" });
-                    break;
+                        for (int r = 1; r <= 6; r++)
+                        {
+                            seats.Add(new SeatVisualItem { SeatCode = $"{prefix}{gCount:D2}", Floor = floor, Row = r, Column = 1, FinalPrice = floorPrice, Description = $"Giường tầng {floor} trái" }); gCount++;
 
-                case VehicleLayoutType.Seater45:
-                    // Ghế ngồi 45 chỗ: 10 hàng đầu cột 1,2,4,5. Hàng cuối cột 1,2,3,4,5.
-                    int s45 = 1;
-                    for (int r = 1; r <= 10; r++)
-                    {
-                        seats.Add(new SeatVisualItem { SeatCode = $"{s45:D2}", Row = r, Column = 1, FinalPrice = basePrice, Description = "Ghế cửa sổ trái" }); s45++;
-                        seats.Add(new SeatVisualItem { SeatCode = $"{s45:D2}", Row = r, Column = 2, FinalPrice = basePrice, Description = "Ghế lối đi trái" }); s45++;
-                        seats.Add(new SeatVisualItem { SeatCode = $"{s45:D2}", Row = r, Column = 4, FinalPrice = basePrice, Description = "Ghế lối đi phải" }); s45++;
-                        seats.Add(new SeatVisualItem { SeatCode = $"{s45:D2}", Row = r, Column = 5, FinalPrice = basePrice, Description = "Ghế cửa sổ phải" }); s45++;
-                    }
-                    // Hàng 11
-                    for (int c = 1; c <= 5; c++)
-                    {
-                        seats.Add(new SeatVisualItem { SeatCode = $"{s45:D2}", Row = 11, Column = c, FinalPrice = basePrice, Description = "Ghế hàng cuối" });
-                        s45++;
+                            if (r <= 5)
+                            {
+                                seats.Add(new SeatVisualItem { SeatCode = $"{prefix}{gCount:D2}", Floor = floor, Row = r, Column = 4, FinalPrice = floorPrice, Description = $"Giường tầng {floor} phải" }); gCount++;
+                            }
+                        }
                     }
                     break;
 
@@ -104,6 +76,32 @@ namespace QuanLyVanTai.BLL.Services
 
                             seats.Add(new SeatVisualItem { SeatCode = $"P{pLeft:D2}", Floor = floor, Row = r, Column = 1, FinalPrice = cabinPrice, Description = $"Cabin VIP Tầng {floor} Trái" });
                             seats.Add(new SeatVisualItem { SeatCode = $"P{pRight:D2}", Floor = floor, Row = r, Column = 4, FinalPrice = cabinPrice, Description = $"Cabin VIP Tầng {floor} Phải" });
+                        }
+                    }
+                    break;
+
+                case VehicleLayoutType.Sleeper32WC:
+                    // Giường nằm 32 chỗ + WC: 2 tầng, mỗi tầng 16 giường
+                    // Hàng 1 (Cột 1, 5). Hàng 2->5 (Cột 1, 3, 5). Hàng 6 (Cột 1, 5 — Cột 3 tầng 1 là WC)
+                    for (int floor = 1; floor <= 2; floor++)
+                    {
+                        string prefix = (floor == 1) ? "A" : "B";
+                        decimal floorPrice = (floor == 1) ? basePrice : (basePrice * 0.95m);
+                        int gCount = 1;
+
+                        for (int r = 1; r <= 6; r++)
+                        {
+                            // Trái
+                            seats.Add(new SeatVisualItem { SeatCode = $"{prefix}{gCount:D2}", Floor = floor, Row = r, Column = 1, FinalPrice = floorPrice, Description = $"Giường tầng {floor} trái" }); gCount++;
+
+                            // Giữa (hàng 2->5)
+                            if (r > 1 && r <= 5)
+                            {
+                                seats.Add(new SeatVisualItem { SeatCode = $"{prefix}{gCount:D2}", Floor = floor, Row = r, Column = 3, FinalPrice = floorPrice, Description = $"Giường tầng {floor} giữa" }); gCount++;
+                            }
+
+                            // Phải
+                            seats.Add(new SeatVisualItem { SeatCode = $"{prefix}{gCount:D2}", Floor = floor, Row = r, Column = 5, FinalPrice = floorPrice, Description = $"Giường tầng {floor} phải" }); gCount++;
                         }
                     }
                     break;
@@ -133,32 +131,30 @@ namespace QuanLyVanTai.BLL.Services
                         }
                     }
                     break;
-
-                case VehicleLayoutType.Sleeper40:
-                    // Giường nằm 40 chỗ: 2 tầng, mỗi tầng 20 giường
-                    // Hàng 1 (Cột 1, 5). Hàng 2->7 (Cột 1,3,5).
-                    for (int floor = 1; floor <= 2; floor++)
-                    {
-                        string prefix = (floor == 1) ? "A" : "B";
-                        decimal floorPrice = (floor == 1) ? basePrice : (basePrice * 0.95m);
-                        int gCount = 1;
-
-                        for (int r = 1; r <= 7; r++)
-                        {
-                            seats.Add(new SeatVisualItem { SeatCode = $"{prefix}{gCount:D2}", Floor = floor, Row = r, Column = 1, FinalPrice = floorPrice, Description = $"Giường tầng {floor} trái" }); gCount++;
-
-                            if (r > 1)
-                            {
-                                seats.Add(new SeatVisualItem { SeatCode = $"{prefix}{gCount:D2}", Floor = floor, Row = r, Column = 3, FinalPrice = floorPrice, Description = $"Giường tầng {floor} giữa" }); gCount++;
-                            }
-
-                            seats.Add(new SeatVisualItem { SeatCode = $"{prefix}{gCount:D2}", Floor = floor, Row = r, Column = 5, FinalPrice = floorPrice, Description = $"Giường tầng {floor} phải" }); gCount++;
-                        }
-                    }
-                    break;
             }
 
             return seats;
+        }
+
+        /// <summary>
+        /// Tạo danh sách tiện ích cố định (WC) theo loại layout — không tính vào số ghế/giường
+        /// </summary>
+        public static List<VehicleFacilityItem> GenerateFacilityTemplate(VehicleLayoutType layoutType)
+        {
+            var facilities = new List<VehicleFacilityItem>();
+
+            switch (layoutType)
+            {
+                case VehicleLayoutType.Sleeper22WC:
+                    facilities.Add(new VehicleFacilityItem { Label = "WC", Floor = 1, Row = 6, Column = 4 });
+                    break;
+
+                case VehicleLayoutType.Sleeper32WC:
+                    facilities.Add(new VehicleFacilityItem { Label = "WC", Floor = 1, Row = 6, Column = 3 });
+                    break;
+            }
+
+            return facilities;
         }
 
         /// <summary>
@@ -173,9 +169,9 @@ namespace QuanLyVanTai.BLL.Services
                 .Include(v => v.Route)
                 .FirstOrDefaultAsync(v => v.Id == vehicleId);
 
-            string vehicleType = vehicle?.VehicleType ?? "Giường nằm 40 chỗ";
+            string vehicleType = vehicle?.VehicleType ?? "Giường nằm 24 chỗ";
             string licensePlate = vehicle?.LicensePlate ?? "Chưa gán xe";
-            int totalSeats = vehicle?.TotalSeats ?? 40;
+            int totalSeats = vehicle?.TotalSeats ?? 24;
 
             if (vehicle?.Route != null && vehicle.Route.BasePrice > 0)
             {
@@ -184,6 +180,7 @@ namespace QuanLyVanTai.BLL.Services
 
             var layoutType = DetermineLayoutType(vehicleType, totalSeats);
             var seatTemplate = GenerateSeatTemplate(layoutType, totalSeats, basePrice);
+            var facilityTemplate = GenerateFacilityTemplate(layoutType);
 
             // Tìm các vé đã đặt trên chuyến này (cùng VehicleId, cùng DepartureTime, trạng thái khác Cancelled)
             var bookedTickets = await db.Tickets
@@ -225,7 +222,8 @@ namespace QuanLyVanTai.BLL.Services
                 RowsPerFloor = maxRow,
                 ColumnsPerFloor = maxCol,
                 BasePrice = basePrice,
-                Seats = seatTemplate
+                Seats = seatTemplate,
+                Facilities = facilityTemplate
             };
         }
     }

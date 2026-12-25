@@ -325,7 +325,7 @@ namespace QuanLyVanTai.BLL.Services
                     string routeName = t.Route?.RouteName ?? "Tuyến liên tỉnh";
                     string routeCode = t.Route?.RouteCode ?? "HN-DN-01";
                     string plate = t.Vehicle?.LicensePlate ?? "29B-123.45";
-                    string vType = t.Vehicle?.VehicleType ?? "Giường nằm 40 chỗ";
+                    string vType = t.Vehicle?.VehicleType ?? "Giường nằm 24 chỗ";
                     string depStation = t.Route?.Stations?.FirstOrDefault()?.StationName ?? "";
                     string arrStation = t.Route?.Stations?.LastOrDefault()?.StationName ?? "";
 

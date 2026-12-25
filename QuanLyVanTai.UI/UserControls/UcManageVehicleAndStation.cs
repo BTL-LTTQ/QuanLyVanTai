@@ -28,7 +28,7 @@ namespace QuanLyVanTai.UI.UserControls
         private bool _isStAdding = false;
         private int? _selectedStId = null;
 
-        private const string DefaultVehicleTypeName = "Ghế ngồi 28 chỗ";
+        private const string DefaultVehicleTypeName = "Giường nằm 24 chỗ";
 
         // Mã lọc theo vị trí combo: không phụ thuộc chữ hiển thị (bị dịch khi đổi ngôn ngữ)
         private static readonly string?[] VehStatusFilterCodes = [null, "Ready", "InTransit", "Maintenance"];

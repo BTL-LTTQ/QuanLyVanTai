@@ -16,12 +16,21 @@ namespace QuanLyVanTai.BLL.DTOs
     /// </summary>
     public enum VehicleLayoutType
     {
-        Seater9,       // Ghế ngồi 9 chỗ (Limousine)
-        Seater28,      // Ghế ngồi 28 chỗ (sửa lại như ảnh)
-        Seater45,      // Ghế ngồi 45 chỗ (4 hàng dọc + 1 ghế cuối)
+        Sleeper22WC,   // Giường nằm 22 chỗ + WC (2 tầng, 11 giường/tầng, WC tầng 1)
         Sleeper24,     // Giường nằm 24 chỗ (6 hàng, 2 dãy cabin, 2 tầng)
-        Sleeper34,     // Giường nằm 34 (hàng giữa lùi xuống 1)
-        Sleeper40      // Giường nằm 40 (2 tầng, hàng đầu 2 giường + 6 hàng × 3 dãy)
+        Sleeper32WC,   // Giường nằm 32 chỗ + WC (2 tầng, 16 giường/tầng, WC tầng 1)
+        Sleeper34      // Giường nằm 34 (hàng giữa lùi xuống 1)
+    }
+
+    /// <summary>
+    /// Tiện ích cố định trên xe (WC...) vẽ lên sơ đồ nhưng không phải chỗ có thể đặt
+    /// </summary>
+    public class VehicleFacilityItem
+    {
+        public string Label { get; set; } = string.Empty;
+        public int Floor { get; set; } = 1;
+        public int Row { get; set; }
+        public int Column { get; set; }
     }
 
     /// <summary>
@@ -54,5 +63,6 @@ namespace QuanLyVanTai.BLL.DTOs
         public int ColumnsPerFloor { get; set; }
         public decimal BasePrice { get; set; }
         public List<SeatVisualItem> Seats { get; set; } = new();
+        public List<VehicleFacilityItem> Facilities { get; set; } = new();
     }
 }

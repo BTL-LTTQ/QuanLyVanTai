@@ -285,7 +285,7 @@ namespace QuanLyVanTai.UI.Forms
             lblLoaiXe.Name = "lblLoaiXe";
             lblLoaiXe.Size = new Size(139, 21);
             lblLoaiXe.TabIndex = 9;
-            lblLoaiXe.Text = "Giường nằm 40 chỗ";
+            lblLoaiXe.Text = "Giường nằm 24 chỗ";
             // 
             // lblKhoiHanhTitle
             // 
