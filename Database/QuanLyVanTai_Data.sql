@@ -8,6 +8,8 @@
        Schedules, DriverAssignments, Tickets, PaymentTransactions,
        NotificationHistories, AuditLogs.
    - Chạy an toàn nhiều lần: mỗi lần chạy tạo lại dữ liệu theo ngày chạy thực tế.
+   - Giờ nghiệp vụ dùng múi giờ Việt Nam (UTC+7) cố định, không phụ thuộc
+     timezone của máy chủ SQL (Azure SQL luôn là UTC).
    - LƯU Ý: lịch trình dùng CreatedBy = 'SeedSQL' (KHÔNG dùng 'System') để
      DatabaseSeeder lúc mở ứng dụng không xóa các chuyến này.
    - Tài khoản mặc định (PBKDF2 HMAC-SHA256, 100.000 vòng lặp):
@@ -27,10 +29,12 @@ SET XACT_ABORT ON;
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 
-DECLARE @Today    DATETIME2(0) = CAST(CAST(GETDATE() AS DATE) AS DATETIME2(0));
-DECLARE @NowLocal DATETIME2(0) = CAST(GETDATE() AS DATETIME2(0));
-DECLARE @NowUtc   DATETIME2(0) = CAST(GETUTCDATE() AS DATETIME2(0));
-DECLARE @OffMin   INT = DATEDIFF(MINUTE, GETUTCDATE(), GETDATE()); -- Ví dụ 420 (UTC+7)
+-- Giờ địa phương Việt Nam (UTC+7) tính độc lập với timezone của máy chủ SQL
+-- (Azure SQL luôn chạy UTC, nên không thể dùng GETDATE() làm giờ local).
+DECLARE @NowUtc   DATETIME2(0) = CAST(SYSUTCDATETIME() AS DATETIME2(0));
+DECLARE @NowLocal DATETIME2(0) = CAST(SYSUTCDATETIME() AT TIME ZONE 'UTC' AT TIME ZONE 'SE Asia Standard Time' AS DATETIME2(0));
+DECLARE @Today    DATETIME2(0) = CAST(CAST(@NowLocal AS DATE) AS DATETIME2(0));
+DECLARE @OffMin   INT = DATEDIFF(MINUTE, @NowUtc, @NowLocal); -- 420 phút (UTC+7)
 DECLARE @TurnaroundMin INT = 60; -- Thời gian quay đầu/nghỉ tối thiểu giữa 2 chuyến của cùng xe hoặc cùng tài xế
 
 BEGIN TRY
