@@ -99,7 +99,14 @@ namespace QuanLyVanTai.BLL.Services
                 query = query.Where(t => t.DepartureTime >= criteria.DepartureFrom.Value);
 
             if (criteria.DepartureTo.HasValue)
-                query = query.Where(t => t.DepartureTime <= criteria.DepartureTo.Value.AddDays(1).AddTicks(-1));
+            {
+                var toDate = criteria.DepartureTo.Value.Date;
+                if (toDate < DateTime.MaxValue.Date)
+                {
+                    var exclusiveEnd = toDate.AddDays(1);
+                    query = query.Where(t => t.DepartureTime < exclusiveEnd);
+                }
+            }
 
             if (criteria.MinPrice.HasValue)
                 query = query.Where(t => t.Price >= criteria.MinPrice.Value);
@@ -197,25 +204,73 @@ namespace QuanLyVanTai.BLL.Services
 
         public async Task<(bool Success, string Message, Ticket? Ticket)> CreateTicketAsync(Ticket ticket)
         {
+            if (ticket == null)
+                return (false, "Dữ liệu vé không hợp lệ!", null);
+
+            string cleanName = ticket.CustomerName?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(cleanName))
+                return (false, "Tên hành khách không được để trống!", null);
+
+            string cleanPhone = ticket.CustomerPhone?.Trim() ?? string.Empty;
+            if (!System.Text.RegularExpressions.Regex.IsMatch(cleanPhone, @"^[0-9]{9,11}$"))
+                return (false, "Số điện thoại hành khách không hợp lệ!", null);
+
+            string? cleanEmail = string.IsNullOrWhiteSpace(ticket.CustomerEmail) ? null : ticket.CustomerEmail.Trim();
+            if (cleanEmail != null && (cleanEmail.Length > 100 || !System.Text.RegularExpressions.Regex.IsMatch(cleanEmail, @"^[^@\s]+@[^@\s]+\.[^@\s]+$")))
+                return (false, "Địa chỉ email không đúng định dạng!", null);
+
+            string normalizedSeat = ticket.SeatNumber?.Trim().ToUpperInvariant() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(normalizedSeat))
+                return (false, "Số ghế không được để trống!", null);
+            if (normalizedSeat.Length > 10)
+                return (false, "Số ghế tối đa 10 ký tự!", null);
+
+            if (ticket.Price <= 0)
+                return (false, "Giá vé phải lớn hơn 0!", null);
+
+            if (ticket.DepartureTime <= DateTime.Now)
+                return (false, "Thời gian khởi hành không được ở trong quá khứ!", null);
+
             var db = CreateContext();
             try
             {
                 await using var transaction = await db.Database.BeginTransactionAsync();
+                var route = await db.Routes.FindAsync(ticket.RouteId);
+                if (route == null)
+                    return (false, "Không tìm thấy tuyến xe!", null);
+
                 var vehicle = await db.Vehicles.FindAsync(ticket.VehicleId);
                 if (vehicle == null)
                     return (false, "Không tìm thấy phương tiện!", null);
 
-                var ticketCodes = await AllocateTicketCodesAsync(db, 1);
-                // Kiểm tra ghế trùng: cùng xe + cùng số ghế + cùng giờ khởi hành, vé chưa bị hủy
+                if (string.Equals(vehicle.Status, "Maintenance", StringComparison.OrdinalIgnoreCase))
+                    return (false, "Phương tiện đang bảo trì, không thể bán vé!", null);
+
+                if (vehicle.RouteId.HasValue && vehicle.RouteId.Value != ticket.RouteId)
+                    return (false, "Phương tiện không thuộc tuyến xe đã chọn!", null);
+
+                var dep = ticket.DepartureTime;
+                var hourStart = new DateTime(dep.Year, dep.Month, dep.Day, dep.Hour, 0, 0, dep.Kind);
+                var hourEnd = hourStart.AddHours(1);
+                // Kiểm tra ghế trùng: cùng xe + cùng số ghế + cùng khung giờ khởi hành (đồng bộ với CustomerBookingService), vé chưa bị hủy
                 bool seatTaken = await db.Tickets.AnyAsync(t =>
                     t.VehicleId == ticket.VehicleId &&
-                    t.SeatNumber == ticket.SeatNumber &&
-                    t.DepartureTime == ticket.DepartureTime &&
+                    t.SeatNumber.ToUpper() == normalizedSeat &&
+                    t.DepartureTime >= hourStart &&
+                    t.DepartureTime < hourEnd &&
                     t.TicketStatus != "Cancelled");
 
                 if (seatTaken)
-                    return (false, $"Ghế {ticket.SeatNumber} đã được đặt trên chuyến này! Vui lòng chọn ghế khác.", null);
+                    return (false, $"Ghế {normalizedSeat} đã được đặt trên chuyến này! Vui lòng chọn ghế khác.", null);
 
+                var ticketCodes = await AllocateTicketCodesAsync(db, 1);
+
+                ticket.CustomerName = cleanName;
+                ticket.CustomerPhone = cleanPhone;
+                ticket.CustomerEmail = cleanEmail;
+                ticket.SeatNumber = normalizedSeat;
+                ticket.PaymentStatus = string.IsNullOrWhiteSpace(ticket.PaymentStatus) ? "Pending" : ticket.PaymentStatus.Trim();
+                ticket.TicketStatus = string.IsNullOrWhiteSpace(ticket.TicketStatus) ? "Booked" : ticket.TicketStatus.Trim();
                 ticket.TicketCode = ticketCodes[0];
                 db.Tickets.Add(ticket);
                 await db.SaveChangesAsync();
@@ -233,14 +288,20 @@ namespace QuanLyVanTai.BLL.Services
 
         public async Task<(bool Success, string Message)> UpdateTicketAsync(Ticket ticket)
         {
+            if (ticket == null)
+                return (false, "Dữ liệu vé không hợp lệ!");
+
             if (string.IsNullOrWhiteSpace(ticket.CustomerName))
                 return (false, "Tên hành khách không được để trống!");
 
-            if (string.IsNullOrWhiteSpace(ticket.CustomerPhone))
+            string cleanPhone = ticket.CustomerPhone?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(cleanPhone))
                 return (false, "Số điện thoại hành khách không được để trống!");
+            if (!System.Text.RegularExpressions.Regex.IsMatch(cleanPhone, @"^[0-9]{9,11}$"))
+                return (false, "Số điện thoại hành khách không hợp lệ!");
 
             string? cleanEmail = string.IsNullOrWhiteSpace(ticket.CustomerEmail) ? null : ticket.CustomerEmail.Trim();
-            if (cleanEmail != null && !System.Text.RegularExpressions.Regex.IsMatch(cleanEmail, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+            if (cleanEmail != null && (cleanEmail.Length > 100 || !System.Text.RegularExpressions.Regex.IsMatch(cleanEmail, @"^[^@\s]+@[^@\s]+\.[^@\s]+$")))
                 return (false, "Địa chỉ email không đúng định dạng!");
 
             var db = CreateContext();
@@ -253,9 +314,13 @@ namespace QuanLyVanTai.BLL.Services
                 if (string.Equals(existing.TicketStatus, "Cancelled", StringComparison.OrdinalIgnoreCase))
                     return (false, "Vé đã hủy, không thể chỉnh sửa thông tin!");
 
+                if (string.Equals(existing.TicketStatus, "Boarded", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(existing.TicketStatus, "Completed", StringComparison.OrdinalIgnoreCase))
+                    return (false, "Vé đã check-in lên xe hoặc đã hoàn thành, không thể chỉnh sửa thông tin!");
+
                 // Chỉ cập nhật thông tin liên hệ hành khách; giữ nguyên tuyến, xe, ghế, giá vé và giờ khởi hành.
                 existing.CustomerName = ticket.CustomerName.Trim();
-                existing.CustomerPhone = ticket.CustomerPhone.Trim();
+                existing.CustomerPhone = cleanPhone;
                 existing.CustomerEmail = cleanEmail;
                 existing.UpdatedAt = DateTime.UtcNow;
 
@@ -328,8 +393,14 @@ namespace QuanLyVanTai.BLL.Services
                 if (ticket == null)
                     return (false, "Không tìm thấy vé cần thu tiền!");
 
-                if (ticket.TicketStatus == "Cancelled")
+                if (string.Equals(ticket.TicketStatus, "Cancelled", StringComparison.OrdinalIgnoreCase))
                     return (false, "Vé đã bị hủy, không thể xác nhận thanh toán!");
+
+                if (string.Equals(ticket.TicketStatus, "Completed", StringComparison.OrdinalIgnoreCase))
+                    return (false, "Vé đã hoàn thành, không thể xác nhận thanh toán!");
+
+                if (string.Equals(ticket.PaymentStatus, "Refunded", StringComparison.OrdinalIgnoreCase))
+                    return (false, $"Vé [{ticket.TicketCode}] đã hoàn tiền, không thể xác nhận thanh toán!");
 
                 if (string.Equals(ticket.PaymentStatus, "Paid", StringComparison.OrdinalIgnoreCase))
                     return (false, $"Vé [{ticket.TicketCode}] đã được thanh toán trước đó.");
@@ -355,6 +426,13 @@ namespace QuanLyVanTai.BLL.Services
                 var ticket = await db.Tickets.FindAsync(ticketId);
                 if (ticket == null)
                     return (false, "Không tìm thấy vé cần xóa!");
+
+                if (string.Equals(ticket.PaymentStatus, "Paid", StringComparison.OrdinalIgnoreCase))
+                    return (false, "Vé đã thanh toán, không thể xóa trực tiếp! Vui lòng hủy vé để hoàn tiền.");
+
+                if (string.Equals(ticket.TicketStatus, "Boarded", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(ticket.TicketStatus, "Completed", StringComparison.OrdinalIgnoreCase))
+                    return (false, "Vé đã check-in lên xe hoặc đã hoàn thành, không thể xóa!");
 
                 db.Tickets.Remove(ticket);
                 await db.SaveChangesAsync();
