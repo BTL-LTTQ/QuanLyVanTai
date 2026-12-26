@@ -1,4 +1,5 @@
 using Core.Security;
+using Microsoft.EntityFrameworkCore;
 using QuanLyVanTai.BLL.DTOs;
 using QuanLyVanTai.BLL.Services;
 using QuanLyVanTai.DAL.Models;
@@ -191,6 +192,300 @@ namespace QuanLyVanTai.Tests.BLL
 
             var existingTicket = db.Tickets.Single(t => t.TicketCode == "F7R2X4");
             Assert.Equal(350000m, existingTicket.Price);
+        }
+
+        [Fact]
+        public async Task CreateTicketAsync_RejectsDuplicateSeatEvenWithDifferentMinutesInSameHourAndCase()
+        {
+            using var db = TestDbContextFactory.Create();
+            await SeedData.SeedBasicAsync(db);
+            var service = new TicketService(db);
+            var baseDeparture = DateTime.Today.AddDays(2).AddHours(11).AddMinutes(55).AddSeconds(47);
+
+            var first = await service.CreateTicketAsync(new Ticket
+            {
+                CustomerName = "Khách Một",
+                CustomerPhone = "0901234567",
+                SeatNumber = "a01",
+                Price = 350000m,
+                DepartureTime = baseDeparture,
+                RouteId = 1,
+                VehicleId = 1,
+                PaymentStatus = "Paid",
+                TicketStatus = "Booked"
+            });
+            Assert.True(first.Success, first.Message);
+            Assert.Equal("A01", first.Ticket!.SeatNumber);
+
+            var dup = await service.CreateTicketAsync(new Ticket
+            {
+                CustomerName = "Khách Hai",
+                CustomerPhone = "0907654321",
+                SeatNumber = " A01 ",
+                Price = 350000m,
+                DepartureTime = baseDeparture.AddSeconds(42), // sang phút 11:56 nhưng vẫn cùng khung giờ 11h
+                RouteId = 1,
+                VehicleId = 1,
+                PaymentStatus = "Pending",
+                TicketStatus = "Booked"
+            });
+            Assert.False(dup.Success);
+            Assert.Contains("A01", dup.Message);
+        }
+
+        [Fact]
+        public async Task CreateTicketAsync_AllowsRebookingSeatAfterCancel()
+        {
+            using var db = TestDbContextFactory.Create();
+            await SeedData.SeedBasicAsync(db);
+            var service = new TicketService(db);
+            var dep = DateTime.Today.AddDays(2).AddHours(10);
+
+            var first = await service.CreateTicketAsync(new Ticket
+            {
+                CustomerName = "Khách Hủy",
+                CustomerPhone = "0901234567",
+                SeatNumber = "A03",
+                Price = 350000m,
+                DepartureTime = dep,
+                RouteId = 1,
+                VehicleId = 1,
+                PaymentStatus = "Pending",
+                TicketStatus = "Booked"
+            });
+            Assert.True(first.Success);
+
+            var (cancelOk, _) = await service.CancelTicketAsync(first.Ticket!.Id, isStaffCounterCancel: true);
+            Assert.True(cancelOk);
+            Assert.Equal("Pending", (await db.Tickets.FindAsync(first.Ticket.Id))!.PaymentStatus);
+
+            var rebook = await service.CreateTicketAsync(new Ticket
+            {
+                CustomerName = "Khách Đặt Lại",
+                CustomerPhone = "0909876543",
+                SeatNumber = "A03",
+                Price = 350000m,
+                DepartureTime = dep,
+                RouteId = 1,
+                VehicleId = 1,
+                PaymentStatus = "Paid",
+                TicketStatus = "Booked"
+            });
+            Assert.True(rebook.Success, rebook.Message);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-150000)]
+        public async Task CreateTicketAsync_RejectsZeroOrNegativePrice(decimal invalidPrice)
+        {
+            using var db = TestDbContextFactory.Create();
+            await SeedData.SeedBasicAsync(db);
+            var service = new TicketService(db);
+
+            var result = await service.CreateTicketAsync(new Ticket
+            {
+                CustomerName = "Khách Giá Lỗi",
+                CustomerPhone = "0901234567",
+                SeatNumber = "A04",
+                Price = invalidPrice,
+                DepartureTime = DateTime.Now.AddDays(1),
+                RouteId = 1,
+                VehicleId = 1
+            });
+
+            Assert.False(result.Success);
+            Assert.Contains("lớn hơn 0", result.Message);
+        }
+
+        [Fact]
+        public async Task CreateTicketAsync_RejectsPastDepartureTime()
+        {
+            using var db = TestDbContextFactory.Create();
+            await SeedData.SeedBasicAsync(db);
+            var service = new TicketService(db);
+
+            var result = await service.CreateTicketAsync(new Ticket
+            {
+                CustomerName = "Khách Quá Khứ",
+                CustomerPhone = "0901234567",
+                SeatNumber = "A05",
+                Price = 350000m,
+                DepartureTime = DateTime.Now.AddMinutes(-10),
+                RouteId = 1,
+                VehicleId = 1
+            });
+
+            Assert.False(result.Success);
+            Assert.Contains("quá khứ", result.Message);
+        }
+
+        [Fact]
+        public async Task CreateTicketAsync_RejectsInvalidCustomerSeatRouteVehicleMismatch()
+        {
+            using var db = TestDbContextFactory.Create();
+            await SeedData.SeedBasicAsync(db);
+            db.Routes.Add(new Route { Id = 2, RouteCode = "HN-HP", RouteName = "Hà Nội - Hải Phòng", BasePrice = 150000m, Status = "Active" });
+            db.Vehicles.Add(new Vehicle { Id = 10, LicensePlate = "29B-MT01", VehicleType = "Ghế ngồi", TotalSeats = 29, Status = "Maintenance", RouteId = 1 });
+            await db.SaveChangesAsync();
+
+            var service = new TicketService(db);
+            var dep = DateTime.Now.AddDays(1);
+
+            Assert.False((await service.CreateTicketAsync(new Ticket { CustomerName = "", CustomerPhone = "0901234567", SeatNumber = "A01", Price = 100000, DepartureTime = dep, RouteId = 1, VehicleId = 1 })).Success);
+            Assert.False((await service.CreateTicketAsync(new Ticket { CustomerName = "A", CustomerPhone = "abc", SeatNumber = "A01", Price = 100000, DepartureTime = dep, RouteId = 1, VehicleId = 1 })).Success);
+            Assert.False((await service.CreateTicketAsync(new Ticket { CustomerName = "A", CustomerPhone = "0901234567", CustomerEmail = "bad-email", SeatNumber = "A01", Price = 100000, DepartureTime = dep, RouteId = 1, VehicleId = 1 })).Success);
+            Assert.False((await service.CreateTicketAsync(new Ticket { CustomerName = "A", CustomerPhone = "0901234567", SeatNumber = " ", Price = 100000, DepartureTime = dep, RouteId = 1, VehicleId = 1 })).Success);
+            Assert.False((await service.CreateTicketAsync(new Ticket { CustomerName = "A", CustomerPhone = "0901234567", SeatNumber = "SEAT12345678", Price = 100000, DepartureTime = dep, RouteId = 1, VehicleId = 1 })).Success);
+            Assert.False((await service.CreateTicketAsync(new Ticket { CustomerName = "A", CustomerPhone = "0901234567", SeatNumber = "A01", Price = 100000, DepartureTime = dep, RouteId = 999, VehicleId = 1 })).Success);
+            Assert.False((await service.CreateTicketAsync(new Ticket { CustomerName = "A", CustomerPhone = "0901234567", SeatNumber = "A01", Price = 100000, DepartureTime = dep, RouteId = 2, VehicleId = 1 })).Success);
+            Assert.False((await service.CreateTicketAsync(new Ticket { CustomerName = "A", CustomerPhone = "0901234567", SeatNumber = "A01", Price = 100000, DepartureTime = dep, RouteId = 1, VehicleId = 10 })).Success);
+        }
+
+        [Theory]
+        [InlineData("Cancelled")]
+        [InlineData("Boarded")]
+        [InlineData("Completed")]
+        public async Task UpdateTicketAsync_BlocksCancelledBoardedCompleted(string status)
+        {
+            using var db = TestDbContextFactory.Create();
+            await SeedData.SeedBasicAsync(db);
+            var ticket = new Ticket
+            {
+                TicketCode = $"UPD_{status}",
+                CustomerName = "Khách Gốc",
+                CustomerPhone = "0901111111",
+                SeatNumber = "A06",
+                Price = 350000m,
+                DepartureTime = DateTime.Now.AddDays(1),
+                PaymentStatus = "Paid",
+                TicketStatus = status,
+                RouteId = 1,
+                VehicleId = 1
+            };
+            db.Tickets.Add(ticket);
+            await db.SaveChangesAsync();
+
+            var service = new TicketService(db);
+            var (ok, _) = await service.UpdateTicketAsync(new Ticket
+            {
+                Id = ticket.Id,
+                CustomerName = "Khách Đổi",
+                CustomerPhone = "0909999999"
+            });
+
+            Assert.False(ok);
+            Assert.Equal("Khách Gốc", (await db.Tickets.FindAsync(ticket.Id))!.CustomerName);
+        }
+
+        [Fact]
+        public async Task ConfirmCounterPaymentAsync_BlocksCancelledRefundedCompleted()
+        {
+            using var db = TestDbContextFactory.Create();
+            await SeedData.SeedBasicAsync(db);
+            var tCancelled = new Ticket { TicketCode = "PAY_C1", CustomerName = "K1", CustomerPhone = "0901111111", SeatNumber = "A01", Price = 100000, DepartureTime = DateTime.Now.AddDays(1), PaymentStatus = "Pending", TicketStatus = "Cancelled", RouteId = 1, VehicleId = 1 };
+            var tRefunded = new Ticket { TicketCode = "PAY_R1", CustomerName = "K2", CustomerPhone = "0901111112", SeatNumber = "A02", Price = 100000, DepartureTime = DateTime.Now.AddDays(1), PaymentStatus = "Refunded", TicketStatus = "Booked", RouteId = 1, VehicleId = 1 };
+            var tCompleted = new Ticket { TicketCode = "PAY_D1", CustomerName = "K3", CustomerPhone = "0901111113", SeatNumber = "A03", Price = 100000, DepartureTime = DateTime.Now.AddDays(1), PaymentStatus = "Pending", TicketStatus = "Completed", RouteId = 1, VehicleId = 1 };
+            db.Tickets.AddRange(tCancelled, tRefunded, tCompleted);
+            await db.SaveChangesAsync();
+
+            var service = new TicketService(db);
+            Assert.False((await service.ConfirmCounterPaymentAsync(tCancelled.Id)).Success);
+            Assert.False((await service.ConfirmCounterPaymentAsync(tRefunded.Id)).Success);
+            Assert.False((await service.ConfirmCounterPaymentAsync(tCompleted.Id)).Success);
+        }
+
+        [Fact]
+        public async Task DeleteTicketAsync_BlocksPaidBoardedCompleted_AllowsPendingOrCancelledRefunded()
+        {
+            using var db = TestDbContextFactory.Create();
+            await SeedData.SeedBasicAsync(db);
+
+            var tPaid = new Ticket { TicketCode = "DEL_P1", CustomerName = "K1", CustomerPhone = "0901111111", SeatNumber = "A01", Price = 100000, DepartureTime = DateTime.Now.AddDays(1), PaymentStatus = "Paid", TicketStatus = "Booked", RouteId = 1, VehicleId = 1 };
+            var tBoarded = new Ticket { TicketCode = "DEL_B1", CustomerName = "K2", CustomerPhone = "0901111112", SeatNumber = "A02", Price = 100000, DepartureTime = DateTime.Now.AddDays(1), PaymentStatus = "Pending", TicketStatus = "Boarded", RouteId = 1, VehicleId = 1 };
+            var tCompleted = new Ticket { TicketCode = "DEL_C1", CustomerName = "K3", CustomerPhone = "0901111113", SeatNumber = "A03", Price = 100000, DepartureTime = DateTime.Now.AddDays(1), PaymentStatus = "Pending", TicketStatus = "Completed", RouteId = 1, VehicleId = 1 };
+            var tPending = new Ticket { TicketCode = "DEL_OK1", CustomerName = "K4", CustomerPhone = "0901111114", SeatNumber = "A04", Price = 100000, DepartureTime = DateTime.Now.AddDays(1), PaymentStatus = "Pending", TicketStatus = "Booked", RouteId = 1, VehicleId = 1 };
+            var tRefunded = new Ticket { TicketCode = "DEL_OK2", CustomerName = "K5", CustomerPhone = "0901111115", SeatNumber = "A05", Price = 100000, DepartureTime = DateTime.Now.AddDays(1), PaymentStatus = "Refunded", TicketStatus = "Cancelled", RouteId = 1, VehicleId = 1 };
+            db.Tickets.AddRange(tPaid, tBoarded, tCompleted, tPending, tRefunded);
+            await db.SaveChangesAsync();
+
+            var service = new TicketService(db);
+
+            Assert.False((await service.DeleteTicketAsync(tPaid.Id)).Success);
+            Assert.False((await service.DeleteTicketAsync(tBoarded.Id)).Success);
+            Assert.False((await service.DeleteTicketAsync(tCompleted.Id)).Success);
+            Assert.True((await service.DeleteTicketAsync(tPending.Id)).Success);
+            Assert.True((await service.DeleteTicketAsync(tRefunded.Id)).Success);
+
+            Assert.NotNull(await db.Tickets.AsNoTracking().FirstOrDefaultAsync(t => t.Id == tPaid.Id));
+            Assert.NotNull(await db.Tickets.AsNoTracking().FirstOrDefaultAsync(t => t.Id == tBoarded.Id));
+            Assert.NotNull(await db.Tickets.AsNoTracking().FirstOrDefaultAsync(t => t.Id == tCompleted.Id));
+            Assert.Null(await db.Tickets.AsNoTracking().FirstOrDefaultAsync(t => t.Id == tPending.Id));
+            Assert.Null(await db.Tickets.AsNoTracking().FirstOrDefaultAsync(t => t.Id == tRefunded.Id));
+        }
+
+        [Fact]
+        public async Task SearchAndFilterTicketsAsync_ReturnsOver500TicketsAndSupportsCombinedFilters()
+        {
+            using var db = TestDbContextFactory.Create();
+            await SeedData.SeedBasicAsync(db);
+            db.Routes.Add(new Route { Id = 2, RouteCode = "HN-HP", RouteName = "Hà Nội - Hải Phòng", BasePrice = 150000m, Status = "Active" });
+            db.Vehicles.Add(new Vehicle { Id = 20, LicensePlate = "29B-HP01", VehicleType = "Ghế ngồi", TotalSeats = 29, Status = "Ready", RouteId = 2 });
+
+            var baseDate = new DateTime(2026, 12, 28, 8, 0, 0);
+            for (int i = 1; i <= 550; i++)
+            {
+                db.Tickets.Add(new Ticket
+                {
+                    TicketCode = $"B{i:D5}",
+                    CustomerName = i == 550 ? "Khách Đặc Biệt" : $"Khách {i}",
+                    CustomerPhone = i == 550 ? "0999888777" : $"090000{i:D4}",
+                    SeatNumber = "A01",
+                    Price = i == 550 ? 250000m : 350000m,
+                    DepartureTime = baseDate.AddHours(i == 550 ? 0 : i),
+                    PaymentStatus = i == 550 ? "Pending" : "Paid",
+                    TicketStatus = i == 550 ? "Booked" : "Completed",
+                    RouteId = i == 550 ? 2 : 1,
+                    VehicleId = i == 550 ? 20 : 1
+                });
+            }
+            await db.SaveChangesAsync();
+
+            var service = new TicketService(db);
+
+            // Không bị cắt ở 500 vé
+            var all = await service.SearchAndFilterTicketsAsync(new TicketFilterCriteria());
+            Assert.Equal(550, all.Count);
+
+            // Lọc kết hợp nhiều điều kiện
+            var combined = await service.SearchAndFilterTicketsAsync(new TicketFilterCriteria
+            {
+                Keyword = "Đặc Biệt",
+                RouteId = "2",
+                PaymentStatus = "Pending",
+                TicketStatus = "Booked",
+                DepartureFrom = baseDate.Date,
+                DepartureTo = baseDate.Date,
+                MinPrice = 200000m,
+                MaxPrice = 300000m
+            });
+            Assert.Single(combined);
+            Assert.Equal("B00550", combined[0].TicketCode);
+
+            // Không khớp -> danh sách rỗng
+            var empty = await service.SearchAndFilterTicketsAsync(new TicketFilterCriteria
+            {
+                Keyword = "KHONG_TON_TAI_99999"
+            });
+            Assert.Empty(empty);
+
+            // Khoảng ngày đảo ngược -> danh sách rỗng, không crash
+            var inverted = await service.SearchAndFilterTicketsAsync(new TicketFilterCriteria
+            {
+                DepartureFrom = baseDate.Date.AddDays(5),
+                DepartureTo = baseDate.Date
+            });
+            Assert.Empty(inverted);
         }
     }
 }
