@@ -96,6 +96,8 @@ namespace QuanLyVanTai.UI.UserControls
 
             ThemeConfig.StyleButton(btnVehReset, ButtonRole.Secondary, IconChar.RotateLeft);
             ThemeConfig.StyleButton(btnVehExport, ButtonRole.Outline, IconChar.FileExcel);
+            ThemeConfig.StyleButton(btnVehPrevPage, ButtonRole.Outline, IconChar.ChevronLeft);
+            ThemeConfig.StyleButton(btnVehNextPage, ButtonRole.Outline, IconChar.ChevronRight);
 
             ThemeConfig.StyleButton(btnVehAdd, ButtonRole.Success, IconChar.Plus);
             ThemeConfig.StyleButton(btnVehEdit, ButtonRole.Warning, IconChar.Pen);
@@ -105,6 +107,8 @@ namespace QuanLyVanTai.UI.UserControls
 
             ThemeConfig.StyleButton(btnStReset, ButtonRole.Secondary, IconChar.RotateLeft);
             ThemeConfig.StyleButton(btnStExport, ButtonRole.Outline, IconChar.FileExcel);
+            ThemeConfig.StyleButton(btnStPrevPage, ButtonRole.Outline, IconChar.ChevronLeft);
+            ThemeConfig.StyleButton(btnStNextPage, ButtonRole.Outline, IconChar.ChevronRight);
 
             ThemeConfig.StyleButton(btnStAdd, ButtonRole.Success, IconChar.Plus);
             ThemeConfig.StyleButton(btnStEdit, ButtonRole.Warning, IconChar.Pen);
@@ -285,6 +289,8 @@ namespace QuanLyVanTai.UI.UserControls
             }
             dgvVehicles.Invalidate();
             dgvStations.Invalidate();
+            UpdateVehPageInfo();
+            UpdateStPageInfo();
         }
 
         private void UpdateVehicleStats(List<VehicleListDto> all)
@@ -313,6 +319,15 @@ namespace QuanLyVanTai.UI.UserControls
         private System.Windows.Forms.Timer? _vehDebounce;
         private System.Windows.Forms.Timer? _stDebounce;
 
+        private const int VehiclePageSize = 20;
+        private const int StationPageSize = 20;
+        private int _vehCurrentPage = 1;
+        private int _vehTotalPages = 1;
+        private List<VehicleListDto> _filteredVehicles = [];
+        private int _stCurrentPage = 1;
+        private int _stTotalPages = 1;
+        private List<StationListDto> _filteredStations = [];
+
         private void WireEvents()
         {
             // Chuyển tab: xóa lỗi của tab trước (không chặn chuyển tab)
@@ -323,8 +338,6 @@ namespace QuanLyVanTai.UI.UserControls
             cboVehType.SelectedIndexChanged += (s, e) => ScheduleVehRefresh();
             cboVehStatus.SelectedIndexChanged += (s, e) => ScheduleVehRefresh();
             cboVehManufacturer.SelectedIndexChanged += (s, e) => ScheduleVehRefresh();
-            radVehAnd.CheckedChanged += (s, e) => ScheduleVehRefresh();
-            radVehOr.CheckedChanged += (s, e) => ScheduleVehRefresh();
 
             btnVehReset.Click += (s, e) =>
             {
@@ -332,7 +345,6 @@ namespace QuanLyVanTai.UI.UserControls
                 cboVehType.SelectedIndex = 0;
                 cboVehStatus.SelectedIndex = 0;
                 cboVehManufacturer.SelectedIndex = 0;
-                radVehAnd.Checked = true;
             };
 
             btnVehExport.Click += async (s, e) => await ExportVehiclesAsync();
@@ -352,6 +364,8 @@ namespace QuanLyVanTai.UI.UserControls
             numVehSeats.TextChanged += (s, e) => errorProviderMain.SetError(numVehSeats, string.Empty);
 
             dgvVehicles.SelectionChanged += dgvVehicles_SelectionChanged;
+            btnVehPrevPage.Click += (s, e) => ChangeVehPage(_vehCurrentPage - 1);
+            btnVehNextPage.Click += (s, e) => ChangeVehPage(_vehCurrentPage + 1);
             btnVehAdd.Click += (s, e) => StartVehAdd();
             btnVehEdit.Click += (s, e) => StartVehEdit();
             btnVehSave.Click += async (s, e) => await SaveVehicleAsync();
@@ -362,15 +376,12 @@ namespace QuanLyVanTai.UI.UserControls
             txtStKeyword.TextChanged += (s, e) => ScheduleStRefresh();
             cboStCity.SelectedIndexChanged += (s, e) => ScheduleStRefresh();
             cboStStatus.SelectedIndexChanged += (s, e) => ScheduleStRefresh();
-            radStAnd.CheckedChanged += (s, e) => ScheduleStRefresh();
-            radStOr.CheckedChanged += (s, e) => ScheduleStRefresh();
 
             btnStReset.Click += (s, e) =>
             {
                 txtStKeyword.Clear();
                 cboStCity.SelectedIndex = 0;
                 cboStStatus.SelectedIndex = 0;
-                radStAnd.Checked = true;
             };
 
             btnStExport.Click += async (s, e) => await ExportStationsAsync();
@@ -386,6 +397,8 @@ namespace QuanLyVanTai.UI.UserControls
             txtStLongitude.TextChanged += OnStLongitudeTextChanged;
 
             dgvStations.SelectionChanged += dgvStations_SelectionChanged;
+            btnStPrevPage.Click += (s, e) => ChangeStPage(_stCurrentPage - 1);
+            btnStNextPage.Click += (s, e) => ChangeStPage(_stCurrentPage + 1);
             btnStAdd.Click += (s, e) => StartStAdd();
             btnStEdit.Click += (s, e) => StartStEdit();
             btnStSave.Click += async (s, e) => await SaveStationAsync();
@@ -403,6 +416,7 @@ namespace QuanLyVanTai.UI.UserControls
                 _vehDebounce?.Stop();
                 _vehDebounce?.Dispose();
                 _vehDebounce = null;
+                _vehCurrentPage = 1;
                 await FilterVehiclesAsync();
             };
             _vehDebounce.Start();
@@ -418,6 +432,7 @@ namespace QuanLyVanTai.UI.UserControls
                 _stDebounce?.Stop();
                 _stDebounce?.Dispose();
                 _stDebounce = null;
+                _stCurrentPage = 1;
                 await FilterStationsAsync();
             };
             _stDebounce.Start();
@@ -472,7 +487,6 @@ namespace QuanLyVanTai.UI.UserControls
                     : null;
                 var statusFilter = FilterCodeAt(cboVehStatus.SelectedIndex, VehStatusFilterCodes);
                 var mfrFilter    = FilterCodeAt(cboVehManufacturer.SelectedIndex, VehManufacturerFilterCodes);
-                bool useAnd  = radVehAnd.Checked;
 
                 var filtered = allVehicles.Where(v =>
                 {
@@ -487,39 +501,11 @@ namespace QuanLyVanTai.UI.UserControls
                     bool matchMfr    = string.IsNullOrEmpty(mfrFilter)
                         || (v.Manufacturer?.Contains(mfrFilter, StringComparison.OrdinalIgnoreCase) ?? false);
 
-                    return useAnd
-                        ? matchKeyword && matchType && matchStatus && matchMfr
-                        : matchKeyword || matchType || matchStatus || matchMfr;
+                    return matchKeyword && matchType && matchStatus && matchMfr;
                 }).ToList();
 
-                dgvVehicles.Rows.Clear();
-                foreach (var v in filtered)
-                {
-                    string routeName = v.RouteName != null
-                        ? $"{v.RouteCode} ({v.RouteName})"
-                        : "Chưa phân công";
-
-                    int idx = dgvVehicles.Rows.Add(
-                        v.Id,
-                        v.LicensePlate,
-                        v.VehicleType,
-                        v.TotalSeats,
-                        v.Manufacturer ?? "Chưa rõ",
-                        routeName,
-                        v.Status
-                    );
-                    // Tag chỉ dùng nội bộ để đồng bộ combo; không hiển thị ra grid.
-                    dgvVehicles.Rows[idx].Tag = v.RouteId;
-
-                    var statusCell = dgvVehicles.Rows[idx].Cells["colVehStatus"];
-                    statusCell.Style.ForeColor = v.Status switch
-                    {
-                        "Ready"     => Color.FromArgb(16, 185, 129),
-                        "InTransit" => Color.FromArgb(234, 88, 12),
-                        _           => Color.FromArgb(239, 68, 68)
-                    };
-                    statusCell.Style.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-                }
+                _filteredVehicles = filtered;
+                RenderVehiclesPage();
             }
             catch (DataAccessException ex)
             {
@@ -533,6 +519,66 @@ namespace QuanLyVanTai.UI.UserControls
             {
                 _isVehRefreshing = false;
             }
+        }
+
+        private void ChangeVehPage(int page)
+        {
+            if (_isVehAdding) return;
+            int target = Math.Clamp(page, 1, _vehTotalPages);
+            if (target == _vehCurrentPage) return;
+            _vehCurrentPage = target;
+            RenderVehiclesPage();
+        }
+
+        private void RenderVehiclesPage()
+        {
+            int totalPages = Math.Max(1, (int)Math.Ceiling(_filteredVehicles.Count / (double)VehiclePageSize));
+            _vehCurrentPage = Math.Clamp(_vehCurrentPage, 1, totalPages);
+            _vehTotalPages = totalPages;
+
+            var pageItems = _filteredVehicles
+                .Skip((_vehCurrentPage - 1) * VehiclePageSize)
+                .Take(VehiclePageSize);
+
+            dgvVehicles.Rows.Clear();
+            foreach (var v in pageItems)
+            {
+                string routeName = v.RouteName != null
+                    ? $"{v.RouteCode} ({v.RouteName})"
+                    : "Chưa phân công";
+
+                int idx = dgvVehicles.Rows.Add(
+                    v.Id,
+                    v.LicensePlate,
+                    v.VehicleType,
+                    v.TotalSeats,
+                    v.Manufacturer ?? "Chưa rõ",
+                    routeName,
+                    v.Status
+                );
+                // Tag chỉ dùng nội bộ để đồng bộ combo; không hiển thị ra grid.
+                dgvVehicles.Rows[idx].Tag = v.RouteId;
+
+                var statusCell = dgvVehicles.Rows[idx].Cells["colVehStatus"];
+                statusCell.Style.ForeColor = v.Status switch
+                {
+                    "Ready"     => Color.FromArgb(16, 185, 129),
+                    "InTransit" => Color.FromArgb(234, 88, 12),
+                    _           => Color.FromArgb(239, 68, 68)
+                };
+                statusCell.Style.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            }
+
+            UpdateVehPageInfo();
+        }
+
+        private void UpdateVehPageInfo()
+        {
+            lblVehPageInfo.Text = _filteredVehicles.Count == 0
+                ? UiTranslator.Translate("Trang 1/1 • 0 bản ghi")
+                : string.Format(UiTranslator.Translate("Trang {0}/{1} • {2} bản ghi"), _vehCurrentPage, _vehTotalPages, _filteredVehicles.Count);
+            btnVehPrevPage.Enabled = _vehCurrentPage > 1;
+            btnVehNextPage.Enabled = _vehCurrentPage < _vehTotalPages;
         }
 
         private void dgvVehicles_SelectionChanged(object? sender, EventArgs e)
@@ -734,35 +780,16 @@ namespace QuanLyVanTai.UI.UserControls
                 // Client-side filter for city and status combos
                 var cityFilter   = FilterCodeAt(cboStCity.SelectedIndex, StCityFilterCodes);
                 var statusFilter = FilterCodeAt(cboStStatus.SelectedIndex, StStatusFilterCodes);
-                bool useAnd      = radStAnd.Checked;
 
                 var filtered = allStations.Where(s =>
                 {
                     bool matchCity   = string.IsNullOrEmpty(cityFilter) || s.City == cityFilter;
                     bool matchStatus = string.IsNullOrEmpty(statusFilter) || s.Status == statusFilter;
-                    return useAnd ? matchCity && matchStatus : matchCity || matchStatus;
+                    return matchCity && matchStatus;
                 }).ToList();
 
-                dgvStations.Rows.Clear();
-                foreach (var s in filtered)
-                {
-                    int idx = dgvStations.Rows.Add(
-                        s.Id,
-                        s.StationCode,
-                        s.StationName,
-                        s.Address,
-                        s.City,
-                        s.RouteCount,
-                        s.Status
-                    );
-
-                    var statusCell = dgvStations.Rows[idx].Cells["colStStatus"];
-                    statusCell.Style.ForeColor = s.Status == "Active"
-                        ? Color.FromArgb(16, 185, 129)
-                        : Color.FromArgb(239, 68, 68);
-                    statusCell.Style.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-                    dgvStations.Rows[idx].Tag = s;
-                }
+                _filteredStations = filtered;
+                RenderStationsPage();
             }
             catch (DataAccessException ex)
             {
@@ -776,6 +803,58 @@ namespace QuanLyVanTai.UI.UserControls
             {
                 _isStRefreshing = false;
             }
+        }
+
+        private void ChangeStPage(int page)
+        {
+            if (_isStAdding) return;
+            int target = Math.Clamp(page, 1, _stTotalPages);
+            if (target == _stCurrentPage) return;
+            _stCurrentPage = target;
+            RenderStationsPage();
+        }
+
+        private void RenderStationsPage()
+        {
+            int totalPages = Math.Max(1, (int)Math.Ceiling(_filteredStations.Count / (double)StationPageSize));
+            _stCurrentPage = Math.Clamp(_stCurrentPage, 1, totalPages);
+            _stTotalPages = totalPages;
+
+            var pageItems = _filteredStations
+                .Skip((_stCurrentPage - 1) * StationPageSize)
+                .Take(StationPageSize);
+
+            dgvStations.Rows.Clear();
+            foreach (var s in pageItems)
+            {
+                int idx = dgvStations.Rows.Add(
+                    s.Id,
+                    s.StationCode,
+                    s.StationName,
+                    s.Address,
+                    s.City,
+                    s.RouteCount,
+                    s.Status
+                );
+
+                var statusCell = dgvStations.Rows[idx].Cells["colStStatus"];
+                statusCell.Style.ForeColor = s.Status == "Active"
+                    ? Color.FromArgb(16, 185, 129)
+                    : Color.FromArgb(239, 68, 68);
+                statusCell.Style.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+                dgvStations.Rows[idx].Tag = s;
+            }
+
+            UpdateStPageInfo();
+        }
+
+        private void UpdateStPageInfo()
+        {
+            lblStPageInfo.Text = _filteredStations.Count == 0
+                ? UiTranslator.Translate("Trang 1/1 • 0 bản ghi")
+                : string.Format(UiTranslator.Translate("Trang {0}/{1} • {2} bản ghi"), _stCurrentPage, _stTotalPages, _filteredStations.Count);
+            btnStPrevPage.Enabled = _stCurrentPage > 1;
+            btnStNextPage.Enabled = _stCurrentPage < _stTotalPages;
         }
 
         private void dgvStations_SelectionChanged(object? sender, EventArgs e)
@@ -1249,7 +1328,22 @@ namespace QuanLyVanTai.UI.UserControls
             btnVehExport.Enabled = false;
             try
             {
-                await DataExportHelper.ExportDataGridViewWithDialogAsync(dgvVehicles, "DanhSach_PhuongTien");
+                using var exportGrid = DataExportHelper.CreateExportGrid(dgvVehicles, _filteredVehicles.Select(v =>
+                {
+                    string routeName = v.RouteName != null
+                        ? $"{v.RouteCode} ({v.RouteName})"
+                        : UiTranslator.Translate("Chưa phân công");
+                    return new object[]
+                    {
+                        v.LicensePlate,
+                        v.VehicleType,
+                        v.TotalSeats,
+                        v.Manufacturer ?? UiTranslator.Translate("Chưa rõ"),
+                        routeName,
+                        LocalizeVehStatus(v.Status)
+                    };
+                }));
+                await DataExportHelper.ExportDataGridViewWithDialogAsync(exportGrid, "DanhSach_PhuongTien");
             }
             finally
             {
@@ -1262,7 +1356,16 @@ namespace QuanLyVanTai.UI.UserControls
             btnStExport.Enabled = false;
             try
             {
-                await DataExportHelper.ExportDataGridViewWithDialogAsync(dgvStations, "DanhSach_TramDung");
+                using var exportGrid = DataExportHelper.CreateExportGrid(dgvStations, _filteredStations.Select(s => new object[]
+                {
+                    s.StationCode,
+                    s.StationName,
+                    s.Address,
+                    s.City,
+                    s.RouteCount,
+                    LocalizeStStatus(s.Status)
+                }));
+                await DataExportHelper.ExportDataGridViewWithDialogAsync(exportGrid, "DanhSach_TramDung");
             }
             finally
             {

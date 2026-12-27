@@ -29,6 +29,7 @@ namespace QuanLyVanTai.UI.Forms
         private PaymentCreateResponseDto? _currentPaymentResponse;
         private int _remainingSeconds = 15 * 60; // 15 phút
         private bool _isCompleted = false;
+        private bool _isProcessing = false;
 
         public bool IsPaymentSuccessful { get; private set; }
         public PaymentCallbackResultDto? FinalCallbackResult { get; private set; }
@@ -107,6 +108,13 @@ namespace QuanLyVanTai.UI.Forms
 
             this.FormClosing += async (s, e) =>
             {
+                // Đang cập nhật kết quả thanh toán vào CSDL -> không cho đóng giữa chừng
+                if (_isProcessing)
+                {
+                    e.Cancel = true;
+                    return;
+                }
+
                 timerCountdown.Stop();
                 StopCallbackServer();
 
@@ -327,6 +335,7 @@ namespace QuanLyVanTai.UI.Forms
         {
             if (_isCompleted) return;
             _isCompleted = true;
+            _isProcessing = true;
             timerCountdown.Stop();
             FinalCallbackResult = callbackResult;
 
@@ -336,6 +345,7 @@ namespace QuanLyVanTai.UI.Forms
             btnMoTrinhDuyet.Enabled = false;
             btnGiaLapThanhCong.Enabled = false;
             btnGiaLapThatBai.Enabled = false;
+            btnHuyGiaoDich.Enabled = false;
 
             lblTrangThai.Text = "Đang cập nhật trạng thái giao dịch vào CSDL...";
 
@@ -386,6 +396,7 @@ namespace QuanLyVanTai.UI.Forms
                                    emailNotice;
 
                 await Task.Delay(2000);
+                _isProcessing = false;
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }
@@ -407,6 +418,7 @@ namespace QuanLyVanTai.UI.Forms
                 }
 
                 await Task.Delay(2000);
+                _isProcessing = false;
                 this.DialogResult = DialogResult.Cancel;
                 this.Close();
             }
@@ -415,9 +427,22 @@ namespace QuanLyVanTai.UI.Forms
         private async Task CancelPaymentAsync(string reason)
         {
             _isCompleted = true;
+            _isProcessing = true;
             timerCountdown.Stop();
+            btnMoTrinhDuyet.Enabled = false;
+            btnGiaLapThanhCong.Enabled = false;
+            btnGiaLapThatBai.Enabled = false;
+            btnHuyGiaoDich.Enabled = false;
 
-            await _paymentService.CancelPendingPaymentTicketsAsync(_ticketIds, reason);
+            try
+            {
+                await _paymentService.CancelPendingPaymentTicketsAsync(_ticketIds, reason);
+            }
+            finally
+            {
+                _isProcessing = false;
+            }
+
             this.DialogResult = DialogResult.Cancel;
             this.Close();
         }

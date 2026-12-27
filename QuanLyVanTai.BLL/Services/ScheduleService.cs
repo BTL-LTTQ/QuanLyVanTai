@@ -73,6 +73,70 @@ namespace QuanLyVanTai.BLL.Services
             }
         }
 
+        /// <summary>
+        /// Lấy 1 trang chuyến xe với bộ lọc — phân trang, đếm tổng và thống kê đều chạy ở DB
+        /// để không phải kéo toàn bộ lịch trình trong khoảng ngày về client.
+        /// Nếu <paramref name="keepId"/> nằm trong danh sách đã lọc thì tự chuyển tới trang chứa nó.
+        /// </summary>
+        public async Task<SchedulePageResultDto> GetSchedulesPagedAsync(
+            DateTime? from,
+            DateTime? to,
+            string? status,
+            string? keyword,
+            int page,
+            int pageSize,
+            int? routeId = null,
+            int? vehicleId = null,
+            int? keepId = null)
+        {
+            var db = CreateContext();
+            try
+            {
+                var repo = new ScheduleRepository(db);
+                if (page < 1) page = 1;
+                if (pageSize < 1) pageSize = 20;
+
+                if (keepId.HasValue)
+                {
+                    int rank = await repo.GetScheduleRankAsync(from, to, status, keyword, keepId.Value, routeId, vehicleId);
+                    if (rank >= 0)
+                        page = rank / pageSize + 1;
+                }
+
+                var (items, totalCount) = await repo.GetSchedulesPagedAsync(from, to, status, keyword, page, pageSize, routeId, vehicleId);
+                int totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
+                if (page > totalPages)
+                {
+                    page = totalPages;
+                    (items, totalCount) = await repo.GetSchedulesPagedAsync(from, to, status, keyword, page, pageSize, routeId, vehicleId);
+                }
+
+                var counts = await repo.GetScheduleStatusCountsAsync(from, to, status, routeId, vehicleId);
+                return new SchedulePageResultDto
+                {
+                    Items = items.Select(MapToListDto).ToList(),
+                    TotalCount = totalCount,
+                    Page = page,
+                    TotalPages = totalPages,
+                    Stats = new ScheduleStatsDto
+                    {
+                        Total = counts.Values.Sum(),
+                        Active = counts.Where(kv => kv.Key is "Scheduled" or "InProgress").Sum(kv => kv.Value),
+                        Completed = counts.TryGetValue("Completed", out int completed) ? completed : 0,
+                        CancelledOrDelayed = counts.Where(kv => kv.Key is "Delayed" or "Cancelled").Sum(kv => kv.Value)
+                    }
+                };
+            }
+            catch (Exception ex) when (ex is not BusStationException)
+            {
+                throw new DataAccessException("Schedule", "GetSchedulesPaged", ex);
+            }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
+            }
+        }
+
         /// <summary>Lấy chi tiết 1 chuyến kèm tài xế phân công.</summary>
         public async Task<ScheduleDetailDto> GetScheduleDetailAsync(int id)
         {

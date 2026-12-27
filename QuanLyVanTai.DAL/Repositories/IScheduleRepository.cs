@@ -16,6 +16,41 @@ namespace QuanLyVanTai.DAL.Repositories
             int? vehicleId = null);
 
         /// <summary>
+        /// Lấy 1 trang chuyến (sắp theo DepartureTime, Id) kèm Route/Vehicle/tài xế,
+        /// lọc theo khoảng ngày, trạng thái và từ khóa; trả về cả tổng số dòng khớp.
+        /// </summary>
+        Task<(List<Schedule> Items, int TotalCount)> GetSchedulesPagedAsync(
+            DateTime? from,
+            DateTime? to,
+            string? status,
+            string? keyword,
+            int page,
+            int pageSize,
+            int? routeId = null,
+            int? vehicleId = null);
+
+        /// <summary>Đếm số chuyến theo trạng thái trong bộ lọc (khoảng ngày + trạng thái + tuyến/xe).</summary>
+        Task<Dictionary<string, int>> GetScheduleStatusCountsAsync(
+            DateTime? from,
+            DateTime? to,
+            string? status,
+            int? routeId = null,
+            int? vehicleId = null);
+
+        /// <summary>
+        /// Vị trí (0-based) của chuyến trong danh sách đã lọc &amp; sắp xếp; -1 nếu không nằm trong danh sách.
+        /// Dùng để mở đúng trang chứa chuyến sau khi thêm/sửa.
+        /// </summary>
+        Task<int> GetScheduleRankAsync(
+            DateTime? from,
+            DateTime? to,
+            string? status,
+            string? keyword,
+            int scheduleId,
+            int? routeId = null,
+            int? vehicleId = null);
+
+        /// <summary>
         /// Lấy các chuyến của xe trong khoảng [windowStart, windowEnd) có status ACTIVE
         /// (Scheduled | InProgress) — dùng để detect vehicle conflict.
         /// Loại trừ <paramref name="excludeScheduleId"/> khi update.

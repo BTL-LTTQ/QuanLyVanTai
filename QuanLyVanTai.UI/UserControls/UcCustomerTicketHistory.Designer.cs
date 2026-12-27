@@ -47,8 +47,13 @@ namespace QuanLyVanTai.UI.UserControls
             cboTrangThai = new ComboBox();
             btnTimKiem = new FontAwesome.Sharp.IconButton();
             btnLamMoi = new FontAwesome.Sharp.IconButton();
+            pnlPagination = new FlowLayoutPanel();
+            lblPageInfo = new Label();
+            btnPrevPage = new FontAwesome.Sharp.IconButton();
+            btnNextPage = new FontAwesome.Sharp.IconButton();
             pnlMainContainer.SuspendLayout();
             grpDanhSachVe.SuspendLayout();
+            pnlPagination.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvTickets).BeginInit();
             pnlBottomActions.SuspendLayout();
             flpButtons.SuspendLayout();
@@ -73,6 +78,7 @@ namespace QuanLyVanTai.UI.UserControls
             // 
             grpDanhSachVe.BackColor = Color.White;
             grpDanhSachVe.Controls.Add(dgvTickets);
+            grpDanhSachVe.Controls.Add(pnlPagination);
             grpDanhSachVe.Dock = DockStyle.Fill;
             grpDanhSachVe.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
             grpDanhSachVe.ForeColor = Color.FromArgb(15, 23, 42);
@@ -187,6 +193,72 @@ namespace QuanLyVanTai.UI.UserControls
             colTicketStatus.MinimumWidth = 100;
             colTicketStatus.Name = "colTicketStatus";
             colTicketStatus.ReadOnly = true;
+            // 
+            // pnlPagination
+            // 
+            pnlPagination.BackColor = Color.White;
+            pnlPagination.Controls.Add(btnNextPage);
+            pnlPagination.Controls.Add(lblPageInfo);
+            pnlPagination.Controls.Add(btnPrevPage);
+            pnlPagination.Dock = DockStyle.Bottom;
+            pnlPagination.FlowDirection = FlowDirection.RightToLeft;
+            pnlPagination.Location = new Point(12, 506);
+            pnlPagination.Name = "pnlPagination";
+            pnlPagination.Padding = new Padding(0, 7, 0, 7);
+            pnlPagination.Size = new Size(1146, 46);
+            pnlPagination.TabIndex = 1;
+            pnlPagination.WrapContents = false;
+            // 
+            // lblPageInfo
+            // 
+            lblPageInfo.AutoSize = true;
+            lblPageInfo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblPageInfo.ForeColor = Color.FromArgb(71, 85, 105);
+            lblPageInfo.Margin = new Padding(8, 6, 8, 0);
+            lblPageInfo.Name = "lblPageInfo";
+            lblPageInfo.TabIndex = 1;
+            lblPageInfo.Text = "Trang 1/1 • 0 bản ghi";
+            // 
+            // btnPrevPage
+            // 
+            btnPrevPage.BackColor = Color.White;
+            btnPrevPage.Cursor = Cursors.Hand;
+            btnPrevPage.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnPrevPage.FlatStyle = FlatStyle.Flat;
+            btnPrevPage.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnPrevPage.ForeColor = Color.FromArgb(71, 85, 105);
+            btnPrevPage.IconChar = FontAwesome.Sharp.IconChar.ChevronLeft;
+            btnPrevPage.IconColor = Color.FromArgb(71, 85, 105);
+            btnPrevPage.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnPrevPage.IconSize = 16;
+            btnPrevPage.Name = "btnPrevPage";
+            btnPrevPage.Padding = new Padding(6, 0, 8, 0);
+            btnPrevPage.Size = new Size(118, 32);
+            btnPrevPage.TabIndex = 2;
+            btnPrevPage.Text = " Trang trước";
+            btnPrevPage.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnPrevPage.UseVisualStyleBackColor = false;
+            // 
+            // btnNextPage
+            // 
+            btnNextPage.BackColor = Color.White;
+            btnNextPage.Cursor = Cursors.Hand;
+            btnNextPage.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnNextPage.FlatStyle = FlatStyle.Flat;
+            btnNextPage.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnNextPage.ForeColor = Color.FromArgb(71, 85, 105);
+            btnNextPage.IconChar = FontAwesome.Sharp.IconChar.ChevronRight;
+            btnNextPage.IconColor = Color.FromArgb(71, 85, 105);
+            btnNextPage.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnNextPage.IconSize = 16;
+            btnNextPage.Margin = new Padding(6, 0, 0, 0);
+            btnNextPage.Name = "btnNextPage";
+            btnNextPage.Padding = new Padding(6, 0, 8, 0);
+            btnNextPage.Size = new Size(112, 32);
+            btnNextPage.TabIndex = 0;
+            btnNextPage.Text = " Trang sau";
+            btnNextPage.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnNextPage.UseVisualStyleBackColor = false;
             // 
             // pnlBottomActions
             // 
@@ -476,6 +548,8 @@ namespace QuanLyVanTai.UI.UserControls
             Size = new Size(1200, 750);
             pnlMainContainer.ResumeLayout(false);
             grpDanhSachVe.ResumeLayout(false);
+            pnlPagination.ResumeLayout(false);
+            pnlPagination.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)dgvTickets).EndInit();
             pnlBottomActions.ResumeLayout(false);
             pnlBottomActions.PerformLayout();
@@ -491,6 +565,10 @@ namespace QuanLyVanTai.UI.UserControls
         private Panel pnlMainContainer;
         private GroupBox grpDanhSachVe;
         private DataGridView dgvTickets;
+        private FlowLayoutPanel pnlPagination;
+        private Label lblPageInfo;
+        private FontAwesome.Sharp.IconButton btnPrevPage;
+        private FontAwesome.Sharp.IconButton btnNextPage;
         private DataGridViewTextBoxColumn colId;
         private DataGridViewTextBoxColumn colTicketCode;
         private DataGridViewTextBoxColumn colRoute;

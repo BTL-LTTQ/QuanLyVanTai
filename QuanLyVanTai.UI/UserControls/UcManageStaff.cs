@@ -39,6 +39,11 @@ namespace QuanLyVanTai.UI.UserControls
         private string? _selectedOriginalRole;
         private string? _selectedOriginalStatus;
 
+        private const int StaffPageSize = 20;
+        private int _currentPage = 1;
+        private int _totalPages = 1;
+        private List<Account> _loadedAccounts = [];
+
         public UcManageStaff()
         {
             InitializeComponent();
@@ -68,6 +73,7 @@ namespace QuanLyVanTai.UI.UserControls
                 return;
             }
             dgvStaff.Invalidate();
+            UpdatePageInfo();
         }
 
         private static string LocalizeRole(string role) => role switch
@@ -132,6 +138,8 @@ namespace QuanLyVanTai.UI.UserControls
             ThemeConfig.StyleActionBar(pnlActions, alignRight: true);
             ThemeConfig.StyleButton(btnRefresh, ButtonRole.Secondary, IconChar.RotateLeft);
             ThemeConfig.StyleButton(btnExport, ButtonRole.Outline, IconChar.FileExcel);
+            ThemeConfig.StyleButton(btnPrevPage, ButtonRole.Outline, IconChar.ChevronLeft);
+            ThemeConfig.StyleButton(btnNextPage, ButtonRole.Outline, IconChar.ChevronRight);
             ThemeConfig.StyleButton(btnAdd, ButtonRole.Success, IconChar.UserPlus);
             ThemeConfig.StyleButton(btnEdit, ButtonRole.Warning, IconChar.PenToSquare);
 
@@ -227,6 +235,8 @@ namespace QuanLyVanTai.UI.UserControls
             btnExport.Click += async (s, e) => await ExportAsync();
 
             dgvStaff.SelectionChanged += DgvStaff_SelectionChanged;
+            btnPrevPage.Click += (s, e) => ChangePage(_currentPage - 1);
+            btnNextPage.Click += (s, e) => ChangePage(_currentPage + 1);
 
             txtUsername.TextChanged += (s, e) => errorProviderMain.SetError(txtUsername, string.Empty);
             txtFullName.TextChanged += (s, e) => errorProviderMain.SetError(txtFullName, string.Empty);
@@ -259,6 +269,7 @@ namespace QuanLyVanTai.UI.UserControls
                 _debounceTimer?.Stop();
                 _debounceTimer?.Dispose();
                 _debounceTimer = null;
+                _currentPage = 1;
                 await RefreshGridAsync();
             };
             _debounceTimer.Start();
@@ -301,7 +312,8 @@ namespace QuanLyVanTai.UI.UserControls
                 };
 
                 var accounts = await _accountService.SearchAndFilterAccountsAsync(criteria);
-                RenderGrid(accounts);
+                _loadedAccounts = accounts;
+                RenderPage();
                 UpdateStats(accounts);
             }
             catch (Exception ex)
@@ -314,7 +326,32 @@ namespace QuanLyVanTai.UI.UserControls
             }
         }
 
-        private void RenderGrid(List<Account> accounts)
+        private void ChangePage(int page)
+        {
+            if (_isAdding || btnSave.Enabled) return;
+            int target = Math.Clamp(page, 1, _totalPages);
+            if (target == _currentPage) return;
+            _currentPage = target;
+            RenderPage();
+        }
+
+        private void RenderPage()
+        {
+            int totalPages = Math.Max(1, (int)Math.Ceiling(_loadedAccounts.Count / (double)StaffPageSize));
+            _currentPage = Math.Clamp(_currentPage, 1, totalPages);
+            _totalPages = totalPages;
+
+            int startIndex = (_currentPage - 1) * StaffPageSize;
+            var pageItems = _loadedAccounts
+                .Skip(startIndex)
+                .Take(StaffPageSize)
+                .ToList();
+
+            RenderGrid(pageItems, startIndex);
+            UpdatePageInfo();
+        }
+
+        private void RenderGrid(List<Account> accounts, int startIndex = 0)
         {
             dgvStaff.Rows.Clear();
 
@@ -323,7 +360,7 @@ namespace QuanLyVanTai.UI.UserControls
                 var a = accounts[i];
                 int idx = dgvStaff.Rows.Add(
                     a.Id,
-                    i + 1,
+                    startIndex + i + 1,
                     a.Username,
                     a.FullName,
                     a.Email ?? "—",
@@ -346,6 +383,15 @@ namespace QuanLyVanTai.UI.UserControls
                     ? Color.FromArgb(139, 92, 246)
                     : ThemeConfig.TextMain;
             }
+        }
+
+        private void UpdatePageInfo()
+        {
+            lblPageInfo.Text = _loadedAccounts.Count == 0
+                ? UiTranslator.Translate("Trang 1/1 • 0 bản ghi")
+                : string.Format(UiTranslator.Translate("Trang {0}/{1} • {2} bản ghi"), _currentPage, _totalPages, _loadedAccounts.Count);
+            btnPrevPage.Enabled = _currentPage > 1;
+            btnNextPage.Enabled = _currentPage < _totalPages;
         }
 
         private void UpdateStats(List<Account> accounts)
@@ -414,6 +460,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnCancel.Enabled = fieldsEnabled;
             btnDelete.Enabled = !fieldsEnabled && _selectedAccountId.HasValue && canDelete;
             btnResetPwd.Enabled = !fieldsEnabled && _selectedAccountId.HasValue && canEdit;
+            pnlPagination.Enabled = !fieldsEnabled;
         }
 
         private void StartAdd()
@@ -506,6 +553,7 @@ namespace QuanLyVanTai.UI.UserControls
                     _isAdding = false;
                     lblDetailTitle.Text = "CHI TIẾT TÀI KHOẢN";
                     SetDetailMode(isEditing: false);
+                    _currentPage = 1;
                     await RefreshGridAsync();
                 }
                 else
@@ -623,7 +671,18 @@ namespace QuanLyVanTai.UI.UserControls
             btnExport.Enabled = false;
             try
             {
-                await DataExportHelper.ExportDataGridViewWithDialogAsync(dgvStaff, "DanhSach_NhanVien");
+                using var exportGrid = DataExportHelper.CreateExportGrid(dgvStaff, _loadedAccounts.Select((a, i) => new object[]
+                {
+                    i + 1,
+                    a.Username,
+                    a.FullName,
+                    a.Email ?? "—",
+                    a.PhoneNumber ?? "—",
+                    LocalizeRole(a.Role),
+                    LocalizeStatus(a.Status),
+                    a.CreatedAt.ToString("dd/MM/yyyy")
+                }));
+                await DataExportHelper.ExportDataGridViewWithDialogAsync(exportGrid, "DanhSach_NhanVien");
             }
             finally
             {

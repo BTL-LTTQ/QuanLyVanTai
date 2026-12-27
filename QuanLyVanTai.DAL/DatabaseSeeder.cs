@@ -326,33 +326,85 @@ namespace QuanLyVanTai.DAL
 
         private const int DailyTemplateHorizonDays = 14;
 
-        // Mẫu giờ chạy cố định mỗi ngày (1 chuyến/tuyến) — khớp @DailyTemplate trong
-        // Database/QuanLyVanTai_Data.sql để các ngày seed bằng SQL và ngày app tự bơm giống nhau.
+        // Mẫu giờ chạy cố định mỗi ngày (tuyến ngắn 3–11 chuyến/ngày, tuyến dài 1–4 chuyến/ngày,
+        // tổng 67 chuyến/ngày) — khớp @DailyTemplate trong Database/QuanLyVanTai_Data.sql để
+        // các ngày seed bằng SQL và ngày app tự bơm giống nhau.
         private static readonly (string RouteCode, int Hour, int Minute)[] DailyTemplateSlots =
         {
+            ("SG-PT-01", 0, 0),
+            ("DN-NT-01", 5, 0),
+            ("HN-HL-01", 5, 0),
+            ("SG-VT-01", 5, 0),
+            ("CT-RG-01", 5, 30),
+            ("HN-DN-01", 5, 30),
+            ("HN-HP-01", 5, 30),
+            ("SG-NT-01", 5, 30),
             ("HN-TH-01", 6, 0),
             ("HN-HP-01", 7, 0),
             ("HN-NB-01", 7, 0),
             ("NT-DL-01", 7, 0),
             ("SG-PT-01", 7, 0),
+            ("SG-DL-01", 7, 0),
             ("SG-RG-01", 7, 0),
-            ("SG-VT-01", 8, 0),
-            ("HN-HL-01", 8, 0),
             ("DN-HUE-01", 8, 0),
+            ("HN-HL-01", 8, 0),
             ("SG-CT-01", 8, 0),
-            ("HN-DN-01", 9, 0),
+            ("SG-VT-01", 8, 0),
+            ("DN-NT-01", 8, 30),
+            ("HN-HP-01", 8, 30),
             ("CT-RG-01", 9, 0),
+            ("HN-DN-01", 9, 0),
+            ("HN-HL-01", 10, 0),
+            ("HN-HP-01", 10, 0),
+            ("HN-NB-01", 10, 0),
+            ("HN-HP-01", 11, 30),
+            ("CT-RG-01", 13, 0),
+            ("HN-HL-01", 13, 0),
+            ("HN-NB-01", 13, 0),
+            ("HN-TH-01", 13, 0),
+            ("NT-DL-01", 13, 0),
+            ("SG-CT-01", 13, 0),
+            ("SG-PT-01", 13, 0),
+            ("SG-VT-01", 13, 0),
+            ("DN-HUE-01", 13, 30),
+            ("HN-HL-01", 14, 0),
+            ("HN-HP-01", 14, 0),
+            ("HN-HP-01", 14, 30),
+            ("SG-DL-01", 14, 30),
+            ("SG-RG-01", 15, 0),
+            ("DN-NT-01", 16, 30),
+            ("HN-NB-01", 16, 30),
+            ("DN-HUE-01", 17, 0),
+            ("HN-HP-01", 17, 0),
+            ("CT-RG-01", 17, 30),
+            ("HN-HL-01", 17, 30),
+            ("HN-TH-01", 17, 30),
+            ("SG-VT-01", 17, 30),
+            ("HN-HL-01", 18, 0),
+            ("HN-HP-01", 18, 0),
+            ("NT-DL-01", 18, 0),
+            ("SG-CT-01", 18, 15),
+            ("SG-PT-01", 19, 0),
+            ("HN-NB-01", 19, 30),
             ("DN-NT-01", 20, 0),
+            ("HN-DN-01", 20, 0),
             ("HN-SG-01", 20, 0),
             ("SG-NT-01", 20, 0),
-            ("SG-DL-01", 22, 0)
+            ("CT-RG-01", 20, 30),
+            ("DN-HUE-01", 21, 0),
+            ("HN-HP-01", 21, 0),
+            ("HN-HL-01", 21, 30),
+            ("HN-TH-01", 22, 0),
+            ("SG-DL-01", 22, 0),
+            ("HN-HP-01", 22, 30),
+            ("CT-RG-01", 23, 30)
         };
 
         /// <summary>
-        /// Mỗi lần mở app: xem 14 ngày tới, ngày/tuyến nào chưa có lịch trình (chưa seed
-        /// hoặc người dùng chưa tạo) thì tạo 1 chuyến theo mẫu DailyTemplateSlots, chọn xe
-        /// rảnh của tuyến và tài xế rảnh (có thời gian quay đầu 60 phút, không chồng giờ).
-        /// Không đụng tới lịch người dùng đã tạo và chạy lại nhiều lần vẫn không trùng.
+        /// Mỗi lần mở app: xem 14 ngày tới, ngày/tuyến/khung giờ nào chưa có lịch trình
+        /// (chưa seed hoặc người dùng chưa tạo) thì tạo chuyến theo mẫu DailyTemplateSlots,
+        /// chọn xe rảnh của tuyến và tài xế rảnh (có thời gian quay đầu 60 phút, không
+        /// chồng giờ). Không đụng tới lịch người dùng đã tạo và chạy lại nhiều lần vẫn không trùng.
         /// </summary>
         private static void SeedDailyTemplateSchedules(AppDbContext db)
         {
@@ -384,8 +436,8 @@ namespace QuanLyVanTai.DAL
                 .AsEnumerable()
                 .Select(x => (Id: x.DriverId, Start: x.DepartureTime, End: x.EstimatedArrivalTime))
                 .ToList();
-            var coveredRouteDays = loadedSchedules
-                .Select(s => (s.RouteId, s.DepartureTime.Date))
+            var coveredSlots = loadedSchedules
+                .Select(s => (s.RouteId, s.DepartureTime.Date, s.DepartureTime.Hour, s.DepartureTime.Minute))
                 .ToHashSet();
             // Chỉ số UNIQUE trên ScheduleCode không lọc IsDeleted -> phải né cả bản ghi đã xóa mềm
             var usedCodes = db.Schedules.IgnoreQueryFilters()
@@ -399,12 +451,13 @@ namespace QuanLyVanTai.DAL
                                  departure.AddMinutes(-turnaroundMinutes) < w.End);
 
             int nextDriverIndex = 0;
-            Driver? PickFreeDriver(DateTime departure, DateTime arrival)
+            Driver? PickFreeDriver(DateTime departure, DateTime arrival, IEnumerable<int> excluded)
             {
                 for (int offset = 0; offset < drivers.Count; offset++)
                 {
                     int index = (nextDriverIndex + offset) % drivers.Count;
                     var driver = drivers[index];
+                    if (excluded.Contains(driver.Id)) continue;
                     if (IsBusy(driverBusy, driver.Id, departure, arrival)) continue;
                     nextDriverIndex = (index + 1) % drivers.Count;
                     return driver;
@@ -422,20 +475,32 @@ namespace QuanLyVanTai.DAL
                 {
                     if (!routes.TryGetValue(slot.RouteCode, out var route)) continue;
                     if (!vehiclesByRoute.TryGetValue(route.Id, out var routeVehicles)) continue;
-                    if (coveredRouteDays.Contains((route.Id, day))) continue;
+                    if (coveredSlots.Contains((route.Id, day, slot.Hour, slot.Minute))) continue;
 
-                    var code = $"TPL-{day:yyyyMMdd}-{route.RouteCode}";
-                    if (usedCodes.Contains(code))
-                    {
-                        coveredRouteDays.Add((route.Id, day));
-                        continue;
-                    }
+                    var code = $"TPL-{day:yyyyMMdd}-{route.RouteCode}-{slot.Hour:00}{slot.Minute:00}";
+                    if (usedCodes.Contains(code)) continue;
 
                     var departure = day.AddHours(slot.Hour).AddMinutes(slot.Minute);
                     var arrival = departure.AddHours((double)route.EstimatedHours);
 
                     var vehicle = routeVehicles.FirstOrDefault(v => !IsBusy(vehicleBusy, v.Id, departure, arrival));
                     if (vehicle == null) continue;
+
+                    // Lái phụ chỉ gán cho tuyến dài (>= 6 giờ) hoặc chuyến đêm (>= 20h).
+                    // Thiếu tài xế thì bỏ trống khung giờ này (lần mở app sau bơm bù) còn hơn tạo chuyến không lái.
+                    var roles = route.EstimatedHours >= 6m || departure.Hour >= 20
+                        ? new[] { "Primary", "Secondary" }
+                        : new[] { "Primary" };
+                    var pickedDrivers = new List<Driver>();
+                    foreach (var role in roles)
+                    {
+                        var driver = PickFreeDriver(departure, arrival, pickedDrivers.Select(d => d.Id));
+                        if (driver == null) break;
+                        pickedDrivers.Add(driver);
+                    }
+                    if (pickedDrivers.Count < roles.Length) continue;
+                    foreach (var d in pickedDrivers)
+                        driverBusy.Add((d.Id, departure, arrival));
 
                     var schedule = new Schedule
                     {
@@ -448,27 +513,19 @@ namespace QuanLyVanTai.DAL
                         Notes = "Lịch chạy cố định hằng ngày",
                         CreatedBy = createdBy
                     };
-
-                    // Lái phụ chỉ gán cho tuyến dài (>= 6 giờ) hoặc chuyến đêm (>= 20h)
-                    var roles = route.EstimatedHours >= 6m || departure.Hour >= 20
-                        ? new[] { "Primary", "Secondary" }
-                        : new[] { "Primary" };
-                    foreach (var role in roles)
+                    for (int i = 0; i < roles.Length; i++)
                     {
-                        var driver = PickFreeDriver(departure, arrival);
-                        if (driver == null) continue;
                         schedule.DriverAssignments.Add(new DriverAssignment
                         {
-                            DriverId = driver.Id,
-                            Role = role,
+                            DriverId = pickedDrivers[i].Id,
+                            Role = roles[i],
                             AssignmentStatus = "Assigned",
                             CreatedBy = createdBy
                         });
-                        driverBusy.Add((driver.Id, departure, arrival));
                     }
 
                     vehicleBusy.Add((vehicle.Id, departure, arrival));
-                    coveredRouteDays.Add((route.Id, day));
+                    coveredSlots.Add((route.Id, day, slot.Hour, slot.Minute));
                     usedCodes.Add(code);
                     created.Add(schedule);
                 }
