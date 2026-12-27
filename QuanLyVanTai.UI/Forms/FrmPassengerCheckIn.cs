@@ -333,19 +333,28 @@ namespace QuanLyVanTai.UI.Forms
 
             if (confirm == DialogResult.Yes)
             {
-                bool reverted = await _checkInService.RevertCheckInAsync(_lastScannedTicketCode, UserSession.CurrentUsername);
-                if (reverted)
+                try
                 {
-                    MessageBox.Show(string.Format(UiTranslator.Translate("Đã hoàn tác check-in vé {0} thành công!"), _lastScannedTicketCode),
-                        UiTranslator.Translate("Thông báo"), MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    ResetCardStatus();
-                    _lastScannedTicketCode = null;
-                    await RefreshRealtimeDataAsync();
+                    bool reverted = await _checkInService.RevertCheckInAsync(_lastScannedTicketCode, UserSession.CurrentUsername);
+                    if (reverted)
+                    {
+                        MessageBox.Show(string.Format(UiTranslator.Translate("Đã hoàn tác check-in vé {0} thành công!"), _lastScannedTicketCode),
+                            UiTranslator.Translate("Thông báo"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        ResetCardStatus();
+                        _lastScannedTicketCode = null;
+                        await RefreshRealtimeDataAsync();
+                    }
+                    else
+                    {
+                        MessageBox.Show(UiTranslator.Translate("Không thể hoàn tác vé này (có thể vé không ở trạng thái Boarded)."),
+                            UiTranslator.Translate("Lỗi"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
                 }
-                else
+                catch (Exception ex)
                 {
-                    MessageBox.Show(UiTranslator.Translate("Không thể hoàn tác vé này (có thể vé không ở trạng thái Boarded)."),
-                        UiTranslator.Translate("Lỗi"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    lblFooterStatus.Text = string.Format(UiTranslator.Translate("Lỗi xử lý: {0}"), ex.Message);
+                    MessageBox.Show(string.Format(UiTranslator.Translate("Lỗi trong quá trình hoàn tác: {0}"), ex.Message),
+                        UiTranslator.Translate("Lỗi hệ thống"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }

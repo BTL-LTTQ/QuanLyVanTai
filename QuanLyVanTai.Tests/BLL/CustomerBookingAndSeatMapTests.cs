@@ -356,5 +356,217 @@ namespace QuanLyVanTai.Tests.BLL
                 Assert.Matches("^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$", code);
             });
         }
+
+        [Fact]
+        public void GenerateSeatTemplate_All4Layouts_MatchExactFloorCodesPricesAndWcCoordinates()
+        {
+            const decimal basePrice = 200000m;
+
+            // Sleeper22WC: A01-A11 (x1.0), B01-B11 (x0.95), WC floor 1 row 6 col 4
+            var s22 = SeatMapService.GenerateSeatTemplate(VehicleLayoutType.Sleeper22WC, 22, basePrice);
+            Assert.Equal(22, s22.Count);
+            Assert.Equal(Enumerable.Range(1, 11).Select(i => $"A{i:D2}"), s22.Where(s => s.Floor == 1).Select(s => s.SeatCode));
+            Assert.Equal(Enumerable.Range(1, 11).Select(i => $"B{i:D2}"), s22.Where(s => s.Floor == 2).Select(s => s.SeatCode));
+            Assert.All(s22.Where(s => s.Floor == 1), s => Assert.Equal(basePrice, s.FinalPrice));
+            Assert.All(s22.Where(s => s.Floor == 2), s => Assert.Equal(basePrice * 0.95m, s.FinalPrice));
+            var wc22 = Assert.Single(SeatMapService.GenerateFacilityTemplate(VehicleLayoutType.Sleeper22WC));
+            Assert.Equal((1, 6, 4, "WC"), (wc22.Floor, wc22.Row, wc22.Column, wc22.Label));
+
+            // Sleeper24: P01-P12 (x1.3 VIP), P13-P24 (x1.25 VIP)
+            var s24 = SeatMapService.GenerateSeatTemplate(VehicleLayoutType.Sleeper24, 24, basePrice);
+            Assert.Equal(24, s24.Count);
+            Assert.Equal(Enumerable.Range(1, 12).Select(i => $"P{i:D2}"), s24.Where(s => s.Floor == 1).Select(s => s.SeatCode));
+            Assert.Equal(Enumerable.Range(13, 12).Select(i => $"P{i:D2}"), s24.Where(s => s.Floor == 2).Select(s => s.SeatCode));
+            Assert.All(s24.Where(s => s.Floor == 1), s => Assert.Equal(basePrice * 1.3m, s.FinalPrice));
+            Assert.All(s24.Where(s => s.Floor == 2), s => Assert.Equal(basePrice * 1.25m, s.FinalPrice));
+            Assert.Empty(SeatMapService.GenerateFacilityTemplate(VehicleLayoutType.Sleeper24));
+
+            // Sleeper32WC: A01-A16 (x1.0), B01-B16 (x0.95), WC floor 1 row 6 col 3
+            var s32 = SeatMapService.GenerateSeatTemplate(VehicleLayoutType.Sleeper32WC, 32, basePrice);
+            Assert.Equal(32, s32.Count);
+            Assert.Equal(Enumerable.Range(1, 16).Select(i => $"A{i:D2}"), s32.Where(s => s.Floor == 1).Select(s => s.SeatCode));
+            Assert.Equal(Enumerable.Range(1, 16).Select(i => $"B{i:D2}"), s32.Where(s => s.Floor == 2).Select(s => s.SeatCode));
+            Assert.All(s32.Where(s => s.Floor == 1), s => Assert.Equal(basePrice, s.FinalPrice));
+            Assert.All(s32.Where(s => s.Floor == 2), s => Assert.Equal(basePrice * 0.95m, s.FinalPrice));
+            var wc32 = Assert.Single(SeatMapService.GenerateFacilityTemplate(VehicleLayoutType.Sleeper32WC));
+            Assert.Equal((1, 6, 3, "WC"), (wc32.Floor, wc32.Row, wc32.Column, wc32.Label));
+
+            // Sleeper34: A01-A17 (x1.0), B01-B17 (x0.95)
+            var s34 = SeatMapService.GenerateSeatTemplate(VehicleLayoutType.Sleeper34, 34, basePrice);
+            Assert.Equal(34, s34.Count);
+            Assert.Equal(Enumerable.Range(1, 17).Select(i => $"A{i:D2}"), s34.Where(s => s.Floor == 1).Select(s => s.SeatCode));
+            Assert.Equal(Enumerable.Range(1, 17).Select(i => $"B{i:D2}"), s34.Where(s => s.Floor == 2).Select(s => s.SeatCode));
+            Assert.All(s34.Where(s => s.Floor == 1), s => Assert.Equal(basePrice, s.FinalPrice));
+            Assert.All(s34.Where(s => s.Floor == 2), s => Assert.Equal(basePrice * 0.95m, s.FinalPrice));
+            Assert.Empty(SeatMapService.GenerateFacilityTemplate(VehicleLayoutType.Sleeper34));
+        }
+
+        [Fact]
+        public async Task GetVehicleSeatMapAsync_MapsPaidToBooked_PendingToHolding_CancelledToAvailable_AndMatchesByHour()
+        {
+            using var db = QuanLyVanTai.Tests.Helpers.TestDbContextFactory.Create();
+            await QuanLyVanTai.Tests.Helpers.SeedData.SeedBasicAsync(db);
+            var dep = new DateTime(2026, 12, 30, 10, 0, 0);
+
+            db.Tickets.AddRange(
+                new QuanLyVanTai.DAL.Models.Ticket { TicketCode = "SM_PD1", CustomerName = "Paid", CustomerPhone = "0901111111", RouteId = 1, VehicleId = 1, SeatNumber = "a01", Price = 350000, PaymentStatus = "Paid", TicketStatus = "Booked", DepartureTime = dep.AddMinutes(15) },
+                new QuanLyVanTai.DAL.Models.Ticket { TicketCode = "SM_HD1", CustomerName = "Pending", CustomerPhone = "0901111112", RouteId = 1, VehicleId = 1, SeatNumber = "A02", Price = 350000, PaymentStatus = "Pending", TicketStatus = "Booked", DepartureTime = dep.AddMinutes(45) },
+                new QuanLyVanTai.DAL.Models.Ticket { TicketCode = "SM_CN1", CustomerName = "Cancelled", CustomerPhone = "0901111113", RouteId = 1, VehicleId = 1, SeatNumber = "A03", Price = 350000, PaymentStatus = "Refunded", TicketStatus = "Cancelled", DepartureTime = dep },
+                new QuanLyVanTai.DAL.Models.Ticket { TicketCode = "SM_OH1", CustomerName = "OtherHour", CustomerPhone = "0901111114", RouteId = 1, VehicleId = 1, SeatNumber = "A04", Price = 350000, PaymentStatus = "Paid", TicketStatus = "Booked", DepartureTime = dep.AddHours(1) }
+            );
+            await db.SaveChangesAsync();
+
+            var seatMapService = new SeatMapService(db);
+            var map = await seatMapService.GetVehicleSeatMapAsync(1, dep);
+
+            Assert.Equal(SeatState.Booked, map.Seats.Single(s => s.SeatCode == "A01").State);
+            Assert.Equal(SeatState.Holding, map.Seats.Single(s => s.SeatCode == "A02").State);
+            Assert.Equal(SeatState.Available, map.Seats.Single(s => s.SeatCode == "A03").State);
+            Assert.Equal(SeatState.Available, map.Seats.Single(s => s.SeatCode == "A04").State);
+            Assert.Equal(350000m, map.BasePrice);
+        }
+
+        [Fact]
+        public async Task GetVehicleSeatMapAsync_HandlesUnassignedRoute_MismatchedSeats_AndEmptyTrip()
+        {
+            using var db = QuanLyVanTai.Tests.Helpers.TestDbContextFactory.Create();
+            await QuanLyVanTai.Tests.Helpers.SeedData.SeedBasicAsync(db);
+            // Xe id=2 chưa gán tuyến (RouteId = null), 24 chỗ
+            db.Vehicles.Add(new QuanLyVanTai.DAL.Models.Vehicle
+            {
+                Id = 99, LicensePlate = "29B-MISMATCH", VehicleType = "Giường nằm 34 chỗ",
+                TotalSeats = 22, Status = "Ready", RouteId = null
+            });
+            await db.SaveChangesAsync();
+
+            var seatMapService = new SeatMapService(db);
+            var dep = new DateTime(2026, 12, 31, 8, 0, 0);
+
+            var freeMap = await seatMapService.GetVehicleSeatMapAsync(2, dep, basePrice: 280000m);
+            Assert.Equal(280000m, freeMap.BasePrice);
+            Assert.Equal(24, freeMap.Seats.Count);
+            Assert.All(freeMap.Seats, s => Assert.Equal(SeatState.Available, s.State));
+
+            var mismatchMap = await seatMapService.GetVehicleSeatMapAsync(99, dep, basePrice: 260000m);
+            Assert.Equal(VehicleLayoutType.Sleeper34, mismatchMap.LayoutType);
+            Assert.Equal(34, mismatchMap.Seats.Count);
+            Assert.All(mismatchMap.Seats, s => Assert.Equal(SeatState.Available, s.State));
+        }
+
+        [Fact]
+        public async Task BookTicketsAsync_UsesExactPerSeatPrices_AndRoundsPromoRemainderCorrectly()
+        {
+            using var db = QuanLyVanTai.Tests.Helpers.TestDbContextFactory.Create();
+            await QuanLyVanTai.Tests.Helpers.SeedData.SeedBasicAsync(db);
+            await QuanLyVanTai.Tests.Helpers.SeedData.SeedPromotionsAsync(db);
+            db.Vehicles.Add(new QuanLyVanTai.DAL.Models.Vehicle
+            {
+                Id = 50, LicensePlate = "29B-VIP24", VehicleType = "Giường nằm 24 chỗ",
+                TotalSeats = 24, Status = "Ready", RouteId = 1
+            });
+            await db.SaveChangesAsync();
+
+            var bookingService = new CustomerBookingService(db);
+            var dep = DateTime.Today.AddDays(3).AddHours(9);
+
+            // Sleeper34: A01 (350,000) + B01 (350,000 * 0.95 = 332,500) = 682,500; VIP10 (-10%) = 68,250 -> 614,250
+            var s34Res = await bookingService.BookTicketsAsync(new BookingRequestDto
+            {
+                CustomerName = "Khách Đa Tầng",
+                CustomerPhone = "0905123456",
+                RouteId = 1,
+                VehicleId = 1,
+                DepartureTime = dep,
+                SelectedSeats = ["a01", "b01"],
+                PromotionCode = "VIP10"
+            });
+            Assert.True(s34Res.Success, s34Res.Message);
+            Assert.Equal(682500m, s34Res.TotalAmount);
+            Assert.Equal(68250m, s34Res.DiscountAmount);
+            Assert.Equal(614250m, s34Res.FinalAmount);
+            Assert.Equal(s34Res.FinalAmount, db.Tickets.Where(t => s34Res.CreatedTicketIds.Contains(t.Id)).Sum(t => t.Price));
+
+            // Sleeper24 VIP: P01 (350,000 * 1.3 = 455,000) + P13 (350,000 * 1.25 = 437,500) = 892,500
+            var vipRes = await bookingService.BookTicketsAsync(new BookingRequestDto
+            {
+                CustomerName = "Khách Cabin VIP",
+                CustomerPhone = "0905654321",
+                RouteId = 1,
+                VehicleId = 50,
+                DepartureTime = dep,
+                SelectedSeats = ["P01", "P13"]
+            });
+            Assert.True(vipRes.Success, vipRes.Message);
+            Assert.Equal(892500m, vipRes.TotalAmount);
+            Assert.Equal(0m, vipRes.DiscountAmount);
+            Assert.Equal(892500m, vipRes.FinalAmount);
+            Assert.Equal(892500m, db.Tickets.Where(t => vipRes.CreatedTicketIds.Contains(t.Id)).Sum(t => t.Price));
+        }
+
+        [Fact]
+        public async Task BookTicketsAsync_CancellingPendingFreesSeat_AndBlocksDuplicateRequestOrSameHourMinutes()
+        {
+            using var db = QuanLyVanTai.Tests.Helpers.TestDbContextFactory.Create();
+            await QuanLyVanTai.Tests.Helpers.SeedData.SeedBasicAsync(db);
+            var bookingService = new CustomerBookingService(db);
+            var seatMapService = new SeatMapService(db);
+            var dep = DateTime.Today.AddDays(4).AddHours(14);
+
+            // Trùng ghế trong cùng 1 request -> chặn
+            var dupReq = await bookingService.BookTicketsAsync(new BookingRequestDto
+            {
+                CustomerName = "Khách Trùng",
+                CustomerPhone = "0901234567",
+                RouteId = 1,
+                VehicleId = 1,
+                DepartureTime = dep,
+                SelectedSeats = ["A05", " a05 "]
+            });
+            Assert.False(dupReq.Success);
+
+            // Đặt giữ chỗ Pending -> ghế chuyển sang Holding và chặn đặt lệch phút cùng khung giờ
+            var pending = await bookingService.BookTicketsAsync(new BookingRequestDto
+            {
+                CustomerName = "Khách Giữ Chỗ",
+                CustomerPhone = "0901234567",
+                RouteId = 1,
+                VehicleId = 1,
+                DepartureTime = dep.AddMinutes(10),
+                SelectedSeats = ["A05"],
+                PaymentStatus = "Pending"
+            });
+            Assert.True(pending.Success);
+            Assert.Equal(SeatState.Holding, (await seatMapService.GetVehicleSeatMapAsync(1, dep)).Seats.Single(s => s.SeatCode == "A05").State);
+
+            var secondSameHour = await bookingService.BookTicketsAsync(new BookingRequestDto
+            {
+                CustomerName = "Khách Thứ Hai",
+                CustomerPhone = "0907654321",
+                RouteId = 1,
+                VehicleId = 1,
+                DepartureTime = dep.AddMinutes(35),
+                SelectedSeats = ["A05"],
+                PaymentStatus = "Paid"
+            });
+            Assert.False(secondSameHour.Success);
+
+            // Hủy thanh toán Pending -> ghế giải phóng về Available và đặt lại được
+            bool cancelled = await bookingService.CancelPendingTicketsAsync(pending.CreatedTicketIds, "Hủy giao dịch test");
+            Assert.True(cancelled);
+            Assert.Equal(SeatState.Available, (await seatMapService.GetVehicleSeatMapAsync(1, dep)).Seats.Single(s => s.SeatCode == "A05").State);
+
+            var rebook = await bookingService.BookTicketsAsync(new BookingRequestDto
+            {
+                CustomerName = "Khách Đặt Lại",
+                CustomerPhone = "0907654321",
+                RouteId = 1,
+                VehicleId = 1,
+                DepartureTime = dep,
+                SelectedSeats = ["A05"],
+                PaymentStatus = "Paid"
+            });
+            Assert.True(rebook.Success, rebook.Message);
+            Assert.Equal(SeatState.Booked, (await seatMapService.GetVehicleSeatMapAsync(1, dep)).Seats.Single(s => s.SeatCode == "A05").State);
+        }
     }
 }
