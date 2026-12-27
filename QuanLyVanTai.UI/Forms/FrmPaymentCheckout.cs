@@ -205,10 +205,14 @@ namespace QuanLyVanTai.UI.Forms
             {
                 if (_isCompleted) return;
 
-                // Kiểm tra xem callback có tương ứng với đơn hàng hiện tại không (hoặc nhận mọi callback nếu mã khớp/rỗng)
-                if (string.IsNullOrWhiteSpace(result.OrderCode) ||
-                    result.OrderCode.Equals(_orderCode, StringComparison.OrdinalIgnoreCase) ||
-                    _orderCode.Contains(result.OrderCode, StringComparison.OrdinalIgnoreCase))
+                // Bỏ qua callback sai chữ ký hoặc không đúng mã đơn hiện tại
+                if (!result.IsSignatureValid)
+                {
+                    Debug.WriteLine($"[FrmPaymentCheckout] Bỏ qua callback sai chữ ký (OrderCode={result.OrderCode}, Gateway={result.Gateway})");
+                    return;
+                }
+
+                if (string.Equals(result.OrderCode, _orderCode, StringComparison.OrdinalIgnoreCase))
                 {
                     await ProcessCompletedPaymentAsync(result);
                 }

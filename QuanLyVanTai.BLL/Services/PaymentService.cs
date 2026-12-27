@@ -100,6 +100,15 @@ namespace QuanLyVanTai.BLL.Services
                         .Where(t => ticketIds.Contains(t.Id))
                         .ToListAsync();
 
+                    decimal expectedAmount = tickets.Sum(t => t.Price);
+                    if (callbackResult.Amount > 0 && callbackResult.Amount != expectedAmount)
+                    {
+                        System.Diagnostics.Debug.WriteLine(
+                            $"[PaymentService] Từ chối callback sai số tiền: nhận {callbackResult.Amount:N0} đ, cần {expectedAmount:N0} đ (đơn {callbackResult.OrderCode})");
+                        await transaction.RollbackAsync();
+                        return false;
+                    }
+
                     foreach (var ticket in tickets)
                     {
                         ticket.PaymentStatus = targetPaymentStatus;
@@ -116,7 +125,7 @@ namespace QuanLyVanTai.BLL.Services
                         OrderCode = callbackResult.OrderCode,
                         Gateway = callbackResult.Gateway,
                         PaymentMethod = $"{callbackResult.Gateway} Sandbox",
-                        Amount = callbackResult.Amount > 0 ? callbackResult.Amount : tickets.Sum(t => t.Price),
+                        Amount = expectedAmount,
                         Status = targetPaymentStatus,
                         OrderInfo = callbackResult.Message,
                         ResponseCode = callbackResult.ResponseCode,
