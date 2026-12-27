@@ -1036,6 +1036,20 @@ namespace QuanLyVanTai.UI.UserControls
                 LoggerService.Error(ex, "Lỗi database khi xuất Excel danh sách tuyến xe.");
                 MessageBox.Show($"Lỗi database khi xuất Excel: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+            catch (IOException ex)
+            {
+                LoggerService.Warning("Không thể ghi file Excel do đang được mở hoặc khóa: {Message}", ex.Message);
+                MessageBox.Show(
+                    "Không thể lưu file Excel vì file đang được mở trong ứng dụng khác hoặc đang bị khóa.\nVui lòng đóng file và thử lại.",
+                    "Không thể ghi file", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                LoggerService.Warning("Không có quyền ghi file Excel: {Message}", ex.Message);
+                MessageBox.Show(
+                    "Không có quyền ghi vào thư mục đã chọn.\nVui lòng chọn thư mục khác và thử lại.",
+                    "Không có quyền ghi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
             catch (Exception ex)
             {
                 LoggerService.Error(ex, "Lỗi xuất Excel danh sách tuyến xe.");
@@ -1085,6 +1099,20 @@ namespace QuanLyVanTai.UI.UserControls
             {
                 LoggerService.Error(ex, "Lỗi database khi xuất JSON danh sách tuyến xe.");
                 MessageBox.Show($"Lỗi database khi xuất JSON: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            catch (IOException ex)
+            {
+                LoggerService.Warning("Không thể ghi file JSON do đang được mở hoặc khóa: {Message}", ex.Message);
+                MessageBox.Show(
+                    "Không thể lưu file JSON vì file đang được mở trong ứng dụng khác hoặc đang bị khóa.\nVui lòng đóng file và thử lại.",
+                    "Không thể ghi file", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                LoggerService.Warning("Không có quyền ghi file JSON: {Message}", ex.Message);
+                MessageBox.Show(
+                    "Không có quyền ghi vào thư mục đã chọn.\nVui lòng chọn thư mục khác và thử lại.",
+                    "Không có quyền ghi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception ex)
             {
@@ -1143,6 +1171,20 @@ namespace QuanLyVanTai.UI.UserControls
             {
                 LoggerService.Error(ex, "Lỗi database khi xuất danh sách tuyến xe ra thư mục.");
                 MessageBox.Show($"Lỗi database khi xuất file: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            catch (IOException ex)
+            {
+                LoggerService.Warning("Không thể ghi file xuất ra thư mục do đang được mở hoặc khóa: {Message}", ex.Message);
+                MessageBox.Show(
+                    "Không thể lưu file vì file đích đang được mở trong ứng dụng khác hoặc đang bị khóa.\nVui lòng đóng file và thử lại.",
+                    "Không thể ghi file", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                LoggerService.Warning("Không có quyền ghi vào thư mục xuất: {Message}", ex.Message);
+                MessageBox.Show(
+                    "Không có quyền ghi vào thư mục đã chọn.\nVui lòng chọn thư mục khác và thử lại.",
+                    "Không có quyền ghi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception ex)
             {

@@ -826,6 +826,20 @@ namespace QuanLyVanTai.UI.UserControls
                     });
                 }
             }
+            catch (IOException ex)
+            {
+                LoggerService.Warning("Không thể ghi file PDF do đang được mở hoặc khóa: {Message}", ex.Message);
+                MessageBox.Show(
+                    UiTranslator.Translate("Không thể lưu file PDF vì file đang được mở trong ứng dụng khác (ví dụ Acrobat/trình duyệt) hoặc đang bị khóa.\nVui lòng đóng file và thử lại."),
+                    UiTranslator.Translate("Không thể ghi file"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                LoggerService.Warning("Không có quyền ghi file PDF: {Message}", ex.Message);
+                MessageBox.Show(
+                    UiTranslator.Translate("Không có quyền ghi vào thư mục đã chọn.\nVui lòng chọn thư mục khác và thử lại."),
+                    UiTranslator.Translate("Không có quyền ghi"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
             catch (Exception ex)
             {
                 MessageBox.Show($"Lỗi xuất báo cáo PDF: {ex.Message}", UiTranslator.Translate("Lỗi"), MessageBoxButtons.OK, MessageBoxIcon.Error);
