@@ -409,11 +409,14 @@ QuanLyVanTai/
 
 ### 12.2. Phân công thực hiện nhóm
 
-| Thành viên / Nhóm phụ trách | Hạng mục & Phân hệ đảm nhận |
-| --- | --- |
-| **Thành viên A** | • Báo cáo Doanh thu PDF chèn Logo Header mọi trang & Xem trước khi in (`PrintPreviewDialog` - F1)<br>• Bản đồ lộ trình tương tác: Tự động Geocoding có cache, Marker Clustering & Xuất ảnh bản đồ PNG (G2)<br>• Kiểm tra dữ liệu nhập `ErrorProvider` (Phương tiện & Trạm dừng GPS)<br>• Đóng gói bộ cài ClickOnce, `UpdateCheckService`, kiểm chứng Auto-Migration, bộ script SQL & tài liệu `README.md` (H3) |
-| **Thành viên B** | • Kiến trúc Dependency Injection (`ServiceCollectionExtensions`), tích hợp cổng thanh toán trực tuyến VNPay / MoMo Sandbox (G1), thông báo Email (`SMTP` / `SendGrid`), SMS & khay hệ thống (`TrayNotificationService` - G5) |
-| **Thành viên C** | • Xác thực & Bảo mật (`PBKDF2`, `DPAPI`, phân quyền RBAC 3 vai trò, hợp nhất vai trò Quản lý), Điều độ lịch trình & Phân công tài xế, Sơ đồ ghế bán vé & Check-in QR, Trợ lý ảo AI Chatbot (`Gemini` / `OpenAI` - G4) & Báo cáo ADO.NET |
+| STT | Họ và tên | Nội dung công việc | Nhận xét | Đóng góp |
+| :---: | --- | --- | --- | :---: |
+| 1 | **Ngô Thanh Tiến** | Khảo sát nghiệp vụ, phân tích và thiết kế hệ thống; khởi tạo solution, kiến trúc ba lớp và DbContext EF Core; CRUD danh mục, lập lịch trình và phân công nhân sự; nhập/xuất Excel; gộp vai trò, phân quyền, đa ngôn ngữ; script SQL và dữ liệu mẫu; điều phối nhóm, tích hợp nhánh và kiểm thử tổng thể. | Hoàn thành toàn bộ các hạng mục | 20% |
+| 2 | **Nguyễn Ngọc Tiên** | Thiết kế thực thể, ánh xạ Fluent API và migration sinh cơ sở dữ liệu; xây dựng dữ liệu mẫu ban đầu (tài khoản, tuyến, trạm, xe, chuyến, khuyến mãi, vé) phục vụ kiểm thử; giao diện khách hàng, vẽ sơ đồ ghế GDI+; xử lý đặt vé, tính tiền và kiểm tra dữ liệu; xuất vé điện tử PDF kèm mã QR; kiểm thử các luồng chức năng và viết báo cáo đồ án. | Hoàn thành đầy đủ nhiệm vụ | 20% |
+| 3 | **Nguyễn Thanh Huy** | Giao diện đăng nhập, đăng ký và kiểm tra nhập liệu (`ErrorProvider`); hạ tầng đa ngôn ngữ; logging, xử lý ngoại lệ toàn cục; đổi mật khẩu, hồ sơ cá nhân; AI Chatbot Gemini phản hồi dạng streaming; chuẩn hóa HTTP client cho VNPay/MoMo (`BaseAddress`, retry, caching); SMS OTP, thông báo system tray, lưu lịch sử gửi; kiểm thử nhóm chức năng danh mục và điều độ. | Hoàn thành đầy đủ nhiệm vụ | 20% |
+| 4 | **Bùi Hữu Hùng** | Giao diện quản lý Tuyến xe, Phương tiện – Trạm dừng, Nhân sự và Giá vé/Khuyến mãi; Dashboard biểu đồ doanh thu (`LiveCharts2`); bộ lọc tìm kiếm đa tiêu chí; check-in hành khách bằng quét mã QR; kiểm tra nhập liệu Chuyến xe, Vé, Nhân sự; kiểm thử quản lý vé, bán vé quầy, sơ đồ ghế, giữ chỗ và QR Check-in. | Hoàn thành đầy đủ nhiệm vụ | 20% |
+| 5 | **Trần Minh Huấn** | Form Main, màu sắc – font chữ – icon và Base Form; thanh toán VNPay/MoMo sandbox; bản đồ lộ trình (geocoding, cluster marker, xuất ảnh); gửi vé điện tử qua email SMTP; PDF báo cáo doanh thu có logo và xem trước bản in; bộ cài ClickOnce/MSIX, tự kiểm tra phiên bản, migration tự động và README; kiểm thử Dashboard, Khuyến mãi, Báo cáo và xuất PDF/Excel/JSON. | Hoàn thành đầy đủ nhiệm vụ | 20% |
+| | | **Tổng cộng** | | **100%** |
 
 ---
 
