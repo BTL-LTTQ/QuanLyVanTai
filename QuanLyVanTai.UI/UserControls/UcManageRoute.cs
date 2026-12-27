@@ -61,6 +61,12 @@ namespace QuanLyVanTai.UI.UserControls
         private bool _isReloadingRoutes = false;
         private System.Windows.Forms.Timer? _searchDebounceTimer;
 
+        private const int RoutePageSize = 20;
+        private int _currentPage = 1;
+        private int _totalPages = 1;
+        private List<RouteListDto> _loadedRoutes = [];
+        private string? _loadedRouteKeyword;
+
         public UcManageRoute()
         {
             InitializeComponent();
@@ -95,6 +101,7 @@ namespace QuanLyVanTai.UI.UserControls
             cboStatus.ValueMember = nameof(RouteStatusOption.Code);
             cboStatus.DataSource = RouteStatusOptions.ToList();
             cboStatus.SelectedValue = string.IsNullOrWhiteSpace(currentStatus) ? "Active" : currentStatus;
+            UpdatePageInfo();
             _ = RefreshDashboardStatsAsync();
         }
 
@@ -137,6 +144,8 @@ namespace QuanLyVanTai.UI.UserControls
             ThemeConfig.StyleButton(btnExport, ButtonRole.Outline, IconChar.FileExcel);
             ThemeConfig.StyleButton(btnImport, ButtonRole.Outline, IconChar.FileImport);
             ThemeConfig.StyleButton(btnCancelExcel, ButtonRole.Danger, IconChar.Stop);
+            ThemeConfig.StyleButton(btnPrevPage, ButtonRole.Outline, IconChar.ChevronLeft);
+            ThemeConfig.StyleButton(btnNextPage, ButtonRole.Outline, IconChar.ChevronRight);
 
             // Attach Real-time Highlight Helper
             ThemeConfig.StyleDataGridView(dgvRoutes);
@@ -198,6 +207,8 @@ namespace QuanLyVanTai.UI.UserControls
         private void SetupEvents()
         {
             dgvRoutes.SelectionChanged += dgvRoutes_SelectionChanged;
+            btnPrevPage.Click += (s, e) => ChangePage(_currentPage - 1);
+            btnNextPage.Click += (s, e) => ChangePage(_currentPage + 1);
 
             // Real-time search debounce để tránh gọi song song chồng chéo lên DataGridView/DbContext
             txtSearch.TextChanged += (s, e) => ScheduleRouteSearch();
@@ -366,40 +377,87 @@ namespace QuanLyVanTai.UI.UserControls
             _isReloadingRoutes = true;
             try
             {
-                int? currentId = _selectedRouteId;
                 var routes = await _routeService.GetRouteListAsync(keyword);
+                _loadedRoutes = routes;
 
-                dgvRoutes.Rows.Clear();
-                foreach (var r in routes)
+                if (!string.Equals(keyword ?? string.Empty, _loadedRouteKeyword ?? string.Empty, StringComparison.Ordinal))
                 {
-                    string updatedInfo = r.CreatedBy ?? "quanly";
-
-                    int rowIndex = dgvRoutes.Rows.Add(
-                        r.Id,
-                        r.RouteCode,
-                        r.RouteName,
-                        $"{r.DistanceKm:N1}",
-                        $"{r.EstimatedHours:N1}",
-                        $"{r.BasePrice:N0}",
-                        r.StationCount,
-                        r.VehicleCount,
-                        r.Status,
-                        updatedInfo
-                    );
-
-                    if (currentId.HasValue && r.Id == currentId.Value)
-                        dgvRoutes.Rows[rowIndex].Selected = true;
+                    _loadedRouteKeyword = keyword;
+                    _currentPage = 1;
                 }
 
-                if (dgvRoutes.SelectedRows.Count == 0 && dgvRoutes.Rows.Count > 0)
-                    dgvRoutes.Rows[0].Selected = true;
+                int targetIndex = _selectedRouteId.HasValue
+                    ? _loadedRoutes.FindIndex(r => r.Id == _selectedRouteId.Value)
+                    : -1;
+                if (targetIndex >= 0)
+                    _currentPage = targetIndex / RoutePageSize + 1;
 
+                RenderRoutesPage();
                 SetFormEditable(false);
             }
             finally
             {
                 _isReloadingRoutes = false;
             }
+        }
+
+        private void ChangePage(int page)
+        {
+            if (!dgvRoutes.Enabled) return;
+            int target = Math.Clamp(page, 1, _totalPages);
+            if (target == _currentPage) return;
+            _currentPage = target;
+            RenderRoutesPage();
+            SetFormEditable(false);
+        }
+
+        private void RenderRoutesPage()
+        {
+            int totalPages = Math.Max(1, (int)Math.Ceiling(_loadedRoutes.Count / (double)RoutePageSize));
+            _currentPage = Math.Clamp(_currentPage, 1, totalPages);
+            _totalPages = totalPages;
+
+            var pageItems = _loadedRoutes
+                .Skip((_currentPage - 1) * RoutePageSize)
+                .Take(RoutePageSize)
+                .ToList();
+
+            int? currentId = _selectedRouteId;
+            dgvRoutes.Rows.Clear();
+            foreach (var r in pageItems)
+            {
+                string updatedInfo = r.CreatedBy ?? "quanly";
+
+                int rowIndex = dgvRoutes.Rows.Add(
+                    r.Id,
+                    r.RouteCode,
+                    r.RouteName,
+                    $"{r.DistanceKm:N1}",
+                    $"{r.EstimatedHours:N1}",
+                    $"{r.BasePrice:N0}",
+                    r.StationCount,
+                    r.VehicleCount,
+                    r.Status,
+                    updatedInfo
+                );
+
+                if (currentId.HasValue && r.Id == currentId.Value)
+                    dgvRoutes.Rows[rowIndex].Selected = true;
+            }
+
+            if (dgvRoutes.SelectedRows.Count == 0 && dgvRoutes.Rows.Count > 0)
+                dgvRoutes.Rows[0].Selected = true;
+
+            UpdatePageInfo();
+        }
+
+        private void UpdatePageInfo()
+        {
+            lblPageInfo.Text = _loadedRoutes.Count == 0
+                ? UiTranslator.Translate("Trang 1/1 • 0 bản ghi")
+                : string.Format(UiTranslator.Translate("Trang {0}/{1} • {2} bản ghi"), _currentPage, _totalPages, _loadedRoutes.Count);
+            btnPrevPage.Enabled = _currentPage > 1;
+            btnNextPage.Enabled = _currentPage < _totalPages;
         }
 
         /// <summary>
@@ -492,6 +550,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnSave.Enabled = editable;
             btnCancel.Enabled = editable;
             dgvRoutes.Enabled = !editable;
+            pnlPagination.Enabled = !editable;
         }
 
         private void StartAddNew()
@@ -988,6 +1047,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnDelete.Enabled = !enabled;
             btnHistory.Enabled = !enabled;
             dgvRoutes.Enabled = !enabled;
+            pnlPagination.Enabled = !enabled;
         }
 
         /// <summary>

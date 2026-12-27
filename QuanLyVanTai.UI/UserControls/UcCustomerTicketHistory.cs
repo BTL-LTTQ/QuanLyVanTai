@@ -18,6 +18,10 @@ namespace QuanLyVanTai.UI.UserControls
         private List<TicketDisplayModel> _displayedTickets = new();
         private readonly int? _accountScopeId;
 
+        private const int HistoryPageSize = 20;
+        private int _currentPage = 1;
+        private int _totalPages = 1;
+
         // Mã lọc theo vị trí combo: không phụ thuộc chữ hiển thị (bị dịch khi đổi ngôn ngữ)
         private static readonly string?[] StatusFilterCodes = [null, "Booked", "Cancelled", "Completed"];
 
@@ -42,6 +46,9 @@ namespace QuanLyVanTai.UI.UserControls
 
             SetupUi();
             WireEvents();
+
+            CultureHelper.CultureChanged += OnCultureChanged;
+            this.Disposed += (_, _) => CultureHelper.CultureChanged -= OnCultureChanged;
 
             if (!string.IsNullOrWhiteSpace(searchKeyword))
             {
@@ -68,6 +75,8 @@ namespace QuanLyVanTai.UI.UserControls
             ThemeConfig.StyleButton(btnChiTiet, ButtonRole.Primary, IconChar.CircleInfo);
             ThemeConfig.StyleButton(btnTimKiem, ButtonRole.Primary, IconChar.Search);
             ThemeConfig.StyleButton(btnLamMoi, ButtonRole.Secondary, IconChar.RotateLeft);
+            ThemeConfig.StyleButton(btnPrevPage, ButtonRole.Outline, IconChar.ChevronLeft);
+            ThemeConfig.StyleButton(btnNextPage, ButtonRole.Outline, IconChar.ChevronRight);
             ThemeConfig.StyleButton(btnInVe, ButtonRole.Outline, IconChar.Print);
             ThemeConfig.StyleButton(btnGuiEmail, ButtonRole.Outline, IconChar.Envelope);
             ThemeConfig.StyleButton(btnHuyVe, ButtonRole.Danger, IconChar.Trash);
@@ -100,6 +109,9 @@ namespace QuanLyVanTai.UI.UserControls
 
             cboTrangThai.SelectedIndexChanged += async (s, e) => await LoadTicketsAsync();
 
+            btnPrevPage.Click += (s, e) => ChangePage(_currentPage - 1);
+            btnNextPage.Click += (s, e) => ChangePage(_currentPage + 1);
+
             btnChiTiet.Click += (s, e) => ViewSelectedTicketDetail();
             btnInVe.Click += async (s, e) => await PrintSelectedTicketAsync();
             btnGuiEmail.Click += async (s, e) => await EmailSelectedTicketAsync();
@@ -124,7 +136,7 @@ namespace QuanLyVanTai.UI.UserControls
             await LoadTicketsAsync();
         }
 
-        public async Task LoadTicketsAsync()
+        public async Task LoadTicketsAsync(bool keepPage = false)
         {
             SetStatus("Đang tải danh sách vé...", true);
             try
@@ -178,18 +190,63 @@ namespace QuanLyVanTai.UI.UserControls
                     CreatedAtDisplay = t.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
                 }).ToList();
 
-                dgvTickets.DataSource = null;
-                dgvTickets.AutoGenerateColumns = false;
-                dgvTickets.DataSource = _displayedTickets;
+                if (!keepPage)
+                {
+                    _currentPage = 1;
+                }
+                RenderTicketsPage();
 
                 SetStatus(string.Format(UiTranslator.Translate("Tổng cộng: {0} vé"), _displayedTickets.Count), false);
-                UpdateActionButtonsState();
             }
             catch (Exception ex)
             {
                 SetStatus("Lỗi tải vé", false);
                 MessageBox.Show("Lỗi tải danh sách lịch sử vé: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void ChangePage(int page)
+        {
+            int target = Math.Clamp(page, 1, _totalPages);
+            if (target == _currentPage) return;
+            _currentPage = target;
+            RenderTicketsPage();
+        }
+
+        private void RenderTicketsPage()
+        {
+            int totalPages = Math.Max(1, (int)Math.Ceiling(_displayedTickets.Count / (double)HistoryPageSize));
+            _currentPage = Math.Clamp(_currentPage, 1, totalPages);
+            _totalPages = totalPages;
+
+            var pageItems = _displayedTickets.Skip((_currentPage - 1) * HistoryPageSize).Take(HistoryPageSize).ToList();
+
+            dgvTickets.DataSource = null;
+            dgvTickets.AutoGenerateColumns = false;
+            dgvTickets.DataSource = pageItems;
+
+            UpdatePageInfo();
+            UpdateActionButtonsState();
+        }
+
+        private void UpdatePageInfo()
+        {
+            lblPageInfo.Text = _displayedTickets.Count == 0
+                ? UiTranslator.Translate("Trang 1/1 • 0 bản ghi")
+                : string.Format(UiTranslator.Translate("Trang {0}/{1} • {2} bản ghi"), _currentPage, _totalPages, _displayedTickets.Count);
+            btnPrevPage.Enabled = _currentPage > 1;
+            btnNextPage.Enabled = _currentPage < _totalPages;
+        }
+
+        private void OnCultureChanged()
+        {
+            if (IsDisposed || Disposing) return;
+            if (InvokeRequired)
+            {
+                Invoke(new Action(OnCultureChanged));
+                return;
+            }
+            UpdatePageInfo();
         }
 
         private async Task PrintSelectedTicketAsync()
@@ -443,7 +500,7 @@ namespace QuanLyVanTai.UI.UserControls
                 if (result.Success)
                 {
                     MessageBox.Show(result.Message, "Hủy Vé Thành Công", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    await LoadTicketsAsync();
+                    await LoadTicketsAsync(keepPage: true);
                 }
                 else
                 {
@@ -486,7 +543,7 @@ namespace QuanLyVanTai.UI.UserControls
             detailForm.ShowDialog(this.FindForm());
             if (detailForm.WasCancelled)
             {
-                _ = LoadTicketsAsync();
+                _ = LoadTicketsAsync(keepPage: true);
             }
         }
 

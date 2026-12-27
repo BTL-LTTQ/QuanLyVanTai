@@ -29,10 +29,17 @@ namespace QuanLyVanTai.UI.UserControls
         private string? _selectedRecurrenceGroupId = null;
         private DateTime _selectedDepartureTime = DateTime.Now;
 
-        private List<ScheduleListDto> _allSchedules = [];
         private List<RouteListDto> _allRoutes = [];
         private List<VehicleListDto> _routeVehicles = [];
         private List<DriverLookupDto> _allDrivers = [];
+
+        private const int SchedulePageSize = 20;
+        private int _currentPage = 1;
+        private int _totalPages = 1;
+        private int _totalRecords = 0;
+        private List<ScheduleListDto> _pageSchedules = [];
+        private int _reloadVersion = 0;
+        private int _searchVersion = 0;
 
         private sealed class LookupItem
         {
@@ -85,6 +92,7 @@ namespace QuanLyVanTai.UI.UserControls
                 return;
             }
             dgvSchedules.Invalidate();
+            UpdatePageInfo();
             // Refresh combo box display strings without triggering reload
             _suppressComboEvents = true;
             try
@@ -135,6 +143,8 @@ namespace QuanLyVanTai.UI.UserControls
             ThemeConfig.StyleButton(btnSave, ButtonRole.Primary, IconChar.FloppyDisk);
             ThemeConfig.StyleButton(btnCancel, ButtonRole.Secondary, IconChar.Times);
             ThemeConfig.StyleButton(btnRefresh, ButtonRole.Secondary, IconChar.RotateRight);
+            ThemeConfig.StyleButton(btnPrevPage, ButtonRole.Outline, IconChar.ChevronLeft);
+            ThemeConfig.StyleButton(btnNextPage, ButtonRole.Outline, IconChar.ChevronRight);
 
             ThemeConfig.StyleDataGridView(dgvSchedules);
             dgvSchedules.CellFormatting += DgvSchedules_CellFormatting;
@@ -162,6 +172,8 @@ namespace QuanLyVanTai.UI.UserControls
         private void SetupEvents()
         {
             dgvSchedules.SelectionChanged += dgvSchedules_SelectionChanged;
+            btnPrevPage.Click += async (s, e) => await ChangePageAsync(_currentPage - 1);
+            btnNextPage.Click += async (s, e) => await ChangePageAsync(_currentPage + 1);
 
             btnAdd.Click += (s, e) => StartAddNew();
             btnEdit.Click += (s, e) => StartEdit();
@@ -170,15 +182,26 @@ namespace QuanLyVanTai.UI.UserControls
             btnDelete.Click += async (s, e) => await CancelSelectedScheduleAsync();
             btnRefresh.Click += async (s, e) => await ReloadSchedulesAsync();
 
-            // Lọc / tìm kiếm chạy trên tập dữ liệu đã tải (client-side)
-            txtSearch.TextChanged += (s, e) => ApplyGridFilter();
+            // Lọc / tìm kiếm (phân trang phía DB — gõ từ khóa chờ 250ms rồi tải lại trang 1)
+            txtSearch.TextChanged += (s, e) => OnSearchChanged();
             cboLocTrangThai.SelectedIndexChanged += async (s, e) =>
             {
                 if (!_suppressComboEvents)
+                {
+                    _currentPage = 1;
                     await ReloadSchedulesAsync();
+                }
             };
-            dtpTuNgay.ValueChanged += async (s, e) => await ReloadSchedulesAsync();
-            dtpDenNgay.ValueChanged += async (s, e) => await ReloadSchedulesAsync();
+            dtpTuNgay.ValueChanged += async (s, e) =>
+            {
+                _currentPage = 1;
+                await ReloadSchedulesAsync();
+            };
+            dtpDenNgay.ValueChanged += async (s, e) =>
+            {
+                _currentPage = 1;
+                await ReloadSchedulesAsync();
+            };
 
             // Khi đổi tuyến → nạp lại danh sách xe thuộc tuyến đó và tính lại giờ đến
             cboTuyen.SelectedIndexChanged += async (s, e) => await OnRouteChangedAsync();
@@ -387,9 +410,10 @@ namespace QuanLyVanTai.UI.UserControls
             dtpDuKienDen.Value = dtpKhoiHanh.Value.AddHours(hours);
         }
 
-        private async Task ReloadSchedulesAsync()
+        private async Task ReloadSchedulesAsync(bool keepSelection = true)
         {
-            int? keepId = _selectedScheduleId;
+            int version = ++_reloadVersion;
+            int? keepId = keepSelection ? _selectedScheduleId : null;
             try
             {
                 BeginBusy(true, "Đang tải lịch trình...");
@@ -397,44 +421,69 @@ namespace QuanLyVanTai.UI.UserControls
                 DateTime from = dtpTuNgay.Value.Date;
                 DateTime to = dtpDenNgay.Value.Date.AddDays(1);
                 string? status = (cboLocTrangThai.SelectedItem as StatusItem)?.Value;
+                string? keyword = txtSearch.Text.Trim();
 
-                _allSchedules = await _scheduleService.GetSchedulesAsync(from, to, status);
+                var result = await _scheduleService.GetSchedulesPagedAsync(
+                    from, to, status, keyword, _currentPage, SchedulePageSize, keepId: keepId);
+                if (version != _reloadVersion || IsDisposed || Disposing)
+                    return;
 
-                ApplyGridFilter();
+                _pageSchedules = result.Items;
+                _totalRecords = result.TotalCount;
+                _totalPages = result.TotalPages;
+                _currentPage = result.Page;
+                UpdateStats(result.Stats);
+                RenderSchedulesPage();
 
-                if (keepId.HasValue && dgvSchedules.Rows.Count > 0)
+                if (keepId.HasValue && _pageSchedules.Any(s => s.Id == keepId.Value))
                     SelectRowById(keepId.Value);
             }
             catch (DataAccessException ex)
             {
-                MessageBox.Show($"Lỗi truy cập database: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                if (version == _reloadVersion)
+                    MessageBox.Show($"Lỗi truy cập database: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Lỗi tải lịch trình: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                if (version == _reloadVersion)
+                    MessageBox.Show($"Lỗi tải lịch trình: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
-                BeginBusy(false);
+                if (version == _reloadVersion)
+                {
+                    UpdatePageInfo();
+                    BeginBusy(false);
+                }
             }
         }
 
         // ── Hiển thị ──────────────────────────────────────────────────────────
 
-        private void ApplyGridFilter()
+        private async void OnSearchChanged()
         {
-            string keyword = txtSearch.Text.Trim();
-            var data = string.IsNullOrWhiteSpace(keyword)
-                ? _allSchedules
-                : _allSchedules.Where(s =>
-                    Contains(s.ScheduleCode, keyword) ||
-                    Contains(s.RouteName, keyword) ||
-                    Contains(s.RouteCode, keyword) ||
-                    Contains(s.LicensePlate, keyword) ||
-                    Contains(s.PrimaryDriverName, keyword)).ToList();
+            _currentPage = 1;
+            int version = ++_searchVersion;
+            try { await Task.Delay(250); } catch { }
+            if (IsDisposed || Disposing || version != _searchVersion)
+                return;
+            await ReloadSchedulesAsync(keepSelection: false);
+        }
 
+        private async Task ChangePageAsync(int page)
+        {
+            if (!dgvSchedules.Enabled) return;
+            int target = Math.Clamp(page, 1, _totalPages);
+            if (target == _currentPage) return;
+            _currentPage = target;
+            await ReloadSchedulesAsync(keepSelection: false);
+            SetFormEditable(false);
+        }
+
+        private void RenderSchedulesPage()
+        {
             dgvSchedules.Rows.Clear();
-            foreach (var s in data)
+            foreach (var s in _pageSchedules)
             {
                 int rowIndex = dgvSchedules.Rows.Add(
                     s.Id,
@@ -451,20 +500,25 @@ namespace QuanLyVanTai.UI.UserControls
                 dgvSchedules.Rows[rowIndex].Tag = s.Status;
             }
 
-            UpdateStats();
+            UpdatePageInfo();
         }
 
-        private void UpdateStats()
+        private void UpdatePageInfo()
         {
-            lblCard1Val.Text = _allSchedules.Count.ToString();
-            lblCard2Val.Text = _allSchedules.Count(s => s.Status is "Scheduled" or "InProgress").ToString();
-            lblCard3Val.Text = _allSchedules.Count(s => s.Status == "Completed").ToString();
-            lblCard4Val.Text = _allSchedules.Count(s => s.Status is "Delayed" or "Cancelled").ToString();
+            lblPageInfo.Text = _totalRecords == 0
+                ? UiTranslator.Translate("Trang 1/1 • 0 bản ghi")
+                : string.Format(UiTranslator.Translate("Trang {0}/{1} • {2} bản ghi"), _currentPage, _totalPages, _totalRecords);
+            btnPrevPage.Enabled = _currentPage > 1;
+            btnNextPage.Enabled = _currentPage < _totalPages;
         }
 
-        private static bool Contains(string? source, string keyword)
-            => !string.IsNullOrEmpty(source) &&
-               source.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+        private void UpdateStats(ScheduleStatsDto stats)
+        {
+            lblCard1Val.Text = stats.Total.ToString();
+            lblCard2Val.Text = stats.Active.ToString();
+            lblCard3Val.Text = stats.Completed.ToString();
+            lblCard4Val.Text = stats.CancelledOrDelayed.ToString();
+        }
 
         // ── Chọn dòng → hiển thị chi tiết ─────────────────────────────────────
 
@@ -578,6 +632,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnCancel.Enabled = editable;
 
             dgvSchedules.Enabled = !editable;
+            pnlPagination.Enabled = !editable;
         }
 
         private void StartAddNew()

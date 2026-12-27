@@ -26,11 +26,133 @@ namespace QuanLyVanTai.DAL.Repositories
             int? routeId,
             int? vehicleId)
         {
-            var query = _db.Schedules
+            return await BuildSchedulesQuery(from, to, status, routeId, vehicleId, null)
                 .Include(s => s.Route)
                 .Include(s => s.Vehicle)
                 .Include(s => s.DriverAssignments)
                     .ThenInclude(a => a.Driver)
+                .OrderBy(s => s.DepartureTime)
+                .ToListAsync();
+        }
+
+        public async Task<(List<Schedule> Items, int TotalCount)> GetSchedulesPagedAsync(
+            DateTime? from,
+            DateTime? to,
+            string? status,
+            string? keyword,
+            int page,
+            int pageSize,
+            int? routeId = null,
+            int? vehicleId = null)
+        {
+            if (page < 1) page = 1;
+            if (pageSize < 1) pageSize = 20;
+
+            var matchIds = await ResolveKeywordIdsAsync(from, to, status, keyword, routeId, vehicleId);
+            if (matchIds is { Count: 0 })
+                return ([], 0);
+
+            var query = BuildSchedulesQuery(from, to, status, routeId, vehicleId, matchIds);
+            int totalCount = matchIds?.Count ?? await query.CountAsync();
+            if (totalCount == 0)
+                return ([], 0);
+
+            var items = await query
+                .Include(s => s.Route)
+                .Include(s => s.Vehicle)
+                .Include(s => s.DriverAssignments)
+                    .ThenInclude(a => a.Driver)
+                .OrderBy(s => s.DepartureTime)
+                .ThenBy(s => s.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return (items, totalCount);
+        }
+
+        public async Task<Dictionary<string, int>> GetScheduleStatusCountsAsync(
+            DateTime? from,
+            DateTime? to,
+            string? status,
+            int? routeId = null,
+            int? vehicleId = null)
+        {
+            return await BuildSchedulesQuery(from, to, status, routeId, vehicleId, null)
+                .GroupBy(s => s.Status)
+                .Select(g => new { Status = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.Status, x => x.Count);
+        }
+
+        public async Task<int> GetScheduleRankAsync(
+            DateTime? from,
+            DateTime? to,
+            string? status,
+            string? keyword,
+            int scheduleId,
+            int? routeId = null,
+            int? vehicleId = null)
+        {
+            var matchIds = await ResolveKeywordIdsAsync(from, to, status, keyword, routeId, vehicleId);
+            if (matchIds != null && !matchIds.Contains(scheduleId))
+                return -1;
+
+            var target = await _db.Schedules
+                .AsNoTracking()
+                .Where(s => s.Id == scheduleId)
+                .Select(s => new { s.DepartureTime })
+                .FirstOrDefaultAsync();
+            if (target == null)
+                return -1;
+
+            var query = BuildSchedulesQuery(from, to, status, routeId, vehicleId, matchIds);
+            if (matchIds == null && !await query.AnyAsync(s => s.Id == scheduleId))
+                return -1;
+
+            return await query.CountAsync(s =>
+                s.DepartureTime < target.DepartureTime ||
+                (s.DepartureTime == target.DepartureTime && s.Id < scheduleId));
+        }
+
+        /// <summary>
+        /// Lọc từ khóa theo 2 pha: lấy danh sách Id khớp bằng UNION các nhánh (mã chuyến,
+        /// tuyến, biển số, tài xế chính) rồi lọc Schedules theo Id. Tránh OR nhiều bảng
+        /// làm SQL Server quét rất chậm trên tập lịch trình lớn.
+        /// Trả về null nếu không có từ khóa.
+        /// </summary>
+        private async Task<List<int>?> ResolveKeywordIdsAsync(
+            DateTime? from,
+            DateTime? to,
+            string? status,
+            string? keyword,
+            int? routeId,
+            int? vehicleId)
+        {
+            if (string.IsNullOrWhiteSpace(keyword))
+                return null;
+
+            keyword = keyword.Trim();
+            var core = BuildSchedulesQuery(from, to, status, routeId, vehicleId, null);
+
+            return await core.Where(s => s.ScheduleCode.Contains(keyword)).Select(s => s.Id)
+                .Union(core.Where(s => s.Route.RouteCode.Contains(keyword) || s.Route.RouteName.Contains(keyword)).Select(s => s.Id))
+                .Union(core.Where(s => s.Vehicle.LicensePlate.Contains(keyword)).Select(s => s.Id))
+                .Union(core.Where(s => s.DriverAssignments.Any(a =>
+                    a.Role == "Primary" &&
+                    a.AssignmentStatus != "Cancelled" &&
+                    a.Driver.FullName.Contains(keyword))).Select(s => s.Id))
+                .ToListAsync();
+        }
+
+        private IQueryable<Schedule> BuildSchedulesQuery(
+            DateTime? from,
+            DateTime? to,
+            string? status,
+            int? routeId,
+            int? vehicleId,
+            ICollection<int>? ids)
+        {
+            var query = _db.Schedules
                 .AsNoTracking()
                 .AsQueryable();
 
@@ -44,8 +166,10 @@ namespace QuanLyVanTai.DAL.Repositories
                 query = query.Where(s => s.RouteId == routeId.Value);
             if (vehicleId.HasValue)
                 query = query.Where(s => s.VehicleId == vehicleId.Value);
+            if (ids != null)
+                query = query.Where(s => ids.Contains(s.Id));
 
-            return await query.OrderBy(s => s.DepartureTime).ToListAsync();
+            return query;
         }
 
         /// <inheritdoc/>

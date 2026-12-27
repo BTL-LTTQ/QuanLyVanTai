@@ -52,8 +52,6 @@ namespace QuanLyVanTai.UI.UserControls
             pnlVehiclesFilter = new Panel();
             btnVehExport = new FontAwesome.Sharp.IconButton();
             btnVehReset = new FontAwesome.Sharp.IconButton();
-            radVehOr = new RadioButton();
-            radVehAnd = new RadioButton();
             lblVehFilterManufacturer = new Label();
             lblVehFilterStatus = new Label();
             lblVehFilterType = new Label();
@@ -96,13 +94,19 @@ namespace QuanLyVanTai.UI.UserControls
             pnlStationsFilter = new Panel();
             btnStExport = new FontAwesome.Sharp.IconButton();
             btnStReset = new FontAwesome.Sharp.IconButton();
-            radStOr = new RadioButton();
-            radStAnd = new RadioButton();
             lblStFilterStatus = new Label();
             lblStFilterCity = new Label();
             cboStStatus = new ComboBox();
             cboStCity = new ComboBox();
             txtStKeyword = new TextBox();
+            pnlVehPagination = new FlowLayoutPanel();
+            lblVehPageInfo = new Label();
+            btnVehPrevPage = new FontAwesome.Sharp.IconButton();
+            btnVehNextPage = new FontAwesome.Sharp.IconButton();
+            pnlStPagination = new FlowLayoutPanel();
+            lblStPageInfo = new Label();
+            btnStPrevPage = new FontAwesome.Sharp.IconButton();
+            btnStNextPage = new FontAwesome.Sharp.IconButton();
             errorProviderMain = new ErrorProvider(components);
             tabMain.SuspendLayout();
             tabVehicles.SuspendLayout();
@@ -115,6 +119,7 @@ namespace QuanLyVanTai.UI.UserControls
             ((System.ComponentModel.ISupportInitialize)numVehSeats).BeginInit();
             pnlVehActions.SuspendLayout();
             pnlVehiclesFilter.SuspendLayout();
+            pnlVehPagination.SuspendLayout();
             tabStations.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)splitStations).BeginInit();
             splitStations.Panel1.SuspendLayout();
@@ -124,6 +129,7 @@ namespace QuanLyVanTai.UI.UserControls
             pnlStDetail.SuspendLayout();
             pnlStActions.SuspendLayout();
             pnlStationsFilter.SuspendLayout();
+            pnlStPagination.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)errorProviderMain).BeginInit();
             SuspendLayout();
             // 
@@ -162,6 +168,7 @@ namespace QuanLyVanTai.UI.UserControls
             // splitVehicles.Panel1
             // 
             splitVehicles.Panel1.Controls.Add(dgvVehicles);
+            splitVehicles.Panel1.Controls.Add(pnlVehPagination);
             splitVehicles.Panel1MinSize = 400;
             // 
             // splitVehicles.Panel2
@@ -543,8 +550,6 @@ namespace QuanLyVanTai.UI.UserControls
             pnlVehiclesFilter.BackColor = Color.White;
             pnlVehiclesFilter.Controls.Add(btnVehExport);
             pnlVehiclesFilter.Controls.Add(btnVehReset);
-            pnlVehiclesFilter.Controls.Add(radVehOr);
-            pnlVehiclesFilter.Controls.Add(radVehAnd);
             pnlVehiclesFilter.Controls.Add(lblVehFilterManufacturer);
             pnlVehiclesFilter.Controls.Add(lblVehFilterStatus);
             pnlVehiclesFilter.Controls.Add(lblVehFilterType);
@@ -571,7 +576,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnVehExport.IconColor = Color.FromArgb(234, 88, 12);
             btnVehExport.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnVehExport.IconSize = 18;
-            btnVehExport.Location = new Point(495, 45);
+            btnVehExport.Location = new Point(130, 45);
             btnVehExport.Name = "btnVehExport";
             btnVehExport.Padding = new Padding(8, 0, 10, 0);
             btnVehExport.Size = new Size(140, 38);
@@ -592,7 +597,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnVehReset.IconColor = Color.FromArgb(71, 85, 105);
             btnVehReset.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnVehReset.IconSize = 18;
-            btnVehReset.Location = new Point(355, 45);
+            btnVehReset.Location = new Point(15, 45);
             btnVehReset.Name = "btnVehReset";
             btnVehReset.Padding = new Padding(8, 0, 10, 0);
             btnVehReset.Size = new Size(105, 38);
@@ -600,30 +605,6 @@ namespace QuanLyVanTai.UI.UserControls
             btnVehReset.Text = " Đặt lại";
             btnVehReset.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnVehReset.UseVisualStyleBackColor = false;
-            // 
-            // radVehOr
-            // 
-            radVehOr.AutoSize = true;
-            radVehOr.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            radVehOr.Location = new Point(172, 48);
-            radVehOr.Name = "radVehOr";
-            radVehOr.Size = new Size(151, 24);
-            radVehOr.TabIndex = 5;
-            radVehOr.Text = "OR (Khớp bất kỳ)";
-            radVehOr.UseVisualStyleBackColor = true;
-            // 
-            // radVehAnd
-            // 
-            radVehAnd.AutoSize = true;
-            radVehAnd.Checked = true;
-            radVehAnd.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            radVehAnd.Location = new Point(15, 48);
-            radVehAnd.Name = "radVehAnd";
-            radVehAnd.Size = new Size(161, 24);
-            radVehAnd.TabIndex = 4;
-            radVehAnd.TabStop = true;
-            radVehAnd.Text = "AND (Tất cả khớp)";
-            radVehAnd.UseVisualStyleBackColor = true;
             // 
             // lblVehFilterManufacturer
             // 
@@ -722,6 +703,7 @@ namespace QuanLyVanTai.UI.UserControls
             // splitStations.Panel1
             // 
             splitStations.Panel1.Controls.Add(dgvStations);
+            splitStations.Panel1.Controls.Add(pnlStPagination);
             splitStations.Panel1MinSize = 400;
             // 
             // splitStations.Panel2
@@ -1122,8 +1104,6 @@ namespace QuanLyVanTai.UI.UserControls
             pnlStationsFilter.BackColor = Color.White;
             pnlStationsFilter.Controls.Add(btnStExport);
             pnlStationsFilter.Controls.Add(btnStReset);
-            pnlStationsFilter.Controls.Add(radStOr);
-            pnlStationsFilter.Controls.Add(radStAnd);
             pnlStationsFilter.Controls.Add(lblStFilterStatus);
             pnlStationsFilter.Controls.Add(lblStFilterCity);
             pnlStationsFilter.Controls.Add(cboStStatus);
@@ -1148,7 +1128,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnStExport.IconColor = Color.FromArgb(234, 88, 12);
             btnStExport.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnStExport.IconSize = 18;
-            btnStExport.Location = new Point(435, 45);
+            btnStExport.Location = new Point(130, 45);
             btnStExport.Name = "btnStExport";
             btnStExport.Padding = new Padding(8, 0, 10, 0);
             btnStExport.Size = new Size(115, 38);
@@ -1169,7 +1149,7 @@ namespace QuanLyVanTai.UI.UserControls
             btnStReset.IconColor = Color.FromArgb(71, 85, 105);
             btnStReset.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnStReset.IconSize = 18;
-            btnStReset.Location = new Point(320, 45);
+            btnStReset.Location = new Point(15, 45);
             btnStReset.Name = "btnStReset";
             btnStReset.Padding = new Padding(8, 0, 10, 0);
             btnStReset.Size = new Size(105, 38);
@@ -1177,30 +1157,6 @@ namespace QuanLyVanTai.UI.UserControls
             btnStReset.Text = " Đặt lại";
             btnStReset.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnStReset.UseVisualStyleBackColor = false;
-            // 
-            // radStOr
-            // 
-            radStOr.AutoSize = true;
-            radStOr.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            radStOr.Location = new Point(172, 48);
-            radStOr.Name = "radStOr";
-            radStOr.Size = new Size(151, 24);
-            radStOr.TabIndex = 4;
-            radStOr.Text = "OR (Khớp bất kỳ)";
-            radStOr.UseVisualStyleBackColor = true;
-            // 
-            // radStAnd
-            // 
-            radStAnd.AutoSize = true;
-            radStAnd.Checked = true;
-            radStAnd.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            radStAnd.Location = new Point(15, 48);
-            radStAnd.Name = "radStAnd";
-            radStAnd.Size = new Size(161, 24);
-            radStAnd.TabIndex = 3;
-            radStAnd.TabStop = true;
-            radStAnd.Text = "AND (Tất cả khớp)";
-            radStAnd.UseVisualStyleBackColor = true;
             // 
             // lblStFilterStatus
             // 
@@ -1255,6 +1211,138 @@ namespace QuanLyVanTai.UI.UserControls
             txtStKeyword.Size = new Size(220, 29);
             txtStKeyword.TabIndex = 0;
             // 
+            // pnlVehPagination
+            // 
+            pnlVehPagination.BackColor = Color.White;
+            pnlVehPagination.Controls.Add(btnVehNextPage);
+            pnlVehPagination.Controls.Add(lblVehPageInfo);
+            pnlVehPagination.Controls.Add(btnVehPrevPage);
+            pnlVehPagination.Dock = DockStyle.Bottom;
+            pnlVehPagination.FlowDirection = FlowDirection.RightToLeft;
+            pnlVehPagination.Location = new Point(0, 514);
+            pnlVehPagination.Name = "pnlVehPagination";
+            pnlVehPagination.Padding = new Padding(12, 7, 12, 7);
+            pnlVehPagination.Size = new Size(750, 46);
+            pnlVehPagination.TabIndex = 1;
+            pnlVehPagination.WrapContents = false;
+            // 
+            // lblVehPageInfo
+            // 
+            lblVehPageInfo.AutoSize = true;
+            lblVehPageInfo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblVehPageInfo.ForeColor = Color.FromArgb(71, 85, 105);
+            lblVehPageInfo.Margin = new Padding(8, 6, 8, 0);
+            lblVehPageInfo.Name = "lblVehPageInfo";
+            lblVehPageInfo.TabIndex = 1;
+            lblVehPageInfo.Text = "Trang 1/1 • 0 bản ghi";
+            // 
+            // btnVehPrevPage
+            // 
+            btnVehPrevPage.BackColor = Color.White;
+            btnVehPrevPage.Cursor = Cursors.Hand;
+            btnVehPrevPage.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnVehPrevPage.FlatStyle = FlatStyle.Flat;
+            btnVehPrevPage.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnVehPrevPage.ForeColor = Color.FromArgb(71, 85, 105);
+            btnVehPrevPage.IconChar = FontAwesome.Sharp.IconChar.ChevronLeft;
+            btnVehPrevPage.IconColor = Color.FromArgb(71, 85, 105);
+            btnVehPrevPage.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnVehPrevPage.IconSize = 16;
+            btnVehPrevPage.Name = "btnVehPrevPage";
+            btnVehPrevPage.Padding = new Padding(6, 0, 8, 0);
+            btnVehPrevPage.Size = new Size(118, 32);
+            btnVehPrevPage.TabIndex = 2;
+            btnVehPrevPage.Text = " Trang trước";
+            btnVehPrevPage.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnVehPrevPage.UseVisualStyleBackColor = false;
+            // 
+            // btnVehNextPage
+            // 
+            btnVehNextPage.BackColor = Color.White;
+            btnVehNextPage.Cursor = Cursors.Hand;
+            btnVehNextPage.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnVehNextPage.FlatStyle = FlatStyle.Flat;
+            btnVehNextPage.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnVehNextPage.ForeColor = Color.FromArgb(71, 85, 105);
+            btnVehNextPage.IconChar = FontAwesome.Sharp.IconChar.ChevronRight;
+            btnVehNextPage.IconColor = Color.FromArgb(71, 85, 105);
+            btnVehNextPage.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnVehNextPage.IconSize = 16;
+            btnVehNextPage.Margin = new Padding(6, 0, 0, 0);
+            btnVehNextPage.Name = "btnVehNextPage";
+            btnVehNextPage.Padding = new Padding(6, 0, 8, 0);
+            btnVehNextPage.Size = new Size(112, 32);
+            btnVehNextPage.TabIndex = 0;
+            btnVehNextPage.Text = " Trang sau";
+            btnVehNextPage.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnVehNextPage.UseVisualStyleBackColor = false;
+            // 
+            // pnlStPagination
+            // 
+            pnlStPagination.BackColor = Color.White;
+            pnlStPagination.Controls.Add(btnStNextPage);
+            pnlStPagination.Controls.Add(lblStPageInfo);
+            pnlStPagination.Controls.Add(btnStPrevPage);
+            pnlStPagination.Dock = DockStyle.Bottom;
+            pnlStPagination.FlowDirection = FlowDirection.RightToLeft;
+            pnlStPagination.Location = new Point(0, 514);
+            pnlStPagination.Name = "pnlStPagination";
+            pnlStPagination.Padding = new Padding(12, 7, 12, 7);
+            pnlStPagination.Size = new Size(750, 46);
+            pnlStPagination.TabIndex = 1;
+            pnlStPagination.WrapContents = false;
+            // 
+            // lblStPageInfo
+            // 
+            lblStPageInfo.AutoSize = true;
+            lblStPageInfo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblStPageInfo.ForeColor = Color.FromArgb(71, 85, 105);
+            lblStPageInfo.Margin = new Padding(8, 6, 8, 0);
+            lblStPageInfo.Name = "lblStPageInfo";
+            lblStPageInfo.TabIndex = 1;
+            lblStPageInfo.Text = "Trang 1/1 • 0 bản ghi";
+            // 
+            // btnStPrevPage
+            // 
+            btnStPrevPage.BackColor = Color.White;
+            btnStPrevPage.Cursor = Cursors.Hand;
+            btnStPrevPage.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnStPrevPage.FlatStyle = FlatStyle.Flat;
+            btnStPrevPage.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnStPrevPage.ForeColor = Color.FromArgb(71, 85, 105);
+            btnStPrevPage.IconChar = FontAwesome.Sharp.IconChar.ChevronLeft;
+            btnStPrevPage.IconColor = Color.FromArgb(71, 85, 105);
+            btnStPrevPage.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnStPrevPage.IconSize = 16;
+            btnStPrevPage.Name = "btnStPrevPage";
+            btnStPrevPage.Padding = new Padding(6, 0, 8, 0);
+            btnStPrevPage.Size = new Size(118, 32);
+            btnStPrevPage.TabIndex = 2;
+            btnStPrevPage.Text = " Trang trước";
+            btnStPrevPage.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnStPrevPage.UseVisualStyleBackColor = false;
+            // 
+            // btnStNextPage
+            // 
+            btnStNextPage.BackColor = Color.White;
+            btnStNextPage.Cursor = Cursors.Hand;
+            btnStNextPage.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnStNextPage.FlatStyle = FlatStyle.Flat;
+            btnStNextPage.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnStNextPage.ForeColor = Color.FromArgb(71, 85, 105);
+            btnStNextPage.IconChar = FontAwesome.Sharp.IconChar.ChevronRight;
+            btnStNextPage.IconColor = Color.FromArgb(71, 85, 105);
+            btnStNextPage.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnStNextPage.IconSize = 16;
+            btnStNextPage.Margin = new Padding(6, 0, 0, 0);
+            btnStNextPage.Name = "btnStNextPage";
+            btnStNextPage.Padding = new Padding(6, 0, 8, 0);
+            btnStNextPage.Size = new Size(112, 32);
+            btnStNextPage.TabIndex = 0;
+            btnStNextPage.Text = " Trang sau";
+            btnStNextPage.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnStNextPage.UseVisualStyleBackColor = false;
+            // 
             // errorProviderMain
             // 
             errorProviderMain.BlinkStyle = ErrorBlinkStyle.NeverBlink;
@@ -1270,6 +1358,8 @@ namespace QuanLyVanTai.UI.UserControls
             Size = new Size(1250, 760);
             tabMain.ResumeLayout(false);
             tabVehicles.ResumeLayout(false);
+            pnlVehPagination.ResumeLayout(false);
+            pnlVehPagination.PerformLayout();
             splitVehicles.Panel1.ResumeLayout(false);
             splitVehicles.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)splitVehicles).EndInit();
@@ -1282,6 +1372,8 @@ namespace QuanLyVanTai.UI.UserControls
             pnlVehiclesFilter.ResumeLayout(false);
             pnlVehiclesFilter.PerformLayout();
             tabStations.ResumeLayout(false);
+            pnlStPagination.ResumeLayout(false);
+            pnlStPagination.PerformLayout();
             splitStations.Panel1.ResumeLayout(false);
             splitStations.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)splitStations).EndInit();
@@ -1303,6 +1395,10 @@ namespace QuanLyVanTai.UI.UserControls
         private System.Windows.Forms.TabPage tabVehicles;
         private System.Windows.Forms.SplitContainer splitVehicles;
         private System.Windows.Forms.DataGridView dgvVehicles;
+        private System.Windows.Forms.FlowLayoutPanel pnlVehPagination;
+        private System.Windows.Forms.Label lblVehPageInfo;
+        private FontAwesome.Sharp.IconButton btnVehPrevPage;
+        private FontAwesome.Sharp.IconButton btnVehNextPage;
         private System.Windows.Forms.DataGridViewTextBoxColumn colVehId;
         private System.Windows.Forms.DataGridViewTextBoxColumn colVehPlate;
         private System.Windows.Forms.DataGridViewTextBoxColumn colVehType;
@@ -1336,8 +1432,6 @@ namespace QuanLyVanTai.UI.UserControls
         private System.Windows.Forms.Label lblVehFilterType;
         private System.Windows.Forms.Label lblVehFilterStatus;
         private System.Windows.Forms.Label lblVehFilterManufacturer;
-        private System.Windows.Forms.RadioButton radVehOr;
-        private System.Windows.Forms.RadioButton radVehAnd;
         private System.Windows.Forms.ComboBox cboVehManufacturer;
         private System.Windows.Forms.ComboBox cboVehStatus;
         private System.Windows.Forms.ComboBox cboVehType;
@@ -1345,6 +1439,10 @@ namespace QuanLyVanTai.UI.UserControls
         private System.Windows.Forms.TabPage tabStations;
         private System.Windows.Forms.SplitContainer splitStations;
         private System.Windows.Forms.DataGridView dgvStations;
+        private System.Windows.Forms.FlowLayoutPanel pnlStPagination;
+        private System.Windows.Forms.Label lblStPageInfo;
+        private FontAwesome.Sharp.IconButton btnStPrevPage;
+        private FontAwesome.Sharp.IconButton btnStNextPage;
         private System.Windows.Forms.DataGridViewTextBoxColumn colStId;
         private System.Windows.Forms.DataGridViewTextBoxColumn colStCode;
         private System.Windows.Forms.DataGridViewTextBoxColumn colStName;
@@ -1379,8 +1477,6 @@ namespace QuanLyVanTai.UI.UserControls
         private FontAwesome.Sharp.IconButton btnStReset;
         private System.Windows.Forms.Label lblStFilterCity;
         private System.Windows.Forms.Label lblStFilterStatus;
-        private System.Windows.Forms.RadioButton radStOr;
-        private System.Windows.Forms.RadioButton radStAnd;
         private System.Windows.Forms.ComboBox cboStStatus;
         private System.Windows.Forms.ComboBox cboStCity;
         private System.Windows.Forms.TextBox txtStKeyword;

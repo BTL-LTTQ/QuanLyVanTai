@@ -182,6 +182,32 @@ namespace Core.Helpers
         }
 
         /// <summary>
+        /// Tạo lưới tạm (không hiển thị) gồm đúng các cột hiển thị của lưới gốc và toàn bộ dòng cần xuất.
+        /// Dùng khi lưới gốc đang phân trang để file xuất ra vẫn đủ dữ liệu (không chỉ trang hiện tại).
+        /// </summary>
+        public static DataGridView CreateExportGrid(DataGridView template, IEnumerable<object[]> rows)
+        {
+            var grid = new DataGridView
+            {
+                AllowUserToAddRows = false,
+                AllowUserToDeleteRows = false
+            };
+            foreach (DataGridViewColumn col in template.Columns)
+            {
+                if (!col.Visible || col is DataGridViewButtonColumn || col.Name == "colThaoTac") continue;
+                grid.Columns.Add(new DataGridViewTextBoxColumn
+                {
+                    Name = col.Name,
+                    HeaderText = col.HeaderText,
+                    Width = col.Width
+                });
+            }
+            foreach (var row in rows)
+                grid.Rows.Add(row);
+            return grid;
+        }
+
+        /// <summary>
         /// Xuất Excel/CSV trên luồng ngầm (Task.Run) để không đơ UI.
         /// Dialog chọn file vẫn chạy trên UI thread; chỉ phần ghi file chạy nền.
         /// </summary>

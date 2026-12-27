@@ -102,6 +102,25 @@ namespace QuanLyVanTai.BLL.DTOs
         public DateTime CreatedAt { get; set; }
     }
 
+    /// <summary>Số liệu 4 thẻ thống kê của màn Điều độ lịch trình.</summary>
+    public class ScheduleStatsDto
+    {
+        public int Total { get; set; }
+        public int Active { get; set; }
+        public int Completed { get; set; }
+        public int CancelledOrDelayed { get; set; }
+    }
+
+    /// <summary>Kết quả phân trang danh sách chuyến xe (phân trang + đếm thực hiện ở DB).</summary>
+    public class SchedulePageResultDto
+    {
+        public List<ScheduleListDto> Items { get; set; } = [];
+        public int TotalCount { get; set; }
+        public int Page { get; set; }
+        public int TotalPages { get; set; }
+        public ScheduleStatsDto Stats { get; set; } = new();
+    }
+
     /// <summary>DTO chi tiết chuyến xe đầy đủ — dùng cho màn hình xem/sửa.</summary>
     public class ScheduleDetailDto
     {

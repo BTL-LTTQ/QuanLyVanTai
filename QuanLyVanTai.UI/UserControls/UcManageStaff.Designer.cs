@@ -20,6 +20,10 @@ namespace QuanLyVanTai.UI.UserControls
         private FontAwesome.Sharp.IconButton btnExport;
         private System.Windows.Forms.SplitContainer splitMain;
         private System.Windows.Forms.DataGridView dgvStaff;
+        private System.Windows.Forms.FlowLayoutPanel pnlPagination;
+        private System.Windows.Forms.Label lblPageInfo;
+        private FontAwesome.Sharp.IconButton btnPrevPage;
+        private FontAwesome.Sharp.IconButton btnNextPage;
         private System.Windows.Forms.Panel pnlDetail;
         private System.Windows.Forms.Label lblDetailTitle;
         private System.Windows.Forms.Label lblUsername;
@@ -93,6 +97,10 @@ namespace QuanLyVanTai.UI.UserControls
             btnDelete = new FontAwesome.Sharp.IconButton();
             btnResetPwd = new FontAwesome.Sharp.IconButton();
             pnlActions = new FlowLayoutPanel();
+            pnlPagination = new FlowLayoutPanel();
+            lblPageInfo = new Label();
+            btnPrevPage = new FontAwesome.Sharp.IconButton();
+            btnNextPage = new FontAwesome.Sharp.IconButton();
             errorProviderMain = new ErrorProvider(components);
             pnlHeader.SuspendLayout();
             pnlToolbar.SuspendLayout();
@@ -103,6 +111,7 @@ namespace QuanLyVanTai.UI.UserControls
             ((System.ComponentModel.ISupportInitialize)dgvStaff).BeginInit();
             pnlDetail.SuspendLayout();
             pnlActions.SuspendLayout();
+            pnlPagination.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)errorProviderMain).BeginInit();
             SuspendLayout();
             // 
@@ -276,6 +285,7 @@ namespace QuanLyVanTai.UI.UserControls
             // splitMain.Panel1
             // 
             splitMain.Panel1.Controls.Add(dgvStaff);
+            splitMain.Panel1.Controls.Add(pnlPagination);
             splitMain.Panel1MinSize = 450;
             // 
             // splitMain.Panel2
@@ -594,6 +604,72 @@ namespace QuanLyVanTai.UI.UserControls
             pnlActions.Size = new Size(1200, 58);
             pnlActions.TabIndex = 4;
             // 
+            // pnlPagination
+            // 
+            pnlPagination.BackColor = Color.White;
+            pnlPagination.Controls.Add(btnNextPage);
+            pnlPagination.Controls.Add(lblPageInfo);
+            pnlPagination.Controls.Add(btnPrevPage);
+            pnlPagination.Dock = DockStyle.Bottom;
+            pnlPagination.FlowDirection = FlowDirection.RightToLeft;
+            pnlPagination.Location = new Point(0, 398);
+            pnlPagination.Name = "pnlPagination";
+            pnlPagination.Padding = new Padding(12, 7, 12, 7);
+            pnlPagination.Size = new Size(500, 46);
+            pnlPagination.TabIndex = 1;
+            pnlPagination.WrapContents = false;
+            // 
+            // lblPageInfo
+            // 
+            lblPageInfo.AutoSize = true;
+            lblPageInfo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblPageInfo.ForeColor = Color.FromArgb(71, 85, 105);
+            lblPageInfo.Margin = new Padding(8, 6, 8, 0);
+            lblPageInfo.Name = "lblPageInfo";
+            lblPageInfo.TabIndex = 1;
+            lblPageInfo.Text = "Trang 1/1 • 0 bản ghi";
+            // 
+            // btnPrevPage
+            // 
+            btnPrevPage.BackColor = Color.White;
+            btnPrevPage.Cursor = Cursors.Hand;
+            btnPrevPage.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnPrevPage.FlatStyle = FlatStyle.Flat;
+            btnPrevPage.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnPrevPage.ForeColor = Color.FromArgb(71, 85, 105);
+            btnPrevPage.IconChar = FontAwesome.Sharp.IconChar.ChevronLeft;
+            btnPrevPage.IconColor = Color.FromArgb(71, 85, 105);
+            btnPrevPage.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnPrevPage.IconSize = 16;
+            btnPrevPage.Name = "btnPrevPage";
+            btnPrevPage.Padding = new Padding(6, 0, 8, 0);
+            btnPrevPage.Size = new Size(118, 32);
+            btnPrevPage.TabIndex = 2;
+            btnPrevPage.Text = " Trang trước";
+            btnPrevPage.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnPrevPage.UseVisualStyleBackColor = false;
+            // 
+            // btnNextPage
+            // 
+            btnNextPage.BackColor = Color.White;
+            btnNextPage.Cursor = Cursors.Hand;
+            btnNextPage.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnNextPage.FlatStyle = FlatStyle.Flat;
+            btnNextPage.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnNextPage.ForeColor = Color.FromArgb(71, 85, 105);
+            btnNextPage.IconChar = FontAwesome.Sharp.IconChar.ChevronRight;
+            btnNextPage.IconColor = Color.FromArgb(71, 85, 105);
+            btnNextPage.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            btnNextPage.IconSize = 16;
+            btnNextPage.Margin = new Padding(6, 0, 0, 0);
+            btnNextPage.Name = "btnNextPage";
+            btnNextPage.Padding = new Padding(6, 0, 8, 0);
+            btnNextPage.Size = new Size(112, 32);
+            btnNextPage.TabIndex = 0;
+            btnNextPage.Text = " Trang sau";
+            btnNextPage.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnNextPage.UseVisualStyleBackColor = false;
+            // 
             // errorProviderMain
             // 
             errorProviderMain.BlinkStyle = ErrorBlinkStyle.NeverBlink;
@@ -615,6 +691,8 @@ namespace QuanLyVanTai.UI.UserControls
             pnlHeader.ResumeLayout(false);
             pnlToolbar.ResumeLayout(false);
             pnlToolbar.PerformLayout();
+            pnlPagination.ResumeLayout(false);
+            pnlPagination.PerformLayout();
             splitMain.Panel1.ResumeLayout(false);
             splitMain.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)splitMain).EndInit();

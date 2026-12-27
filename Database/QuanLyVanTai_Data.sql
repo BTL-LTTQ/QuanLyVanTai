@@ -322,8 +322,8 @@ BEGIN TRY
     LEFT JOIN [Routes] r ON r.[RouteCode] = v.[RouteCode];
 
     -- ========================================================================
-    -- 7. ĐỘI NGŨ TÀI XẾ (24 tài xế: 22 Active + 2 OnLeave)
-    --    Đủ tài xế Active để phủ ~700 chuyến mà không tài xế nào bị xếp chồng giờ
+    -- 7. ĐỘI NGŨ TÀI XẾ (32 tài xế: 30 Active + 2 OnLeave)
+    --    Đủ tài xế Active để phủ 67 chuyến/ngày x 14 ngày mà không tài xế nào bị xếp chồng giờ
     -- ========================================================================
     DECLARE @Drivers TABLE (
         [DriverCode]        NVARCHAR(20) PRIMARY KEY,
@@ -359,7 +359,15 @@ BEGIN TRY
         (N'TX-021', N'Phan Thanh Tùng',  N'0941234567', N'012345678921', N'D', '2029-07-19', N'Active'),
         (N'TX-022', N'Hồ Sỹ Phú',        N'0942345678', N'012345678922', N'E', '2031-05-08', N'Active'),
         (N'TX-023', N'Đào Văn Thành',    N'0943456789', N'012345678923', N'C', '2028-04-27', N'Active'),
-        (N'TX-024', N'Dương Minh Quang', N'0944567890', N'012345678924', N'D', '2030-03-03', N'Active');
+        (N'TX-024', N'Dương Minh Quang', N'0944567890', N'012345678924', N'D', '2030-03-03', N'Active'),
+        (N'TX-025', N'Nguyễn Văn Bình',   N'0351234501', N'012345678925', N'D', '2029-05-12', N'Active'),
+        (N'TX-026', N'Trần Hữu Nghĩa',    N'0351234502', N'012345678926', N'E', '2030-09-18', N'Active'),
+        (N'TX-027', N'Lê Minh Đức',       N'0351234503', N'012345678927', N'D', '2029-11-07', N'Active'),
+        (N'TX-028', N'Phạm Quốc Bảo',     N'0351234504', N'012345678928', N'C', '2028-08-21', N'Active'),
+        (N'TX-029', N'Võ Văn Lâm',        N'0351234505', N'012345678929', N'D', '2030-01-26', N'Active'),
+        (N'TX-030', N'Hoàng Gia Huy',     N'0351234506', N'012345678930', N'E', '2031-04-14', N'Active'),
+        (N'TX-031', N'Bùi Thanh Hải',     N'0351234507', N'012345678931', N'D', '2029-03-09', N'Active'),
+        (N'TX-032', N'Đỗ Quang Vinh',     N'0351234508', N'012345678932', N'C', '2028-06-30', N'Active');
 
     INSERT INTO [Drivers]
         ([DriverCode], [FullName], [PhoneNumber], [LicenseNumber], [LicenseClass], [LicenseExpiryDate], [Status], [IsDeleted], [CreatedAt], [CreatedBy])
@@ -387,13 +395,14 @@ BEGIN TRY
     -- ========================================================================
     -- 9. LỊCH TRÌNH (Schedules):
     --    • Quá khứ: 11 tháng trước (6 ngày/tháng x 6 chuyến) + tháng hiện tại + 6 ngày gần nhất
-    --    • Hôm nay: mỗi xe hoạt động tối đa 1 chuyến, trạng thái tính theo giờ chạy thực tế
-    --    • 14 ngày tới: MẪU CHẠY CỐ ĐỊNH MỖI NGÀY (@DailyTemplate) — ngày nào cũng
-    --      đúng 16 chuyến (1 chuyến/tuyến, cùng giờ), DatabaseSeeder lúc mở app tự bơm
-    --      bù các ngày mới theo cùng mẫu này nên không cần thêm lịch thủ công
+    --    • Hôm nay + 14 ngày tới: MẪU CHẠY CỐ ĐỊNH MỖI NGÀY (@DailyTemplate) — ngày nào cũng
+    --      đúng 67 chuyến theo mẫu (tuyến ngắn chạy 3–11 chuyến/ngày, tuyến dài
+    --      1–4 chuyến/ngày, cùng giờ); trạng thái hôm nay tính theo giờ chạy thực tế.
+    --      DatabaseSeeder lúc mở app tự bơm bù các ngày mới theo cùng mẫu này
+    --      nên không cần thêm lịch thủ công
     --    • KHÔNG xếp chồng giờ: xe chỉ nhận chuyến kế tiếp khi chuyến trước đã đến + 60 phút
     --      quay đầu, đồng thời né các cửa sổ chuyến SCH- của DatabaseSeeder (@BusyWindows)
-    --    • Mã lịch trình: SCHD-yyyyMMdd-VV / SCHD-yyyyMMdd-RouteCode (khác tiền tố SCH-)
+    --    • Mã lịch trình: SCHD-yyyyMMdd-VV / SCHD-yyyyMMdd-RouteCode-HHmm (khác tiền tố SCH-)
     -- ========================================================================
     CREATE TABLE #ActiveVehicles (
         VIdx           INT PRIMARY KEY,
@@ -520,98 +529,143 @@ BEGIN TRY
         SET @dayIdx += 1;
     END;
 
-    -- 9b. Hôm nay: mỗi xe hoạt động tối đa 1 chuyến (trừ xe trùng cửa sổ lịch với DatabaseSeeder)
-    --     Xe VIdx = 1 có thêm chuyến muộn 23:45 để khách vẫn đặt được vé trong ngày
-    INSERT INTO #Trips (ScheduleCode, LicensePlate, TripDate, DepartureTime)
-    SELECT CONCAT(N'SCHD-', FORMAT(@Today, 'yyyyMMdd'), N'-', RIGHT(N'00' + CAST(v.VIdx AS NVARCHAR(2)), 2)),
-           v.LicensePlate,
-           CAST(@Today AS DATE),
-           cand.Dep
-    FROM #ActiveVehicles v
-    CROSS APPLY (SELECT CASE
-               WHEN v.VIdx = 1 THEN DATEADD(MINUTE, 23 * 60 + 45, @Today)
-               WHEN v.EstimatedHours >= 8
-                   THEN DATEADD(HOUR, CHOOSE(1 + (v.VIdx % 7), 6, 8, 14, 18, 20, 21, 22), @Today)
-               ELSE DATEADD(HOUR, CHOOSE(1 + ((v.VIdx * 2) % 11), 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 19), @Today)
-           END AS Dep) cand
-    WHERE NOT EXISTS (
-        SELECT 1 FROM #Trips t
-        INNER JOIN #ActiveVehicles tv ON tv.LicensePlate = t.LicensePlate
-        WHERE t.LicensePlate = v.LicensePlate
-          AND DATEADD(MINUTE, @TurnaroundMin, DATEADD(MINUTE, CAST(tv.EstimatedHours * 60 AS INT), t.DepartureTime)) > cand.Dep
-    )
-    AND NOT EXISTS (
-        SELECT 1 FROM @BusyWindows bw
-        WHERE bw.LicensePlate = v.LicensePlate
-          AND cand.Dep < DATEADD(MINUTE, @TurnaroundMin, bw.EndTime)
-          AND bw.StartTime < DATEADD(MINUTE, @TurnaroundMin, DATEADD(MINUTE, CAST(v.EstimatedHours * 60 AS INT), cand.Dep))
-    );
-
-    -- 9c. 14 ngày tới: MẪU CHẠY CỐ ĐỊNH MỖI NGÀY (@DailyTemplate) — ngày nào cũng
-    --     giống nhau: mỗi tuyến Active đúng 1 chuyến vào giờ cố định.
-    --     Mỗi chuyến lấy xe ĐẦU TIÊN còn rảnh của tuyến đó; xe thứ 2 của tuyến chỉ
-    --     nhảy vào khi xe đầu đang kẹt chuyến dài qua đêm (vd HN-SG 32 giờ).
-    --     QuanLyVanTai.DAL/DatabaseSeeder.cs dùng ĐÚNG mẫu này để tự bơm bù các
-    --     ngày mới khi mở app (mã TPL-yyyyMMdd-RouteCode, CreatedBy = DailyTemplate).
+    -- 9b. Hôm nay + 14 ngày tới: MẪU CHẠY CỐ ĐỊNH MỖI NGÀY (@DailyTemplate) — ngày nào cũng
+    --     giống nhau: mỗi tuyến Active chạy nhiều chuyến/tuần suất cố định (67 chuyến/ngày).
+    --     Mỗi chuyến lấy xe ĐẦU TIÊN còn rảnh của tuyến đó; xe thứ 2/3 của tuyến chỉ
+    --     nhảy vào khi xe đầu đang kẹt chuyến trước chưa kịp quay đầu.
+    --     Mỗi chuyến được nạp LẦN LƯỢT theo giờ để chuyến sau thấy được chuyến trước
+    --     cùng ngày/cùng xe trong #Trips.
+    --     DatabaseSeeder.cs dùng ĐÚNG mẫu này để tự bơm bù các ngày mới khi mở app
+    --     (mã TPL-yyyyMMdd-RouteCode-HHmm, CreatedBy = DailyTemplate).
     DECLARE @DailyTemplate TABLE (
-        RouteCode    NVARCHAR(20) PRIMARY KEY,
+        RouteCode    NVARCHAR(20) NOT NULL,
         DepartHour   INT NOT NULL,
-        DepartMinute INT NOT NULL
+        DepartMinute INT NOT NULL,
+        PRIMARY KEY (RouteCode, DepartHour, DepartMinute)
     );
 
     INSERT INTO @DailyTemplate (RouteCode, DepartHour, DepartMinute)
     VALUES
+        (N'SG-PT-01',   0, 0),
+        (N'DN-NT-01',   5, 0),
+        (N'HN-HL-01',   5, 0),
+        (N'SG-VT-01',   5, 0),
+        (N'CT-RG-01',   5, 30),
+        (N'HN-DN-01',   5, 30),
+        (N'HN-HP-01',   5, 30),
+        (N'SG-NT-01',   5, 30),
         (N'HN-TH-01',   6, 0),
         (N'HN-HP-01',   7, 0),
         (N'HN-NB-01',   7, 0),
         (N'NT-DL-01',   7, 0),
         (N'SG-PT-01',   7, 0),
+        (N'SG-DL-01',   7, 0),
         (N'SG-RG-01',   7, 0),
-        (N'SG-VT-01',   8, 0),
-        (N'HN-HL-01',   8, 0),
         (N'DN-HUE-01',  8, 0),
+        (N'HN-HL-01',   8, 0),
         (N'SG-CT-01',   8, 0),
-        (N'HN-DN-01',   9, 0),
+        (N'SG-VT-01',   8, 0),
+        (N'DN-NT-01',   8, 30),
+        (N'HN-HP-01',   8, 30),
         (N'CT-RG-01',   9, 0),
+        (N'HN-DN-01',   9, 0),
+        (N'HN-HL-01',  10, 0),
+        (N'HN-HP-01',  10, 0),
+        (N'HN-NB-01',  10, 0),
+        (N'HN-HP-01',  11, 30),
+        (N'CT-RG-01',  13, 0),
+        (N'HN-HL-01',  13, 0),
+        (N'HN-NB-01',  13, 0),
+        (N'HN-TH-01',  13, 0),
+        (N'NT-DL-01',  13, 0),
+        (N'SG-CT-01',  13, 0),
+        (N'SG-PT-01',  13, 0),
+        (N'SG-VT-01',  13, 0),
+        (N'DN-HUE-01', 13, 30),
+        (N'HN-HL-01',  14, 0),
+        (N'HN-HP-01',  14, 0),
+        (N'HN-HP-01',  14, 30),
+        (N'SG-DL-01',  14, 30),
+        (N'SG-RG-01',  15, 0),
+        (N'DN-NT-01',  16, 30),
+        (N'HN-NB-01',  16, 30),
+        (N'DN-HUE-01', 17, 0),
+        (N'HN-HP-01',  17, 0),
+        (N'CT-RG-01',  17, 30),
+        (N'HN-HL-01',  17, 30),
+        (N'HN-TH-01',  17, 30),
+        (N'SG-VT-01',  17, 30),
+        (N'HN-HL-01',  18, 0),
+        (N'HN-HP-01',  18, 0),
+        (N'NT-DL-01',  18, 0),
+        (N'SG-CT-01',  18, 15),
+        (N'SG-PT-01',  19, 0),
+        (N'HN-NB-01',  19, 30),
         (N'DN-NT-01',  20, 0),
+        (N'HN-DN-01',  20, 0),
         (N'HN-SG-01',  20, 0),
         (N'SG-NT-01',  20, 0),
-        (N'SG-DL-01',  22, 0);
+        (N'CT-RG-01',  20, 30),
+        (N'DN-HUE-01', 21, 0),
+        (N'HN-HP-01',  21, 0),
+        (N'HN-HL-01',  21, 30),
+        (N'HN-TH-01',  22, 0),
+        (N'SG-DL-01',  22, 0),
+        (N'HN-HP-01',  22, 30),
+        (N'CT-RG-01',  23, 30);
 
-    DECLARE @futureDay INT = 1;
+    DECLARE @futureDay INT = 0;
+    DECLARE @slotNo INT, @slotTotal INT = (SELECT COUNT(*) FROM @DailyTemplate);
     DECLARE @fd DATE;
+    DECLARE @tplRoute NVARCHAR(20), @tplHour INT, @tplMinute INT;
 
     WHILE @futureDay <= 14
     BEGIN
         SET @fd = CAST(DATEADD(DAY, @futureDay, @Today) AS DATE);
+        SET @slotNo = 1;
 
-        INSERT INTO #Trips (ScheduleCode, LicensePlate, TripDate, DepartureTime)
-        SELECT x.ScheduleCode, x.LicensePlate, x.TripDate, x.DepartureTime
-        FROM (
-            SELECT CONCAT(N'SCHD-', FORMAT(@fd, 'yyyyMMdd'), N'-', v.RouteCode) AS ScheduleCode,
-                   v.LicensePlate,
-                   @fd AS TripDate,
-                   cand.Dep AS DepartureTime,
-                   ROW_NUMBER() OVER (PARTITION BY v.RouteCode ORDER BY v.VIdx) AS PickNo
-            FROM #ActiveVehicles v
-            INNER JOIN @DailyTemplate tpl ON tpl.RouteCode = v.RouteCode
-            CROSS APPLY (SELECT DATEADD(MINUTE, tpl.DepartHour * 60 + tpl.DepartMinute, CAST(@fd AS DATETIME2(0))) AS Dep) cand
-            WHERE NOT EXISTS (
-                -- Xe phải rảnh: chuyến trước của chính xe này đã đến + quay đầu xong
-                SELECT 1 FROM #Trips t
-                INNER JOIN #ActiveVehicles tv ON tv.LicensePlate = t.LicensePlate
-                WHERE t.LicensePlate = v.LicensePlate
-                  AND DATEADD(MINUTE, @TurnaroundMin, DATEADD(MINUTE, CAST(tv.EstimatedHours * 60 AS INT), t.DepartureTime)) > cand.Dep
-            )
-            AND NOT EXISTS (
-                -- Không chồng giờ với cửa sổ chuyến SCH- của DatabaseSeeder (cả 2 chiều)
-                SELECT 1 FROM @BusyWindows bw
-                WHERE bw.LicensePlate = v.LicensePlate
-                  AND cand.Dep < DATEADD(MINUTE, @TurnaroundMin, bw.EndTime)
-                  AND bw.StartTime < DATEADD(MINUTE, @TurnaroundMin, DATEADD(MINUTE, CAST(v.EstimatedHours * 60 AS INT), cand.Dep))
-            )
-        ) x
-        WHERE x.PickNo = 1;
+        WHILE @slotNo <= @slotTotal
+        BEGIN
+            SELECT @tplRoute = t.RouteCode, @tplHour = t.DepartHour, @tplMinute = t.DepartMinute
+            FROM (
+                SELECT RouteCode, DepartHour, DepartMinute,
+                       ROW_NUMBER() OVER (ORDER BY DepartHour, DepartMinute, RouteCode) AS rn
+                FROM @DailyTemplate
+            ) t
+            WHERE t.rn = @slotNo;
+
+            INSERT INTO #Trips (ScheduleCode, LicensePlate, TripDate, DepartureTime)
+            SELECT x.ScheduleCode, x.LicensePlate, x.TripDate, x.DepartureTime
+            FROM (
+                SELECT CONCAT(N'SCHD-', FORMAT(@fd, 'yyyyMMdd'), N'-', v.RouteCode, N'-',
+                              RIGHT(N'0' + CAST(@tplHour AS NVARCHAR(2)), 2),
+                              RIGHT(N'0' + CAST(@tplMinute AS NVARCHAR(2)), 2)) AS ScheduleCode,
+                       v.LicensePlate,
+                       @fd AS TripDate,
+                       cand.Dep AS DepartureTime,
+                       ROW_NUMBER() OVER (ORDER BY v.VIdx) AS PickNo
+                FROM #ActiveVehicles v
+                CROSS APPLY (SELECT DATEADD(MINUTE, @tplHour * 60 + @tplMinute, CAST(@fd AS DATETIME2(0))) AS Dep) cand
+                WHERE v.RouteCode = @tplRoute
+                  AND NOT EXISTS (
+                      -- Xe phải rảnh: chuyến trước của chính xe này đã đến + quay đầu xong
+                      SELECT 1 FROM #Trips t
+                      INNER JOIN #ActiveVehicles tv ON tv.LicensePlate = t.LicensePlate
+                      WHERE t.LicensePlate = v.LicensePlate
+                        AND DATEADD(MINUTE, @TurnaroundMin, DATEADD(MINUTE, CAST(tv.EstimatedHours * 60 AS INT), t.DepartureTime)) > cand.Dep
+                  )
+                  AND NOT EXISTS (
+                      -- Không chồng giờ với cửa sổ chuyến SCH- của DatabaseSeeder (cả 2 chiều)
+                      SELECT 1 FROM @BusyWindows bw
+                      WHERE bw.LicensePlate = v.LicensePlate
+                        AND cand.Dep < DATEADD(MINUTE, @TurnaroundMin, bw.EndTime)
+                        AND bw.StartTime < DATEADD(MINUTE, @TurnaroundMin, DATEADD(MINUTE, CAST(v.EstimatedHours * 60 AS INT), cand.Dep))
+                  )
+            ) x
+            WHERE x.PickNo = 1;
+
+            SET @slotNo += 1;
+        END;
 
         SET @futureDay += 1;
     END;
@@ -814,7 +868,7 @@ BEGIN TRY
     FROM #Assignments a;
 
     -- ========================================================================
-    -- 11. VÉ XE (Tickets) — ~4.500 vé trải đều quá khứ / hôm nay / 14 ngày tới
+    -- 11. VÉ XE (Tickets) — ~8.500 vé trải đều quá khứ / hôm nay / 14 ngày tới
     --     Quy tắc chống xung đột:
     --       • Ghế sinh theo công thức ((Seq*7 + k*5) % TotalSeats) + 1 → không trùng ghế
     --         trên cùng chuyến (bước nhảy 5 nguyên tố cùng 22/24/32/34)
@@ -1042,13 +1096,6 @@ BEGIN TRY
         THROW 51000, N'Xung đột: một xe có 2 lịch trình trùng giờ khởi hành.', 1;
 
     IF EXISTS (
-        SELECT 1 FROM [Schedules] s
-        WHERE s.[IsDeleted] = 0 AND s.[CreatedBy] = N'SeedSQL'
-        GROUP BY s.[VehicleId], CAST(s.[DepartureTime] AS DATE)
-        HAVING COUNT(*) > 1)
-        THROW 51000, N'Xung đột: dữ liệu seed xếp 1 xe chạy quá 1 chuyến/ngày.', 1;
-
-    IF EXISTS (
         SELECT 1 FROM [Schedules] a
         INNER JOIN [Routes] ra ON ra.[Id] = a.[RouteId]
         INNER JOIN [Schedules] b ON b.[VehicleId] = a.[VehicleId] AND b.[Id] <> a.[Id]
@@ -1154,7 +1201,12 @@ BEGIN TRY
                 AND s.[DepartureTime] < DATEADD(DAY, 8, @Today)))
         THROW 51000, N'Lỗi: có tuyến đang hoạt động nhưng không có chuyến Scheduled trong 7 ngày tới.', 1;
 
-    IF NOT EXISTS (SELECT 1 FROM [Tickets] WHERE [TicketStatus] = N'Boarded' AND [PaymentStatus] = N'Paid')
+    -- Chỉ bắt buộc có vé đã check-in hôm nay khi đã có chuyến hôm nay khởi hành
+    -- (chạy script lúc 00:00–05:59 thì chưa chuyến nào chạy nên không thể có vé Boarded)
+    IF EXISTS (
+            SELECT 1 FROM [Schedules] s
+            WHERE s.[IsDeleted] = 0 AND s.[DepartureTime] >= @Today AND s.[DepartureTime] <= @NowLocal)
+       AND NOT EXISTS (SELECT 1 FROM [Tickets] WHERE [TicketStatus] = N'Boarded' AND [PaymentStatus] = N'Paid')
         THROW 51000, N'Lỗi: không có vé đã check-in hôm nay để thống kê/kiểm thử FrmPassengerCheckIn.', 1;
 
     COMMIT TRANSACTION;
