@@ -46,10 +46,7 @@ namespace QuanLyVanTai.UI
             UpdateClock();
 
             // Đăng ký nghe vi phạm an ninh từ AuthorizationGuard để ghi Audit Log
-            AuthorizationGuard.UnauthorizedAttemptDetected += (menu, action, msg) =>
-            {
-                _ = _auditLogService.LogActionAsync("Truy cập trái phép", menu, null, msg);
-            };
+            AuthorizationGuard.UnauthorizedAttemptDetected += OnUnauthorizedAttemptDetected;
 
             this.Load += FormMain_Load;
 
@@ -83,6 +80,11 @@ namespace QuanLyVanTai.UI
 
             // Khởi tạo thông báo System Tray
             _trayService ??= new TrayNotificationService(this, "Quản lý");
+        }
+
+        private void OnUnauthorizedAttemptDetected(string menu, PermissionAction action, string msg)
+        {
+            _ = _auditLogService.LogActionAsync("Truy cập trái phép", menu, null, msg);
         }
 
         private void OnSessionChanged()
@@ -621,6 +623,8 @@ namespace QuanLyVanTai.UI
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
+            UserSession.SessionChanged -= OnSessionChanged;
+            AuthorizationGuard.UnauthorizedAttemptDetected -= OnUnauthorizedAttemptDetected;
             CultureHelper.CultureChanged -= OnCultureChanged;
             _trayService?.Dispose();
             _trayService = null;

@@ -57,9 +57,20 @@ namespace QuanLyVanTai.DAL.Repositories
 
         /// <inheritdoc/>
         public async Task<bool> IsRouteCodeExistsAsync(string routeCode, int? excludeId = null)
-            => await _db.Routes.AnyAsync(r =>
-                r.RouteCode == routeCode &&
+        {
+            string normalized = routeCode.Trim().ToUpper();
+            return await _db.Routes.AnyAsync(r =>
+                r.RouteCode.ToUpper() == normalized &&
                 (excludeId == null || r.Id != excludeId.Value));
+        }
+
+        public async Task<bool> IsRouteNameExistsAsync(string routeName, int? excludeId = null)
+        {
+            string normalized = routeName.Trim().ToLower();
+            return await _db.Routes.AnyAsync(r =>
+                r.RouteName.ToLower() == normalized &&
+                (excludeId == null || r.Id != excludeId.Value));
+        }
 
         // ── Xóa an toàn với Transaction ───────────────────────────────────────
 
@@ -90,6 +101,15 @@ namespace QuanLyVanTai.DAL.Repositories
                     throw new InvalidOperationException(
                         $"Không thể xóa vĩnh viễn: tuyến xe [{route.RouteCode}] đang có " +
                         $"{route.Tickets.Count} vé liên quan. Hãy chọn xóa mềm.");
+
+                if (!softDelete)
+                {
+                    bool hasSchedules = await _db.Schedules.IgnoreQueryFilters()
+                        .AnyAsync(s => s.RouteId == routeId);
+                    if (hasSchedules)
+                        throw new InvalidOperationException(
+                            $"Không thể xóa vĩnh viễn: tuyến xe [{route.RouteCode}] đang có lịch trình tham chiếu. Hãy chọn xóa mềm.");
+                }
 
                 // Bước 1: Giải phóng phương tiện khỏi tuyến — flush trước khi xóa Route
                 // để tránh conflict với OnDelete(SetNull): EF không thể null FK và xóa parent

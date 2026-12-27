@@ -25,16 +25,19 @@ namespace QuanLyVanTai.UI.UserControls
         private bool _isAdding = false;
         private int? _selectedAccountId = null;
 
-        // Danh sách roles theo model Account
+        // Danh sách roles theo model Account (đủ 3 vai trò để không gán nhầm Khách hàng thành Quản lý khi sửa)
         private static readonly string[] Roles =
         [
             SystemRoles.Manager,
-            SystemRoles.TicketStaff
+            SystemRoles.TicketStaff,
+            SystemRoles.Customer
         ];
 
         // Nhãn tiếng Việt tương ứng Roles (UiTranslator dịch theo ngôn ngữ); logic đọc mã theo vị trí.
-        private static readonly string[] RoleLabels = ["Quản lý", "Nhân viên bán vé"];
+        private static readonly string[] RoleLabels = ["Quản lý", "Nhân viên bán vé", "Khách hàng"];
         private static readonly string[] StatusLabels = ["Đang hoạt động", "Bị khóa"];
+        private string? _selectedOriginalRole;
+        private string? _selectedOriginalStatus;
 
         public UcManageStaff()
         {
@@ -377,10 +380,12 @@ namespace QuanLyVanTai.UI.UserControls
             txtNewPassword.Text = "";
 
             string role = row.Cells["colRole"].Value?.ToString() ?? "";
+            _selectedOriginalRole = role;
             int roleIdx = Array.IndexOf(Roles, role);
-            cboRole2.SelectedIndex = roleIdx >= 0 ? roleIdx : 0;
+            cboRole2.SelectedIndex = roleIdx >= 0 ? roleIdx : Roles.Length - 1;
 
             string status = row.Cells["colStatus"].Value?.ToString() ?? "Active";
+            _selectedOriginalStatus = status;
             cboDetailStatus.SelectedIndex = status == "Locked" ? 1 : 0;
         }
 
@@ -397,9 +402,11 @@ namespace QuanLyVanTai.UI.UserControls
             txtPhone.ReadOnly = !fieldsEnabled;
             cboRole2.Enabled = fieldsEnabled;
             cboDetailStatus.Enabled = fieldsEnabled;
-            txtNewPassword.ReadOnly = !fieldsEnabled;
-            txtNewPassword.Visible = fieldsEnabled || !_isAdding;
-            lblPasswordHint.Visible = !_isAdding && fieldsEnabled;
+            // Cho phép nhập mật khẩu mới cả khi đang xem chi tiết để dùng nút Reset mật khẩu
+            bool canTypePassword = fieldsEnabled || (_selectedAccountId.HasValue && canEdit);
+            txtNewPassword.ReadOnly = !canTypePassword;
+            txtNewPassword.Visible = true;
+            lblPasswordHint.Visible = !_isAdding && (fieldsEnabled || (_selectedAccountId.HasValue && canEdit));
 
             btnAdd.Enabled = !fieldsEnabled && UserSession.HasPermission(SystemMenus.Staff, PermissionAction.Add);
             btnEdit.Enabled = !fieldsEnabled && _selectedAccountId.HasValue && canEdit;
@@ -494,10 +501,11 @@ namespace QuanLyVanTai.UI.UserControls
                 if (ok)
                 {
                     ClearErrors();
-                    _ = WriteAuditAsync("Thêm", created!.Id.ToString(), $"Thêm tài khoản [{created.Username}] vai trò [{created.Role}]");
+                    await WriteAuditAsync("Thêm", created!.Id.ToString(), $"Thêm tài khoản [{created.Username}] vai trò [{created.Role}]");
                     MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     _isAdding = false;
                     lblDetailTitle.Text = "CHI TIẾT TÀI KHOẢN";
+                    SetDetailMode(isEditing: false);
                     await RefreshGridAsync();
                 }
                 else
@@ -514,9 +522,17 @@ namespace QuanLyVanTai.UI.UserControls
                 if (ok)
                 {
                     ClearErrors();
+                    string changeInfo = $"Cập nhật tài khoản [{account.Username}]";
+                    if (!string.Equals(_selectedOriginalRole, account.Role, StringComparison.Ordinal))
+                        changeInfo += $" | Vai trò: {_selectedOriginalRole} → {account.Role}";
+                    if (!string.Equals(_selectedOriginalStatus, account.Status, StringComparison.Ordinal))
+                        changeInfo += $" | Trạng thái: {_selectedOriginalStatus} → {account.Status}";
                     lblDetailTitle.Text = "CHI TIẾT TÀI KHOẢN";
-                    _ = WriteAuditAsync("Sửa", account.Id.ToString(), $"Cập nhật tài khoản [{account.Username}]");
+                    await WriteAuditAsync("Sửa", account.Id.ToString(), changeInfo);
+                    _selectedOriginalRole = account.Role;
+                    _selectedOriginalStatus = account.Status;
                     MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    SetDetailMode(isEditing: false);
                     await RefreshGridAsync();
                 }
                 else
@@ -524,8 +540,6 @@ namespace QuanLyVanTai.UI.UserControls
                     MessageBox.Show(msg, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
-
-            SetDetailMode(isEditing: false);
         }
 
         private async Task DeleteAsync()
@@ -542,20 +556,22 @@ namespace QuanLyVanTai.UI.UserControls
 
             string username = txtUsername.Text;
             var result = MessageBox.Show(
-                $"Xóa tài khoản [{username}]? Các vé liên quan sẽ được giữ lại nhưng ngắt liên kết.",
+                $"Xóa mềm tài khoản [{username}]? Lịch sử vé và nhật ký liên quan sẽ được giữ nguyên.",
                 "Xác nhận xóa",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning);
 
             if (result != DialogResult.Yes) return;
 
+            string deletedId = _selectedAccountId.Value.ToString();
             var (ok, msg) = await _accountService.DeleteAccountAsync(_selectedAccountId.Value);
             if (ok)
             {
-                _ = WriteAuditAsync("Xóa", _selectedAccountId.Value.ToString(), $"Xóa tài khoản [{username}]");
+                await WriteAuditAsync("Xóa mềm", deletedId, $"Xóa mềm tài khoản [{username}]");
                 MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 _selectedAccountId = null;
                 ClearDetail();
+                SetDetailMode(isEditing: false);
                 await RefreshGridAsync();
             }
             else
@@ -572,11 +588,13 @@ namespace QuanLyVanTai.UI.UserControls
             string newPwd = txtNewPassword.Text.Trim();
             if (string.IsNullOrWhiteSpace(newPwd) || newPwd.Length < 6)
             {
+                errorProviderMain.SetError(txtNewPassword, "Mật khẩu mới phải có ít nhất 6 ký tự");
                 MessageBox.Show("Nhập mật khẩu mới (ít nhất 6 ký tự) vào ô Mật Khẩu trước khi Reset.",
                     "Hướng dẫn", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtNewPassword.Focus();
                 return;
             }
+            errorProviderMain.SetError(txtNewPassword, string.Empty);
 
             var result = MessageBox.Show(
                 $"Đặt lại mật khẩu mới cho tài khoản [{txtUsername.Text}]?",
@@ -589,7 +607,7 @@ namespace QuanLyVanTai.UI.UserControls
             var (ok, msg) = await _accountService.ResetPasswordAsync(_selectedAccountId.Value, newPwd);
             if (ok)
             {
-                _ = WriteAuditAsync("Reset mật khẩu", _selectedAccountId.Value.ToString(),
+                await WriteAuditAsync("Reset mật khẩu", _selectedAccountId.Value.ToString(),
                     $"Đặt lại MK cho [{txtUsername.Text}]");
                 txtNewPassword.Text = "";
                 MessageBox.Show(msg, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
