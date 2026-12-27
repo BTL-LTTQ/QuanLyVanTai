@@ -12,6 +12,9 @@ namespace QuanLyVanTai.BLL.Services
     {
         private readonly AppDbContext? _injectedContext;
 
+        // Phải đặt vé trước giờ khởi hành tối thiểu 30 phút
+        public const int MinMinutesBeforeDeparture = 30;
+
         public CustomerBookingService() { }
 
         public CustomerBookingService(AppDbContext context)
@@ -25,7 +28,7 @@ namespace QuanLyVanTai.BLL.Services
         /// <summary>
         /// Xác thực và tính toán giá trị chiết khấu của mã khuyến mãi (đọc từ bảng Promotions)
         /// </summary>
-        public async Task<PromotionVerifyResultDto> VerifyPromotionAsync(string? code, decimal subTotal)
+        public async Task<PromotionVerifyResultDto> VerifyPromotionAsync(string? code, decimal subTotal, int? accountId = null)
         {
             if (string.IsNullOrWhiteSpace(code))
             {
@@ -88,6 +91,29 @@ namespace QuanLyVanTai.BLL.Services
                     };
                 }
 
+                // Mỗi tài khoản chỉ được dùng mỗi mã 1 lần; vé đã hủy (Cancelled) không tính nên mã được dùng lại
+                if (accountId.HasValue)
+                {
+                    int uid = accountId.Value;
+                    bool alreadyUsed = await db.Tickets.AnyAsync(t =>
+                        t.AccountId == uid &&
+                        t.PromotionCode != null &&
+                        t.PromotionCode.ToUpper() == cleanCode &&
+                        t.TicketStatus != "Cancelled");
+
+                    if (alreadyUsed)
+                    {
+                        return new PromotionVerifyResultDto
+                        {
+                            IsValid = false,
+                            PromotionCode = cleanCode,
+                            Message = $"Mã khuyến mãi '{cleanCode}' đã được sử dụng. Mỗi tài khoản chỉ được dùng mã này 1 lần (hủy vé sẽ được dùng lại)!",
+                            DiscountAmount = 0,
+                            FinalTotal = subTotal
+                        };
+                    }
+                }
+
                 int percent = isPercent ? (int)Math.Round(value) : 0;
                 decimal discount = isPercent
                     ? Math.Round(subTotal * value / 100m, 0)
@@ -106,6 +132,8 @@ namespace QuanLyVanTai.BLL.Services
                     DiscountPercent = percent,
                     DiscountAmount = discount,
                     FinalTotal = Math.Max(0, subTotal - discount),
+                    MaxDiscount = promotion.MaxDiscount,
+                    MinSubTotal = promotion.MinSubTotal,
                     Message = isPercent
                         ? $"Áp dụng thành công mã {cleanCode} (-{percent}%)!"
                         : $"Đã giảm {discount:N0} VNĐ vào tổng tiền!"
@@ -156,6 +184,9 @@ namespace QuanLyVanTai.BLL.Services
             if (request.SelectedSeats == null || request.SelectedSeats.Count == 0)
                 return new BookingResultDto { Success = false, Message = "Vui lòng chọn ít nhất 1 chỗ ngồi trên sơ đồ!" };
 
+            if (request.DepartureTime <= DateTime.Now.AddMinutes(MinMinutesBeforeDeparture))
+                return new BookingResultDto { Success = false, Message = "Chuyến xe đã khởi hành hoặc sắp khởi hành (dưới 30 phút), không thể đặt vé!" };
+
             var db = CreateContext();
             try
             {
@@ -178,6 +209,13 @@ namespace QuanLyVanTai.BLL.Services
                     var createdTicketCodes = await TicketService.AllocateTicketCodesAsync(db, request.SelectedSeats.Count);
                     decimal unitPrice = route.BasePrice > 0 ? route.BasePrice : 200000m;
 
+                    // Giá từng ghế theo đúng sơ đồ ghế (cabin VIP, tầng 2...) để tổng tiền khớp màn hình đặt vé
+                    var seatPriceByCode = SeatMapService.GenerateSeatTemplate(
+                            SeatMapService.DetermineLayoutType(vehicle.VehicleType, vehicle.TotalSeats),
+                            vehicle.TotalSeats,
+                            unitPrice)
+                        .ToDictionary(s => s.SeatCode.Trim().ToUpperInvariant(), s => s.FinalPrice);
+
                     // 1. Kiểm tra tranh chấp ghế đồng thời (Concurrency check)
                     var bookedSeats = await db.Tickets
                         .Where(t => t.VehicleId == request.VehicleId &&
@@ -199,18 +237,46 @@ namespace QuanLyVanTai.BLL.Services
                     }
 
                     // 2. Tính tiền và khuyến mãi
-                    decimal subTotal = unitPrice * request.SelectedSeats.Count;
-                    var promoResult = await VerifyPromotionAsync(request.PromotionCode, subTotal);
-                    decimal discountPerSeat = promoResult.DiscountAmount / request.SelectedSeats.Count;
+                    var seatBasePrices = request.SelectedSeats
+                        .Select(seat => Math.Round(
+                            seatPriceByCode.TryGetValue(seat.Trim().ToUpperInvariant(), out var price) ? price : unitPrice,
+                            2, MidpointRounding.AwayFromZero))
+                        .ToList();
+                    decimal subTotal = seatBasePrices.Sum();
+                    var promoResult = await VerifyPromotionAsync(request.PromotionCode, subTotal, request.AccountId);
+                    string? appliedPromoCode = promoResult.IsValid && promoResult.DiscountAmount > 0
+                        ? promoResult.PromotionCode
+                        : null;
+
+                    // Chia giảm giá đều cho từng ghế, làm tròn 2 chữ số; phần dư dồn vào ghế cuối
+                    // để tổng Price từng vé lưu DB luôn khớp đúng FinalAmount
+                    int seatCount = seatBasePrices.Count;
+                    decimal seatDiscountShare = Math.Round(promoResult.DiscountAmount / seatCount, 2, MidpointRounding.AwayFromZero);
+                    var seatDiscounts = new decimal[seatCount];
+                    decimal remainingDiscount = promoResult.DiscountAmount;
+                    for (int i = 0; i < seatCount; i++)
+                    {
+                        decimal wanted = (i == seatCount - 1) ? remainingDiscount : Math.Min(seatDiscountShare, remainingDiscount);
+                        decimal applied = Math.Min(wanted, seatBasePrices[i]);
+                        seatDiscounts[i] = applied;
+                        remainingDiscount -= applied;
+                    }
+                    // Ghế giá thấp không bị giảm lố dưới 0: dồn phần còn thiếu sang các ghế còn dư địa
+                    for (int i = 0; i < seatCount && remainingDiscount > 0; i++)
+                    {
+                        decimal extra = Math.Min(seatBasePrices[i] - seatDiscounts[i], remainingDiscount);
+                        seatDiscounts[i] += extra;
+                        remainingDiscount -= extra;
+                    }
 
                     var createdTickets = new List<Ticket>();
 
-                    for (int i = 0; i < request.SelectedSeats.Count; i++)
+                    for (int i = 0; i < seatCount; i++)
                     {
                         string seat = request.SelectedSeats[i];
                         string ticketCode = createdTicketCodes[i];
 
-                        decimal seatFinalPrice = Math.Max(0, unitPrice - discountPerSeat);
+                        decimal seatFinalPrice = seatBasePrices[i] - seatDiscounts[i];
 
                         var newTicket = new Ticket
                         {
@@ -226,6 +292,7 @@ namespace QuanLyVanTai.BLL.Services
                             RouteId = route.Id,
                             VehicleId = vehicle.Id,
                             AccountId = request.AccountId,
+                            PromotionCode = appliedPromoCode,
                             CreatedAt = DateTime.UtcNow,
                             CreatedBy = request.CustomerName.Trim()
                         };
@@ -404,6 +471,12 @@ namespace QuanLyVanTai.BLL.Services
                     .ThenInclude(r => r!.Stations)
                     .Include(s => s.Vehicle)
                     .Where(s => !s.IsDeleted && s.Status == "Scheduled");
+
+                // Lọc theo giờ hiện tại + 30 phút đệm: ẩn chuyến đã quá giờ hoặc sắp khởi hành
+                // (biến cục bộ, không dùng DateTime.Now trực tiếp trong LINQ vì EF có thể dịch
+                // sang GETDATE() theo múi giờ server, lệch giờ Việt Nam)
+                DateTime minDeparture = DateTime.Now.AddMinutes(MinMinutesBeforeDeparture);
+                query = query.Where(s => s.DepartureTime > minDeparture);
 
                 if (criteria.RouteId.HasValue && criteria.RouteId.Value > 0)
                 {

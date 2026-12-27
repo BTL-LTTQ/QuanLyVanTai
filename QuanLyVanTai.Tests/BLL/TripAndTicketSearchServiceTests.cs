@@ -52,9 +52,9 @@ namespace QuanLyVanTai.Tests.BLL
 
             var service = new CustomerBookingService(db);
 
-            // Chuyến mẫu ScheduleSeedData.Trip1Departure có ngày là 2026-10-11
-            var matchDate = new DateTime(2026, 10, 11);
-            var wrongDate = new DateTime(2026, 10, 20);
+            // Chuyến mẫu ScheduleSeedData.Trip1Departure nằm ở ngày mai (tương lai động)
+            var matchDate = ScheduleSeedData.Trip1Departure.Date;
+            var wrongDate = ScheduleSeedData.Trip1Departure.Date.AddDays(9);
 
             var matches = await service.SearchAvailableTripsAsync(new TripSearchCriteriaDto
             {

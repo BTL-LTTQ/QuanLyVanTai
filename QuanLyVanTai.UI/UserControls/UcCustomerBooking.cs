@@ -28,6 +28,9 @@ namespace QuanLyVanTai.UI.UserControls
         private readonly bool _isCounterStaff;
         private bool _suppressEvents;
         private bool _resizingTripCards;
+        // Tăng mỗi lần nạp chuyến / sơ đồ ghế mới để bỏ kết quả cũ khi các lần await chồng nhau
+        private int _tripsLoadVersion;
+        private int _seatMapLoadVersion;
 
         public event Action<string, bool>? OnStatusChanged;
         public event Action? OnNavigateToHistory;
@@ -51,6 +54,8 @@ namespace QuanLyVanTai.UI.UserControls
 
             SetupUi();
             WireEvents();
+            CultureHelper.CultureChanged += OnCultureChanged;
+            Disposed += (_, _) => CultureHelper.CultureChanged -= OnCultureChanged;
         }
 
         private void SetupUi()
@@ -99,8 +104,64 @@ namespace QuanLyVanTai.UI.UserControls
             }
 
             _suppressEvents = true;
+            dtpNgayDi.MinDate = DateTime.Today;
             dtpNgayDi.Value = DateTime.Today;
             _suppressEvents = false;
+        }
+
+        private void OnCultureChanged()
+        {
+            if (IsDisposed || Disposing) return;
+            if (InvokeRequired)
+            {
+                Invoke(new Action(OnCultureChanged));
+                return;
+            }
+            RefreshLocalizedTexts();
+        }
+
+        // Cập nhật các nhãn sinh động theo ngôn ngữ mới mà không tải lại dữ liệu / mất ghế đã chọn
+        private void RefreshLocalizedTexts()
+        {
+            var matched = GetMatchedRoutes();
+            if (matched.Count == 0)
+            {
+                string origin = cboNoiDi.SelectedItem?.ToString() ?? string.Empty;
+                string dest = cboNoiDen.SelectedItem?.ToString() ?? string.Empty;
+                bool hasOpposite = _routePairs.Any(p =>
+                    string.Equals(p.Origin, dest, StringComparison.CurrentCultureIgnoreCase) &&
+                    string.Equals(p.Destination, origin, StringComparison.CurrentCultureIgnoreCase));
+                lblStep1Badge.Text = UiTranslator.Translate("Chưa có tuyến phù hợp");
+                lblSoChuyen.Text = hasOpposite
+                    ? string.Format(UiTranslator.Translate("Chưa có tuyến chiều ngược ({0} → {1}). Hiện chỉ có tuyến {2} → {3}."), origin, dest, dest, origin)
+                    : UiTranslator.Translate("Chưa có tuyến xe phù hợp với nơi đi / nơi đến đã chọn.");
+            }
+            else
+            {
+                lblStep1Badge.Text = string.Format(UiTranslator.Translate("{0:0.#} km • ~{1:0.#}h • từ {2:N0}đ"),
+                    matched[0].DistanceKm, matched[0].EstimatedHours, matched.Min(r => r.BasePrice));
+                string dateText = dtpNgayDi.Value.ToString("dd/MM/yyyy");
+                lblSoChuyen.Text = _availableTrips.Count > 0
+                    ? string.Format(UiTranslator.Translate("Tìm thấy {0} chuyến ngày {1} — nhấp thẻ chuyến để xem sơ đồ ghế bên cạnh."), _availableTrips.Count, dateText)
+                    : string.Format(UiTranslator.Translate("Không có chuyến ngày {0}. Nhấn nút ◀ / ▶ cạnh ngày để xem ngày khác."), dateText);
+            }
+
+            if (_selectedTrip != null)
+            {
+                lblTTChuyen.Text = string.Format(UiTranslator.Translate("{0}\n{1} • Xe {2}"),
+                    _selectedTrip.RouteName, _selectedTrip.DepartureTime.ToString("HH:mm dd/MM/yyyy"), _selectedTrip.LicensePlate);
+                if (_currentSeatMap != null)
+                    lblDonGia.Text = string.Format(UiTranslator.Translate("{0:N0} VNĐ / vé"), _currentSeatMap.BasePrice);
+                OnSeatSelectionChanged(seatMapControl.GetSelectedSeats());
+            }
+            else
+            {
+                lblTTChuyen.Text = UiTranslator.Translate("Chưa chọn chuyến");
+                lblDonGia.Text = UiTranslator.Translate("0 VNĐ");
+                OnSeatSelectionChanged(new List<SeatVisualItem>());
+                UpdateBottomSummary(0, string.Empty);
+            }
+            seatMapControl.Invalidate();
         }
 
         private void WireEvents()
@@ -267,7 +328,7 @@ namespace QuanLyVanTai.UI.UserControls
         {
             try
             {
-                SetStatus("Đang tải danh sách tuyến xe...", true);
+                SetStatus(UiTranslator.Translate("Đang tải danh sách tuyến xe..."), true);
                 _routes = await _ticketService.GetActiveRoutesAsync();
                 _routePairs = _routes.Select(r =>
                 {
@@ -313,11 +374,11 @@ namespace QuanLyVanTai.UI.UserControls
             }
             catch (Exception ex)
             {
-                SetStatus("Lỗi nạp tuyến xe: " + ex.Message, false);
+                SetStatus(string.Format(UiTranslator.Translate("Lỗi nạp tuyến xe: {0}"), ex.Message), false);
             }
             finally
             {
-                SetStatus("Sẵn sàng", false);
+                SetStatus(UiTranslator.Translate("Sẵn sàng"), false);
             }
         }
 
@@ -415,6 +476,7 @@ namespace QuanLyVanTai.UI.UserControls
 
         private async Task LoadTripsForSelectionAsync(int? selectScheduleId = null)
         {
+            int version = ++_tripsLoadVersion;
             var matched = GetMatchedRoutes();
             if (matched.Count == 0)
             {
@@ -423,23 +485,24 @@ namespace QuanLyVanTai.UI.UserControls
                 bool hasOpposite = _routePairs.Any(p =>
                     string.Equals(p.Origin, dest, StringComparison.CurrentCultureIgnoreCase) &&
                     string.Equals(p.Destination, origin, StringComparison.CurrentCultureIgnoreCase));
-                lblStep1Badge.Text = "Chưa có tuyến phù hợp";
+                lblStep1Badge.Text = UiTranslator.Translate("Chưa có tuyến phù hợp");
                 lblStep1Badge.ForeColor = ThemeConfig.DangerColor;
                 ClearTripsAndSeatMap(hasOpposite
-                    ? $"Chưa có tuyến chiều ngược ({origin} → {dest}). Hiện chỉ có tuyến {dest} → {origin}."
-                    : "Chưa có tuyến xe phù hợp với nơi đi / nơi đến đã chọn.");
+                    ? string.Format(UiTranslator.Translate("Chưa có tuyến chiều ngược ({0} → {1}). Hiện chỉ có tuyến {2} → {3}."), origin, dest, dest, origin)
+                    : UiTranslator.Translate("Chưa có tuyến xe phù hợp với nơi đi / nơi đến đã chọn."));
                 return;
             }
 
             var firstRoute = matched[0];
-            lblStep1Badge.Text = $"{firstRoute.DistanceKm:0.#} km • ~{firstRoute.EstimatedHours:0.#}h • từ {matched.Min(r => r.BasePrice):N0}đ";
+            lblStep1Badge.Text = string.Format(UiTranslator.Translate("{0:0.#} km • ~{1:0.#}h • từ {2:N0}đ"),
+                firstRoute.DistanceKm, firstRoute.EstimatedHours, matched.Min(r => r.BasePrice));
             lblStep1Badge.ForeColor = Color.FromArgb(6, 95, 70);
 
             var matchedIds = matched.Select(r => r.Id).ToHashSet();
 
             try
             {
-                SetStatus("Đang tìm chuyến xe khả dụng...", true);
+                SetStatus(UiTranslator.Translate("Đang tìm chuyến xe khả dụng..."), true);
                 var criteria = new TripSearchCriteriaDto
                 {
                     DepartureDate = dtpNgayDi.Value.Date,
@@ -447,6 +510,8 @@ namespace QuanLyVanTai.UI.UserControls
                 };
 
                 var trips = await _bookingService.SearchAvailableTripsAsync(criteria);
+                // Đã có lần nạp mới hơn (đổi ngày/tuyến trong lúc chờ DB) -> bỏ kết quả cũ
+                if (version != _tripsLoadVersion || IsDisposed) return;
                 if (matchedIds.Count > 1)
                 {
                     trips = trips.Where(t => matchedIds.Contains(t.RouteId)).ToList();
@@ -472,24 +537,28 @@ namespace QuanLyVanTai.UI.UserControls
 
                     _selectedTrip = _availableTrips[targetIdx];
                     UpdateTripCardSelection();
-                    lblSoChuyen.Text = $"Tìm thấy {_availableTrips.Count} chuyến ngày {dtpNgayDi.Value:dd/MM/yyyy} — nhấp thẻ chuyến để xem sơ đồ ghế bên cạnh.";
+                    lblSoChuyen.Text = string.Format(UiTranslator.Translate("Tìm thấy {0} chuyến ngày {1} — nhấp thẻ chuyến để xem sơ đồ ghế bên cạnh."),
+                        _availableTrips.Count, dtpNgayDi.Value.ToString("dd/MM/yyyy"));
                     lblSoChuyen.ForeColor = Color.FromArgb(6, 95, 70);
 
                     await LoadSeatMapForSelectedTripAsync();
                 }
                 else
                 {
-                    ClearTripsAndSeatMap($"Không có chuyến ngày {dtpNgayDi.Value:dd/MM/yyyy}. Nhấn nút ◀ / ▶ cạnh ngày để xem ngày khác.");
+                    ClearTripsAndSeatMap(string.Format(UiTranslator.Translate("Không có chuyến ngày {0}. Nhấn nút ◀ / ▶ cạnh ngày để xem ngày khác."),
+                        dtpNgayDi.Value.ToString("dd/MM/yyyy")));
                 }
             }
             catch (Exception ex)
             {
                 Serilog.Log.Error(ex, "[UcCustomerBooking] Lỗi tìm chuyến xe");
-                SetStatus("Lỗi tìm chuyến xe: " + ex.Message, false);
+                if (version == _tripsLoadVersion)
+                    SetStatus(string.Format(UiTranslator.Translate("Lỗi tìm chuyến xe: {0}"), ex.Message), false);
             }
             finally
             {
-                SetStatus("Sẵn sàng", false);
+                if (version == _tripsLoadVersion && !IsDisposed)
+                    SetStatus(UiTranslator.Translate("Sẵn sàng"), false);
             }
         }
 
@@ -595,8 +664,8 @@ namespace QuanLyVanTai.UI.UserControls
             lblSoChuyen.Text = message;
             lblSoChuyen.ForeColor = ThemeConfig.DangerColor;
             seatMapControl.LoadSeatMap(new VehicleSeatMapDto());
-            lblTTChuyen.Text = "Chưa chọn chuyến";
-            lblDonGia.Text = "0 VNĐ";
+            lblTTChuyen.Text = UiTranslator.Translate("Chưa chọn chuyến");
+            lblDonGia.Text = UiTranslator.Translate("0 VNĐ");
             OnSeatSelectionChanged(new List<SeatVisualItem>());
         }
 
@@ -631,7 +700,8 @@ namespace QuanLyVanTai.UI.UserControls
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Lỗi tìm kiếm chuyến xe: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(string.Format(UiTranslator.Translate("Lỗi tìm kiếm chuyến xe: {0}"), ex.Message),
+                    UiTranslator.Translate("Lỗi"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -664,34 +734,44 @@ namespace QuanLyVanTai.UI.UserControls
 
         private async Task LoadSeatMapForSelectedTripAsync()
         {
-            if (_selectedTrip == null) return;
+            var trip = _selectedTrip;
+            if (trip == null) return;
+            int version = ++_seatMapLoadVersion;
 
             try
             {
-                SetStatus($"Đang tải sơ đồ ghế xe {_selectedTrip.LicensePlate}...", true);
+                SetStatus(string.Format(UiTranslator.Translate("Đang tải sơ đồ ghế xe {0}..."), trip.LicensePlate), true);
                 _currentPromotion = null;
                 txtMaKhuyenMai.Clear();
 
-                _currentSeatMap = await _seatMapService.GetVehicleSeatMapAsync(
-                    _selectedTrip.VehicleId,
-                    _selectedTrip.DepartureTime,
-                    _selectedTrip.BasePrice);
+                var seatMap = await _seatMapService.GetVehicleSeatMapAsync(
+                    trip.VehicleId,
+                    trip.DepartureTime,
+                    trip.BasePrice);
 
+                // Trong lúc chờ DB, người dùng có thể đã chọn chuyến khác / đổi ngày / bỏ chọn chuyến
+                if (version != _seatMapLoadVersion || !ReferenceEquals(_selectedTrip, trip) || IsDisposed) return;
+
+                _currentSeatMap = seatMap;
                 seatMapControl.LoadSeatMap(_currentSeatMap);
 
-                lblTTChuyen.Text = $"{_selectedTrip.RouteName}\n{_selectedTrip.DepartureTime:HH:mm dd/MM/yyyy} • Xe {_selectedTrip.LicensePlate}";
-                lblDonGia.Text = $"{_currentSeatMap.BasePrice:N0} VNĐ / vé";
+                lblTTChuyen.Text = string.Format(UiTranslator.Translate("{0}\n{1} • Xe {2}"),
+                    trip.RouteName, trip.DepartureTime.ToString("HH:mm dd/MM/yyyy"), trip.LicensePlate);
+                lblDonGia.Text = string.Format(UiTranslator.Translate("{0:N0} VNĐ / vé"), _currentSeatMap.BasePrice);
 
                 OnSeatSelectionChanged(new List<SeatVisualItem>());
-                SetStatus($"Đã tải sơ đồ xe {_selectedTrip.LicensePlate} ({_selectedTrip.VehicleType}). Nhấp vào ghế trống để chọn!", false);
+                SetStatus(string.Format(UiTranslator.Translate("Đã tải sơ đồ xe {0} ({1}). Nhấp vào ghế trống để chọn!"),
+                    trip.LicensePlate, trip.VehicleType), false);
             }
             catch (Exception ex)
             {
-                SetStatus("Lỗi tải sơ đồ ghế: " + ex.Message, false);
+                if (version == _seatMapLoadVersion && !IsDisposed)
+                    SetStatus(string.Format(UiTranslator.Translate("Lỗi tải sơ đồ ghế: {0}"), ex.Message), false);
             }
             finally
             {
-                SetStatus("Sẵn sàng", false);
+                if (version == _seatMapLoadVersion && !IsDisposed)
+                    SetStatus(UiTranslator.Translate("Sẵn sàng"), false);
             }
         }
 
@@ -699,17 +779,17 @@ namespace QuanLyVanTai.UI.UserControls
         {
             if (selectedSeats == null || selectedSeats.Count == 0)
             {
-                lblTTGhe.Text = "Chưa chọn ghế";
+                lblTTGhe.Text = UiTranslator.Translate("Chưa chọn ghế");
                 lblTTGhe.ForeColor = Color.FromArgb(71, 85, 105);
-                lblTongTien.Text = "0 VNĐ";
-                lblTienGiam.Text = "-0 VNĐ";
+                lblTongTien.Text = UiTranslator.Translate("0 VNĐ");
+                lblTienGiam.Text = UiTranslator.Translate("-0 VNĐ");
                 _currentPromotion = null;
                 UpdateBottomSummary(0, string.Empty);
                 return;
             }
 
             var seatCodes = selectedSeats.Select(s => s.SeatCode).ToList();
-            string seatText = $"{string.Join(", ", seatCodes)} ({selectedSeats.Count} chỗ)";
+            string seatText = string.Format(UiTranslator.Translate("{0} ({1} chỗ)"), string.Join(", ", seatCodes), selectedSeats.Count);
             lblTTGhe.Text = seatText;
             lblTTGhe.ForeColor = ThemeConfig.PrimaryColor;
 
@@ -718,21 +798,34 @@ namespace QuanLyVanTai.UI.UserControls
 
             if (_currentPromotion != null && _currentPromotion.IsValid)
             {
-                decimal discount = _currentPromotion.DiscountPercent > 0
-                    ? Math.Round(subTotal * (_currentPromotion.DiscountPercent / 100m), 0)
-                    : _currentPromotion.DiscountAmount;
+                // Tính lại giống VerifyPromotionAsync: tôn trọng MinSubTotal, MaxDiscount và không vượt tổng tiền
+                decimal discount;
+                if (_currentPromotion.MinSubTotal.HasValue && subTotal < _currentPromotion.MinSubTotal.Value)
+                {
+                    discount = 0;
+                }
+                else if (_currentPromotion.DiscountPercent > 0)
+                {
+                    discount = Math.Round(subTotal * (_currentPromotion.DiscountPercent / 100m), 0);
+                    if (_currentPromotion.MaxDiscount.HasValue && discount > _currentPromotion.MaxDiscount.Value)
+                        discount = _currentPromotion.MaxDiscount.Value;
+                    discount = Math.Min(discount, subTotal);
+                }
+                else
+                {
+                    discount = Math.Min(_currentPromotion.DiscountAmount, subTotal);
+                }
 
-                _currentPromotion.DiscountAmount = discount;
                 _currentPromotion.FinalTotal = Math.Max(0, subTotal - discount);
                 finalTotal = _currentPromotion.FinalTotal;
 
-                lblTienGiam.Text = $"-{discount:N0} VNĐ";
-                lblTongTien.Text = $"{finalTotal:N0} VNĐ";
+                lblTienGiam.Text = string.Format(UiTranslator.Translate("-{0:N0} VNĐ"), discount);
+                lblTongTien.Text = string.Format(UiTranslator.Translate("{0:N0} VNĐ"), finalTotal);
             }
             else
             {
-                lblTienGiam.Text = "-0 VNĐ";
-                lblTongTien.Text = $"{subTotal:N0} VNĐ";
+                lblTienGiam.Text = UiTranslator.Translate("-0 VNĐ");
+                lblTongTien.Text = string.Format(UiTranslator.Translate("{0:N0} VNĐ"), subTotal);
             }
 
             errorProviderMain.SetError(seatMapControl, string.Empty);
@@ -743,15 +836,17 @@ namespace QuanLyVanTai.UI.UserControls
         {
             if (_selectedTrip == null)
             {
-                lblTomTat.Text = "Chọn nơi đi, nơi đến và ngày khởi hành để tìm chuyến.";
+                lblTomTat.Text = UiTranslator.Translate("Chọn nơi đi, nơi đến và ngày khởi hành để tìm chuyến.");
             }
             else if (seatCount == 0)
             {
-                lblTomTat.Text = $"Chuyến {_selectedTrip.DepartureTime:HH:mm dd/MM} ({_selectedTrip.LicensePlate}) — Nhấp chọn ghế trên sơ đồ.";
+                lblTomTat.Text = string.Format(UiTranslator.Translate("Chuyến {0} ({1}) — Nhấp chọn ghế trên sơ đồ."),
+                    _selectedTrip.DepartureTime.ToString("HH:mm dd/MM"), _selectedTrip.LicensePlate);
             }
             else
             {
-                lblTomTat.Text = $"Chuyến {_selectedTrip.DepartureTime:HH:mm dd/MM} • Ghế: {seatList} • Tổng: {lblTongTien.Text}";
+                lblTomTat.Text = string.Format(UiTranslator.Translate("Chuyến {0} • Ghế: {1} • Tổng: {2}"),
+                    _selectedTrip.DepartureTime.ToString("HH:mm dd/MM"), seatList, lblTongTien.Text);
             }
         }
 
@@ -760,8 +855,8 @@ namespace QuanLyVanTai.UI.UserControls
             var selectedSeats = seatMapControl.GetSelectedSeats();
             if (selectedSeats.Count == 0)
             {
-                MessageBox.Show("Vui lòng chọn ít nhất 1 vị trí ghế trước khi áp dụng mã khuyến mãi!",
-                    "Chưa chọn ghế", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(UiTranslator.Translate("Vui lòng chọn ít nhất 1 vị trí ghế trước khi áp dụng mã khuyến mãi!"),
+                    UiTranslator.Translate("Chưa chọn ghế"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
@@ -774,29 +869,29 @@ namespace QuanLyVanTai.UI.UserControls
             }
 
             decimal subTotal = selectedSeats.Sum(s => s.FinalPrice);
-            SetStatus("Đang kiểm tra mã khuyến mãi...", true);
+            SetStatus(UiTranslator.Translate("Đang kiểm tra mã khuyến mãi..."), true);
 
             try
             {
-                _currentPromotion = await _bookingService.VerifyPromotionAsync(code, subTotal);
+                _currentPromotion = await _bookingService.VerifyPromotionAsync(code, subTotal, SessionManager.CurrentUser?.Id);
 
                 if (_currentPromotion.IsValid)
                 {
                     OnSeatSelectionChanged(selectedSeats);
                     MessageBox.Show($"{_currentPromotion.Message}\n{_currentPromotion.Description}",
-                        "Áp dụng thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        UiTranslator.Translate("Áp dụng thành công"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else
                 {
-                    string rejectMessage = _currentPromotion?.Message ?? "Mã không hợp lệ!";
+                    string rejectMessage = _currentPromotion?.Message ?? UiTranslator.Translate("Mã không hợp lệ!");
                     _currentPromotion = null;
                     OnSeatSelectionChanged(selectedSeats);
-                    MessageBox.Show(rejectMessage, "Không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(rejectMessage, UiTranslator.Translate("Không hợp lệ"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             finally
             {
-                SetStatus("Sẵn sàng", false);
+                SetStatus(UiTranslator.Translate("Sẵn sàng"), false);
             }
         }
 
@@ -808,9 +903,9 @@ namespace QuanLyVanTai.UI.UserControls
         {
             string name = txtTenKhachHang.Text.Trim();
             if (string.IsNullOrEmpty(name))
-                SetFieldError(txtTenKhachHang, "Họ và tên khách hàng không được để trống!");
+                SetFieldError(txtTenKhachHang, UiTranslator.Translate("Họ và tên khách hàng không được để trống!"));
             else if (name.Length < 2)
-                SetFieldError(txtTenKhachHang, "Họ và tên phải có tối thiểu 2 ký tự!");
+                SetFieldError(txtTenKhachHang, UiTranslator.Translate("Họ và tên phải có tối thiểu 2 ký tự!"));
             else
                 SetFieldError(txtTenKhachHang, string.Empty);
         }
@@ -819,9 +914,9 @@ namespace QuanLyVanTai.UI.UserControls
         {
             string phone = txtSoDienThoai.Text.Trim();
             if (string.IsNullOrEmpty(phone))
-                SetFieldError(txtSoDienThoai, "Số điện thoại không được để trống!");
+                SetFieldError(txtSoDienThoai, UiTranslator.Translate("Số điện thoại không được để trống!"));
             else if (!Regex.IsMatch(phone, @"^0\d{9}$"))
-                SetFieldError(txtSoDienThoai, "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng số 0 (VD: 0912345678)!");
+                SetFieldError(txtSoDienThoai, UiTranslator.Translate("Số điện thoại phải gồm 10 chữ số và bắt đầu bằng số 0 (VD: 0912345678)!"));
             else
                 SetFieldError(txtSoDienThoai, string.Empty);
         }
@@ -830,7 +925,7 @@ namespace QuanLyVanTai.UI.UserControls
         {
             string email = txtEmail.Text.Trim();
             if (!string.IsNullOrEmpty(email) && !Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
-                SetFieldError(txtEmail, "Địa chỉ email không đúng định dạng (Ví dụ: khachhang@gmail.com)!");
+                SetFieldError(txtEmail, UiTranslator.Translate("Địa chỉ email không đúng định dạng (Ví dụ: khachhang@gmail.com)!"));
             else
                 SetFieldError(txtEmail, string.Empty);
         }
@@ -850,15 +945,17 @@ namespace QuanLyVanTai.UI.UserControls
 
             if (_selectedTrip == null)
             {
-                MessageBox.Show("Vui lòng chọn chuyến xe khởi hành!", "Chưa chọn chuyến xe", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(UiTranslator.Translate("Vui lòng chọn chuyến xe khởi hành!"),
+                    UiTranslator.Translate("Chưa chọn chuyến xe"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 
             var selectedSeats = seatMapControl.GetSelectedSeats();
             if (selectedSeats.Count == 0)
             {
-                errorProviderMain.SetError(seatMapControl, "Vui lòng chọn ít nhất 1 chỗ ngồi trên sơ đồ xe!");
-                MessageBox.Show("Vui lòng chọn ít nhất 1 vị trí ghế trên sơ đồ xe!", "Chưa chọn ghế", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                errorProviderMain.SetError(seatMapControl, UiTranslator.Translate("Vui lòng chọn ít nhất 1 chỗ ngồi trên sơ đồ xe!"));
+                MessageBox.Show(UiTranslator.Translate("Vui lòng chọn ít nhất 1 vị trí ghế trên sơ đồ xe!"),
+                    UiTranslator.Translate("Chưa chọn ghế"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 
@@ -883,29 +980,39 @@ namespace QuanLyVanTai.UI.UserControls
             var seatCodes = selectedSeats.Select(s => s.SeatCode).ToList();
 
             string selectedMethod = cboPhuongThucThanhToan.SelectedItem?.ToString() ?? string.Empty;
-            bool isCounterReservePending = selectedMethod.Contains("Chưa thanh toán", StringComparison.OrdinalIgnoreCase);
-            bool isDirectCounter = isCounterReservePending || selectedMethod.Contains("Tiền mặt", StringComparison.OrdinalIgnoreCase);
+            // Xác định phương thức theo vị trí combo (chữ hiển thị có thể bị dịch khi đổi ngôn ngữ)
+            int methodIndex = cboPhuongThucThanhToan.SelectedIndex;
+            bool isCounterReservePending = _isCounterStaff && methodIndex == 1;
+            bool isDirectCounter = _isCounterStaff ? methodIndex <= 1 : methodIndex == 2;
             string chosenGateway = selectedMethod.Contains("MoMo", StringComparison.OrdinalIgnoreCase) ? "MoMo" : "VNPay";
             string paymentMethodName = isCounterReservePending
                 ? "Đặt giữ chỗ tại quầy"
                 : (isDirectCounter ? "Tiền mặt tại quầy" : $"{chosenGateway} Sandbox");
             string initialPaymentStatus = isCounterReservePending ? "Pending" : (isDirectCounter ? "Paid" : "Pending");
+            string confirmType = isCounterReservePending
+                ? UiTranslator.Translate("ĐẶT GIỮ CHỖ")
+                : (_isCounterStaff ? UiTranslator.Translate("BÁN VÉ TẠI QUẦY") : UiTranslator.Translate("ĐẶT VÉ"));
+            string paymentStatusText = initialPaymentStatus == "Paid"
+                ? UiTranslator.Translate("Đã thanh toán")
+                : UiTranslator.Translate("Chưa thanh toán (Giữ chỗ)");
 
-            string confirmMsg = $"XÁC NHẬN {(isCounterReservePending ? "ĐẶT GIỮ CHỖ" : (_isCounterStaff ? "BÁN VÉ TẠI QUẦY" : "ĐẶT VÉ"))}:\n\n" +
-                                $"• Hành khách: {txtTenKhachHang.Text.Trim()}\n" +
-                                $"• Điện thoại: {txtSoDienThoai.Text.Trim()}\n" +
-                                $"• Tuyến: {trip.RouteName}\n" +
-                                $"• Chuyến: {trip.LicensePlate} ({trip.DepartureTime:dd/MM/yyyy HH:mm})\n" +
-                                $"• Vị trí ghế: {string.Join(", ", seatCodes)}\n" +
-                                $"• Phương thức: {paymentMethodName}\n" +
-                                $"• Trạng thái thanh toán: {(initialPaymentStatus == "Paid" ? "Đã thanh toán" : "Chưa thanh toán (Giữ chỗ)")}\n" +
-                                $"• Tổng thanh toán: {lblTongTien.Text}\n\n" +
-                                $"Xác nhận thực hiện giao dịch này?";
+            string confirmMsg = string.Format(
+                UiTranslator.Translate("XÁC NHẬN {0}:\n\n• Hành khách: {1}\n• Điện thoại: {2}\n• Tuyến: {3}\n• Chuyến: {4} ({5})\n• Vị trí ghế: {6}\n• Phương thức: {7}\n• Trạng thái thanh toán: {8}\n• Tổng thanh toán: {9}\n\nXác nhận thực hiện giao dịch này?"),
+                confirmType,
+                txtTenKhachHang.Text.Trim(),
+                txtSoDienThoai.Text.Trim(),
+                trip.RouteName,
+                trip.LicensePlate,
+                trip.DepartureTime.ToString("dd/MM/yyyy HH:mm"),
+                string.Join(", ", seatCodes),
+                UiTranslator.Translate(paymentMethodName),
+                paymentStatusText,
+                lblTongTien.Text);
 
-            if (MessageBox.Show(confirmMsg, "Xác nhận đặt vé", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            if (MessageBox.Show(confirmMsg, UiTranslator.Translate("Xác nhận đặt vé"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 return;
 
-            SetStatus("Đang xử lý đặt vé & ghi nhận hệ thống...", true);
+            SetStatus(UiTranslator.Translate("Đang xử lý đặt vé & ghi nhận hệ thống..."), true);
 
             try
             {
@@ -932,7 +1039,7 @@ namespace QuanLyVanTai.UI.UserControls
 
                 if (!result.Success)
                 {
-                    MessageBox.Show(result.Message, "Không thể đặt vé", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(UiTranslator.Translate(result.Message), UiTranslator.Translate("Không thể đặt vé"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
@@ -959,17 +1066,18 @@ namespace QuanLyVanTai.UI.UserControls
                                 Serilog.Log.Error(ex, "[UcCustomerBooking] Lỗi tự động gửi email vé tiền mặt");
                             }
                         });
-                        emailNotice = $"\n\n📧 Hệ thống đã tự động gửi vé điện tử (kèm tệp PDF) tới email:\n{customerEmail}";
+                        emailNotice = string.Format(UiTranslator.Translate("\n\n📧 Hệ thống đã tự động gửi vé điện tử (kèm tệp PDF) tới email:\n{0}"), customerEmail);
                     }
 
                     if (_isCounterStaff)
                     {
                         string stateLine = isCounterReservePending
-                            ? "Trạng thái: Đã đặt giữ chỗ (Chưa thanh toán)."
-                            : "Trạng thái: Đã bán & thanh toán tiền mặt tại quầy.";
+                            ? UiTranslator.Translate("Trạng thái: Đã đặt giữ chỗ (Chưa thanh toán).")
+                            : UiTranslator.Translate("Trạng thái: Đã bán & thanh toán tiền mặt tại quầy.");
                         var askPrint = MessageBox.Show(
-                            $"{result.Message}\n{stateLine}{emailNotice}\n\nBạn có muốn IN VÉ LÊN XE ngay cho hành khách không?",
-                            "Giao Dịch Quầy Thành Công",
+                            string.Format(UiTranslator.Translate("{0}\n{1}{2}\n\nBạn có muốn IN VÉ LÊN XE ngay cho hành khách không?"),
+                                result.Message, stateLine, emailNotice),
+                            UiTranslator.Translate("Giao Dịch Quầy Thành Công"),
                             MessageBoxButtons.YesNo,
                             MessageBoxIcon.Information);
 
@@ -993,8 +1101,9 @@ namespace QuanLyVanTai.UI.UserControls
                     else
                     {
                         var ask = MessageBox.Show(
-                            $"{result.Message}\n\nVé của quý khách đã được lưu vào hệ thống thành công!{emailNotice}\n\nQuý khách có muốn chuyển ngay sang màn hình 'Vé của tôi' để xem và In vé không?",
-                            "Đặt Vé Thành Công",
+                            string.Format(UiTranslator.Translate("{0}\n\nVé của quý khách đã được lưu vào hệ thống thành công!{1}\n\nQuý khách có muốn chuyển ngay sang màn hình 'Vé của tôi' để xem và In vé không?"),
+                                result.Message, emailNotice),
+                            UiTranslator.Translate("Đặt Vé Thành Công"),
                             MessageBoxButtons.YesNo,
                             MessageBoxIcon.Information);
 
@@ -1024,15 +1133,12 @@ namespace QuanLyVanTai.UI.UserControls
 
                 if (payDialogResult == DialogResult.OK && paymentForm.IsPaymentSuccessful)
                 {
-                    SetStatus($"Thanh toán thành công qua {chosenGateway} Sandbox!", false);
+                    SetStatus(string.Format(UiTranslator.Translate("Thanh toán thành công qua {0} Sandbox!"), chosenGateway), false);
 
                     var ask = MessageBox.Show(
-                        $"🎉 THANH TOÁN TRỰC TUYẾN THÀNH CÔNG!\n\n" +
-                        $"• Cổng thanh toán: {chosenGateway} Sandbox\n" +
-                        $"• Mã vé: {string.Join(", ", result.CreatedTicketCodes)}\n" +
-                        $"• Số tiền: {result.FinalAmount:N0} VNĐ\n\n" +
-                        $"Vé của quý khách đã được kích hoạt thành công. Quý khách có muốn chuyển sang mục 'Vé của tôi' để in thẻ lên xe ngay không?",
-                        "Thanh Toán Hoàn Tất",
+                        string.Format(UiTranslator.Translate("🎉 THANH TOÁN TRỰC TUYẾN THÀNH CÔNG!\n\n• Cổng thanh toán: {0} Sandbox\n• Mã vé: {1}\n• Số tiền: {2:N0} VNĐ\n\nVé của quý khách đã được kích hoạt thành công. Quý khách có muốn chuyển sang mục 'Vé của tôi' để in thẻ lên xe ngay không?"),
+                            chosenGateway, string.Join(", ", result.CreatedTicketCodes), result.FinalAmount),
+                        UiTranslator.Translate("Thanh Toán Hoàn Tất"),
                         MessageBoxButtons.YesNo,
                         MessageBoxIcon.Information);
 
@@ -1041,21 +1147,22 @@ namespace QuanLyVanTai.UI.UserControls
                 }
                 else
                 {
-                    SetStatus("Giao dịch thanh toán chưa hoàn tất hoặc đã bị hủy.", false);
+                    SetStatus(UiTranslator.Translate("Giao dịch thanh toán chưa hoàn tất hoặc đã bị hủy."), false);
                     MessageBox.Show(
-                        "Giao dịch thanh toán trực tuyến chưa hoàn tất hoặc đã bị hủy.\nGhế đã chọn đã được giải phóng trên sơ đồ.",
-                        "Giao Dịch Chưa Hoàn Tất",
+                        UiTranslator.Translate("Giao dịch thanh toán trực tuyến chưa hoàn tất hoặc đã bị hủy.\nGhế đã chọn đã được giải phóng trên sơ đồ."),
+                        UiTranslator.Translate("Giao Dịch Chưa Hoàn Tất"),
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi trong quá trình đặt vé: " + ex.Message, "Lỗi Hệ Thống", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(string.Format(UiTranslator.Translate("Lỗi trong quá trình đặt vé: {0}"), ex.Message),
+                    UiTranslator.Translate("Lỗi Hệ Thống"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
-                SetStatus("Sẵn sàng", false);
+                SetStatus(UiTranslator.Translate("Sẵn sàng"), false);
             }
         }
 

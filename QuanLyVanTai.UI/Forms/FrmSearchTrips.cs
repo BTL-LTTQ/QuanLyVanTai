@@ -48,6 +48,10 @@ namespace QuanLyVanTai.UI.Forms
             this.Font = ThemeConfig.MainFont;
             this.BackColor = ThemeConfig.BackgroundColor;
 
+            // Không cho chọn ngày đã qua
+            if (dtpDate.Value.Date < DateTime.Today) dtpDate.Value = DateTime.Today;
+            dtpDate.MinDate = DateTime.Today;
+
             ThemeConfig.StyleActionBar(flpActions);
             ThemeConfig.StyleButton(btnSelect, ButtonRole.Primary, IconChar.Check);
             ThemeConfig.StyleButton(btnReset, ButtonRole.Secondary, IconChar.RotateLeft);
@@ -214,18 +218,18 @@ namespace QuanLyVanTai.UI.Forms
                     t.DepartureTime,
                     t.RouteName,
                     DisplayTextVehicle = $"{t.LicensePlate} ({t.VehicleType})",
-                    DisplayTextSeats = $"{t.AvailableSeats}/{t.TotalSeats} chỗ",
+                    DisplayTextSeats = string.Format(UiTranslator.Translate("{0}/{1} chỗ"), t.AvailableSeats, t.TotalSeats),
                     t.BasePrice,
                     TripItem = t
                 }).ToList();
 
                 dgvTrips.DataSource = displayList;
-                lblResultCount.Text = $"Tìm thấy: {_trips.Count} chuyến xe khả dụng";
+                lblResultCount.Text = string.Format(UiTranslator.Translate("Tìm thấy: {0} chuyến xe khả dụng"), _trips.Count);
                 dgvTrips.Invalidate();
             }
             catch (Exception ex)
             {
-                lblResultCount.Text = $"Lỗi tìm kiếm: {ex.Message}";
+                lblResultCount.Text = string.Format(UiTranslator.Translate("Lỗi tìm kiếm: {0}"), ex.Message);
             }
         }
 

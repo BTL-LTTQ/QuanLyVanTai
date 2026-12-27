@@ -1150,6 +1150,10 @@ namespace QuanLyVanTai.DAL.Migrations
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("PromotionCode")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
                     b.Property<int>("RouteId")
                         .HasColumnType("int");
 
