@@ -142,6 +142,24 @@ namespace QuanLyVanTai.BLL.Services
             return new string(buffer);
         }
 
+        internal static async Task AcquireTripSeatLockAsync(AppDbContext db, int vehicleId, DateTime departureTime)
+        {
+            if (!db.Database.IsSqlServer())
+            {
+                return;
+            }
+
+            string resource = $"QLVT_SEAT_LOCK_{vehicleId}_{departureTime:yyyyMMddHH}";
+            // Khóa giao dịch theo (xe, khung giờ) để chống phantom read khi 2 cửa sổ cùng đặt 1 ghế.
+            await db.Database.ExecuteSqlInterpolatedAsync($"""
+                DECLARE @lockResult int;
+                EXEC @lockResult = sys.sp_getapplock @Resource = {resource}, @LockMode = 'Exclusive',
+                    @LockOwner = 'Transaction', @LockTimeout = 10000;
+                IF @lockResult < 0
+                    THROW 51000, N'Hệ thống đang xử lý đặt ghế cho chuyến này. Vui lòng thử lại.', 1;
+                """);
+        }
+
         internal static async Task<List<string>> AllocateTicketCodesAsync(AppDbContext db, int quantity)
         {
             if (quantity <= 0)
@@ -252,6 +270,7 @@ namespace QuanLyVanTai.BLL.Services
                 var dep = ticket.DepartureTime;
                 var hourStart = new DateTime(dep.Year, dep.Month, dep.Day, dep.Hour, 0, 0, dep.Kind);
                 var hourEnd = hourStart.AddHours(1);
+                await AcquireTripSeatLockAsync(db, ticket.VehicleId, hourStart);
                 // Kiểm tra ghế trùng: cùng xe + cùng số ghế + cùng khung giờ khởi hành (đồng bộ với CustomerBookingService), vé chưa bị hủy
                 bool seatTaken = await db.Tickets.AnyAsync(t =>
                     t.VehicleId == ticket.VehicleId &&

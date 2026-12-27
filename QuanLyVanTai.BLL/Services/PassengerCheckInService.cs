@@ -19,6 +19,12 @@ namespace QuanLyVanTai.BLL.Services
     /// </summary>
     public class PassengerCheckInService
     {
+        /// <summary>Thời gian ân hạn sau giờ khởi hành vẫn cho phép check-in lên xe (phút).</summary>
+        public static readonly TimeSpan DepartureGracePeriod = TimeSpan.FromMinutes(5);
+
+        /// <summary>Khoảng thời gian cho phép check-in sớm qua mốc 0h cho chuyến rạng sáng hôm sau (VD: 00:00–00:59).</summary>
+        public static readonly TimeSpan EarlyNextDayCheckInWindow = TimeSpan.FromMinutes(60);
+
         private readonly AppDbContext? _injectedContext;
         private readonly Func<DateTime> _nowProvider;
 
@@ -131,6 +137,7 @@ namespace QuanLyVanTai.BLL.Services
         /// </summary>
         public async Task<CheckInResultDto> ProcessCheckInAsync(string qrPayloadOrCode, string? staffUsername = null)
         {
+            DateTime now = _nowProvider();
             string ticketCode = ParseTicketCode(qrPayloadOrCode);
 
             if (string.IsNullOrWhiteSpace(ticketCode))
@@ -140,7 +147,7 @@ namespace QuanLyVanTai.BLL.Services
                     Success = false,
                     Status = CheckInStatus.InvalidQr,
                     Message = "Mã QR hoặc dữ liệu quét không hợp lệ (không tìm thấy mã vé).",
-                    CheckInTime = DateTime.Now
+                    CheckInTime = now
                 };
             }
 
@@ -160,7 +167,7 @@ namespace QuanLyVanTai.BLL.Services
                         Status = CheckInStatus.NotFound,
                         TicketCode = ticketCode,
                         Message = $"Không tìm thấy vé '{ticketCode}' trên hệ thống dữ liệu.",
-                        CheckInTime = DateTime.Now
+                        CheckInTime = now
                     };
                 }
 
@@ -184,7 +191,7 @@ namespace QuanLyVanTai.BLL.Services
                         Price = ticket.Price,
                         DepartureTime = ticket.DepartureTime,
                         Message = $"Vé {ticket.TicketCode} ĐÃ BỊ HỦY trước đó! Không được phép cho hành khách lên xe.",
-                        CheckInTime = DateTime.Now
+                        CheckInTime = now
                     };
                 }
 
@@ -205,7 +212,7 @@ namespace QuanLyVanTai.BLL.Services
                         Price = ticket.Price,
                         DepartureTime = ticket.DepartureTime,
                         Message = $"Vé {ticket.TicketCode} CHƯA THANH TOÁN (Trạng thái: {ticket.PaymentStatus}). Vui lòng thu tiền trước khi cho lên xe!",
-                        CheckInTime = DateTime.Now
+                        CheckInTime = now
                     };
                 }
 
@@ -225,13 +232,11 @@ namespace QuanLyVanTai.BLL.Services
                         SeatNumber = ticket.SeatNumber,
                         Price = ticket.Price,
                         DepartureTime = ticket.DepartureTime,
-                        CheckInTime = ticket.UpdatedAt?.ToLocalTime() ?? _nowProvider(),
+                        CheckInTime = ticket.UpdatedAt?.ToLocalTime() ?? now,
                         CheckedInBy = ticket.UpdatedBy ?? "Nhân viên",
                         Message = $"CẢNH BÁO: Vé {ticket.TicketCode} đã được check-in lên xe lúc {(ticket.UpdatedAt?.ToLocalTime().ToString("HH:mm dd/MM/yyyy") ?? "trước đó")}!"
                     };
                 }
-
-                DateTime now = _nowProvider();
 
                 // Kiểm tra 4: Vé đã hoàn thành
                 if (string.Equals(ticket.TicketStatus, "Completed", StringComparison.OrdinalIgnoreCase))
@@ -254,8 +259,13 @@ namespace QuanLyVanTai.BLL.Services
                     };
                 }
 
-                // Kiểm tra 5: Chỉ cho phép check-in các chuyến của NGÀY HÔM NAY
-                if (ticket.DepartureTime.Date != now.Date)
+                // Kiểm tra 5: Cho phép check-in chuyến trong ngày hôm nay hoặc chuyến rạng sáng hôm sau nằm trong cửa sổ 60 phút
+                bool isSameDay = ticket.DepartureTime.Date == now.Date;
+                bool isEarlyNextDayWithinWindow = ticket.DepartureTime.Date == now.Date.AddDays(1)
+                    && ticket.DepartureTime >= now
+                    && (ticket.DepartureTime - now) <= EarlyNextDayCheckInWindow;
+
+                if (!isSameDay && !isEarlyNextDayWithinWindow)
                 {
                     string dateIssueMsg = ticket.DepartureTime.Date > now.Date
                         ? $"SAI NGÀY KHỞI HÀNH (CHUYẾN HÔM SAU): Vé {ticket.TicketCode} thuộc chuyến ngày {ticket.DepartureTime:dd/MM/yyyy HH:mm}. Hệ thống chỉ cho phép check-in các chuyến trong ngày hôm nay ({now:dd/MM/yyyy})!"
@@ -279,8 +289,8 @@ namespace QuanLyVanTai.BLL.Services
                     };
                 }
 
-                // Kiểm tra 6: Chuyến hôm nay nhưng đã qua giờ khởi hành
-                if (ticket.DepartureTime < now)
+                // Kiểm tra 6: Chuyến hôm nay nhưng đã quá giờ khởi hành vượt thời gian ân hạn (5 phút)
+                if (now - ticket.DepartureTime > DepartureGracePeriod)
                 {
                     return new CheckInResultDto
                     {
@@ -296,7 +306,7 @@ namespace QuanLyVanTai.BLL.Services
                         Price = ticket.Price,
                         DepartureTime = ticket.DepartureTime,
                         CheckInTime = now,
-                        Message = $"ĐÃ QUA GIỜ KHỞI HÀNH: Chuyến xe của vé {ticket.TicketCode} khởi hành lúc {ticket.DepartureTime:HH:mm} (hiện tại {now:HH:mm}) đã qua giờ, không thể check-in!"
+                        Message = $"ĐÃ QUA GIỜ KHỞI HÀNH: Chuyến xe của vé {ticket.TicketCode} khởi hành lúc {ticket.DepartureTime:HH:mm} (hiện tại {now:HH:mm}, quá thời gian ân hạn {(int)DepartureGracePeriod.TotalMinutes} phút), không thể check-in!"
                     };
                 }
 
@@ -340,17 +350,18 @@ namespace QuanLyVanTai.BLL.Services
         /// </summary>
         public async Task<bool> RevertCheckInAsync(string ticketCode, string? staffUsername = null)
         {
-            if (string.IsNullOrWhiteSpace(ticketCode)) return false;
+            string normalizedCode = ParseTicketCode(ticketCode);
+            if (string.IsNullOrWhiteSpace(normalizedCode)) return false;
 
             var db = CreateContext();
             try
             {
-                var ticket = await db.Tickets.FirstOrDefaultAsync(t => !t.IsDeleted && t.TicketCode == ticketCode.Trim());
-                if (ticket == null || ticket.TicketStatus != "Boarded") return false;
+                var ticket = await db.Tickets.FirstOrDefaultAsync(t => !t.IsDeleted && t.TicketCode.ToUpper() == normalizedCode);
+                if (ticket == null || !string.Equals(ticket.TicketStatus, "Boarded", StringComparison.OrdinalIgnoreCase)) return false;
 
                 ticket.TicketStatus = "Booked";
                 ticket.UpdatedAt = DateTime.UtcNow;
-                ticket.UpdatedBy = staffUsername ?? "StaffCheckIn";
+                ticket.UpdatedBy = !string.IsNullOrWhiteSpace(staffUsername) ? staffUsername.Trim() : "StaffCheckIn";
 
                 await db.SaveChangesAsync();
                 return true;
@@ -365,7 +376,7 @@ namespace QuanLyVanTai.BLL.Services
         }
 
         /// <summary>
-        /// Lấy danh sách hành khách đã check-in lên xe trong ngày hôm nay
+        /// Lấy danh sách hành khách đã check-in lên xe trong ngày hôm nay (theo giờ cục bộ, không bị cắt 100 bản ghi)
         /// </summary>
         public async Task<List<CheckedInPassengerDto>> GetTodayCheckedInTicketsAsync(int? routeId = null)
         {
@@ -373,7 +384,7 @@ namespace QuanLyVanTai.BLL.Services
             try
             {
                 var today = _nowProvider().Date;
-                var utcToday = DateTime.UtcNow.Date;
+                var tomorrow = today.AddDays(1);
 
                 var query = db.Tickets
                     .Include(t => t.Route)
@@ -381,7 +392,8 @@ namespace QuanLyVanTai.BLL.Services
                     .AsNoTracking()
                     .Where(t => !t.IsDeleted &&
                                 t.TicketStatus == "Boarded" &&
-                                (t.DepartureTime.Date == today || t.DepartureTime.Date == utcToday));
+                                t.DepartureTime >= today &&
+                                t.DepartureTime < tomorrow);
 
                 if (routeId.HasValue && routeId.Value > 0)
                 {
@@ -390,7 +402,6 @@ namespace QuanLyVanTai.BLL.Services
 
                 var list = await query
                     .OrderByDescending(t => t.UpdatedAt)
-                    .Take(100)
                     .ToListAsync();
 
                 return list.Select(t => new CheckedInPassengerDto
@@ -459,11 +470,11 @@ namespace QuanLyVanTai.BLL.Services
 
                 var todayTickets = await ticketQuery.ToListAsync();
 
-                var statsByKey = new Dictionary<(int RouteId, int VehicleId, int Hour, int Minute), TripCheckInStatDto>();
+                var statsByKey = new Dictionary<(int RouteId, int VehicleId, int Hour), TripCheckInStatDto>();
 
                 foreach (var s in schedules)
                 {
-                    var key = (s.RouteId, s.VehicleId, s.DepartureTime.Hour, s.DepartureTime.Minute);
+                    var key = (s.RouteId, s.VehicleId, s.DepartureTime.Hour);
                     if (!statsByKey.ContainsKey(key))
                     {
                         statsByKey[key] = new TripCheckInStatDto
@@ -483,7 +494,7 @@ namespace QuanLyVanTai.BLL.Services
 
                 foreach (var t in todayTickets)
                 {
-                    var key = (t.RouteId, t.VehicleId, t.DepartureTime.Hour, t.DepartureTime.Minute);
+                    var key = (t.RouteId, t.VehicleId, t.DepartureTime.Hour);
                     if (!statsByKey.TryGetValue(key, out var stat))
                     {
                         stat = new TripCheckInStatDto

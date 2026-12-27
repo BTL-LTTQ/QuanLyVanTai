@@ -187,6 +187,16 @@ namespace QuanLyVanTai.BLL.Services
             if (request.DepartureTime <= DateTime.Now.AddMinutes(MinMinutesBeforeDeparture))
                 return new BookingResultDto { Success = false, Message = "Chuyến xe đã khởi hành hoặc sắp khởi hành (dưới 30 phút), không thể đặt vé!" };
 
+            var normalizedSeats = request.SelectedSeats
+                .Select(s => (s ?? string.Empty).Trim().ToUpperInvariant())
+                .ToList();
+
+            if (normalizedSeats.Any(string.IsNullOrWhiteSpace))
+                return new BookingResultDto { Success = false, Message = "Danh sách ghế chọn chứa mã ghế không hợp lệ!" };
+
+            if (normalizedSeats.Distinct(StringComparer.OrdinalIgnoreCase).Count() != normalizedSeats.Count)
+                return new BookingResultDto { Success = false, Message = "Danh sách ghế chọn bị trùng lặp! Vui lòng kiểm tra lại." };
+
             var db = CreateContext();
             try
             {
@@ -201,29 +211,30 @@ namespace QuanLyVanTai.BLL.Services
                     if (vehicle == null)
                         return new BookingResultDto { Success = false, Message = "Phương tiện không tồn tại!" };
 
+                    if (string.Equals(vehicle.Status, "Maintenance", StringComparison.OrdinalIgnoreCase))
+                        return new BookingResultDto { Success = false, Message = "Phương tiện đang bảo trì, không thể đặt vé!" };
+
                     int routeId = request.RouteId > 0 ? request.RouteId : (vehicle.RouteId ?? 0);
                     var route = await db.Routes.FindAsync(routeId);
                     if (route == null)
                         return new BookingResultDto { Success = false, Message = "Không tìm thấy thông tin tuyến xe!" };
 
-                    var createdTicketCodes = await TicketService.AllocateTicketCodesAsync(db, request.SelectedSeats.Count);
-                    decimal unitPrice = route.BasePrice > 0 ? route.BasePrice : 200000m;
+                    var dep = request.DepartureTime;
+                    var hourStart = new DateTime(dep.Year, dep.Month, dep.Day, dep.Hour, 0, 0, dep.Kind);
+                    var hourEnd = hourStart.AddHours(1);
 
-                    // Giá từng ghế theo đúng sơ đồ ghế (cabin VIP, tầng 2...) để tổng tiền khớp màn hình đặt vé
-                    var seatPriceByCode = SeatMapService.GenerateSeatTemplate(
-                            SeatMapService.DetermineLayoutType(vehicle.VehicleType, vehicle.TotalSeats),
-                            vehicle.TotalSeats,
-                            unitPrice)
-                        .ToDictionary(s => s.SeatCode.Trim().ToUpperInvariant(), s => s.FinalPrice);
+                    // Khóa theo (xe, khung giờ) để chống phantom read khi 2 cửa sổ cùng đặt 1 ghế
+                    await TicketService.AcquireTripSeatLockAsync(db, request.VehicleId, hourStart);
 
-                    // 1. Kiểm tra tranh chấp ghế đồng thời (Concurrency check)
+                    // 1. Kiểm tra tranh chấp ghế đồng thời (Concurrency check) theo khung giờ
                     var bookedSeats = await db.Tickets
                         .Where(t => t.VehicleId == request.VehicleId &&
-                                    t.DepartureTime.Date == request.DepartureTime.Date &&
-                                    t.DepartureTime.Hour == request.DepartureTime.Hour &&
+                                    t.DepartureTime >= hourStart &&
+                                    t.DepartureTime < hourEnd &&
                                     t.TicketStatus != "Cancelled" &&
-                                    request.SelectedSeats.Contains(t.SeatNumber))
-                        .Select(t => t.SeatNumber)
+                                    normalizedSeats.Contains(t.SeatNumber.ToUpper()))
+                        .Select(t => t.SeatNumber.ToUpper())
+                        .Distinct()
                         .ToListAsync();
 
                     if (bookedSeats.Any())
@@ -236,10 +247,21 @@ namespace QuanLyVanTai.BLL.Services
                         };
                     }
 
+                    var createdTicketCodes = await TicketService.AllocateTicketCodesAsync(db, normalizedSeats.Count);
+
                     // 2. Tính tiền và khuyến mãi
-                    var seatBasePrices = request.SelectedSeats
+                    decimal unitPrice = route.BasePrice > 0 ? route.BasePrice : 200000m;
+
+                    // Giá từng ghế theo đúng sơ đồ ghế (cabin VIP, tầng 2...) để tổng tiền khớp màn hình đặt vé
+                    var seatPriceByCode = SeatMapService.GenerateSeatTemplate(
+                            SeatMapService.DetermineLayoutType(vehicle.VehicleType, vehicle.TotalSeats),
+                            vehicle.TotalSeats,
+                            unitPrice)
+                        .ToDictionary(s => s.SeatCode.Trim().ToUpperInvariant(), s => s.FinalPrice, StringComparer.OrdinalIgnoreCase);
+
+                    var seatBasePrices = normalizedSeats
                         .Select(seat => Math.Round(
-                            seatPriceByCode.TryGetValue(seat.Trim().ToUpperInvariant(), out var price) ? price : unitPrice,
+                            seatPriceByCode.TryGetValue(seat, out var price) ? price : unitPrice,
                             2, MidpointRounding.AwayFromZero))
                         .ToList();
                     decimal subTotal = seatBasePrices.Sum();
@@ -273,7 +295,7 @@ namespace QuanLyVanTai.BLL.Services
 
                     for (int i = 0; i < seatCount; i++)
                     {
-                        string seat = request.SelectedSeats[i];
+                        string seat = normalizedSeats[i];
                         string ticketCode = createdTicketCodes[i];
 
                         decimal seatFinalPrice = seatBasePrices[i] - seatDiscounts[i];
@@ -316,7 +338,7 @@ namespace QuanLyVanTai.BLL.Services
                             Username = request.CustomerName.Trim(),
                             Role = "Khách hàng",
                             OldValues = null,
-                            NewValues = $"Đặt {createdTickets.Count} vé ({string.Join(", ", request.SelectedSeats)}) cho khách {request.CustomerName} - SĐT: {request.CustomerPhone}. Tổng: {promoResult.FinalTotal:N0} VNĐ",
+                            NewValues = $"Đặt {createdTickets.Count} vé ({string.Join(", ", normalizedSeats)}) cho khách {request.CustomerName} - SĐT: {request.CustomerPhone}. Tổng: {promoResult.FinalTotal:N0} VNĐ",
                             Timestamp = DateTime.UtcNow,
                             Details = $"Mã vé: {string.Join(", ", createdTicketCodes)}"
                         };
@@ -518,11 +540,14 @@ namespace QuanLyVanTai.BLL.Services
 
                 foreach (var s in schedules)
                 {
+                    var hourStart = new DateTime(s.DepartureTime.Year, s.DepartureTime.Month, s.DepartureTime.Day, s.DepartureTime.Hour, 0, 0, s.DepartureTime.Kind);
+                    var hourEnd = hourStart.AddHours(1);
                     int bookedCount = await db.Tickets
                         .CountAsync(t => !t.IsDeleted &&
                                          t.RouteId == s.RouteId &&
                                          t.VehicleId == s.VehicleId &&
-                                         t.DepartureTime == s.DepartureTime &&
+                                         t.DepartureTime >= hourStart &&
+                                         t.DepartureTime < hourEnd &&
                                          t.TicketStatus != "Cancelled");
 
                     int total = s.Vehicle?.TotalSeats ?? 40;

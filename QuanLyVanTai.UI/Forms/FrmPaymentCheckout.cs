@@ -122,6 +122,11 @@ namespace QuanLyVanTai.UI.Forms
                     {
                         await CancelPaymentAsync("Khách hàng đóng cửa sổ thanh toán khi giao dịch chưa hoàn tất");
                     }
+                    else if (!_isCompleted && !IsDisposed)
+                    {
+                        StartCallbackServer();
+                        timerCountdown.Start();
+                    }
                 }
             };
 

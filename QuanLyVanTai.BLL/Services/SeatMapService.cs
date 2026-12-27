@@ -10,7 +10,17 @@ namespace QuanLyVanTai.BLL.Services
     /// </summary>
     public class SeatMapService
     {
-        private static AppDbContext CreateContext() => new AppDbContext();
+        private readonly AppDbContext? _injectedContext;
+
+        public SeatMapService() { }
+
+        public SeatMapService(AppDbContext context)
+        {
+            _injectedContext = context;
+        }
+
+        private AppDbContext CreateContext() => _injectedContext ?? new AppDbContext();
+        private bool ShouldDisposeContext => _injectedContext == null;
 
         /// <summary>
         /// Xác định loại layout dựa trên số chỗ
@@ -162,69 +172,85 @@ namespace QuanLyVanTai.BLL.Services
         /// </summary>
         public async Task<VehicleSeatMapDto> GetVehicleSeatMapAsync(int vehicleId, DateTime departureTime, decimal basePrice = 250000)
         {
-            using var db = CreateContext();
-
-            var vehicle = await db.Vehicles
-                .AsNoTracking()
-                .Include(v => v.Route)
-                .FirstOrDefaultAsync(v => v.Id == vehicleId);
-
-            string vehicleType = vehicle?.VehicleType ?? "Giường nằm 24 chỗ";
-            string licensePlate = vehicle?.LicensePlate ?? "Chưa gán xe";
-            int totalSeats = vehicle?.TotalSeats ?? 24;
-
-            if (vehicle?.Route != null && vehicle.Route.BasePrice > 0)
+            var db = CreateContext();
+            try
             {
-                basePrice = vehicle.Route.BasePrice;
-            }
+                var vehicle = await db.Vehicles
+                    .AsNoTracking()
+                    .Include(v => v.Route)
+                    .FirstOrDefaultAsync(v => v.Id == vehicleId);
 
-            var layoutType = DetermineLayoutType(vehicleType, totalSeats);
-            var seatTemplate = GenerateSeatTemplate(layoutType, totalSeats, basePrice);
-            var facilityTemplate = GenerateFacilityTemplate(layoutType);
+                string vehicleType = vehicle?.VehicleType ?? "Giường nằm 24 chỗ";
+                string licensePlate = vehicle?.LicensePlate ?? "Chưa gán xe";
+                int totalSeats = vehicle?.TotalSeats ?? 24;
 
-            // Tìm các vé đã đặt trên chuyến này (cùng VehicleId, cùng DepartureTime, trạng thái khác Cancelled)
-            var bookedTickets = await db.Tickets
-                .AsNoTracking()
-                .Where(t => t.VehicleId == vehicleId &&
-                            t.DepartureTime.Date == departureTime.Date &&
-                            t.DepartureTime.Hour == departureTime.Hour &&
-                            t.TicketStatus != "Cancelled")
-                .Select(t => t.SeatNumber.Trim().ToUpper())
-                .ToListAsync();
-
-            var bookedSet = new HashSet<string>(bookedTickets, StringComparer.OrdinalIgnoreCase);
-
-            // Đánh dấu trạng thái ghế
-            foreach (var seat in seatTemplate)
-            {
-                if (bookedSet.Contains(seat.SeatCode.Trim().ToUpper()))
+                if (vehicle?.Route != null && vehicle.Route.BasePrice > 0)
                 {
-                    seat.State = SeatState.Booked;
+                    basePrice = vehicle.Route.BasePrice;
                 }
-                else
+
+                var layoutType = DetermineLayoutType(vehicleType, totalSeats);
+                var seatTemplate = GenerateSeatTemplate(layoutType, totalSeats, basePrice);
+                var facilityTemplate = GenerateFacilityTemplate(layoutType);
+
+                var hourStart = new DateTime(departureTime.Year, departureTime.Month, departureTime.Day, departureTime.Hour, 0, 0, departureTime.Kind);
+                var hourEnd = hourStart.AddHours(1);
+
+                // Tìm các vé đã đặt hoặc đang giữ chỗ trên chuyến này (cùng VehicleId, cùng khung giờ, trạng thái khác Cancelled)
+                var activeTickets = await db.Tickets
+                    .AsNoTracking()
+                    .Where(t => t.VehicleId == vehicleId &&
+                                t.DepartureTime >= hourStart &&
+                                t.DepartureTime < hourEnd &&
+                                t.TicketStatus != "Cancelled")
+                    .Select(t => new { Seat = t.SeatNumber, t.PaymentStatus })
+                    .ToListAsync();
+
+                var seatStateMap = new Dictionary<string, SeatState>(StringComparer.OrdinalIgnoreCase);
+                foreach (var t in activeTickets)
                 {
-                    seat.State = SeatState.Available;
+                    string code = t.Seat.Trim().ToUpperInvariant();
+                    bool isPending = string.Equals(t.PaymentStatus, "Pending", StringComparison.OrdinalIgnoreCase);
+                    // Nếu có cả Paid và Pending (dữ liệu lệch cũ), ưu tiên hiển thị Booked
+                    if (!seatStateMap.TryGetValue(code, out var existing) || (existing == SeatState.Holding && !isPending))
+                    {
+                        seatStateMap[code] = isPending ? SeatState.Holding : SeatState.Booked;
+                    }
+                }
+
+                // Đánh dấu trạng thái ghế
+                foreach (var seat in seatTemplate)
+                {
+                    string code = seat.SeatCode.Trim().ToUpperInvariant();
+                    seat.State = seatStateMap.TryGetValue(code, out var state) ? state : SeatState.Available;
+                }
+
+                int floors = IsSleeperLayout(layoutType) ? 2 : 1;
+                int maxRow = seatTemplate.Any() ? seatTemplate.Max(s => s.Row) : 6;
+                int maxCol = seatTemplate.Any() ? seatTemplate.Max(s => s.Column) : 5;
+
+                return new VehicleSeatMapDto
+                {
+                    VehicleId = vehicleId,
+                    LicensePlate = licensePlate,
+                    VehicleType = vehicleType,
+                    TotalSeats = totalSeats,
+                    LayoutType = layoutType,
+                    TotalFloors = floors,
+                    RowsPerFloor = maxRow,
+                    ColumnsPerFloor = maxCol,
+                    BasePrice = basePrice,
+                    Seats = seatTemplate,
+                    Facilities = facilityTemplate
+                };
+            }
+            finally
+            {
+                if (ShouldDisposeContext)
+                {
+                    await db.DisposeAsync();
                 }
             }
-
-            int floors = IsSleeperLayout(layoutType) ? 2 : 1;
-            int maxRow = seatTemplate.Any() ? seatTemplate.Max(s => s.Row) : 6;
-            int maxCol = seatTemplate.Any() ? seatTemplate.Max(s => s.Column) : 5;
-
-            return new VehicleSeatMapDto
-            {
-                VehicleId = vehicleId,
-                LicensePlate = licensePlate,
-                VehicleType = vehicleType,
-                TotalSeats = totalSeats,
-                LayoutType = layoutType,
-                TotalFloors = floors,
-                RowsPerFloor = maxRow,
-                ColumnsPerFloor = maxCol,
-                BasePrice = basePrice,
-                Seats = seatTemplate,
-                Facilities = facilityTemplate
-            };
         }
     }
 }

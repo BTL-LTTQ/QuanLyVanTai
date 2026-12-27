@@ -36,6 +36,27 @@ namespace QuanLyVanTai.UI.Components
 
             this.AutoScroll = true;
             this.BackColor = Color.FromArgb(248, 250, 252); // Nền xám dịu chuẩn ThemeConfig
+            CultureHelper.CultureChanged += OnCultureChanged;
+        }
+
+        private void OnCultureChanged()
+        {
+            if (IsDisposed || Disposing) return;
+            if (InvokeRequired)
+            {
+                Invoke(new Action(OnCultureChanged));
+                return;
+            }
+            this.Invalidate();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                CultureHelper.CultureChanged -= OnCultureChanged;
+            }
+            base.Dispose(disposing);
         }
 
         /// <summary>
@@ -471,7 +492,7 @@ namespace QuanLyVanTai.UI.Components
             // Đổi con trỏ chuột
             if (_hoveredSeat != null)
             {
-                if (_hoveredSeat.State == SeatState.Booked)
+                if (_hoveredSeat.State == SeatState.Booked || _hoveredSeat.State == SeatState.Holding)
                     this.Cursor = Cursors.No;
                 else
                     this.Cursor = Cursors.Hand;
