@@ -496,8 +496,19 @@ namespace QuanLyVanTai.BLL.Services
                 case "HN-DN-01":
                 case "HN-SG-01":
                 case "HN-HP-01":
-                case "SG-VT-01":
                     return stations.OrderByDescending(s => s.Latitude).ToList();
+
+                case "SG-VT-01":
+                    // TP.HCM -> Dầu Giây -> Vũng Tàu: Dầu Giây nằm bắc hơn Miền Đông nên phải xếp theo tên trạm
+                    string[] sgVtOrder = { "BX-MIENDONG", "BX-DAUGIAY", "BX-VUNGTAU" };
+                    return stations
+                        .OrderBy(s =>
+                        {
+                            int idx = Array.IndexOf(sgVtOrder, s.StationCode);
+                            return idx < 0 ? int.MaxValue : idx;
+                        })
+                        .ThenByDescending(s => s.Latitude)
+                        .ToList();
 
                 case "SG-DL-01":
                     return stations.OrderBy(s => s.Latitude).ToList();

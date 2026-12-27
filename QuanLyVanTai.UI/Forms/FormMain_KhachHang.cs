@@ -354,8 +354,8 @@ namespace QuanLyVanTai.UI.Forms
 
         private void PerformLogout()
         {
-            if (MessageBox.Show("Quý khách có chắc chắn muốn đăng xuất tài khoản không?",
-                    "Xác nhận đăng xuất", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            if (MessageBox.Show(UiTranslator.Translate("Quý khách có chắc chắn muốn đăng xuất tài khoản không?"),
+                    UiTranslator.Translate("Xác nhận đăng xuất"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 SessionManager.ClearSession();
                 this.Close();
@@ -376,7 +376,7 @@ namespace QuanLyVanTai.UI.Forms
                            "6. Nhấn XÁC NHẬN ĐẶT VÉ -> Vào tab 'Vé Của Tôi' (Ctrl+H) để In vé hoặc Hủy vé (trước 1 giờ xuất bến).\n\n" +
                            "Chúc quý khách có chuyến đi thượng lộ bình an!";
 
-            MessageBox.Show(guide, "Hướng Dẫn Sử Dụng", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(UiTranslator.Translate(guide), UiTranslator.Translate("Hướng Dẫn Sử Dụng"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void ShowAboutDialog()
@@ -386,7 +386,7 @@ namespace QuanLyVanTai.UI.Forms
                            "Nền tảng: .NET 10 / C# 13+ (Lập trình trực quan LTTQ)\n" +
                            "Kiến trúc: View Injection với UserControl chuẩn Desktop";
 
-            MessageBox.Show(about, "Thông Tin Ứng Dụng", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(UiTranslator.Translate(about), UiTranslator.Translate("Thông Tin Ứng Dụng"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         #endregion

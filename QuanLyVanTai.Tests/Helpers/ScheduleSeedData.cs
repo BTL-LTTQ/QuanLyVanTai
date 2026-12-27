@@ -5,24 +5,24 @@ namespace QuanLyVanTai.Tests.Helpers
 {
     /// <summary>
     /// Seed data cho unit tests liên quan đến Schedule và DriverAssignment.
-    /// Sử dụng thời gian tương lai cố định để tests không bị phụ thuộc vào DateTime.Now.
+    /// Chuyến mẫu luôn nằm ở ngày tương lai (ngày mai) để không bị lọc theo giờ hiện tại.
     /// </summary>
     public static class ScheduleSeedData
     {
-        // Thời điểm "hiện tại" giả định dùng xuyên suốt tests
-        // (ScheduleService validate DepartureTime > UtcNow nên cần future time)
-        public static readonly DateTime FakeNow = new(2026, 10, 10, 0, 0, 0, DateTimeKind.Utc);
+        // Ngày tương lai động (ngày mai) để chuyến mẫu luôn sắp khởi hành,
+        // không bị SearchAvailableTripsAsync (lọc chuyến đã qua giờ) loại theo ngày chạy test.
+        private static readonly DateTime FutureDay = DateTime.Today.AddDays(1);
 
         // Các chuyến mẫu
-        public static readonly DateTime Trip1Departure = new(2026, 10, 11, 8, 0, 0, DateTimeKind.Utc);
-        public static readonly DateTime Trip1Arrival   = new(2026, 10, 11, 10, 0, 0, DateTimeKind.Utc);
+        public static readonly DateTime Trip1Departure = FutureDay.AddHours(8);
+        public static readonly DateTime Trip1Arrival   = FutureDay.AddHours(10);
 
-        public static readonly DateTime Trip2Departure = new(2026, 10, 11, 14, 0, 0, DateTimeKind.Utc);
-        public static readonly DateTime Trip2Arrival   = new(2026, 10, 11, 16, 0, 0, DateTimeKind.Utc);
+        public static readonly DateTime Trip2Departure = FutureDay.AddHours(14);
+        public static readonly DateTime Trip2Arrival   = FutureDay.AddHours(16);
 
         // Chuyến trùng giờ với Trip1 (overlap)
-        public static readonly DateTime ConflictDeparture = new(2026, 10, 11, 9, 0, 0, DateTimeKind.Utc);
-        public static readonly DateTime ConflictArrival   = new(2026, 10, 11, 11, 0, 0, DateTimeKind.Utc);
+        public static readonly DateTime ConflictDeparture = FutureDay.AddHours(9);
+        public static readonly DateTime ConflictArrival   = FutureDay.AddHours(11);
 
         /// <summary>
         /// Seed: 1 Route (Active), 2 Vehicles (Ready), 2 Drivers (Active GPLX còn hạn),
@@ -85,7 +85,7 @@ namespace QuanLyVanTai.Tests.Helpers
                     PhoneNumber = "0903333333", LicenseNumber = "GPLX-003",
                     LicenseClass = "D",
                     // GPLX hết hạn trước khi chuyến kết thúc
-                    LicenseExpiryDate = new DateTime(2026, 10, 10, 12, 0, 0, DateTimeKind.Utc),
+                    LicenseExpiryDate = Trip1Arrival.AddHours(-22),
                     Status = "Active"
                 },
                 new Driver

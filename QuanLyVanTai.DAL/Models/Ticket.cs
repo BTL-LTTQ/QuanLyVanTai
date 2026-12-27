@@ -46,6 +46,9 @@ namespace QuanLyVanTai.DAL.Models
         [MaxLength(30)]
         public string TicketStatus { get; set; } = "Booked"; // Booked, Completed, Cancelled
 
+        [MaxLength(30)]
+        public string? PromotionCode { get; set; } // Mã khuyến mãi đã áp dụng (mỗi tài khoản chỉ dùng 1 lần; vé hủy sẽ mở lại mã)
+
         // Tracking / Auditing
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         [MaxLength(50)]

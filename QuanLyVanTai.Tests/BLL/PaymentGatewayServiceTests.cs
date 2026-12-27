@@ -327,7 +327,7 @@ namespace QuanLyVanTai.Tests.BLL
                 CustomerPhone = "0933333333",
                 RouteId = r.Id,
                 VehicleId = v.Id,
-                DepartureTime = DateTime.UtcNow.AddHours(5),
+                DepartureTime = DateTime.Today.AddDays(1).AddHours(8),
                 SelectedSeats = new List<string> { "01", "02" },
                 PaymentMethod = "VNPay Sandbox",
                 PaymentStatus = "Pending"

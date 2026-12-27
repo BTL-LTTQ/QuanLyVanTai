@@ -31,6 +31,8 @@ namespace QuanLyVanTai.BLL.DTOs
         public decimal DiscountPercent { get; set; }
         public decimal DiscountAmount { get; set; }
         public decimal FinalTotal { get; set; }
+        public decimal? MaxDiscount { get; set; }
+        public decimal? MinSubTotal { get; set; }
         public string Message { get; set; } = string.Empty;
     }
 
