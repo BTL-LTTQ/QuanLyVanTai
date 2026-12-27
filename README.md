@@ -67,9 +67,9 @@ flowchart LR
 | --- | --- |
 | **`QuanLyVanTai.UI`** | Giao diện WinForms chuẩn Desktop (`MenuStrip`, `ToolStrip`, `StatusStrip`, `ErrorProvider`), điều hướng đa vai trò (`FormMain`, `FormMain_NhanVien`, `FormMain_KhachHang`), biểu đồ `LiveCharts2`, bản đồ `WebView2`, hộp thoại xem trước khi in `PrintPreviewDialog`. |
 | **`QuanLyVanTai.BLL`** | Xử lý quy tắc nghiệp vụ, kiểm tra xung đột lịch trình, tính giá vé/khuyến mãi, kết xuất PDF có logo & mã QR, geocoding bản đồ có bộ nhớ đệm, tích hợp AI Chatbot, thanh toán VNPay/MoMo, gửi Email/SMS và kiểm tra cập nhật phiên bản (`UpdateCheckService`). |
-| **`QuanLyVanTai.DAL`** | Quản lý kết nối SQL Server qua `AppDbContext` (EF Core Code-First, 16 bản Migration), truy vấn `ADO.NET` tối ưu hiệu năng cho báo cáo tổng hợp, hệ thống Repository, Soft-Delete (`ISoftDelete`) và Audit (`IAuditable`). |
+| **`QuanLyVanTai.DAL`** | Quản lý kết nối SQL Server qua `AppDbContext` (EF Core Code-First, 18 bản Migration), truy vấn `ADO.NET` tối ưu hiệu năng cho báo cáo tổng hợp, hệ thống Repository, Soft-Delete (`ISoftDelete`) và Audit (`IAuditable`). |
 | **`Core`** | Mã hóa mật khẩu `PBKDF2 HMAC-SHA256` (100.000 vòng lặp), mã hóa cấu hình nhạy cảm bằng `Windows DPAPI`, kiểm soát phiên & phân quyền (`AuthorizationGuard`), ghi log `Serilog` và đa ngôn ngữ (`vi-VN`, `en-US`, `ja-JP`). |
-| **`QuanLyVanTai.Tests`** | Hơn **300 bài kiểm thử đơn vị (xUnit)** kiểm chứng toàn diện logic nghiệp vụ, repository, xuất báo cáo PDF, bản đồ geocoding/cluster và kiểm tra phiên bản mới. |
+| **`QuanLyVanTai.Tests`** | **394 bài kiểm thử đơn vị (xUnit — 393 passed, 1 skipped)** kiểm chứng toàn diện logic nghiệp vụ, repository, xuất báo cáo PDF, bản đồ geocoding/cluster, khuyến mãi, dashboard và kiểm tra phiên bản mới. |
 
 ---
 
@@ -91,11 +91,11 @@ flowchart LR
 
 ## ✨ 3. Danh Sách Tính Năng Nổi Bật
 
-- **Dashboard Tổng quan & Báo cáo Doanh thu PDF**: Thống kê KPI thời gian thực (doanh thu, số vé bán, chuyến đang chạy, tỷ lệ lấp đầy), biểu đồ doanh thu & phân bổ tuyến bằng `LiveCharts2`, **xuất báo cáo PDF có chèn Logo trên header mọi trang** và **Xem trước khi in (`PrintDocument` + `PrintPreviewDialog`)** ngay trên giao diện.
-- **Quản lý Danh mục Vận tải**: Quản lý Tuyến xe (nhập/xuất Excel kèm thanh tiến trình `ProgressBar` bất đồng bộ), Trạm dừng/Bến xe (kiểm tra ràng buộc tọa độ GPS bằng `ErrorProvider`), Đội xe và Nhân sự/Tài xế.
+- **Dashboard Tổng quan & Báo cáo Doanh thu PDF**: Thống kê KPI thời gian thực (doanh thu, số vé bán, tuyến đang khai thác, xe đang hoạt động), biểu đồ doanh thu theo ngày & phân bổ tuyến (legend 20 màu) bằng `LiveCharts2`, chuẩn hóa khoảng ngày lọc & bỏ giới hạn 500 vé, **xuất báo cáo PDF có chèn Logo trên header mọi trang** và **Xem trước khi in (`PrintDocument` + `PrintPreviewDialog`)** ngay trên giao diện; hỗ trợ báo cáo **ADO.NET thuần (`UcAdoReport`)** đổi ngôn ngữ `VI/EN/JA` trực tiếp.
+- **Quản lý Danh mục Vận tải & Khuyến mãi**: Quản lý Tuyến xe (nhập/xuất Excel & JSON kèm thanh tiến trình `ProgressBar` bất đồng bộ và thông báo thân thiện khi file đang bị khóa), Trạm dừng/Bến xe (kiểm tra ràng buộc tọa độ GPS bằng `ErrorProvider`), Đội xe (4 loại xe giường nằm chuẩn: `22+WC`, `24`, `32+WC`, `34`), Nhân sự/Tài xế và Chương trình Khuyến mãi (validate giá trị giảm chặt chẽ, tự chuyển `Đã kết thúc` khi quá hạn, lưu mã KM trên vé).
 - **Điều độ Lịch trình & Phân công Tài xế**: Kiểm tra chồng lấn thời gian chặt chẽ (`StartA < EndB AND EndA > StartB`) cộng thời gian đệm xoay vòng xe (30 phút) và nghỉ ngơi tài xế (15 phút); hỗ trợ tạo lịch chạy định kỳ.
-- **Bán vé tại Quầy, Sơ đồ Ghế & Check-in QR**: Chọn ghế trực quan theo trạng thái màu (`SeatMapControl`), áp mã khuyến mãi tự động, xuất vé PDF kèm mã QR và quét mã QR check-in hành khách bằng camera.
-- **Cổng Khách hàng & Thanh toán Trực tuyến**: Tra cứu chuyến xe, đặt ghế, thanh toán qua **VNPay / MoMo Sandbox** (bắt callback tự động qua local listener), gửi vé điện tử qua Email (`SMTP` / `SendGrid`) và quản lý lịch sử vé.
+- **Bán vé tại Quầy, Sơ đồ Ghế & Check-in QR**: Chọn ghế trực quan theo trạng thái màu (`SeatMapControl` có hiển thị khu vực `WC`), giữ ghế và chống đặt trùng ghế đồng thời, áp mã khuyến mãi tự động, xuất vé PDF kèm mã QR và quét mã QR check-in hành khách bằng camera.
+- **Cổng Khách hàng & Thanh toán Trực tuyến**: Tra cứu chuyến xe, đặt ghế, thanh toán qua **VNPay / MoMo Sandbox** (xác thực chữ ký callback, đối chiếu `OrderCode` và số tiền), gửi vé điện tử qua Email (`SMTP` / `SendGrid`) và quản lý lịch sử vé.
 - **Bản đồ Lộ trình Khách hàng (G2)**: Tự động **Geocoding bất đồng bộ** các trạm chưa có tọa độ GPS (có cache theo địa chỉ và chế độ fallback khi mất mạng), **gom cụm trạm dừng (`MarkerCluster`)** theo mức thu phóng, chuyển đổi lớp bản đồ Đường phố / Vệ tinh / Địa hình và **Xuất ảnh bản đồ PNG**.
 - **Trợ lý ảo AI Chatbot**: Widget chat nổi thông minh góc dưới màn hình, tích hợp **Google Gemini / OpenAI API** tư vấn tra cứu tuyến xe, giá vé và hướng dẫn nghiệp vụ.
 - **Đóng gói, Tự động Cập nhật & Bảo mật**: Bộ cài đặt **ClickOnce** kèm bản chạy độc lập **Single-File**, kiểm tra phiên bản mới chạy nền (`UpdateCheckService`), tự động đồng bộ `EF Core Migration` khi nâng cấp không mất dữ liệu, và mã hóa khóa bí mật trong `appsettings.json` bằng **Windows DPAPI**.
@@ -188,8 +188,8 @@ Kết quả xuất ra tại `QuanLyVanTai.UI\bin\Release\net10.0-windows\publish
 
 | Thứ tự | Tệp Script | Nội dung | Đặc tính |
 | --- | --- | --- | --- |
-| **Bước 1** | [`Database/QuanLyVanTaiDb.sql`](Database/QuanLyVanTaiDb.sql) | Sinh từ `dotnet ef migrations script --idempotent` gồm đủ 16 bản Migration, toàn bộ bảng, khóa ngoại, chỉ mục và bảng lịch sử `__EFMigrationsHistory`. | **Idempotent** — chạy lại nhiều lần không lỗi. |
-| **Bước 2** | [`Database/QuanLyVanTai_Data.sql`](Database/QuanLyVanTai_Data.sql) | Nạp 3 tài khoản mẫu (`quanly`, `nhanvien`, `khachhang`) nếu chưa có, 40 dòng phân quyền RBAC, 22 trạm dừng có tọa độ GPS, 17 tuyến xe, 23 phương tiện, 24 tài xế, lịch trình 14 ngày tới theo mẫu cố định mỗi ngày (16 tuyến × 1 chuyến/ngày, không chồng giờ xe/tài xế) kèm dữ liệu quá khứ – hôm nay, 8 chương trình khuyến mãi và 4.283 vé mẫu. | Reset sạch dữ liệu nghiệp vụ rồi nạp lại (giữ nguyên `Accounts`, `RolePermissions`, `__EFMigrationsHistory`); có kiểm tra toàn vẹn cuối script, lỗi sẽ tự rollback. |
+| **Bước 1** | [`Database/QuanLyVanTaiDb.sql`](Database/QuanLyVanTaiDb.sql) | Sinh từ `dotnet ef migrations script --idempotent` gồm đủ 18 bản Migration, toàn bộ bảng, khóa ngoại, chỉ mục và bảng lịch sử `__EFMigrationsHistory`. | **Idempotent** — chạy lại nhiều lần không lỗi. |
+| **Bước 2** | [`Database/QuanLyVanTai_Data.sql`](Database/QuanLyVanTai_Data.sql) | Nạp 3 tài khoản mẫu (`quanly`, `nhanvien`, `khachhang`) nếu chưa có, 40 dòng phân quyền RBAC, 22 trạm dừng có tọa độ GPS, 17 tuyến xe, 23 phương tiện (4 loại giường nằm: `22+WC`, `24`, `32+WC`, `34`), 24 tài xế, lịch trình 14 ngày tới theo múi giờ Việt Nam (`UTC+7`, tương thích cả Azure SQL UTC) kèm dữ liệu quá khứ – hôm nay, 8 chương trình khuyến mãi và dữ liệu vé mẫu. | Reset sạch dữ liệu nghiệp vụ rồi nạp lại (giữ nguyên `Accounts`, `RolePermissions`, `__EFMigrationsHistory`); có kiểm tra toàn vẹn cuối script, lỗi sẽ tự rollback. |
 
 **Lệnh chạy nhanh bằng `sqlcmd` (hoặc mở trong SSMS và bấm Execute theo thứ tự):**
 
@@ -268,7 +268,7 @@ dotnet ef database update 20261209001920_AddPromotionCodeAndLimits --project Qua
 # 2. Khởi chạy ứng dụng bản mới v1.2.0 -> App tự động áp dụng các Migration mới
 dotnet run --project QuanLyVanTai.UI -c Release
 ```
-Kiểm tra tệp `Logs/log-*.txt` sẽ thấy log xác nhận áp dụng các migration mới và đồng bộ hoàn tất trên toàn bộ 16 migration.
+Kiểm tra tệp `Logs/log-*.txt` sẽ thấy log xác nhận áp dụng các migration mới và đồng bộ hoàn tất trên toàn bộ 18 migration.
 
 ---
 
@@ -278,7 +278,7 @@ Kiểm tra tệp `Logs/log-*.txt` sẽ thấy log xác nhận áp dụng các mi
 # 1. Khôi phục gói NuGet và biên dịch chế độ Release
 dotnet build QuanLyVanTai.slnx -c Release
 
-# 2. Chạy toàn bộ bộ kiểm thử đơn vị xUnit (>300 unit tests)
+# 2. Chạy toàn bộ bộ kiểm thử đơn vị xUnit (394 tests: 393 passed, 1 skipped)
 dotnet test QuanLyVanTai.slnx -c Release
 
 # 3. Chạy ứng dụng trực tiếp từ mã nguồn
@@ -315,7 +315,7 @@ QuanLyVanTai/
 │   └── Security/                          # AuthorizationGuard, UserSession, SystemRoles
 │
 ├── QuanLyVanTai.DAL/                      # Tầng truy cập dữ liệu (Data Access Layer)
-│   ├── Migrations/                        # 16 bản EF Core Code-First Migrations
+│   ├── Migrations/                        # 18 bản EF Core Code-First Migrations
 │   ├── Models/                            # Các thực thể CSDL (Account, Route, Station, Vehicle, Ticket, Schedule...)
 │   ├── Repositories/                      # BaseRepository & các Repository chuyên biệt + truy vấn ADO.NET
 │   ├── AppDbContext.cs                    # Cấu hình Fluent API & Seed dữ liệu nền
@@ -330,14 +330,14 @@ QuanLyVanTai/
 ├── QuanLyVanTai.UI/                       # Tầng giao diện người dùng (Presentation Layer - WinForms)
 │   ├── Components/                        # SeatMapControl (Sơ đồ ghế tương tác)
 │   ├── Forms/                             # FrmAuth, FormMain, FormMain_NhanVien, FormMain_KhachHang, FrmPaymentCheckout...
-│   ├── Images/                            # Biểu tượng & Logo ứng dụng (bus.png...)
+│   ├── Images/                            # Biểu tượng & Logo ứng dụng (app.ico, bus.png)
 │   ├── Properties/PublishProfiles/        # WinX64SelfContained.pubxml & ClickOnceProfile.pubxml
 │   ├── UserControls/                      # Các phân hệ chức năng (UcDashboard, UcCustomerRouteMap, UcAiChatbot...)
 │   ├── Utils/                             # AppServices, ConfigReader, GlobalExceptionHandler, TrayNotificationService
 │   ├── Program.cs                         # Điểm vào ứng dụng, Auto-Migration, DPAPI CLI & Hook UpdateCheckService
 │   └── appsettings.example.json           # Tệp cấu hình mẫu chuẩn
 │
-├── QuanLyVanTai.Tests/                    # Dự án kiểm thử đơn vị (xUnit - 307 tests)
+├── QuanLyVanTai.Tests/                    # Dự án kiểm thử đơn vị (xUnit - 394 tests)
 ├── Database/                              # Bộ kịch bản SQL khởi tạo DB sạch (Idempotent)
 │   ├── QuanLyVanTaiDb.sql                 # Script cấu trúc bảng & __EFMigrationsHistory
 │   └── QuanLyVanTai_Data.sql              # Script dữ liệu mẫu chuẩn
