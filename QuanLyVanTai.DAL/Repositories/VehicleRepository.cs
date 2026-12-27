@@ -43,9 +43,12 @@ namespace QuanLyVanTai.DAL.Repositories
 
         /// <inheritdoc/>
         public async Task<bool> IsLicensePlateExistsAsync(string licensePlate, int? excludeId = null)
-            => await _db.Vehicles.AnyAsync(v =>
-                v.LicensePlate == licensePlate &&
+        {
+            string normalized = licensePlate.Trim().ToUpper();
+            return await _db.Vehicles.AnyAsync(v =>
+                v.LicensePlate.ToUpper() == normalized &&
                 (excludeId == null || v.Id != excludeId.Value));
+        }
 
         // ── Xóa an toàn với Transaction ───────────────────────────────────────
 

@@ -1,4 +1,4 @@
-﻿{
+{
  "&Hệ thống": "&System",
  "&Làm mới": "&Refresh",
  "&Đăng xuất": "&Log out",
@@ -958,5 +958,13 @@
  "Hướng Dẫn Sử Dụng": "User Guide",
  "Thông Tin Ứng Dụng": "Application Information",
  "Xác nhận đăng xuất": "Confirm Logout",
- "Quý khách có chắc chắn muốn đăng xuất tài khoản không?": "Are you sure you want to log out of your account?"
+ "Quý khách có chắc chắn muốn đăng xuất tài khoản không?": "Are you sure you want to log out of your account?",
+  "Ngừng khai thác": "Suspended",
+  "Giá vé cơ bản phải lớn hơn 0": "Base fare must be greater than 0",
+  "Biển số xe không đúng định dạng (vd: 29B-123.45 hoặc 51B-12345)": "Invalid license plate format (e.g. 29B-123.45 or 51B-12345)",
+  "Đã lên lịch": "Scheduled",
+  "Đang chạy": "In Progress",
+  "Hoàn thành": "Completed",
+  "Bị trễ": "Delayed",
+  "Thời gian khởi hành phải là thời điểm trong tương lai": "Departure time must be in the future"
 }

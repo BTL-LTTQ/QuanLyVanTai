@@ -397,7 +397,7 @@ namespace QuanLyVanTai.UI.Forms
 
         private void PerformLogout()
         {
-            if (MessageBox.Show("Quý khách có chắc chắn muốn đăng xuất tài khoản không?",
+            if (MessageBox.Show("Bạn có chắc chắn muốn đăng xuất tài khoản không?",
                     "Xác nhận đăng xuất", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 SessionManager.ClearSession();

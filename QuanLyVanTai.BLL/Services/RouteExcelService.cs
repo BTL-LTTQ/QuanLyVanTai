@@ -276,7 +276,7 @@ namespace QuanLyVanTai.BLL.Services
         }
 
         private static string TranslateStatus(string status)
-            => status == "Active" ? "Đang hoạt động" : "Tạm ngừng";
+            => status == "Active" ? "Đang khai thác" : "Ngừng khai thác";
 
         private static string? NormalizeStatus(string? raw)
         {
@@ -284,10 +284,13 @@ namespace QuanLyVanTai.BLL.Services
             if (string.IsNullOrWhiteSpace(s))
                 return null;
             if (string.Equals(s, "Active", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(s, "Đang khai thác", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(s, "Đang hoạt động", StringComparison.OrdinalIgnoreCase))
                 return "Active";
             if (string.Equals(s, "Suspended", StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(s, "Tạm ngừng", StringComparison.OrdinalIgnoreCase))
+                string.Equals(s, "Ngừng khai thác", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(s, "Tạm ngừng", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(s, "Tạm ngưng", StringComparison.OrdinalIgnoreCase))
                 return "Suspended";
             return null;
         }
@@ -414,12 +417,12 @@ namespace QuanLyVanTai.BLL.Services
                 var normalizedStatus = NormalizeStatus(dto.Status);
                 if (string.IsNullOrWhiteSpace(dto.Status))
                 {
-                    reasons.Add("Trạng thái để trống (chấp nhận: Active / Suspended / Đang hoạt động / Tạm ngừng)");
+                    reasons.Add("Trạng thái để trống (chấp nhận: Active / Suspended / Đang khai thác / Ngừng khai thác)");
                     rowHasError = true;
                 }
                 else if (normalizedStatus is null)
                 {
-                    reasons.Add($"Trạng thái '{dto.Status}' không hợp lệ (chấp nhận: Active / Suspended / Đang hoạt động / Tạm ngừng)");
+                    reasons.Add($"Trạng thái '{dto.Status}' không hợp lệ (chấp nhận: Active / Suspended / Đang khai thác / Ngừng khai thác)");
                     rowHasError = true;
                 }
                 else

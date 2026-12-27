@@ -284,6 +284,18 @@ namespace QuanLyVanTai.BLL.Services
                         $"Chuyến [{existing.ScheduleCode}] đã ở trạng thái '{existing.Status}'. " +
                         "Không thể chỉnh sửa.");
 
+                bool changingTripIdentity = existing.RouteId != dto.RouteId
+                    || existing.VehicleId != dto.VehicleId
+                    || Math.Abs((existing.DepartureTime - dto.DepartureTime).TotalMinutes) >= 1;
+                if (changingTripIdentity)
+                {
+                    int activeTicketCount = await CountActiveTicketsForScheduleAsync(db, existing);
+                    if (activeTicketCount > 0)
+                        throw new BusinessRuleViolationException("Schedule",
+                            $"Chuyến [{existing.ScheduleCode}] đã có {activeTicketCount} vé đang hoạt động. " +
+                            "Không thể đổi tuyến, xe hoặc giờ khởi hành (chỉ được cập nhật tài xế/ghi chú).");
+                }
+
                 var route = await db.Routes.FindAsync(dto.RouteId)
                     ?? throw new EntityNotFoundException("Route", dto.RouteId);
 
@@ -509,6 +521,11 @@ namespace QuanLyVanTai.BLL.Services
                 foreach (var schedule in targets)
                 {
                     EnsureValidStatusTransition(schedule.Status, "Cancelled", schedule.ScheduleCode);
+                    int activeTicketCount = await CountActiveTicketsForScheduleAsync(db, schedule);
+                    if (activeTicketCount > 0)
+                        throw new BusinessRuleViolationException("Schedule",
+                            $"Chuyến [{schedule.ScheduleCode}] ngày {schedule.DepartureTime:dd/MM/yyyy} đã có {activeTicketCount} vé chưa hủy. " +
+                            "Vui lòng hủy/hoàn vé trước khi hủy chuỗi lịch.");
                     schedule.Status = "Cancelled";
                 }
 
@@ -557,6 +574,15 @@ namespace QuanLyVanTai.BLL.Services
 
                 // Kiểm tra transition hợp lệ
                 EnsureValidStatusTransition(schedule.Status, newStatus, schedule.ScheduleCode);
+
+                if (newStatus == "Cancelled")
+                {
+                    int activeTicketCount = await CountActiveTicketsForScheduleAsync(db, schedule);
+                    if (activeTicketCount > 0)
+                        throw new BusinessRuleViolationException("Schedule",
+                            $"Chuyến [{schedule.ScheduleCode}] đã có {activeTicketCount} vé chưa hủy. " +
+                            "Vui lòng hủy/hoàn vé trước khi hủy chuyến.");
+                }
 
                 schedule.Status = newStatus;
 
@@ -759,6 +785,20 @@ namespace QuanLyVanTai.BLL.Services
         }
 
         // ── Mapping & Helpers ─────────────────────────────────────────────────
+
+        private static async Task<int> CountActiveTicketsForScheduleAsync(AppDbContext db, Schedule schedule)
+        {
+            DateTime depStart = schedule.DepartureTime.AddMinutes(-30);
+            DateTime depEnd = schedule.DepartureTime.AddMinutes(30);
+            return await db.Tickets
+                .AsNoTracking()
+                .CountAsync(t =>
+                    t.RouteId == schedule.RouteId &&
+                    t.VehicleId == schedule.VehicleId &&
+                    t.DepartureTime >= depStart &&
+                    t.DepartureTime <= depEnd &&
+                    t.TicketStatus != "Cancelled");
+        }
 
         private static string GenerateScheduleCode(DateTime departure)
             => $"SCH-{departure:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}";

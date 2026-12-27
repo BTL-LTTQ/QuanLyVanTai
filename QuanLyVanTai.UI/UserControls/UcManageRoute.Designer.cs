@@ -256,7 +256,7 @@
             lblCard2Title.Name = "lblCard2Title";
             lblCard2Title.Size = new Size(152, 21);
             lblCard2Title.TabIndex = 1;
-            lblCard2Title.Text = "✅ Đang Hoạt Động";
+            lblCard2Title.Text = "✅ Đang Khai Thác";
             // 
             // barCard2
             // 
