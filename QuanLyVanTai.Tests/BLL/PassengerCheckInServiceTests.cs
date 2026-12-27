@@ -545,5 +545,196 @@ namespace QuanLyVanTai.Tests.BLL
             Assert.Equal("TK_B1", list[0].TicketCode);
             Assert.Equal("Khách 1 Đã Lên", list[0].CustomerName);
         }
+
+        [Fact]
+        public async Task ProcessCheckInAsync_AllowsWithin5MinGracePeriod_RejectsAfterGracePeriod()
+        {
+            using var db = TestDbContextFactory.Create();
+            await SeedData.SeedBasicAsync(db);
+            var departure = new DateTime(2026, 12, 27, 10, 0, 0);
+
+            var ticketWithinGrace = new Ticket
+            {
+                TicketCode = "TK_GRACE_OK",
+                CustomerName = "Khách Trễ 3 Phút",
+                CustomerPhone = "0901111111",
+                RouteId = 1, VehicleId = 1, SeatNumber = "A01",
+                Price = 350000, PaymentStatus = "Paid", TicketStatus = "Booked",
+                DepartureTime = departure
+            };
+            var ticketExpired = new Ticket
+            {
+                TicketCode = "TK_GRACE_NO",
+                CustomerName = "Khách Trễ 6 Phút",
+                CustomerPhone = "0901111112",
+                RouteId = 1, VehicleId = 1, SeatNumber = "A02",
+                Price = 350000, PaymentStatus = "Paid", TicketStatus = "Booked",
+                DepartureTime = departure
+            };
+            db.Tickets.AddRange(ticketWithinGrace, ticketExpired);
+            await db.SaveChangesAsync();
+
+            var withinService = new PassengerCheckInService(db, () => departure.AddMinutes(3));
+            var okResult = await withinService.ProcessCheckInAsync("TK_GRACE_OK", "Staff01");
+            Assert.True(okResult.Success, okResult.Message);
+            Assert.Equal(CheckInStatus.Success, okResult.Status);
+
+            var lateService = new PassengerCheckInService(db, () => departure.AddMinutes(6));
+            var lateResult = await lateService.ProcessCheckInAsync("TK_GRACE_NO", "Staff01");
+            Assert.False(lateResult.Success);
+            Assert.Equal(CheckInStatus.Expired, lateResult.Status);
+            Assert.Contains("ân hạn", lateResult.Message);
+        }
+
+        [Fact]
+        public async Task ProcessCheckInAsync_MidnightNextDayTrip_AllowsWithin60MinWindow_RejectsEarlier()
+        {
+            using var db = TestDbContextFactory.Create();
+            await SeedData.SeedBasicAsync(db);
+            var midnightDep = new DateTime(2026, 12, 28, 0, 15, 0);
+
+            var ticket = new Ticket
+            {
+                TicketCode = "TK_MIDNIGHT",
+                CustomerName = "Khách Chuyến 00h15",
+                CustomerPhone = "0901111113",
+                RouteId = 1, VehicleId = 1, SeatNumber = "A03",
+                Price = 350000, PaymentStatus = "Paid", TicketStatus = "Booked",
+                DepartureTime = midnightDep
+            };
+            db.Tickets.Add(ticket);
+            await db.SaveChangesAsync();
+
+            // Trước 2h15 (> 60 phút) -> WrongDate
+            var tooEarly = await new PassengerCheckInService(db, () => new DateTime(2026, 12, 27, 22, 0, 0))
+                .ProcessCheckInAsync("TK_MIDNIGHT", "Staff01");
+            Assert.False(tooEarly.Success);
+            Assert.Equal(CheckInStatus.WrongDate, tooEarly.Status);
+
+            // Trước 45 phút (<= 60 phút) -> cho phép check-in qua mốc 0h
+            var allowed = await new PassengerCheckInService(db, () => new DateTime(2026, 12, 27, 23, 30, 0))
+                .ProcessCheckInAsync("TK_MIDNIGHT", "Staff01");
+            Assert.True(allowed.Success, allowed.Message);
+            Assert.Equal(CheckInStatus.Success, allowed.Status);
+            Assert.Equal("Boarded", (await db.Tickets.FindAsync(ticket.Id))!.TicketStatus);
+        }
+
+        [Fact]
+        public async Task ProcessCheckInAsync_WhenTicketCompleted_ReturnsExpiredAndLeavesCompleted()
+        {
+            using var db = TestDbContextFactory.Create();
+            await SeedData.SeedBasicAsync(db);
+            var now = new DateTime(2026, 12, 27, 10, 0, 0);
+
+            var ticket = new Ticket
+            {
+                TicketCode = "TK_COMPLETED",
+                CustomerName = "Khách Hoàn Thành",
+                CustomerPhone = "0901111114",
+                RouteId = 1, VehicleId = 1, SeatNumber = "A04",
+                Price = 350000, PaymentStatus = "Paid", TicketStatus = "Completed",
+                DepartureTime = now.AddHours(1)
+            };
+            db.Tickets.Add(ticket);
+            await db.SaveChangesAsync();
+
+            var result = await new PassengerCheckInService(db, () => now)
+                .ProcessCheckInAsync("TK_COMPLETED", "Staff01");
+
+            Assert.False(result.Success);
+            Assert.Equal(CheckInStatus.Expired, result.Status);
+            Assert.Equal("Completed", (await db.Tickets.FindAsync(ticket.Id))!.TicketStatus);
+        }
+
+        [Fact]
+        public async Task CheckIn_SecondScan_RevertLowercaseOrQr_ReCheckIn_UpdatesStatsCorrectly()
+        {
+            using var db = TestDbContextFactory.Create();
+            await SeedData.SeedBasicAsync(db);
+            var now = new DateTime(2026, 12, 27, 8, 0, 0);
+            var dep = new DateTime(2026, 12, 27, 11, 0, 0);
+
+            db.Schedules.Add(new Schedule
+            {
+                ScheduleCode = "SCH-CYCLE-01",
+                RouteId = 1, VehicleId = 1,
+                DepartureTime = dep, EstimatedArrivalTime = dep.AddHours(4),
+                Status = "Scheduled"
+            });
+            db.Tickets.Add(new Ticket
+            {
+                TicketCode = "C7Y9L2",
+                CustomerName = "Khách Hoàn Tác",
+                CustomerPhone = "0901111115",
+                RouteId = 1, VehicleId = 1, SeatNumber = "A05",
+                Price = 350000, PaymentStatus = "Paid", TicketStatus = "Booked",
+                DepartureTime = dep.AddMinutes(10) // lệch phút trong cùng giờ vẫn khớp schedule
+            });
+            await db.SaveChangesAsync();
+
+            var service = new PassengerCheckInService(db, () => now);
+
+            var first = await service.ProcessCheckInAsync("c7y9l2", "StaffA");
+            Assert.True(first.Success);
+            var statAfterFirst = Assert.Single(await service.GetTodayTripCheckInStatsAsync());
+            Assert.Equal(1, statAfterFirst.PaidTicketsCount);
+            Assert.Equal(1, statAfterFirst.CheckedInCount);
+
+            var second = await service.ProcessCheckInAsync("QLVT|MAVE:C7Y9L2", "StaffB");
+            Assert.False(second.Success);
+            Assert.Equal(CheckInStatus.AlreadyBoarded, second.Status);
+
+            bool reverted = await service.RevertCheckInAsync("c7y9l2", "StaffUndo");
+            Assert.True(reverted);
+            var statAfterRevert = Assert.Single(await service.GetTodayTripCheckInStatsAsync());
+            Assert.Equal(0, statAfterRevert.CheckedInCount);
+
+            var reCheckIn = await service.ProcessCheckInAsync("C7Y9L2", "StaffC");
+            Assert.True(reCheckIn.Success);
+            Assert.Equal("StaffC", reCheckIn.CheckedInBy);
+            Assert.Equal(1, Assert.Single(await service.GetTodayTripCheckInStatsAsync()).CheckedInCount);
+        }
+
+        [Fact]
+        public async Task GetTodayCheckedInTicketsAsync_DoesNotLeakYesterdayBetween00And07_AndDoesNotTruncateAt100()
+        {
+            using var db = TestDbContextFactory.Create();
+            await SeedData.SeedBasicAsync(db);
+            // 02:30 sáng giờ cục bộ (trong khoảng 00:00-07:00 UTC+7, lúc UTC vẫn là ngày hôm qua)
+            var earlyToday = new DateTime(2026, 12, 27, 2, 30, 0);
+            var yesterday = new DateTime(2026, 12, 26, 20, 0, 0);
+
+            db.Tickets.Add(new Ticket
+            {
+                TicketCode = "YEST01",
+                CustomerName = "Khách Hôm Qua",
+                CustomerPhone = "0900000000",
+                RouteId = 1, VehicleId = 1, SeatNumber = "A01",
+                Price = 350000, PaymentStatus = "Paid", TicketStatus = "Boarded",
+                DepartureTime = yesterday,
+                UpdatedAt = DateTime.UtcNow.AddHours(-6)
+            });
+
+            for (int i = 1; i <= 125; i++)
+            {
+                db.Tickets.Add(new Ticket
+                {
+                    TicketCode = $"TD{i:D4}",
+                    CustomerName = $"Khách Hôm Nay {i}",
+                    CustomerPhone = $"091000{i:D4}",
+                    RouteId = 1, VehicleId = 1, SeatNumber = "A02",
+                    Price = 350000, PaymentStatus = "Paid", TicketStatus = "Boarded",
+                    DepartureTime = earlyToday.AddHours(6),
+                    UpdatedAt = DateTime.UtcNow.AddMinutes(-i)
+                });
+            }
+            await db.SaveChangesAsync();
+
+            var service = new PassengerCheckInService(db, () => earlyToday);
+            var list = await service.GetTodayCheckedInTicketsAsync();
+
+            Assert.Equal(125, list.Count);
+            Assert.DoesNotContain(list, x => x.TicketCode == "YEST01");
+        }
     }
 }
