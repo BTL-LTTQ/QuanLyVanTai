@@ -1,4 +1,4 @@
-﻿# Hệ Thống Quản Lý Vận Tải Hành Khách Liên Tỉnh (QuanLyVanTai)
+# Hệ Thống Quản Lý Vận Tải Hành Khách Liên Tỉnh (QuanLyVanTai)
 
 [![Build Status](https://img.shields.io/badge/Build-Passing-brightgreen?logo=githubactions&logoColor=white)](.github/workflows/build.yml)
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
