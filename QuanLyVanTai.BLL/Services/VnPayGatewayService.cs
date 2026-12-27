@@ -182,12 +182,6 @@ namespace QuanLyVanTai.BLL.Services
             string expectedHash = ComputeHmacSha512(_config.HashSecret, dataToHash.ToString());
             bool isSignatureValid = string.Equals(secureHash, expectedHash, StringComparison.OrdinalIgnoreCase);
 
-            // Cho phép bypass signature nếu là request giả lập (Simulated) để chấm điểm thuận tiện
-            if (queryParams.ContainsKey("simulated") || string.IsNullOrWhiteSpace(secureHash))
-            {
-                isSignatureValid = true;
-            }
-
             result.IsSignatureValid = isSignatureValid;
 
             if (!isSignatureValid)

@@ -83,19 +83,44 @@ namespace QuanLyVanTai.Tests.BLL
             var config = new VnPayConfig { HashSecret = "SECRET" };
             var service = new VnPayGatewayService(config);
 
+            string rawToHash = "vnp_Amount=25000000&vnp_ResponseCode=24&vnp_TxnRef=ORDER999";
+            string hash = VnPayGatewayService.ComputeHmacSha512(config.HashSecret, rawToHash);
+
             var queryParams = new Dictionary<string, string>
             {
                 { "vnp_Amount", "25000000" },
                 { "vnp_ResponseCode", "24" }, // 24 = Khách hủy
                 { "vnp_TxnRef", "ORDER999" },
+                { "vnp_SecureHash", hash }
+            };
+
+            var result = service.ProcessCallback(queryParams);
+
+            Assert.False(result.Success);
+            Assert.True(result.IsSignatureValid);
+            Assert.Equal("24", result.ResponseCode);
+            Assert.Contains("hủy", result.Message.ToLower());
+        }
+
+        [Fact]
+        public void VnPay_ProcessCallback_RejectsMissingChecksumEvenWithSimulatedFlag()
+        {
+            var config = new VnPayConfig { HashSecret = "SECRET" };
+            var service = new VnPayGatewayService(config);
+
+            var queryParams = new Dictionary<string, string>
+            {
+                { "vnp_Amount", "20000000" },
+                { "vnp_ResponseCode", "00" },
+                { "vnp_TxnRef", "ORDER-FORGED" },
                 { "simulated", "true" }
             };
 
             var result = service.ProcessCallback(queryParams);
 
             Assert.False(result.Success);
-            Assert.Equal("24", result.ResponseCode);
-            Assert.Contains("hủy", result.Message.ToLower());
+            Assert.False(result.IsSignatureValid);
+            Assert.Contains("không hợp lệ", result.Message);
         }
 
         [Fact]
@@ -149,22 +174,29 @@ namespace QuanLyVanTai.Tests.BLL
         [Fact]
         public void MoMo_ProcessCallback_Success_WhenResultCodeIs0()
         {
-            var config = new MoMoConfig();
+            var config = new MoMoConfig { PartnerCode = "MOMO_TEST", AccessKey = "ACCESS_123", SecretKey = "SECRET_456" };
             var service = new MoMoGatewayService(config);
+
+            string rawToSign =
+                "accessKey=ACCESS_123&amount=500000&extraData=&message=Thành công.&orderId=MOMO_ORD_777" +
+                "&orderInfo=&orderType=&partnerCode=MOMO_TEST&payType=&requestId=&responseTime=&resultCode=0&transId=9988776655";
+            string signature = MoMoGatewayService.ComputeHmacSha256(config.SecretKey, rawToSign);
 
             var queryParams = new Dictionary<string, string>
             {
+                { "accessKey", "ACCESS_123" },
                 { "orderId", "MOMO_ORD_777" },
                 { "transId", "9988776655" },
                 { "resultCode", "0" },
                 { "amount", "500000" },
                 { "message", "Thành công." },
-                { "simulated", "true" }
+                { "signature", signature }
             };
 
             var result = service.ProcessCallback(queryParams);
 
             Assert.True(result.Success);
+            Assert.True(result.IsSignatureValid);
             Assert.Equal("0", result.ResponseCode);
             Assert.Equal(500000m, result.Amount);
             Assert.Equal("MOMO_ORD_777", result.OrderCode);
@@ -174,21 +206,59 @@ namespace QuanLyVanTai.Tests.BLL
         [Fact]
         public void MoMo_ProcessCallback_Failed_WhenResultCodeIsNonZero()
         {
-            var config = new MoMoConfig();
+            var config = new MoMoConfig { PartnerCode = "MOMO_TEST", AccessKey = "ACCESS_123", SecretKey = "SECRET_456" };
             var service = new MoMoGatewayService(config);
+
+            string rawToSign =
+                "accessKey=ACCESS_123&amount=0&extraData=&message=&orderId=MOMO_ORD_888" +
+                "&orderInfo=&orderType=&partnerCode=MOMO_TEST&payType=&requestId=&responseTime=&resultCode=1001&transId=";
+            string signature = MoMoGatewayService.ComputeHmacSha256(config.SecretKey, rawToSign);
 
             var queryParams = new Dictionary<string, string>
             {
+                { "accessKey", "ACCESS_123" },
                 { "orderId", "MOMO_ORD_888" },
                 { "resultCode", "1001" }, // Không đủ số dư
-                { "simulated", "true" }
+                { "signature", signature }
             };
 
             var result = service.ProcessCallback(queryParams);
 
             Assert.False(result.Success);
+            Assert.True(result.IsSignatureValid);
             Assert.Equal("1001", result.ResponseCode);
             Assert.Contains("số dư", result.Message.ToLower());
+        }
+
+        [Fact]
+        public void MoMo_ProcessCallback_RejectsInvalidOrMissingSignature()
+        {
+            var config = new MoMoConfig { PartnerCode = "MOMO_TEST", AccessKey = "ACCESS_123", SecretKey = "SECRET_456" };
+            var service = new MoMoGatewayService(config);
+
+            var wrongSignature = new Dictionary<string, string>
+            {
+                { "accessKey", "ACCESS_123" },
+                { "orderId", "ORDER-FORGED" },
+                { "resultCode", "0" },
+                { "amount", "200000" },
+                { "signature", "INVALID_SIG" }
+            };
+            var unsigned = new Dictionary<string, string>
+            {
+                { "orderId", "ORDER-FORGED" },
+                { "resultCode", "0" },
+                { "amount", "200000" }
+            };
+
+            var r1 = service.ProcessCallback(wrongSignature);
+            var r2 = service.ProcessCallback(unsigned);
+
+            Assert.False(r1.Success);
+            Assert.False(r1.IsSignatureValid);
+            Assert.Contains("không hợp lệ", r1.Message);
+            Assert.False(r2.Success);
+            Assert.False(r2.IsSignatureValid);
         }
 
         [Fact]
@@ -306,6 +376,61 @@ namespace QuanLyVanTai.Tests.BLL
             Assert.NotNull(updatedTicket);
             Assert.Equal("Failed", updatedTicket.PaymentStatus);
             Assert.Equal("Cancelled", updatedTicket.TicketStatus);
+        }
+
+        [Fact]
+        public async Task PaymentService_UpdatePaymentTransactionResultAsync_RejectsMismatchedAmount()
+        {
+            using var db = TestDbContextFactory.Create();
+
+            var r = new Route { RouteCode = "HN-HP-AMT", RouteName = "Hà Nội - Hải Phòng", DistanceKm = 100, EstimatedHours = 2, BasePrice = 150000, Status = "Active" };
+            var v = new Vehicle { LicensePlate = "29B-999.03", VehicleType = "Ghế ngồi", TotalSeats = 29, Manufacturer = "Hyundai", Status = "Ready" };
+            db.Routes.Add(r);
+            db.Vehicles.Add(v);
+            await db.SaveChangesAsync();
+
+            var ticket = new Ticket
+            {
+                TicketCode = "TK_AMT_001",
+                CustomerName = "Khách Test",
+                CustomerPhone = "0912345678",
+                SeatNumber = "A01",
+                Price = 150000,
+                DepartureTime = DateTime.UtcNow.AddDays(1),
+                PaymentStatus = "Pending",
+                TicketStatus = "Booked",
+                RouteId = r.Id,
+                VehicleId = v.Id
+            };
+            db.Tickets.Add(ticket);
+            await db.SaveChangesAsync();
+
+            var paymentService = new PaymentService(db);
+
+            var callbackResult = new PaymentCallbackResultDto
+            {
+                Success = true,
+                Gateway = "VNPay",
+                OrderCode = "ORDER-TK_AMT_001",
+                TransactionCode = "VNP_AMT",
+                Amount = 100m,
+                ResponseCode = "00",
+                Message = "Giao dịch thành công."
+            };
+
+            bool updateSuccess = await paymentService.UpdatePaymentTransactionResultAsync(
+                callbackResult,
+                new List<int> { ticket.Id },
+                username: "Khách Test"
+            );
+
+            Assert.False(updateSuccess);
+
+            var unchangedTicket = await db.Tickets.FindAsync(ticket.Id);
+            Assert.NotNull(unchangedTicket);
+            Assert.Equal("Pending", unchangedTicket.PaymentStatus);
+            Assert.Equal("Booked", unchangedTicket.TicketStatus);
+            Assert.DoesNotContain(db.PaymentTransactions, p => p.OrderCode == "ORDER-TK_AMT_001");
         }
 
         [Fact]

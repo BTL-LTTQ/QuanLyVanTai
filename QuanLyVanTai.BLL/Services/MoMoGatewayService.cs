@@ -197,7 +197,7 @@ namespace QuanLyVanTai.BLL.Services
             result.ResponseCode = resultCode;
 
             // Xác thực chữ ký
-            bool isSignatureValid = true;
+            bool isSignatureValid = false;
             if (!string.IsNullOrWhiteSpace(signature) && queryParams.ContainsKey("accessKey"))
             {
                 string rawSig =
@@ -219,12 +219,14 @@ namespace QuanLyVanTai.BLL.Services
                 isSignatureValid = string.Equals(signature, expectedSig, StringComparison.OrdinalIgnoreCase);
             }
 
-            if (queryParams.ContainsKey("simulated") || string.IsNullOrWhiteSpace(signature))
-            {
-                isSignatureValid = true;
-            }
-
             result.IsSignatureValid = isSignatureValid;
+
+            if (!isSignatureValid)
+            {
+                result.Success = false;
+                result.Message = "Chữ ký bảo mật MoMo không hợp lệ (Checksum mismatch)!";
+                return result;
+            }
 
             if (resultCode == "0")
             {
