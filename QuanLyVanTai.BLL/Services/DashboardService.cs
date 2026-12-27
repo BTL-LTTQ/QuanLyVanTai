@@ -1,7 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using QuanLyVanTai.BLL.DTOs;
 using QuanLyVanTai.DAL;
-using QuanLyVanTai.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,30 +21,45 @@ namespace QuanLyVanTai.BLL.Services
 
         private AppDbContext CreateContext() => _contextFactory();
 
+        /// <summary>
+        /// Chuẩn hóa khoảng ngày tùy chọn: cắt phần giờ về đầu ngày và tự động hoán đổi nếu fromDate &gt; toDate
+        /// để toàn bộ hàm thống kê trong DashboardService luôn đồng nhất kết quả.
+        /// </summary>
+        private static (DateTime? StartDate, DateTime? EndDate) NormalizeOptionalRange(DateTime? fromDate, DateTime? toDate)
+        {
+            DateTime? start = fromDate?.Date;
+            DateTime? end = toDate?.Date;
+
+            if (start.HasValue && end.HasValue && start.Value > end.Value)
+            {
+                (start, end) = (end, start);
+            }
+
+            return (start, end);
+        }
+
         public async Task<DashboardSummaryDto> GetSummaryAsync(DateTime? fromDate = null, DateTime? toDate = null)
         {
             using var db = CreateContext();
+            var (start, endDate) = NormalizeOptionalRange(fromDate, toDate);
 
             var query = db.Tickets
                 .AsNoTracking()
-                .Where(t => !t.IsDeleted && t.TicketStatus != "Cancelled");
+                .Where(t => !t.IsDeleted && t.TicketStatus != "Cancelled" && t.PaymentStatus == "Paid");
 
-            if (fromDate.HasValue)
+            if (start.HasValue)
             {
-                var start = fromDate.Value.Date;
-                query = query.Where(t => t.DepartureTime >= start);
+                query = query.Where(t => t.DepartureTime >= start.Value);
             }
 
-            if (toDate.HasValue)
+            if (endDate.HasValue)
             {
-                var end = toDate.Value.Date.AddDays(1).AddTicks(-1);
+                var end = endDate.Value.AddDays(1).AddTicks(-1);
                 query = query.Where(t => t.DepartureTime <= end);
             }
 
-            var paidQuery = query.Where(t => t.PaymentStatus == "Paid");
-
-            decimal totalRevenue = await paidQuery.SumAsync(t => (decimal?)t.Price) ?? 0m;
-            int totalTickets = await paidQuery.CountAsync();
+            decimal totalRevenue = await query.SumAsync(t => (decimal?)t.Price) ?? 0m;
+            int totalTickets = await query.CountAsync();
 
             int activeRoutes = await db.Routes
                 .AsNoTracking()
@@ -81,12 +95,22 @@ namespace QuanLyVanTai.BLL.Services
         {
             using var db = CreateContext();
 
-            var endDate = toDate?.Date ?? DateTime.Today;
-            var startDate = fromDate?.Date ?? endDate.AddDays(-6);
-
-            if (startDate > endDate)
+            DateTime startDate;
+            DateTime endDate;
+            if (fromDate.HasValue && toDate.HasValue)
             {
-                (startDate, endDate) = (endDate, startDate);
+                var normalized = NormalizeOptionalRange(fromDate, toDate);
+                startDate = normalized.StartDate!.Value;
+                endDate = normalized.EndDate!.Value;
+            }
+            else
+            {
+                endDate = toDate?.Date ?? DateTime.Today;
+                startDate = fromDate?.Date ?? endDate.AddDays(-6);
+                if (startDate > endDate)
+                {
+                    (startDate, endDate) = (endDate, startDate);
+                }
             }
 
             var filterEnd = endDate.AddDays(1).AddTicks(-1);
@@ -105,6 +129,9 @@ namespace QuanLyVanTai.BLL.Services
                     g => new { Revenue = g.Sum(x => x.Price), Count = g.Count() }
                 );
 
+            bool includeYearInLabel = startDate.Year != endDate.Year && (endDate - startDate).TotalDays > 60;
+            string labelFormat = includeYearInLabel ? "dd/MM/yy" : "dd/MM";
+
             var result = new List<RevenueByDateDto>();
             for (var cur = startDate; cur <= endDate; cur = cur.AddDays(1))
             {
@@ -112,7 +139,7 @@ namespace QuanLyVanTai.BLL.Services
                 result.Add(new RevenueByDateDto
                 {
                     Date = cur,
-                    DateLabel = cur.ToString("dd/MM"),
+                    DateLabel = cur.ToString(labelFormat),
                     Revenue = data?.Revenue ?? 0m,
                     TicketCount = data?.Count ?? 0
                 });
@@ -124,21 +151,21 @@ namespace QuanLyVanTai.BLL.Services
         public async Task<List<RevenueByRouteDto>> GetRevenueByRouteAsync(DateTime? fromDate = null, DateTime? toDate = null)
         {
             using var db = CreateContext();
+            var (start, endDate) = NormalizeOptionalRange(fromDate, toDate);
 
             var query = db.Tickets
                 .Include(t => t.Route)
                 .AsNoTracking()
                 .Where(t => !t.IsDeleted && t.TicketStatus != "Cancelled" && t.PaymentStatus == "Paid");
 
-            if (fromDate.HasValue)
+            if (start.HasValue)
             {
-                var start = fromDate.Value.Date;
-                query = query.Where(t => t.DepartureTime >= start);
+                query = query.Where(t => t.DepartureTime >= start.Value);
             }
 
-            if (toDate.HasValue)
+            if (endDate.HasValue)
             {
-                var end = toDate.Value.Date.AddDays(1).AddTicks(-1);
+                var end = endDate.Value.AddDays(1).AddTicks(-1);
                 query = query.Where(t => t.DepartureTime <= end);
             }
 
@@ -170,14 +197,16 @@ namespace QuanLyVanTai.BLL.Services
                     };
                 })
                 .OrderByDescending(r => r.Revenue)
+                .ThenBy(r => r.RouteCode)
                 .ToList();
 
-            // Nếu không có vé nào theo tuyến trong khoảng chọn, lấy danh sách tuyến xe đang hoạt động với doanh thu 0
+            // Nếu không có vé nào theo tuyến trong khoảng chọn, lấy tối đa 5 tuyến xe Active với doanh thu 0
             if (grouped.Count == 0)
             {
                 var activeRoutes = await db.Routes
                     .AsNoTracking()
                     .Where(r => !r.IsDeleted && r.Status == "Active")
+                    .OrderBy(r => r.Id)
                     .Take(5)
                     .ToListAsync();
 
@@ -199,18 +228,24 @@ namespace QuanLyVanTai.BLL.Services
         }
 
         /// <summary>
-        /// Drill-down từ biểu đồ: lấy danh sách vé chi tiết theo ngày và/hoặc tuyến.
+        /// Drill-down từ biểu đồ doanh thu: lấy danh sách vé hợp lệ (Paid, != Cancelled)
+        /// theo ngày cụ thể hoặc theo tuyến trong khoảng ngày đang lọc trên Dashboard.
         /// </summary>
         public async Task<List<RecentTransactionDto>> GetTransactionsByFilterAsync(
-            DateTime? date = null, int? routeId = null, int limit = 200)
+            DateTime? date = null,
+            int? routeId = null,
+            int limit = 500,
+            DateTime? fromDate = null,
+            DateTime? toDate = null)
         {
             using var db = CreateContext();
+            var (rangeStart, rangeEnd) = NormalizeOptionalRange(fromDate, toDate);
 
             var query = db.Tickets
                 .Include(t => t.Route)
                 .Include(t => t.Vehicle)
                 .AsNoTracking()
-                .Where(t => !t.IsDeleted);
+                .Where(t => !t.IsDeleted && t.TicketStatus != "Cancelled" && t.PaymentStatus == "Paid");
 
             if (date.HasValue)
             {
@@ -218,12 +253,29 @@ namespace QuanLyVanTai.BLL.Services
                 var end = start.AddDays(1).AddTicks(-1);
                 query = query.Where(t => t.DepartureTime >= start && t.DepartureTime <= end);
             }
+            else
+            {
+                if (rangeStart.HasValue)
+                {
+                    query = query.Where(t => t.DepartureTime >= rangeStart.Value);
+                }
+
+                if (rangeEnd.HasValue)
+                {
+                    var end = rangeEnd.Value.AddDays(1).AddTicks(-1);
+                    query = query.Where(t => t.DepartureTime <= end);
+                }
+            }
 
             if (routeId.HasValue)
                 query = query.Where(t => t.RouteId == routeId.Value);
 
+            if (limit <= 0)
+                limit = 500;
+
             return await query
                 .OrderByDescending(t => t.DepartureTime)
+                .ThenByDescending(t => t.Id)
                 .Take(limit)
                 .Select(t => new RecentTransactionDto
                 {
@@ -242,9 +294,13 @@ namespace QuanLyVanTai.BLL.Services
                 .ToListAsync();
         }
 
-        public async Task<List<RecentTransactionDto>> GetRecentTransactionsAsync(int limit = 10, DateTime? fromDate = null, DateTime? toDate = null)
+        public async Task<List<RecentTransactionDto>> GetRecentTransactionsAsync(
+            int limit = 10,
+            DateTime? fromDate = null,
+            DateTime? toDate = null)
         {
             using var db = CreateContext();
+            var (start, endDate) = NormalizeOptionalRange(fromDate, toDate);
 
             var query = db.Tickets
                 .Include(t => t.Route)
@@ -252,15 +308,14 @@ namespace QuanLyVanTai.BLL.Services
                 .AsNoTracking()
                 .Where(t => !t.IsDeleted);
 
-            if (fromDate.HasValue)
+            if (start.HasValue)
             {
-                var start = fromDate.Value.Date;
-                query = query.Where(t => t.DepartureTime >= start);
+                query = query.Where(t => t.DepartureTime >= start.Value);
             }
 
-            if (toDate.HasValue)
+            if (endDate.HasValue)
             {
-                var end = toDate.Value.Date.AddDays(1).AddTicks(-1);
+                var end = endDate.Value.AddDays(1).AddTicks(-1);
                 query = query.Where(t => t.DepartureTime <= end);
             }
 
