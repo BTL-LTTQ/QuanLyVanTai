@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Globalization;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Core.Configs;
@@ -18,6 +19,12 @@ namespace QuanLyVanTai.UI.UserControls
 {
     public partial class UcManagePromotion : UserControl
     {
+        private sealed record ComboOption(int Index, string Value, string Text);
+
+        private static readonly string[] FilterStatusValues = { "Tất cả trạng thái", PromotionService.StatusActive, PromotionService.StatusEnded };
+        private static readonly string[] DiscountTypeValues = { PromotionService.TypePercent, PromotionService.TypeFixedAmount };
+        private static readonly string[] DetailStatusValues = { PromotionService.StatusActive, PromotionService.StatusEnded };
+
         private readonly AuditLogService _auditLogService = new();
         private readonly PromotionService _promotionService = new();
         private bool _canAddPromotion;
@@ -25,7 +32,13 @@ namespace QuanLyVanTai.UI.UserControls
         private bool _canDeletePromotion;
         private bool _isAdding;
         private bool _isEditing;
+        private bool _isBindingCombos;
+        private bool _isPopulatingDetail;
         private int? _selectedPromotionId;
+
+        private Label lblStatTotal = null!;
+        private Label lblStatActive = null!;
+        private Label lblStatEnded = null!;
 
         public UcManagePromotion()
         {
@@ -42,14 +55,13 @@ namespace QuanLyVanTai.UI.UserControls
             ThemeConfig.StyleDataGridView(dgvKhuyenMai, rowHeight: 46, headerHeight: 46);
             ThemeConfig.StyleSuccessButton(btnThemKhuyenMai, IconChar.Plus);
             BuildStatCards();
+            RefreshLocalizedCombos(resetSelection: true);
             WireEvents();
             ApplyPromotionRoleUi();
             this.Load += UcManagePromotion_Load;
 
             CultureHelper.CultureChanged += OnCultureChanged;
             Disposed += (_, _) => CultureHelper.CultureChanged -= OnCultureChanged;
-
-            cboTrangThai.SelectedIndex = 0;
 
             UpdatePromotionStats();
 
@@ -63,9 +75,34 @@ namespace QuanLyVanTai.UI.UserControls
             SetDetailMode(false);
         }
 
-        private Label lblStatTotal = null!;
-        private Label lblStatActive = null!;
-        private Label lblStatEnded = null!;
+        private void RefreshLocalizedCombos(bool resetSelection = false)
+        {
+            int filterIdx = resetSelection || cboTrangThai.SelectedIndex < 0 ? 0 : cboTrangThai.SelectedIndex;
+            int typeIdx = resetSelection || cboDetailLoai.SelectedIndex < 0 ? 0 : cboDetailLoai.SelectedIndex;
+            int statusIdx = resetSelection || cboDetailTrangThai.SelectedIndex < 0 ? 0 : cboDetailTrangThai.SelectedIndex;
+
+            _isBindingCombos = true;
+            try
+            {
+                BindCombo(cboTrangThai, FilterStatusValues, filterIdx);
+                BindCombo(cboDetailLoai, DiscountTypeValues, typeIdx);
+                BindCombo(cboDetailTrangThai, DetailStatusValues, statusIdx);
+            }
+            finally
+            {
+                _isBindingCombos = false;
+            }
+        }
+
+        private static void BindCombo(ComboBox combo, string[] values, int selectedIndex)
+        {
+            combo.DisplayMember = nameof(ComboOption.Text);
+            combo.ValueMember = nameof(ComboOption.Value);
+            combo.DataSource = values
+                .Select((val, idx) => new ComboOption(idx, val, UiTranslator.Translate(val)))
+                .ToList();
+            combo.SelectedIndex = Math.Clamp(selectedIndex, 0, values.Length - 1);
+        }
 
         private void WireEvents()
         {
@@ -76,14 +113,108 @@ namespace QuanLyVanTai.UI.UserControls
             btnXoa.Click += BtnXoa_Click;
 
             txtKeyword.TextChanged += (_, _) => ApplyPromotionFilter();
-            cboTrangThai.SelectedIndexChanged += (_, _) => ApplyPromotionFilter();
+            cboTrangThai.SelectedIndexChanged += (_, _) =>
+            {
+                if (!_isBindingCombos) ApplyPromotionFilter();
+            };
             dgvKhuyenMai.SelectionChanged += DgvKhuyenMai_SelectionChanged;
             dgvKhuyenMai.CellFormatting += DgvKhuyenMai_CellFormatting;
 
+            // Validation trực quan với ErrorProvider khi rời ô hoặc đang sửa
             txtDetailMa.Validating += (_, _) => ValidateDetailMa();
+            txtDetailMa.TextChanged += (_, _) =>
+            {
+                if ((_isAdding || _isEditing) && !_isPopulatingDetail)
+                    errorProviderMain.SetError(txtDetailMa, string.Empty);
+            };
+
             txtDetailTen.Validating += (_, _) => ValidateDetailTen();
+            txtDetailTen.TextChanged += (_, _) =>
+            {
+                if ((_isAdding || _isEditing) && !_isPopulatingDetail)
+                    errorProviderMain.SetError(txtDetailTen, string.Empty);
+            };
+
             txtDetailGiaTri.Validating += (_, _) => ValidateDetailGiaTri();
+            txtDetailGiaTri.TextChanged += (_, _) =>
+            {
+                if ((_isAdding || _isEditing) && !_isPopulatingDetail)
+                    ValidateDetailGiaTri();
+            };
+
+            cboDetailLoai.SelectedIndexChanged += (_, _) =>
+            {
+                if (_isBindingCombos || _isPopulatingDetail) return;
+                UpdateValuePlaceholder();
+                if (_isAdding || _isEditing)
+                    ValidateDetailGiaTri();
+            };
+
+            dtpDetailTuNgay.ValueChanged += (_, _) =>
+            {
+                if (!_isPopulatingDetail && (_isAdding || _isEditing))
+                    ValidateDetailPeriod();
+            };
+
+            dtpDetailDenNgay.ValueChanged += (_, _) =>
+            {
+                if (!_isPopulatingDetail && (_isAdding || _isEditing))
+                {
+                    ValidateDetailPeriod();
+                    AutoUpdateStatusFromEndDate();
+                }
+            };
             dtpDetailDenNgay.Validating += (_, _) => ValidateDetailPeriod();
+
+            cboDetailTrangThai.SelectedIndexChanged += (_, _) =>
+            {
+                if (_isBindingCombos || _isPopulatingDetail || (!_isAdding && !_isEditing))
+                    return;
+                // Không cho chọn lại "Đang áp dụng" nếu ngày kết thúc đã ở quá khứ
+                if (cboDetailTrangThai.SelectedIndex == 0 && dtpDetailDenNgay.Value.Date < DateTime.Today)
+                {
+                    errorProviderMain.SetError(cboDetailTrangThai,
+                        UiTranslator.Translate("Ngày kết thúc đã ở quá khứ, trạng thái tự động chuyển sang Đã kết thúc."));
+                    AutoUpdateStatusFromEndDate();
+                }
+                else
+                {
+                    errorProviderMain.SetError(cboDetailTrangThai, string.Empty);
+                }
+            };
+        }
+
+        private void UpdateValuePlaceholder()
+        {
+            txtDetailGiaTri.PlaceholderText = cboDetailLoai.SelectedIndex == 1
+                ? "VD: 50000 hoặc 50.000"
+                : "VD: 10% hoặc 12.5";
+        }
+
+        private void AutoUpdateStatusFromEndDate()
+        {
+            string effective = PromotionService.ResolveEffectiveStatus(
+                dtpDetailDenNgay.Value.Date,
+                cboDetailTrangThai.SelectedIndex == 1 ? PromotionService.StatusEnded : PromotionService.StatusActive);
+
+            int targetIndex = effective == PromotionService.StatusEnded ? 1 : 0;
+            if (cboDetailTrangThai.SelectedIndex != targetIndex)
+            {
+                _isBindingCombos = true;
+                try
+                {
+                    cboDetailTrangThai.SelectedIndex = targetIndex;
+                }
+                finally
+                {
+                    _isBindingCombos = false;
+                }
+            }
+
+            if (dtpDetailDenNgay.Value.Date >= DateTime.Today)
+            {
+                errorProviderMain.SetError(cboDetailTrangThai, string.Empty);
+            }
         }
 
         private void BuildStatCards()
@@ -143,7 +274,7 @@ namespace QuanLyVanTai.UI.UserControls
             int active = 0;
             foreach (DataGridViewRow row in dgvKhuyenMai.Rows)
             {
-                if (row.Cells[ColTrangThai.Name].Value?.ToString() == "Đang áp dụng")
+                if (row.Cells[ColTrangThai.Name].Value?.ToString() == PromotionService.StatusActive)
                     active++;
             }
 
@@ -172,9 +303,12 @@ namespace QuanLyVanTai.UI.UserControls
             if (IsDisposed || Disposing) return;
             if (InvokeRequired)
             {
-                Invoke(new Action(OnCultureChanged));
+                BeginInvoke(new Action(OnCultureChanged));
                 return;
             }
+
+            UiTranslator.Apply(this);
+            RefreshLocalizedCombos();
             dgvKhuyenMai.Invalidate();
         }
 
@@ -184,8 +318,8 @@ namespace QuanLyVanTai.UI.UserControls
             // Lọc theo vị trí combo để không phụ thuộc chữ hiển thị (bị dịch khi đổi ngôn ngữ)
             string? statusFilter = cboTrangThai.SelectedIndex switch
             {
-                1 => "Đang áp dụng",
-                2 => "Đã kết thúc",
+                1 => PromotionService.StatusActive,
+                2 => PromotionService.StatusEnded,
                 _ => null
             };
 
@@ -235,13 +369,14 @@ namespace QuanLyVanTai.UI.UserControls
             dgvKhuyenMai.Rows.Clear();
             foreach (var p in promotions)
             {
+                string displayStatus = PromotionService.ResolveEffectiveStatus(p.EndDate, p.Status);
                 int idx = dgvKhuyenMai.Rows.Add(
                     p.Code ?? "",
                     p.Name,
                     p.DiscountType,
                     p.DiscountValue,
                     $"{p.StartDate:dd/MM/yyyy} - {p.EndDate:dd/MM/yyyy}",
-                    p.Status);
+                    displayStatus);
                 dgvKhuyenMai.Rows[idx].Tag = p.Id;
             }
 
@@ -285,21 +420,24 @@ namespace QuanLyVanTai.UI.UserControls
 
         private void FillDetailFromRow(DataGridViewRow row)
         {
-            txtDetailMa.Text = row.Cells[colMa.Name].Value?.ToString() ?? "";
-            txtDetailTen.Text = row.Cells[colTen.Name].Value?.ToString() ?? "";
-            cboDetailLoai.SelectedIndex = IsFixedAmountType(row.Cells[colLoai.Name].Value?.ToString()) ? 1 : 0;
-            txtDetailGiaTri.Text = row.Cells[colGiaTri.Name].Value?.ToString() ?? "";
-            ParsePeriod(row.Cells[colThoiGian.Name].Value?.ToString(), out DateTime tuNgay, out DateTime denNgay);
-            dtpDetailTuNgay.Value = tuNgay;
-            dtpDetailDenNgay.Value = denNgay;
-            cboDetailTrangThai.SelectedIndex = row.Cells[ColTrangThai.Name].Value?.ToString() == "Đã kết thúc" ? 1 : 0;
+            _isPopulatingDetail = true;
+            try
+            {
+                txtDetailMa.Text = row.Cells[colMa.Name].Value?.ToString() ?? "";
+                txtDetailTen.Text = row.Cells[colTen.Name].Value?.ToString() ?? "";
+                cboDetailLoai.SelectedIndex = PromotionService.IsFixedAmountType(row.Cells[colLoai.Name].Value?.ToString()) ? 1 : 0;
+                txtDetailGiaTri.Text = row.Cells[colGiaTri.Name].Value?.ToString() ?? "";
+                ParsePeriod(row.Cells[colThoiGian.Name].Value?.ToString(), out DateTime tuNgay, out DateTime denNgay);
+                dtpDetailTuNgay.Value = tuNgay;
+                dtpDetailDenNgay.Value = denNgay;
+                cboDetailTrangThai.SelectedIndex = row.Cells[ColTrangThai.Name].Value?.ToString() == PromotionService.StatusEnded ? 1 : 0;
+                UpdateValuePlaceholder();
+            }
+            finally
+            {
+                _isPopulatingDetail = false;
+            }
         }
-
-        // Dữ liệu cũ có thể lưu "Số tiền cố định (VNĐ)" thay vì "Giảm giá tiền"
-        private static bool IsFixedAmountType(string? discountType) =>
-            !string.IsNullOrWhiteSpace(discountType)
-            && (discountType.Contains("tiền", StringComparison.OrdinalIgnoreCase)
-                || discountType.Contains("cố định", StringComparison.OrdinalIgnoreCase));
 
         private static void ParsePeriod(string? text, out DateTime tuNgay, out DateTime denNgay)
         {
@@ -381,9 +519,11 @@ namespace QuanLyVanTai.UI.UserControls
             if (!_isAdding && !_isEditing)
                 return true;
 
-            if (string.IsNullOrWhiteSpace(txtDetailGiaTri.Text))
+            bool isPercent = cboDetailLoai.SelectedIndex != 1;
+            if (!PromotionService.TryValidateDiscountValue(
+                    txtDetailGiaTri.Text, isPercent, out _, out _, out string errMsg))
             {
-                errorProviderMain.SetError(txtDetailGiaTri, UiTranslator.Translate("Vui lòng nhập giá trị khuyến mãi."));
+                errorProviderMain.SetError(txtDetailGiaTri, UiTranslator.Translate(errMsg));
                 return false;
             }
 
@@ -408,13 +548,22 @@ namespace QuanLyVanTai.UI.UserControls
 
         private void ClearDetailInputs()
         {
-            txtDetailMa.Text = "";
-            txtDetailTen.Text = "";
-            cboDetailLoai.SelectedIndex = 0;
-            txtDetailGiaTri.Text = "";
-            dtpDetailTuNgay.Value = DateTime.Today;
-            dtpDetailDenNgay.Value = DateTime.Today.AddDays(30);
-            cboDetailTrangThai.SelectedIndex = 0;
+            _isPopulatingDetail = true;
+            try
+            {
+                txtDetailMa.Text = "";
+                txtDetailTen.Text = "";
+                cboDetailLoai.SelectedIndex = 0;
+                txtDetailGiaTri.Text = "";
+                dtpDetailTuNgay.Value = DateTime.Today;
+                dtpDetailDenNgay.Value = DateTime.Today.AddDays(30);
+                cboDetailTrangThai.SelectedIndex = 0;
+                UpdateValuePlaceholder();
+            }
+            finally
+            {
+                _isPopulatingDetail = false;
+            }
         }
 
         private void BtnThemKhuyenMai_Click(object? sender, EventArgs e)
@@ -430,7 +579,7 @@ namespace QuanLyVanTai.UI.UserControls
             lblDetailTitle.Text = "THÊM KHUYẾN MÃI MỚI";
             ClearDetailInputs();
             SetDetailMode(true);
-            txtDetailTen.Focus();
+            txtDetailMa.Focus();
         }
 
         private void BtnSua_Click(object? sender, EventArgs e)
@@ -458,10 +607,6 @@ namespace QuanLyVanTai.UI.UserControls
             if (_isEditing && !AuthorizationGuard.CheckAccess(SystemMenus.Promotion, PermissionAction.Edit))
                 return;
 
-            string ma = txtDetailMa.Text.Trim().ToUpperInvariant();
-            string ten = txtDetailTen.Text.Trim();
-            string giaTri = txtDetailGiaTri.Text.Trim();
-
             bool maHopLe = ValidateDetailMa();
             bool tenHopLe = ValidateDetailTen();
             bool giaTriHopLe = ValidateDetailGiaTri();
@@ -479,17 +624,28 @@ namespace QuanLyVanTai.UI.UserControls
             if (!maHopLe || !tenHopLe || !giaTriHopLe || !thoiGianHopLe)
                 return;
 
+            bool isPercent = cboDetailLoai.SelectedIndex != 1;
+            PromotionService.TryValidateDiscountValue(
+                txtDetailGiaTri.Text, isPercent, out _, out string normalizedGiaTri, out _);
+
+            string ma = txtDetailMa.Text.Trim().ToUpperInvariant();
+            string ten = txtDetailTen.Text.Trim();
+            string requestedStatus = cboDetailTrangThai.SelectedIndex == 1
+                ? PromotionService.StatusEnded
+                : PromotionService.StatusActive;
+            string effectiveStatus = PromotionService.ResolveEffectiveStatus(dtpDetailDenNgay.Value.Date, requestedStatus);
+
             var promotion = new Promotion
             {
                 Id = _selectedPromotionId ?? 0,
                 Code = ma,
                 Name = ten,
-                // Lưu mã loại/trạng thái chuẩn (không lấy chữ hiển thị trong combo vì bị dịch theo ngôn ngữ)
-                DiscountType = cboDetailLoai.SelectedIndex == 1 ? "Giảm giá tiền" : "Giảm giá %",
-                DiscountValue = giaTri,
+                // Lưu mã loại/trạng thái & giá trị chuẩn hóa (không phụ thuộc ngôn ngữ hiển thị)
+                DiscountType = isPercent ? PromotionService.TypePercent : PromotionService.TypeFixedAmount,
+                DiscountValue = normalizedGiaTri,
                 StartDate = dtpDetailTuNgay.Value.Date,
                 EndDate = dtpDetailDenNgay.Value.Date,
-                Status = cboDetailTrangThai.SelectedIndex == 1 ? "Đã kết thúc" : "Đang áp dụng"
+                Status = effectiveStatus
             };
 
             try
@@ -499,12 +655,17 @@ namespace QuanLyVanTai.UI.UserControls
                     var (ok, msg, created) = await _promotionService.CreatePromotionAsync(promotion);
                     if (!ok)
                     {
+                        if (msg.Contains("Mã khuyến mãi", StringComparison.OrdinalIgnoreCase))
+                        {
+                            errorProviderMain.SetError(txtDetailMa, msg);
+                            txtDetailMa.Focus();
+                        }
                         MessageBox.Show(msg, UiTranslator.Translate("Lỗi"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
 
                     _selectedPromotionId = created!.Id;
-                    _ = WriteAuditTrailAsync("Thêm", created.Id.ToString(), $"Thêm khuyến mãi [{ten}] loại [{promotion.DiscountType}] giá trị [{giaTri}]");
+                    _ = WriteAuditTrailAsync("Thêm", created.Id.ToString(), $"Thêm khuyến mãi [{ten}] loại [{promotion.DiscountType}] giá trị [{promotion.DiscountValue}]");
                     MessageBox.Show(msg, UiTranslator.Translate("Thành công"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else
@@ -512,11 +673,16 @@ namespace QuanLyVanTai.UI.UserControls
                     var (ok, msg) = await _promotionService.UpdatePromotionAsync(promotion);
                     if (!ok)
                     {
+                        if (msg.Contains("Mã khuyến mãi", StringComparison.OrdinalIgnoreCase))
+                        {
+                            errorProviderMain.SetError(txtDetailMa, msg);
+                            txtDetailMa.Focus();
+                        }
                         MessageBox.Show(msg, UiTranslator.Translate("Lỗi"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
 
-                    _ = WriteAuditTrailAsync("Sửa", promotion.Id.ToString(), $"Sửa khuyến mãi [{ten}] loại [{promotion.DiscountType}] giá trị [{giaTri}]");
+                    _ = WriteAuditTrailAsync("Sửa", promotion.Id.ToString(), $"Sửa khuyến mãi [{ten}] loại [{promotion.DiscountType}] giá trị [{promotion.DiscountValue}]");
                     MessageBox.Show(msg, UiTranslator.Translate("Thành công"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
 
@@ -582,10 +748,25 @@ namespace QuanLyVanTai.UI.UserControls
                 return;
 
             var row = dgvKhuyenMai.SelectedRows.Count > 0 ? dgvKhuyenMai.SelectedRows[0] : null;
+            string ma = row?.Cells[colMa.Name].Value?.ToString() ?? "";
             string ten = row?.Cells[colTen.Name].Value?.ToString() ?? "";
 
+            int usedCount = 0;
+            try
+            {
+                usedCount = await _promotionService.CountActiveTicketsUsingPromotionAsync(ma);
+            }
+            catch
+            {
+                // Không chặn hộp thoại xác nhận nếu bước đếm cảnh báo gặp lỗi phụ
+            }
+
+            string confirmText = usedCount > 0
+                ? $"Mã [{ma}] hiện đang được sử dụng trên {usedCount} vé chưa hủy.\nXóa mềm sẽ ẩn mã khỏi danh sách nhưng vẫn bảo toàn lịch sử vé đã bán.\n\nBạn có chắc muốn xóa chương trình khuyến mãi này?"
+                : UiTranslator.Translate("Bạn có chắc muốn xóa chương trình khuyến mãi này?");
+
             DialogResult result = MessageBox.Show(
-                UiTranslator.Translate("Bạn có chắc muốn xóa chương trình khuyến mãi này?"),
+                confirmText,
                 UiTranslator.Translate("Xác nhận xóa"),
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning);
@@ -602,7 +783,7 @@ namespace QuanLyVanTai.UI.UserControls
                     return;
                 }
 
-                _ = WriteAuditTrailAsync("Xóa", _selectedPromotionId.Value.ToString(), $"Xóa khuyến mãi [{ten}]");
+                _ = WriteAuditTrailAsync("Xóa", _selectedPromotionId.Value.ToString(), $"Xóa khuyến mãi [{ten}] ({ma})");
                 MessageBox.Show(msg, UiTranslator.Translate("Thành công"), MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 _selectedPromotionId = null;
