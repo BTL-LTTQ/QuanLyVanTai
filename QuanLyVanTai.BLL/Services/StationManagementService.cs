@@ -12,6 +12,18 @@ namespace QuanLyVanTai.BLL.Services
 
     public class StationManagementService
     {
+        private readonly AppDbContext? _injectedContext;
+
+        public StationManagementService() { }
+
+        public StationManagementService(AppDbContext context)
+        {
+            _injectedContext = context;
+        }
+
+        private AppDbContext CreateContext() => _injectedContext ?? new AppDbContext();
+        private bool ShouldDisposeContext => _injectedContext == null;
+
         // ── Truy vấn ──────────────────────────────────────────────────────────
 
         /// <summary>
@@ -21,9 +33,9 @@ namespace QuanLyVanTai.BLL.Services
         /// <exception cref="DataAccessException">Khi có lỗi database.</exception>
         public async Task<List<StationListDto>> GetStationListAsync(string? keyword = null)
         {
+            var db = CreateContext();
             try
             {
-                using var db = new AppDbContext();
                 var repo = new StationRepository(db);
                 var stations = await repo.GetAllWithRoutesAsync(keyword);
 
@@ -47,6 +59,10 @@ namespace QuanLyVanTai.BLL.Services
             {
                 throw new DataAccessException("Station", "GetStationList", ex);
             }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
+            }
         }
 
         /// <summary>
@@ -55,15 +71,19 @@ namespace QuanLyVanTai.BLL.Services
         /// <exception cref="DataAccessException">Khi có lỗi database.</exception>
         public async Task<List<string>> GetDistinctCitiesAsync()
         {
+            var db = CreateContext();
             try
             {
-                using var db = new AppDbContext();
                 var repo = new StationRepository(db);
                 return await repo.GetDistinctCitiesAsync();
             }
             catch (Exception ex) when (ex is not BusStationException)
             {
                 throw new DataAccessException("Station", "GetDistinctCities", ex);
+            }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
             }
         }
 
@@ -79,13 +99,21 @@ namespace QuanLyVanTai.BLL.Services
         {
             ValidateStationForm(dto);
 
+            var db = CreateContext();
             try
             {
-                using var db = new AppDbContext();
                 var repo = new StationRepository(db);
 
                 if (await repo.IsStationCodeExistsAsync(dto.StationCode))
-                    throw new DuplicateEntityException("Station", "StationCode", dto.StationCode);
+                    throw new DuplicateEntityException("Station", "StationCode", dto.StationCode.Trim().ToUpper());
+
+                if (await repo.IsStationNameExistsAsync(dto.StationName))
+                    throw new DuplicateEntityException("Station", "StationName", dto.StationName.Trim());
+
+                if (dto.Latitude.HasValue && dto.Longitude.HasValue &&
+                    await repo.IsCoordinatesExistsAsync(dto.Latitude.Value, dto.Longitude.Value))
+                    throw new DuplicateEntityException("Station", "Coordinates",
+                        $"{dto.Latitude.Value}, {dto.Longitude.Value}");
 
                 var station = new Station
                 {
@@ -126,6 +154,10 @@ namespace QuanLyVanTai.BLL.Services
             {
                 throw new DataAccessException("Station", "CreateStation", ex);
             }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
+            }
         }
 
         // ── Cập nhật ──────────────────────────────────────────────────────────
@@ -144,16 +176,24 @@ namespace QuanLyVanTai.BLL.Services
 
             ValidateStationForm(dto);
 
+            var db = CreateContext();
             try
             {
-                using var db = new AppDbContext();
                 var repo = new StationRepository(db);
 
                 var station = await repo.GetByIdAsync(dto.Id)
                     ?? throw new EntityNotFoundException("Station", dto.Id);
 
                 if (await repo.IsStationCodeExistsAsync(dto.StationCode, excludeId: dto.Id))
-                    throw new DuplicateEntityException("Station", "StationCode", dto.StationCode);
+                    throw new DuplicateEntityException("Station", "StationCode", dto.StationCode.Trim().ToUpper());
+
+                if (await repo.IsStationNameExistsAsync(dto.StationName, excludeId: dto.Id))
+                    throw new DuplicateEntityException("Station", "StationName", dto.StationName.Trim());
+
+                if (dto.Latitude.HasValue && dto.Longitude.HasValue &&
+                    await repo.IsCoordinatesExistsAsync(dto.Latitude.Value, dto.Longitude.Value, excludeId: dto.Id))
+                    throw new DuplicateEntityException("Station", "Coordinates",
+                        $"{dto.Latitude.Value}, {dto.Longitude.Value}");
 
                 station.StationCode = dto.StationCode.Trim().ToUpper();
                 station.StationName = dto.StationName.Trim();
@@ -174,6 +214,10 @@ namespace QuanLyVanTai.BLL.Services
             {
                 throw new DataAccessException("Station", "UpdateStation", ex);
             }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
+            }
         }
 
         // ── Xóa ───────────────────────────────────────────────────────────────
@@ -189,9 +233,9 @@ namespace QuanLyVanTai.BLL.Services
         /// <exception cref="DataAccessException">Lỗi transaction/database.</exception>
         public async Task DeleteStationAsync(int stationId, bool softDelete = true)
         {
+            var db = CreateContext();
             try
             {
-                using var db = new AppDbContext();
                 var repo = new StationRepository(db);
                 await repo.DeleteWithTransactionAsync(stationId, softDelete);
             }
@@ -210,6 +254,10 @@ namespace QuanLyVanTai.BLL.Services
             catch (Exception ex)
             {
                 throw new DataAccessException("Station", "DeleteStation", ex);
+            }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
             }
         }
 

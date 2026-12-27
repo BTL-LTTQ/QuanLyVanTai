@@ -44,7 +44,7 @@ namespace QuanLyVanTai.UI.UserControls
         {
             public string? Value { get; set; }
             public string Display { get; set; } = string.Empty;
-            public override string ToString() => Display;
+            public override string ToString() => UiTranslator.Translate(Display);
         }
 
         // Map mã trạng thái (lưu DB) → nhãn tiếng Việt hiển thị.
@@ -57,6 +57,12 @@ namespace QuanLyVanTai.UI.UserControls
             ["Delayed"]    = "Bị trễ"
         };
 
+        private int _selectedRouteIdOriginal;
+        private int _selectedVehicleIdOriginal;
+        private int _selectedPrimaryDriverIdOriginal;
+        private int _selectedSecondaryDriverIdOriginal;
+        private string? _selectedNotesOriginal;
+
         public UcManageSchedule()
         {
             InitializeComponent();
@@ -65,7 +71,54 @@ namespace QuanLyVanTai.UI.UserControls
             SetupRuntimeUI();
             SetupEvents();
             ApplySecurity();
+            CultureHelper.CultureChanged += OnCultureChanged;
+            this.Disposed += (_, _) => CultureHelper.CultureChanged -= OnCultureChanged;
             _ = LoadInitialDataAsync();
+        }
+
+        private void OnCultureChanged()
+        {
+            if (IsDisposed || Disposing) return;
+            if (InvokeRequired)
+            {
+                Invoke(new Action(OnCultureChanged));
+                return;
+            }
+            dgvSchedules.Invalidate();
+            // Refresh combo box display strings without triggering reload
+            _suppressComboEvents = true;
+            try
+            {
+                int locIdx = cboLocTrangThai.SelectedIndex;
+                var locItems = cboLocTrangThai.Items.Cast<object>().ToList();
+                cboLocTrangThai.Items.Clear();
+                cboLocTrangThai.Items.AddRange(locItems.ToArray());
+                cboLocTrangThai.SelectedIndex = locIdx;
+
+                int stIdx = cboTrangThaiChuyen.SelectedIndex;
+                var stItems = cboTrangThaiChuyen.Items.Cast<object>().ToList();
+                cboTrangThaiChuyen.Items.Clear();
+                cboTrangThaiChuyen.Items.AddRange(stItems.ToArray());
+                cboTrangThaiChuyen.SelectedIndex = stIdx;
+            }
+            finally
+            {
+                _suppressComboEvents = false;
+            }
+        }
+
+        private void DgvSchedules_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.Value is not string value) return;
+            if (dgvSchedules.Columns[e.ColumnIndex].Name == "colTrangThai")
+            {
+                string translated = UiTranslator.Translate(value);
+                if (translated != value)
+                {
+                    e.Value = translated;
+                    e.FormattingApplied = true;
+                }
+            }
         }
 
         // ── Khởi tạo UI ───────────────────────────────────────────────────────
@@ -84,6 +137,7 @@ namespace QuanLyVanTai.UI.UserControls
             ThemeConfig.StyleButton(btnRefresh, ButtonRole.Secondary, IconChar.RotateRight);
 
             ThemeConfig.StyleDataGridView(dgvSchedules);
+            dgvSchedules.CellFormatting += DgvSchedules_CellFormatting;
             DataGridViewHighlightHelper.AttachSearchHighlighter(dgvSchedules, () => txtSearch.Text);
 
             // Bộ lọc thời gian mặc định: 7 ngày trước → 30 ngày tới
@@ -118,7 +172,11 @@ namespace QuanLyVanTai.UI.UserControls
 
             // Lọc / tìm kiếm chạy trên tập dữ liệu đã tải (client-side)
             txtSearch.TextChanged += (s, e) => ApplyGridFilter();
-            cboLocTrangThai.SelectedIndexChanged += async (s, e) => await ReloadSchedulesAsync();
+            cboLocTrangThai.SelectedIndexChanged += async (s, e) =>
+            {
+                if (!_suppressComboEvents)
+                    await ReloadSchedulesAsync();
+            };
             dtpTuNgay.ValueChanged += async (s, e) => await ReloadSchedulesAsync();
             dtpDenNgay.ValueChanged += async (s, e) => await ReloadSchedulesAsync();
 
@@ -448,6 +506,9 @@ namespace QuanLyVanTai.UI.UserControls
                 _originalStatus = detail.Status;
                 _selectedRecurrenceGroupId = detail.RecurrenceGroupId;
                 _selectedDepartureTime = detail.DepartureTime;
+                _selectedRouteIdOriginal = detail.RouteId;
+                _selectedVehicleIdOriginal = detail.VehicleId;
+                _selectedNotesOriginal = detail.Notes;
 
                 SelectComboById(cboTuyen, detail.RouteId);
                 SelectComboById(cboXe, detail.VehicleId);
@@ -460,6 +521,8 @@ namespace QuanLyVanTai.UI.UserControls
                 var secondary = detail.Assignments
                     .FirstOrDefault(a => a.Role == "Secondary" && a.AssignmentStatus != "Cancelled");
 
+                _selectedPrimaryDriverIdOriginal = primary?.DriverId ?? 0;
+                _selectedSecondaryDriverIdOriginal = secondary?.DriverId ?? 0;
                 SelectComboById(cboTaiXeChinh, primary?.DriverId ?? 0);
                 SelectComboById(cboTaiXePhu, secondary?.DriverId ?? 0);
 
@@ -591,9 +654,25 @@ namespace QuanLyVanTai.UI.UserControls
 
         private void cboTaiXePhu_Validating(object? sender, CancelEventArgs e) => ValidateSecondaryDriver();
 
-        private void dtpKhoiHanh_Validating(object? sender, CancelEventArgs e) => ValidateArrivalTime();
+        private void dtpKhoiHanh_Validating(object? sender, CancelEventArgs e)
+        {
+            ValidateDepartureTime();
+            ValidateArrivalTime();
+        }
 
         private void dtpDuKienDen_Validating(object? sender, CancelEventArgs e) => ValidateArrivalTime();
+
+        private bool ValidateDepartureTime()
+        {
+            if (_isAddingNew && dtpKhoiHanh.Value <= DateTime.Now)
+            {
+                errorProviderMain.SetError(dtpKhoiHanh, "Thời gian khởi hành phải là thời điểm trong tương lai");
+                return false;
+            }
+
+            errorProviderMain.SetError(dtpKhoiHanh, string.Empty);
+            return true;
+        }
 
         private bool ValidateRoute()
         {
@@ -662,6 +741,7 @@ namespace QuanLyVanTai.UI.UserControls
         {
             bool isRouteValid = ValidateRoute();
             bool isVehicleValid = ValidateVehicle();
+            bool isDepartureValid = ValidateDepartureTime();
             bool isArrivalValid = ValidateArrivalTime();
             bool isPrimaryValid = ValidatePrimaryDriver();
             bool isSecondaryValid = ValidateSecondaryDriver();
@@ -669,6 +749,7 @@ namespace QuanLyVanTai.UI.UserControls
             Control? firstInvalid =
                 !isRouteValid ? cboTuyen :
                 !isVehicleValid ? cboXe :
+                !isDepartureValid ? dtpKhoiHanh :
                 !isArrivalValid ? dtpDuKienDen :
                 !isPrimaryValid ? cboTaiXeChinh :
                 !isSecondaryValid ? cboTaiXePhu :
@@ -736,12 +817,25 @@ namespace QuanLyVanTai.UI.UserControls
                 }
                 else if (_selectedScheduleId.HasValue)
                 {
-                    bool syncSeries = chkDongBoChuoi.Visible && chkDongBoChuoi.Checked &&
-                                      !string.IsNullOrWhiteSpace(_selectedRecurrenceGroupId);
-                    int updatedCount = await _scheduleService.UpdateScheduleSeriesAsync(_selectedScheduleId.Value, dto, syncSeries);
-
                     string newStatus = (cboTrangThaiChuyen.SelectedItem as StatusItem)?.Value ?? _originalStatus;
-                    if (newStatus != _originalStatus)
+                    bool statusChanged = newStatus != _originalStatus;
+                    bool onlyStatusChanged = statusChanged
+                        && routeId == _selectedRouteIdOriginal
+                        && vehicleId == _selectedVehicleIdOriginal
+                        && primaryDriverId == _selectedPrimaryDriverIdOriginal
+                        && secondaryDriverId == _selectedSecondaryDriverIdOriginal
+                        && Math.Abs((dto.DepartureTime - _selectedDepartureTime).TotalMinutes) < 1
+                        && dto.Notes == _selectedNotesOriginal;
+
+                    int updatedCount = 1;
+                    if (!onlyStatusChanged)
+                    {
+                        bool syncSeries = chkDongBoChuoi.Visible && chkDongBoChuoi.Checked &&
+                                          !string.IsNullOrWhiteSpace(_selectedRecurrenceGroupId);
+                        updatedCount = await _scheduleService.UpdateScheduleSeriesAsync(_selectedScheduleId.Value, dto, syncSeries);
+                    }
+
+                    if (statusChanged)
                         await _scheduleService.UpdateScheduleStatusAsync(_selectedScheduleId.Value, newStatus);
 
                     string updateMsg = updatedCount > 1

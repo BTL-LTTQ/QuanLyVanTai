@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using QuanLyVanTai.BLL.DTOs;
 using QuanLyVanTai.BLL.Exceptions;
@@ -13,6 +14,29 @@ namespace QuanLyVanTai.BLL.Services
 
     public class VehicleManagementService
     {
+        // Định dạng biển số Việt Nam: vd 29B-123.45, 29B-12345, 30F-110.01, 51LD-1234, 29B-MT01
+        private static readonly Regex LicensePlatePattern = new(
+            @"^\d{2}[A-Z]{1,2}\d?-[A-Z0-9]{3,5}(\.\d{2})?$",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        private readonly AppDbContext? _injectedContext;
+
+        public VehicleManagementService() { }
+
+        public VehicleManagementService(AppDbContext context)
+        {
+            _injectedContext = context;
+        }
+
+        private AppDbContext CreateContext() => _injectedContext ?? new AppDbContext();
+        private bool ShouldDisposeContext => _injectedContext == null;
+
+        public static bool IsValidLicensePlate(string? licensePlate)
+        {
+            if (string.IsNullOrWhiteSpace(licensePlate))
+                return false;
+            return LicensePlatePattern.IsMatch(licensePlate.Trim());
+        }
         // ── Truy vấn ──────────────────────────────────────────────────────────
 
         /// <summary>
@@ -21,9 +45,9 @@ namespace QuanLyVanTai.BLL.Services
         /// <exception cref="DataAccessException">Khi có lỗi database.</exception>
         public async Task<List<VehicleListDto>> GetVehicleListAsync()
         {
+            var db = CreateContext();
             try
             {
-                using var db = new AppDbContext();
                 var repo = new VehicleRepository(db);
                 var vehicles = await repo.GetAllWithRouteAsync();
                 return vehicles.Select(MapToListDto).ToList();
@@ -31,6 +55,10 @@ namespace QuanLyVanTai.BLL.Services
             catch (Exception ex) when (ex is not BusStationException)
             {
                 throw new DataAccessException("Vehicle", "GetVehicleList", ex);
+            }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
             }
         }
 
@@ -42,9 +70,9 @@ namespace QuanLyVanTai.BLL.Services
         /// <exception cref="DataAccessException">Khi có lỗi database.</exception>
         public async Task<List<VehicleListDto>> GetVehiclesByRouteAsync(int? routeId)
         {
+            var db = CreateContext();
             try
             {
-                using var db = new AppDbContext();
                 var repo = new VehicleRepository(db);
 
                 List<Vehicle> vehicles = routeId == null
@@ -56,6 +84,10 @@ namespace QuanLyVanTai.BLL.Services
             catch (Exception ex) when (ex is not BusStationException)
             {
                 throw new DataAccessException("Vehicle", "GetVehiclesByRoute", ex);
+            }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
             }
         }
 
@@ -72,13 +104,13 @@ namespace QuanLyVanTai.BLL.Services
         {
             ValidateVehicleForm(dto);
 
+            var db = CreateContext();
             try
             {
-                using var db = new AppDbContext();
                 var repo = new VehicleRepository(db);
 
                 if (await repo.IsLicensePlateExistsAsync(dto.LicensePlate))
-                    throw new DuplicateEntityException("Vehicle", "LicensePlate", dto.LicensePlate);
+                    throw new DuplicateEntityException("Vehicle", "LicensePlate", dto.LicensePlate.Trim().ToUpper());
 
                 // Kiểm tra tuyến xe phân công có tồn tại không
                 if (dto.RouteId.HasValue)
@@ -95,7 +127,7 @@ namespace QuanLyVanTai.BLL.Services
                     LicensePlate = dto.LicensePlate.Trim().ToUpper(),
                     VehicleType  = dto.VehicleType.Trim(),
                     TotalSeats   = dto.TotalSeats,
-                    Manufacturer = dto.Manufacturer?.Trim(),
+                    Manufacturer = string.IsNullOrWhiteSpace(dto.Manufacturer) ? null : dto.Manufacturer.Trim(),
                     Status       = dto.Status,
                     RouteId      = dto.RouteId
                 };
@@ -112,6 +144,10 @@ namespace QuanLyVanTai.BLL.Services
             catch (Exception ex)
             {
                 throw new DataAccessException("Vehicle", "CreateVehicle", ex);
+            }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
             }
         }
 
@@ -133,9 +169,9 @@ namespace QuanLyVanTai.BLL.Services
 
             ValidateVehicleForm(dto);
 
+            var db = CreateContext();
             try
             {
-                using var db = new AppDbContext();
                 var repo = new VehicleRepository(db);
 
                 var vehicle = await repo.GetByIdAsync(dto.Id)
@@ -148,7 +184,7 @@ namespace QuanLyVanTai.BLL.Services
                         $"Xe [{vehicle.LicensePlate}] đang trong trạng thái InTransit. Không thể đổi biển số.");
 
                 if (await repo.IsLicensePlateExistsAsync(dto.LicensePlate, excludeId: dto.Id))
-                    throw new DuplicateEntityException("Vehicle", "LicensePlate", dto.LicensePlate);
+                    throw new DuplicateEntityException("Vehicle", "LicensePlate", newPlate);
 
                 // Kiểm tra tuyến xe mới có tồn tại không
                 if (dto.RouteId.HasValue)
@@ -163,7 +199,7 @@ namespace QuanLyVanTai.BLL.Services
                 vehicle.LicensePlate = newPlate;
                 vehicle.VehicleType  = dto.VehicleType.Trim();
                 vehicle.TotalSeats   = dto.TotalSeats;
-                vehicle.Manufacturer = dto.Manufacturer?.Trim();
+                vehicle.Manufacturer = string.IsNullOrWhiteSpace(dto.Manufacturer) ? null : dto.Manufacturer.Trim();
                 vehicle.Status       = dto.Status;
                 vehicle.RouteId      = dto.RouteId;
 
@@ -177,6 +213,10 @@ namespace QuanLyVanTai.BLL.Services
             catch (Exception ex)
             {
                 throw new DataAccessException("Vehicle", "UpdateVehicle", ex);
+            }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
             }
         }
 
@@ -193,10 +233,9 @@ namespace QuanLyVanTai.BLL.Services
         /// <exception cref="DataAccessException">Lỗi transaction/database.</exception>
         public async Task DeleteVehicleAsync(int vehicleId, bool softDelete = true)
         {
+            var db = CreateContext();
             try
             {
-                // Dùng một DbContext duy nhất cho toàn bộ operation
-                using var db = new AppDbContext();
                 var repo = new VehicleRepository(db);
 
                 // Load kèm Tickets để kiểm tra cả rule InTransit lẫn ràng buộc hard-delete
@@ -214,6 +253,16 @@ namespace QuanLyVanTai.BLL.Services
                     throw new BusinessRuleViolationException("Vehicle",
                         $"Xe [{vehicle.LicensePlate}] đang có {vehicle.Tickets.Count} vé liên quan. " +
                         "Không thể xóa vĩnh viễn, hãy chọn xóa mềm.");
+
+                if (!softDelete)
+                {
+                    bool hasSchedules = await db.Schedules.IgnoreQueryFilters()
+                        .AnyAsync(s => s.VehicleId == vehicleId);
+                    if (hasSchedules)
+                        throw new BusinessRuleViolationException("Vehicle",
+                            $"Xe [{vehicle.LicensePlate}] đang được tham chiếu trong lịch trình. " +
+                            "Không thể xóa vĩnh viễn, hãy chọn xóa mềm.");
+                }
 
                 // Gọi transaction trong cùng db context — tránh load lại lần 2
                 await repo.DeleteWithTransactionAsync(vehicleId, softDelete);
@@ -233,6 +282,10 @@ namespace QuanLyVanTai.BLL.Services
             catch (Exception ex)
             {
                 throw new DataAccessException("Vehicle", "DeleteVehicle", ex);
+            }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
             }
         }
 
@@ -259,14 +312,24 @@ namespace QuanLyVanTai.BLL.Services
             if (string.IsNullOrWhiteSpace(dto.LicensePlate))
                 throw new Exceptions.ValidationException("Vehicle", "LicensePlate", "Biển số xe không được để trống.");
 
-            if (dto.LicensePlate.Trim().Length > 20)
+            string trimmedPlate = dto.LicensePlate.Trim();
+            if (trimmedPlate.Length > 20)
                 throw new Exceptions.ValidationException("Vehicle", "LicensePlate", "Biển số xe không vượt quá 20 ký tự.");
+
+            if (!IsValidLicensePlate(trimmedPlate))
+                throw new Exceptions.ValidationException("Vehicle", "LicensePlate",
+                    "Biển số xe không đúng định dạng (vd: 29B-123.45 hoặc 51B-12345).");
 
             if (string.IsNullOrWhiteSpace(dto.VehicleType))
                 throw new Exceptions.ValidationException("Vehicle", "VehicleType", "Loại xe không được để trống.");
 
             if (dto.TotalSeats <= 0 || dto.TotalSeats > 100)
                 throw new Exceptions.ValidationException("Vehicle", "TotalSeats", "Số ghế/giường phải từ 1 đến 100.");
+
+            var catalogType = VehicleTypeCatalog.FindByName(dto.VehicleType);
+            if (catalogType != null && dto.TotalSeats != catalogType.TotalSeats)
+                throw new Exceptions.ValidationException("Vehicle", "TotalSeats",
+                    $"Loại xe \"{catalogType.Name}\" phải có đúng {catalogType.TotalSeats} chỗ.");
 
             var validStatuses = new[] { "Ready", "InTransit", "Maintenance" };
             if (!validStatuses.Contains(dto.Status))

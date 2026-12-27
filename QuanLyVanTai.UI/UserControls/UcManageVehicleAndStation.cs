@@ -125,6 +125,14 @@ namespace QuanLyVanTai.UI.UserControls
                 (txtStLatitude, 18), (txtStLongitude, 195));
         }
 
+        private VehicleTypeInfo? GetSelectedEditVehicleType()
+        {
+            int idx = cboVehEditType.SelectedIndex;
+            if (idx >= 0 && idx < VehicleTypeCatalog.All.Count)
+                return VehicleTypeCatalog.All[idx];
+            return VehicleTypeCatalog.FindByName(cboVehEditType.SelectedItem?.ToString());
+        }
+
         private void PopulateVehicleTypeCombos()
         {
             cboVehEditType.Items.Clear();
@@ -331,7 +339,7 @@ namespace QuanLyVanTai.UI.UserControls
 
             cboVehEditType.SelectedIndexChanged += (s, e) =>
             {
-                var info = VehicleTypeCatalog.FindByName(cboVehEditType.SelectedItem?.ToString());
+                var info = GetSelectedEditVehicleType();
                 if (info != null)
                     numVehSeats.Value = info.TotalSeats;
             };
@@ -470,7 +478,10 @@ namespace QuanLyVanTai.UI.UserControls
                 {
                     bool matchKeyword = string.IsNullOrEmpty(keyword)
                         || v.LicensePlate.ToLower().Contains(keyword)
-                        || (v.VehicleType?.ToLower().Contains(keyword) ?? false);
+                        || (v.VehicleType?.ToLower().Contains(keyword) ?? false)
+                        || (v.Manufacturer?.ToLower().Contains(keyword) ?? false)
+                        || (v.RouteCode?.ToLower().Contains(keyword) ?? false)
+                        || (v.RouteName?.ToLower().Contains(keyword) ?? false);
                     bool matchType   = string.IsNullOrEmpty(typeFilter) || v.VehicleType == typeFilter;
                     bool matchStatus = string.IsNullOrEmpty(statusFilter) || v.Status == statusFilter;
                     bool matchMfr    = string.IsNullOrEmpty(mfrFilter)
@@ -538,17 +549,23 @@ namespace QuanLyVanTai.UI.UserControls
             var typeInfo = VehicleTypeCatalog.FindByName(vType) ?? VehicleTypeCatalog.FindBySeats(seats);
             if (typeInfo != null)
             {
-                cboVehEditType.SelectedItem = typeInfo.Name;
+                int typeIdx = -1;
+                for (int i = 0; i < VehicleTypeCatalog.All.Count; i++)
+                {
+                    if (VehicleTypeCatalog.All[i].Name == typeInfo.Name) { typeIdx = i; break; }
+                }
+                cboVehEditType.SelectedIndex = typeIdx >= 0 ? typeIdx : 0;
                 numVehSeats.Value = typeInfo.TotalSeats;
             }
             else
             {
                 // Loại xe cũ không có trong danh mục: chọn loại mặc định, vẫn giữ số chỗ thực tế của xe
-                cboVehEditType.SelectedItem = DefaultVehicleTypeName;
+                cboVehEditType.SelectedIndex = 1;
                 numVehSeats.Value = Math.Clamp(seats, (int)numVehSeats.Minimum, (int)numVehSeats.Maximum);
             }
 
-            txtVehManufacturer.Text = row.Cells["colVehMfr"].Value?.ToString() ?? "";
+            string rawMfr = row.Cells["colVehMfr"].Value?.ToString() ?? "";
+            txtVehManufacturer.Text = rawMfr == "Chưa rõ" ? "" : rawMfr;
             cboVehEditStatus.SelectedIndex = IndexOfCode(VehStatusCodes, row.Cells["colVehStatus"].Value?.ToString());
 
             // Đồng bộ combo phân công tuyến theo RouteId của xe (lưu trong Tag của dòng).
@@ -611,7 +628,7 @@ namespace QuanLyVanTai.UI.UserControls
                 // giữ nguyên RouteId gốc của xe để tránh xóa tuyến oan.
                 assignedRouteId = _selectedVehRouteId;
 
-            string selectedType = cboVehEditType.SelectedItem?.ToString() ?? DefaultVehicleTypeName;
+            string selectedType = GetSelectedEditVehicleType()?.Name ?? DefaultVehicleTypeName;
 
             var dto = new VehicleFormDto
             {
@@ -956,6 +973,7 @@ namespace QuanLyVanTai.UI.UserControls
         // VALIDATION VỚI ERRORPROVIDER
         // ==========================================
         private const string ErrVehLicenseRequired = "Vui lòng nhập biển số xe";
+        private const string ErrVehLicenseFormat = "Biển số xe không đúng định dạng (vd: 29B-123.45 hoặc 51B-12345)";
         private const string ErrVehSeatsInvalid = "Số ghế phải lớn hơn 0";
         private const string ErrStCodeRequired = "Vui lòng nhập mã trạm";
         private const string ErrStNameRequired = "Vui lòng nhập tên bến xe";
@@ -994,9 +1012,16 @@ namespace QuanLyVanTai.UI.UserControls
 
         private bool ValidateVehLicense()
         {
-            if (string.IsNullOrWhiteSpace(txtVehLicense.Text))
+            string plate = txtVehLicense.Text.Trim();
+            if (string.IsNullOrWhiteSpace(plate))
             {
                 errorProviderMain.SetError(txtVehLicense, ErrVehLicenseRequired);
+                return false;
+            }
+
+            if (!VehicleManagementService.IsValidLicensePlate(plate))
+            {
+                errorProviderMain.SetError(txtVehLicense, ErrVehLicenseFormat);
                 return false;
             }
 
@@ -1014,7 +1039,7 @@ namespace QuanLyVanTai.UI.UserControls
                 return false;
             }
 
-            var typeInfo = VehicleTypeCatalog.FindByName(cboVehEditType.SelectedItem?.ToString());
+            var typeInfo = GetSelectedEditVehicleType();
             if (typeInfo != null && seats != typeInfo.TotalSeats)
             {
                 errorProviderMain.SetError(numVehSeats, $"Loại \"{typeInfo.Name}\" phải có đúng {typeInfo.TotalSeats} chỗ");

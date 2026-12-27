@@ -45,6 +45,22 @@ namespace QuanLyVanTai.UI.UserControls
             public string Display { get; set; } = string.Empty;
         }
 
+        private sealed class RouteStatusOption
+        {
+            public string Code { get; init; } = "Active";
+            public string Label { get; init; } = string.Empty;
+            public string Display => UiTranslator.Translate(Label);
+        }
+
+        private static readonly RouteStatusOption[] RouteStatusOptions =
+        [
+            new() { Code = "Active", Label = "Đang khai thác" },
+            new() { Code = "Suspended", Label = "Ngừng khai thác" }
+        ];
+
+        private bool _isReloadingRoutes = false;
+        private System.Windows.Forms.Timer? _searchDebounceTimer;
+
         public UcManageRoute()
         {
             InitializeComponent();
@@ -53,7 +69,54 @@ namespace QuanLyVanTai.UI.UserControls
             SetupRuntimeUI();
             SetupEvents();
             ApplySecurity();
+            CultureHelper.CultureChanged += OnCultureChanged;
+            this.Disposed += (_, _) =>
+            {
+                CultureHelper.CultureChanged -= OnCultureChanged;
+                _searchDebounceTimer?.Stop();
+                _searchDebounceTimer?.Dispose();
+            };
             _ = LoadInitialDataAsync();
+        }
+
+        private void OnCultureChanged()
+        {
+            if (IsDisposed || Disposing) return;
+            if (InvokeRequired)
+            {
+                Invoke(new Action(OnCultureChanged));
+                return;
+            }
+            dgvRoutes.Invalidate();
+            // Refresh DataSource display text while preserving the bound Status code
+            string currentStatus = CurrentRouteModel.Status;
+            cboStatus.DataSource = null;
+            cboStatus.DisplayMember = nameof(RouteStatusOption.Display);
+            cboStatus.ValueMember = nameof(RouteStatusOption.Code);
+            cboStatus.DataSource = RouteStatusOptions.ToList();
+            cboStatus.SelectedValue = string.IsNullOrWhiteSpace(currentStatus) ? "Active" : currentStatus;
+            _ = RefreshDashboardStatsAsync();
+        }
+
+        private static string LocalizeRouteStatus(string? status) => status switch
+        {
+            "Active" => UiTranslator.Translate("Đang khai thác"),
+            "Suspended" => UiTranslator.Translate("Ngừng khai thác"),
+            _ => status ?? string.Empty
+        };
+
+        private void DgvRoutes_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.Value is not string value) return;
+            if (dgvRoutes.Columns[e.ColumnIndex].Name == "colStatus")
+            {
+                string localized = LocalizeRouteStatus(value);
+                if (localized != value)
+                {
+                    e.Value = localized;
+                    e.FormattingApplied = true;
+                }
+            }
         }
 
         private void SetupRuntimeUI()
@@ -77,6 +140,7 @@ namespace QuanLyVanTai.UI.UserControls
 
             // Attach Real-time Highlight Helper
             ThemeConfig.StyleDataGridView(dgvRoutes);
+            dgvRoutes.CellFormatting += DgvRoutes_CellFormatting;
             DataGridViewHighlightHelper.AttachSearchHighlighter(dgvRoutes, () => txtSearch.Text);
 
             // Ô nhập liệu dãn ra viền panel chi tiết khi kéo SplitContainer.
@@ -118,8 +182,12 @@ namespace QuanLyVanTai.UI.UserControls
                 nameof(NumericUpDown.Value), _routeBindingSource, nameof(RouteEditModel.BasePrice),
                 true, DataSourceUpdateMode.OnPropertyChanged);
 
+            // Dùng DataSource với Code/Display để không bị UiTranslator dịch làm hỏng binding 2 chiều khi đổi ngôn ngữ
+            cboStatus.DisplayMember = nameof(RouteStatusOption.Display);
+            cboStatus.ValueMember = nameof(RouteStatusOption.Code);
+            cboStatus.DataSource = RouteStatusOptions.ToList();
             cboStatus.DataBindings.Add(
-                nameof(ComboBox.SelectedItem), _routeBindingSource, nameof(RouteEditModel.Status),
+                nameof(ComboBox.SelectedValue), _routeBindingSource, nameof(RouteEditModel.Status),
                 true, DataSourceUpdateMode.OnPropertyChanged);
         }
 
@@ -131,11 +199,8 @@ namespace QuanLyVanTai.UI.UserControls
         {
             dgvRoutes.SelectionChanged += dgvRoutes_SelectionChanged;
 
-            // Real-time search debounce / event
-            txtSearch.TextChanged += async (s, e) =>
-            {
-                await ReloadRoutesListAsync(txtSearch.Text);
-            };
+            // Real-time search debounce để tránh gọi song song chồng chéo lên DataGridView/DbContext
+            txtSearch.TextChanged += (s, e) => ScheduleRouteSearch();
 
             btnAdd.Click += (s, e) => StartAddNew();
             btnEdit.Click += (s, e) => StartEdit();
@@ -280,38 +345,61 @@ namespace QuanLyVanTai.UI.UserControls
             }
         }
 
+        private void ScheduleRouteSearch()
+        {
+            _searchDebounceTimer?.Stop();
+            _searchDebounceTimer?.Dispose();
+            _searchDebounceTimer = new System.Windows.Forms.Timer { Interval = 300 };
+            _searchDebounceTimer.Tick += async (s, e) =>
+            {
+                _searchDebounceTimer?.Stop();
+                _searchDebounceTimer?.Dispose();
+                _searchDebounceTimer = null;
+                await ReloadRoutesListAsync(txtSearch.Text);
+            };
+            _searchDebounceTimer.Start();
+        }
+
         private async Task ReloadRoutesListAsync(string? keyword = null)
         {
-            int? currentId = _selectedRouteId;
-            var routes = await _routeService.GetRouteListAsync(keyword);
-
-            dgvRoutes.Rows.Clear();
-            foreach (var r in routes)
+            if (_isReloadingRoutes) return;
+            _isReloadingRoutes = true;
+            try
             {
-                string statusText = r.Status == "Active" ? "Đang hoạt động" : "Tạm ngừng";
-                string updatedInfo = r.CreatedBy ?? "quanly";
+                int? currentId = _selectedRouteId;
+                var routes = await _routeService.GetRouteListAsync(keyword);
 
-                int rowIndex = dgvRoutes.Rows.Add(
-                    r.Id,
-                    r.RouteCode,
-                    r.RouteName,
-                    $"{r.DistanceKm:N1}",
-                    $"{r.EstimatedHours:N1}",
-                    $"{r.BasePrice:N0}",
-                    r.StationCount,
-                    r.VehicleCount,
-                    statusText,
-                    updatedInfo
-                );
+                dgvRoutes.Rows.Clear();
+                foreach (var r in routes)
+                {
+                    string updatedInfo = r.CreatedBy ?? "quanly";
 
-                if (currentId.HasValue && r.Id == currentId.Value)
-                    dgvRoutes.Rows[rowIndex].Selected = true;
+                    int rowIndex = dgvRoutes.Rows.Add(
+                        r.Id,
+                        r.RouteCode,
+                        r.RouteName,
+                        $"{r.DistanceKm:N1}",
+                        $"{r.EstimatedHours:N1}",
+                        $"{r.BasePrice:N0}",
+                        r.StationCount,
+                        r.VehicleCount,
+                        r.Status,
+                        updatedInfo
+                    );
+
+                    if (currentId.HasValue && r.Id == currentId.Value)
+                        dgvRoutes.Rows[rowIndex].Selected = true;
+                }
+
+                if (dgvRoutes.SelectedRows.Count == 0 && dgvRoutes.Rows.Count > 0)
+                    dgvRoutes.Rows[0].Selected = true;
+
+                SetFormEditable(false);
             }
-
-            if (dgvRoutes.SelectedRows.Count == 0 && dgvRoutes.Rows.Count > 0)
-                dgvRoutes.Rows[0].Selected = true;
-
-            SetFormEditable(false);
+            finally
+            {
+                _isReloadingRoutes = false;
+            }
         }
 
         /// <summary>
@@ -587,9 +675,9 @@ namespace QuanLyVanTai.UI.UserControls
 
         private bool ValidateBasePrice()
         {
-            if (!TryGetNumericValue(numBasePrice, out decimal price) || price < 0)
+            if (!TryGetNumericValue(numBasePrice, out decimal price) || price <= 0)
             {
-                errorProviderMain.SetError(numBasePrice, UiTranslator.Translate("Giá vé cơ bản không được âm"));
+                errorProviderMain.SetError(numBasePrice, UiTranslator.Translate("Giá vé cơ bản phải lớn hơn 0"));
                 return false;
             }
 
@@ -599,7 +687,7 @@ namespace QuanLyVanTai.UI.UserControls
 
         private bool ValidateStatus()
         {
-            if (cboStatus.SelectedItem == null || string.IsNullOrWhiteSpace(cboStatus.SelectedItem.ToString()))
+            if (cboStatus.SelectedValue == null || string.IsNullOrWhiteSpace(cboStatus.SelectedValue.ToString()))
             {
                 errorProviderMain.SetError(cboStatus, UiTranslator.Translate("Vui lòng chọn trạng thái"));
                 return false;

@@ -1,4 +1,4 @@
-﻿{
+{
  "&Hệ thống": "システム(&S)",
  "&Làm mới": "更新(&R)",
  "&Đăng xuất": "ログアウト(&L)",
@@ -956,5 +956,13 @@
  "Hướng Dẫn Sử Dụng": "操作ガイド",
  "Thông Tin Ứng Dụng": "アプリ情報",
  "Xác nhận đăng xuất": "ログアウト確認",
- "Quý khách có chắc chắn muốn đăng xuất tài khoản không?": "ログアウトしてもよろしいですか？"
+ "Quý khách có chắc chắn muốn đăng xuất tài khoản không?": "ログアウトしてもよろしいですか？",
+  "Ngừng khai thác": "運行停止",
+  "Giá vé cơ bản phải lớn hơn 0": "基本運賃は0より大きくする必要があります",
+  "Biển số xe không đúng định dạng (vd: 29B-123.45 hoặc 51B-12345)": "ナンバープレートの形式が正しくありません（例: 29B-123.45）",
+  "Đã lên lịch": "予定済み",
+  "Đang chạy": "運行中",
+  "Hoàn thành": "完了",
+  "Bị trễ": "遅延",
+  "Thời gian khởi hành phải là thời điểm trong tương lai": "出発時刻は未来の時刻にしてください"
 }

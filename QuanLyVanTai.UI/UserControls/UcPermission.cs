@@ -20,6 +20,9 @@ namespace QuanLyVanTai.UI.UserControls
                 return;
             }
 
+            if (!AuthorizationGuard.GuardFormAccess(this, SystemMenus.Permission))
+                return;
+
             SetupGiaoDien();
             SetupDataGridView();
             LoadVaiTro();
@@ -134,13 +137,21 @@ namespace QuanLyVanTai.UI.UserControls
 
         private bool _isLoading = false;
 
+        private string GetSelectedRoleCode()
+        {
+            int idx = cboVaiTro.SelectedIndex;
+            if (idx >= 0 && idx < SystemRoles.AllRoles.Length)
+                return SystemRoles.AllRoles[idx];
+            return SystemRoles.Manager;
+        }
+
         private async Task LoadQuyenTheoVaiTroAsync()
         {
             if (_isLoading) return;
             _isLoading = true;
             try
             {
-                string vaiTro = cboVaiTro.SelectedItem?.ToString() ?? SystemRoles.Manager;
+                string vaiTro = GetSelectedRoleCode();
                 var perms = await _permissionService.GetPermissionsByRoleAsync(vaiTro);
 
                 dgvPhanQuyen.Rows.Clear();
@@ -186,7 +197,7 @@ namespace QuanLyVanTai.UI.UserControls
 
         private async Task LuuQuyenAsync()
         {
-            string vaiTro = cboVaiTro.SelectedItem?.ToString() ?? "";
+            string vaiTro = GetSelectedRoleCode();
             if (string.IsNullOrWhiteSpace(vaiTro)) return;
 
             if (!AuthorizationGuard.CheckAccess(SystemMenus.Permission, PermissionAction.Edit))

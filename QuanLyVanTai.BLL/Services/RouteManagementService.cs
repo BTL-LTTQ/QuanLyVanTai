@@ -51,9 +51,9 @@ namespace QuanLyVanTai.BLL.Services
         /// <exception cref="DataAccessException">Ném ra khi có lỗi truy vấn database.</exception>
         public async Task<List<RouteListDto>> GetRouteListAsync(string? keyword = null)
         {
+            var db = CreateContext();
             try
             {
-                using var db = new AppDbContext();
                 var repo = new RouteRepository(db);
                 var routes = await repo.GetAllWithStationsAndVehiclesAsync(keyword);
 
@@ -76,6 +76,10 @@ namespace QuanLyVanTai.BLL.Services
             catch (Exception ex) when (ex is not BusStationException)
             {
                 throw new DataAccessException("Route", "GetRouteList", ex);
+            }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
             }
         }
 
@@ -226,9 +230,9 @@ namespace QuanLyVanTai.BLL.Services
         /// <exception cref="DataAccessException">Nếu có lỗi database.</exception>
         public async Task<RouteDetailDto> GetRouteDetailAsync(int id)
         {
+            var db = CreateContext();
             try
             {
-                using var db = new AppDbContext();
                 var repo = new RouteRepository(db);
                 var route = await repo.GetByIdWithDetailsAsync(id)
                     ?? throw new EntityNotFoundException("Route", id);
@@ -275,6 +279,10 @@ namespace QuanLyVanTai.BLL.Services
             {
                 throw new DataAccessException("Route", "GetRouteDetail", ex);
             }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
+            }
         }
 
         // ── Thêm mới ──────────────────────────────────────────────────────────
@@ -292,9 +300,9 @@ namespace QuanLyVanTai.BLL.Services
             // --- Validation ---
             ValidateRouteForm(dto);
 
+            var db = CreateContext();
             try
             {
-                using var db = new AppDbContext();
                 var repo = new RouteRepository(db);
 
                 // Toàn bộ thao tác ghi (tuyến + link trạm + gán xe) được bọc trong MỘT
@@ -305,7 +313,11 @@ namespace QuanLyVanTai.BLL.Services
                 {
                     // Kiểm tra trùng mã tuyến
                     if (await repo.IsRouteCodeExistsAsync(dto.RouteCode))
-                        throw new DuplicateEntityException("Route", "RouteCode", dto.RouteCode);
+                        throw new DuplicateEntityException("Route", "RouteCode", dto.RouteCode.Trim().ToUpper());
+
+                    // Kiểm tra trùng tên tuyến
+                    if (await repo.IsRouteNameExistsAsync(dto.RouteName))
+                        throw new DuplicateEntityException("Route", "RouteName", dto.RouteName.Trim());
 
                     var route = new Route
                     {
@@ -362,6 +374,10 @@ namespace QuanLyVanTai.BLL.Services
             {
                 throw new DataAccessException("Route", "CreateRoute", ex);
             }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
+            }
         }
 
         // ── Cập nhật ──────────────────────────────────────────────────────────
@@ -380,9 +396,9 @@ namespace QuanLyVanTai.BLL.Services
 
             ValidateRouteForm(dto);
 
+            var db = CreateContext();
             try
             {
-                using var db = new AppDbContext();
                 var repo = new RouteRepository(db);
 
                 var route = await repo.GetByIdWithDetailsAsync(dto.Id)
@@ -390,7 +406,11 @@ namespace QuanLyVanTai.BLL.Services
 
                 // Kiểm tra trùng mã tuyến (loại trừ bản ghi hiện tại)
                 if (await repo.IsRouteCodeExistsAsync(dto.RouteCode, excludeId: dto.Id))
-                    throw new DuplicateEntityException("Route", "RouteCode", dto.RouteCode);
+                    throw new DuplicateEntityException("Route", "RouteCode", dto.RouteCode.Trim().ToUpper());
+
+                // Kiểm tra trùng tên tuyến (loại trừ bản ghi hiện tại)
+                if (await repo.IsRouteNameExistsAsync(dto.RouteName, excludeId: dto.Id))
+                    throw new DuplicateEntityException("Route", "RouteName", dto.RouteName.Trim());
 
                 // Cập nhật scalar fields
                 route.RouteCode      = dto.RouteCode.Trim().ToUpper();
@@ -438,6 +458,10 @@ namespace QuanLyVanTai.BLL.Services
             {
                 throw new DataAccessException("Route", "UpdateRoute", ex);
             }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
+            }
         }
 
         // ── Xóa ───────────────────────────────────────────────────────────────
@@ -454,9 +478,9 @@ namespace QuanLyVanTai.BLL.Services
         /// <exception cref="DataAccessException">Nếu có lỗi transaction/database.</exception>
         public async Task DeleteRouteAsync(int routeId, bool softDelete = true)
         {
+            var db = CreateContext();
             try
             {
-                using var db = new AppDbContext();
                 var repo = new RouteRepository(db);
                 await repo.DeleteWithTransactionAsync(routeId, softDelete);
             }
@@ -475,6 +499,10 @@ namespace QuanLyVanTai.BLL.Services
             catch (Exception ex)
             {
                 throw new DataAccessException("Route", "DeleteRoute", ex);
+            }
+            finally
+            {
+                if (ShouldDisposeContext) await db.DisposeAsync();
             }
         }
 
@@ -591,8 +619,8 @@ namespace QuanLyVanTai.BLL.Services
             if (dto.EstimatedHours <= 0)
                 throw new Exceptions.ValidationException("Route", "EstimatedHours", "Thời gian chạy dự kiến phải lớn hơn 0 giờ.");
 
-            if (dto.BasePrice < 0)
-                throw new Exceptions.ValidationException("Route", "BasePrice", "Giá cước không được là số âm.");
+            if (dto.BasePrice <= 0)
+                throw new Exceptions.ValidationException("Route", "BasePrice", "Giá vé cơ bản phải lớn hơn 0 VNĐ.");
 
             var validStatuses = new[] { "Active", "Suspended" };
             if (!validStatuses.Contains(dto.Status))

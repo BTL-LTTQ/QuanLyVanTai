@@ -51,9 +51,30 @@ namespace QuanLyVanTai.DAL.Repositories
 
         /// <inheritdoc/>
         public async Task<bool> IsStationCodeExistsAsync(string stationCode, int? excludeId = null)
-            => await _db.Stations.AnyAsync(s =>
-                s.StationCode == stationCode &&
+        {
+            string normalized = stationCode.Trim().ToUpper();
+            return await _db.Stations.AnyAsync(s =>
+                s.StationCode.ToUpper() == normalized &&
                 (excludeId == null || s.Id != excludeId.Value));
+        }
+
+        public async Task<bool> IsStationNameExistsAsync(string stationName, int? excludeId = null)
+        {
+            string normalized = stationName.Trim().ToLower();
+            return await _db.Stations.AnyAsync(s =>
+                s.StationName.ToLower() == normalized &&
+                (excludeId == null || s.Id != excludeId.Value));
+        }
+
+        public async Task<bool> IsCoordinatesExistsAsync(double latitude, double longitude, int? excludeId = null, double tolerance = 0.0001)
+        {
+            return await _db.Stations.AnyAsync(s =>
+                s.Latitude.HasValue &&
+                s.Longitude.HasValue &&
+                Math.Abs(s.Latitude.Value - latitude) < tolerance &&
+                Math.Abs(s.Longitude.Value - longitude) < tolerance &&
+                (excludeId == null || s.Id != excludeId.Value));
+        }
 
         /// <inheritdoc/>
         public async Task<List<string>> GetDistinctCitiesAsync()
