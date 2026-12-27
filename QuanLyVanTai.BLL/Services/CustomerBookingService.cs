@@ -50,16 +50,49 @@ namespace QuanLyVanTai.BLL.Services
                     .FirstOrDefaultAsync(p => p.Code != null && p.Code.ToUpper() == cleanCode);
 
                 DateTime today = DateTime.Today;
-                if (promotion == null ||
-                    promotion.Status != "Đang áp dụng" ||
-                    today < promotion.StartDate.Date ||
-                    today > promotion.EndDate.Date)
+                if (promotion == null)
                 {
                     return new PromotionVerifyResultDto
                     {
                         IsValid = false,
                         PromotionCode = cleanCode,
-                        Message = $"Mã khuyến mãi '{cleanCode}' không tồn tại hoặc đã hết hạn!",
+                        Message = $"Mã khuyến mãi '{cleanCode}' không tồn tại!",
+                        DiscountAmount = 0,
+                        FinalTotal = subTotal
+                    };
+                }
+
+                if (promotion.Status != PromotionService.StatusActive)
+                {
+                    return new PromotionVerifyResultDto
+                    {
+                        IsValid = false,
+                        PromotionCode = cleanCode,
+                        Message = $"Mã khuyến mãi '{cleanCode}' đã kết thúc!",
+                        DiscountAmount = 0,
+                        FinalTotal = subTotal
+                    };
+                }
+
+                if (today < promotion.StartDate.Date)
+                {
+                    return new PromotionVerifyResultDto
+                    {
+                        IsValid = false,
+                        PromotionCode = cleanCode,
+                        Message = $"Mã khuyến mãi '{cleanCode}' chưa đến thời gian áp dụng (bắt đầu từ {promotion.StartDate:dd/MM/yyyy})!",
+                        DiscountAmount = 0,
+                        FinalTotal = subTotal
+                    };
+                }
+
+                if (today > promotion.EndDate.Date)
+                {
+                    return new PromotionVerifyResultDto
+                    {
+                        IsValid = false,
+                        PromotionCode = cleanCode,
+                        Message = $"Mã khuyến mãi '{cleanCode}' đã hết hạn (kết thúc ngày {promotion.EndDate:dd/MM/yyyy})!",
                         DiscountAmount = 0,
                         FinalTotal = subTotal
                     };
@@ -77,9 +110,10 @@ namespace QuanLyVanTai.BLL.Services
                     };
                 }
 
-                bool isPercent = promotion.DiscountType == "Giảm giá %";
-                decimal value = ParseDiscountValue(promotion.DiscountValue, isPercent);
-                if (value <= 0)
+                bool isPercent = !PromotionService.IsFixedAmountType(promotion.DiscountType);
+                bool parsedOk = PromotionService.TryValidateDiscountValue(
+                    promotion.DiscountValue, isPercent, out decimal value, out _, out _);
+                if (!parsedOk || value <= 0 || (isPercent && value > 100))
                 {
                     return new PromotionVerifyResultDto
                     {
@@ -135,7 +169,7 @@ namespace QuanLyVanTai.BLL.Services
                     MaxDiscount = promotion.MaxDiscount,
                     MinSubTotal = promotion.MinSubTotal,
                     Message = isPercent
-                        ? $"Áp dụng thành công mã {cleanCode} (-{percent}%)!"
+                        ? $"Áp dụng thành công mã {cleanCode} (-{value:0.##}%)!"
                         : $"Đã giảm {discount:N0} VNĐ vào tổng tiền!"
                 };
             }
@@ -146,28 +180,6 @@ namespace QuanLyVanTai.BLL.Services
                     await db.DisposeAsync();
                 }
             }
-        }
-
-        /// <summary>
-        /// Đọc giá trị khuyến mãi dạng chuỗi: "20%" theo dấu chấm thập phân kiểu quốc tế,
-        /// "50.000" theo dấu chấm ngăn cách hàng nghìn kiểu Việt Nam.
-        /// </summary>
-        private static decimal ParseDiscountValue(string raw, bool isPercent)
-        {
-            string cleaned = raw.Replace("%", "")
-                                .Replace("VNĐ", "", StringComparison.OrdinalIgnoreCase)
-                                .Replace("đ", "")
-                                .Replace(" ", "")
-                                .Trim();
-
-            // "50.000" là số tiền theo định dạng VN (dấu chấm ngăn nghìn) -> 50000.
-            // CultureInfo("vi-VN") dùng dấu chấm thập phân nên KHÔNG được dùng trực tiếp.
-            if (!isPercent && cleaned.Contains('.') && !cleaned.Contains(','))
-                cleaned = cleaned.Replace(".", "");
-
-            decimal.TryParse(cleaned, System.Globalization.NumberStyles.Number,
-                System.Globalization.CultureInfo.InvariantCulture, out decimal value);
-            return value;
         }
 
         /// <summary>

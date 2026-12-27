@@ -1,4 +1,4 @@
-﻿using Core.Configs;
+using Core.Configs;
 using Core.Helpers;
 using Core.Logging;
 using Core.Security;
@@ -6,8 +6,8 @@ using FontAwesome.Sharp;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
-using LiveChartsCore.SkiaSharpView.WinForms;
 using LiveChartsCore.SkiaSharpView.SKCharts;
+using LiveChartsCore.SkiaSharpView.WinForms;
 using LiveChartsCore.Kernel;
 using QuanLyVanTai.BLL.DTOs;
 using QuanLyVanTai.BLL.Services;
@@ -28,9 +28,21 @@ namespace QuanLyVanTai.UI.UserControls
 {
     public partial class UcDashboard : UserControl
     {
+        private sealed record DateFilterOption(int Index, string Text);
+
+        private static readonly string[] DatePresetKeys =
+        {
+            "7 ngày gần nhất",
+            "30 ngày gần nhất",
+            "Tháng này",
+            "Tùy chọn ngày"
+        };
+
         private readonly IDashboardService _dashboardService;
         private readonly RevenueReportPdfExportService _pdfExportService;
         private bool _isGdiMode = false;
+        private bool _isUpdatingDateFilterList = false;
+        private bool _hasSyncedOnce = false;
         private List<RevenueByDateDto> _dateRevenueData = new();
         private List<RevenueByRouteDto> _routeRevenueData = new();
         private DashboardSummaryDto _summary = new();
@@ -38,6 +50,9 @@ namespace QuanLyVanTai.UI.UserControls
         private DateTime _lastToDate = DateTime.Today;
         private DateTime? _drillDate;
         private int? _drillRouteId;
+        private string? _drillRouteCode;
+        private string? _drillRouteName;
+        private int _drillCount;
         private System.Windows.Forms.Timer? _clockTimer;
         private System.Windows.Forms.Timer? _dateChangeDebounceTimer;
         private Task _pendingLoad = Task.CompletedTask;
@@ -65,6 +80,7 @@ namespace QuanLyVanTai.UI.UserControls
         {
             this.Font = ThemeConfig.MainFont;
             this.BackColor = ThemeConfig.BackgroundColor;
+            this.AutoScroll = true;
 
             ThemeConfig.StyleButton(btnApplyFilter, ButtonRole.Primary, IconChar.Filter);
             ThemeConfig.StyleButton(btnRefresh, ButtonRole.Secondary, IconChar.Rotate);
@@ -89,13 +105,22 @@ namespace QuanLyVanTai.UI.UserControls
             pnlRouteChartGdi.Paint += PnlRouteChartGdi_Paint;
             pnlRouteChartGdi.Resize += (_, _) => pnlRouteChartGdi.Invalidate();
 
-            // Chú thích tuyến là panel riêng bên phải (dùng chung cho cả LiveCharts2 và GDI+),
-            // độ rộng tự co giãn theo kích thước khung để bánh xe luôn đủ lớn khi có nhiều tuyến.
+            // Chú thích tuyến là panel riêng bên phải (dùng chung cho cả LiveCharts2 và GDI+)
+            pnlRouteLegend.Cursor = Cursors.Hand;
             pnlRouteLegend.Paint += PnlRouteLegend_Paint;
             pnlRouteLegend.Resize += (_, _) => pnlRouteLegend.Invalidate();
+            pnlRouteLegend.MouseClick += PnlRouteLegend_MouseClick;
             pnlRouteChartContainer.Resize += (_, _) => UpdateRouteLegendLayout();
 
-            // Drill-down: click vào cột/đường/ lát biểu đồ để xem chi tiết giao dịch
+            // Responsive layout chống đè/tràn chữ khi thu nhỏ cửa sổ hoặc đổi ngôn ngữ
+            this.Resize += (_, _) => AdjustResponsiveLayout();
+            pnlHeader.Resize += (_, _) => AdjustResponsiveHeader();
+            flpStatCards.Resize += (_, _) => AdjustResponsiveStatCards();
+            pnlTimeChartWrap.Resize += (_, _) => AdjustResponsiveChartHeader(pnlTimeChartWrap, lblTimeChartTitle, lblTimeChartSub, btnExportTimeChart);
+            pnlRouteChartWrap.Resize += (_, _) => AdjustResponsiveChartHeader(pnlRouteChartWrap, lblRouteChartTitle, lblRouteChartSub, btnExportRouteChart);
+            pnlTableHeader.Resize += (_, _) => AdjustResponsiveTableHeader();
+
+            // Drill-down: click vào cột/đường/lát biểu đồ hoặc dòng legend để xem chi tiết vé hợp lệ
             pnlTimeChartGdi.MouseClick += PnlTimeChartGdi_MouseClick;
             pnlRouteChartGdi.MouseClick += PnlRouteChartGdi_MouseClick;
             cartesianChartTime.DataPointerDown += (s, points) =>
@@ -104,22 +129,22 @@ namespace QuanLyVanTai.UI.UserControls
                 var point = points.FirstOrDefault();
                 if (point is null || point.Index < 0 || point.Index >= _dateRevenueData.Count) return;
                 var d = _dateRevenueData[point.Index];
-                _ = DrillDownAsync(d.Date, null, string.Format(UiTranslator.Translate("ngày {0}"), d.Date.ToString("dd/MM/yyyy")));
+                _ = DrillDownByDateAsync(d.Date);
             };
             pieChartRoutes.DataPointerDown += (s, points) =>
             {
-                if (points is null) return;
+                if (points is null || _routeRevenueData.Count == 0 || _routeRevenueData.All(x => x.Revenue <= 0))
+                    return;
                 var point = points.FirstOrDefault();
                 if (point?.Context?.Series is null) return;
                 var series = pieChartRoutes.Series?.ToArray() ?? Array.Empty<ISeries>();
                 int idx = Array.IndexOf(series, point.Context.Series);
                 if (idx < 0 || idx >= _routeRevenueData.Count) return;
-                var r = _routeRevenueData[idx];
-                _ = DrillDownAsync(null, r.RouteId, string.Format(UiTranslator.Translate("tuyến {0} ({1})"), r.RouteCode, r.RouteName));
+                _ = DrillDownByRouteAsync(_routeRevenueData[idx]);
             };
 
-            // Cấu hình sự kiện bộ lọc
-            cboDateFilter.SelectedIndex = 0; // "7 ngày gần nhất"
+            // Khởi tạo danh sách mốc lọc qua DataSource để không bị mất SelectedIndex khi đổi ngôn ngữ
+            RefreshDateFilterOptions(initialIndex: 0);
             cboDateFilter.SelectedIndexChanged += CboDateFilter_SelectedIndexChanged;
             dtpFromDate.ValueChanged += DtpCustomDate_ValueChanged;
             dtpToDate.ValueChanged += DtpCustomDate_ValueChanged;
@@ -136,21 +161,60 @@ namespace QuanLyVanTai.UI.UserControls
             _clockTimer.Tick += (_, _) => lblFooterTime.Text = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
             _clockTimer.Start();
 
-            // "Tùy chọn ngày": tự nạp lại khi đổi ngày (debounce để gộp các lần đổi liên tiếp)
+            // "Tùy chọn ngày": tự nạp lại khi đổi ngày hợp lệ (debounce 400ms)
             _dateChangeDebounceTimer = new System.Windows.Forms.Timer { Interval = 400 };
             _dateChangeDebounceTimer.Tick += async (_, _) =>
             {
                 _dateChangeDebounceTimer.Stop();
                 if (dtpFromDate.Value.Date <= dtpToDate.Value.Date)
+                {
                     await LoadDashboardDataAsync();
+                }
+                else
+                {
+                    lblFooterStatus.Text = UiTranslator.Translate("⚠️ Ngày bắt đầu đang lớn hơn ngày kết thúc — vui lòng chọn lại.");
+                    lblFooterStatus.ForeColor = Color.FromArgb(239, 68, 68);
+                }
             };
 
-            // Dịch lại các nhãn số liệu + biểu đồ khi người dùng đổi ngôn ngữ
+            // Dịch lại các nhãn số liệu + biểu đồ + bố cục khi người dùng đổi ngôn ngữ
             CultureHelper.CultureChanged += HandleCultureChanged;
+
+            UpdateToggleModeButton();
+            AdjustResponsiveLayout();
 
             // Nạp dữ liệu lần đầu
             ApplySelectedDatePreset();
             _ = LoadDashboardDataAsync();
+        }
+
+        private void RefreshDateFilterOptions(int? initialIndex = null)
+        {
+            int selected = initialIndex ?? (cboDateFilter.SelectedIndex >= 0 ? cboDateFilter.SelectedIndex : 0);
+            _isUpdatingDateFilterList = true;
+            try
+            {
+                cboDateFilter.DisplayMember = nameof(DateFilterOption.Text);
+                cboDateFilter.ValueMember = nameof(DateFilterOption.Index);
+                cboDateFilter.DataSource = DatePresetKeys
+                    .Select((key, idx) => new DateFilterOption(idx, UiTranslator.Translate(key)))
+                    .ToList();
+                cboDateFilter.SelectedIndex = Math.Clamp(selected, 0, DatePresetKeys.Length - 1);
+            }
+            finally
+            {
+                _isUpdatingDateFilterList = false;
+            }
+        }
+
+        private void UpdateToggleModeButton()
+        {
+            btnToggleMode.Text = _isGdiMode
+                ? " Chế độ: GDI+ Canvas (Trực tiếp)"
+                : " Chế độ: LiveCharts2 (Hiện đại)";
+            btnToggleMode.IconChar = _isGdiMode ? IconChar.PaintBrush : IconChar.ChartLine;
+            btnToggleMode.IconColor = ThemeConfig.PrimaryColor;
+            UiTranslator.Apply(btnToggleMode);
         }
 
         private static void EnableDoubleBuffering(Control control)
@@ -160,8 +224,207 @@ namespace QuanLyVanTai.UI.UserControls
             prop?.SetValue(control, true, null);
         }
 
+        // =========================================================================
+        //  RESPONSIVE LAYOUT (KHÔNG ĐÈ CHỮ KHI THU NHỎ 1024x650 HOẶC ĐỔI VI/EN/JA)
+        // =========================================================================
+        private void AdjustResponsiveLayout()
+        {
+            if (IsDisposed || Disposing) return;
+
+            float s = DeviceDpi > 0 ? DeviceDpi / 96f : 1f;
+            int minComfortableHeight = (int)(620 * s);
+            if (tlpRoot != null && tlpRoot.MinimumSize.Height != minComfortableHeight)
+            {
+                tlpRoot.MinimumSize = new Size(0, minComfortableHeight);
+            }
+
+            AdjustResponsiveHeader();
+            AdjustResponsiveFilterButtons();
+            AdjustResponsiveStatCards();
+            AdjustResponsiveChartHeader(pnlTimeChartWrap, lblTimeChartTitle, lblTimeChartSub, btnExportTimeChart);
+            AdjustResponsiveChartHeader(pnlRouteChartWrap, lblRouteChartTitle, lblRouteChartSub, btnExportRouteChart);
+            AdjustResponsiveTableHeader();
+            UpdateRouteLegendLayout();
+        }
+
+        private void AdjustResponsiveHeader()
+        {
+            if (pnlHeader is null || pnlHeader.ClientSize.Width <= 40) return;
+            int maxW = Math.Max(120, pnlHeader.ClientSize.Width - lblDashboardTitle.Left - 20);
+
+            lblDashboardTitle.AutoSize = false;
+            lblDashboardTitle.AutoEllipsis = true;
+            lblDashboardTitle.Size = new Size(maxW, lblDashboardTitle.Height);
+
+            lblDashboardDate.AutoSize = false;
+            lblDashboardDate.AutoEllipsis = true;
+            lblDashboardDate.Size = new Size(maxW, lblDashboardDate.Height);
+        }
+
+        private void AdjustResponsiveFilterButtons()
+        {
+            float s = DeviceDpi > 0 ? DeviceDpi / 96f : 1f;
+
+            static void FitButtonWidth(IconButton btn, int minPx, int extraPx, float scale)
+            {
+                if (btn is null || string.IsNullOrEmpty(btn.Text)) return;
+                int textW = TextRenderer.MeasureText(btn.Text, btn.Font).Width;
+                int targetW = Math.Max((int)(minPx * scale), textW + (int)(extraPx * scale));
+                if (Math.Abs(btn.Width - targetW) > 2)
+                {
+                    btn.Width = targetW;
+                }
+            }
+
+            FitButtonWidth(btnApplyFilter, 84, 44, s);
+            FitButtonWidth(btnRefresh, 104, 46, s);
+            FitButtonWidth(btnPrintPreview, 146, 48, s);
+            FitButtonWidth(btnExportPdf, 82, 44, s);
+            FitButtonWidth(btnToggleMode, 220, 48, s);
+        }
+
+        private void AdjustResponsiveStatCards()
+        {
+            if (flpStatCards is null || flpStatCards.ClientSize.Width <= 100) return;
+
+            var cards = new[]
+            {
+                (Panel: pnlCardRevenue, Title: lblCardRevenueTitle, Stat: lblStatRevenue, Sub: lblCardRevenueSub),
+                (Panel: pnlCardTickets, Title: lblCardTicketsTitle, Stat: lblStatTickets, Sub: lblCardTicketsSub),
+                (Panel: pnlCardRoutes, Title: lblCardRoutesTitle, Stat: lblStatRoutes, Sub: lblCardRoutesSub),
+                (Panel: pnlCardVehicles, Title: lblCardVehiclesTitle, Stat: lblStatVehicles, Sub: lblCardVehiclesSub)
+            };
+
+            float s = flpStatCards.DeviceDpi > 0 ? flpStatCards.DeviceDpi / 96f : 1f;
+            int availW = flpStatCards.ClientSize.Width - flpStatCards.Padding.Horizontal;
+            int totalMargins = cards.Sum(c => c.Panel.Margin.Horizontal);
+            int rawCardW = (availW - totalMargins - 8) / cards.Length;
+            bool fitsFourAcross = rawCardW >= 145;
+            flpStatCards.AutoScroll = !fitsFourAcross;
+            int cardW = fitsFourAcross ? rawCardW : (int)(185 * s);
+            int cardH = Math.Max((int)(74 * s), flpStatCards.ClientSize.Height - flpStatCards.Padding.Vertical - 4);
+
+            flpStatCards.SuspendLayout();
+            try
+            {
+                foreach (var c in cards)
+                {
+                    c.Panel.Size = new Size(cardW, cardH);
+                    int innerLeft = c.Title.Left;
+                    int innerW = Math.Max(60, cardW - innerLeft - (int)(8 * s));
+
+                    c.Title.AutoSize = false;
+                    c.Title.AutoEllipsis = true;
+                    c.Title.Width = innerW;
+
+                    c.Sub.AutoSize = false;
+                    c.Sub.AutoEllipsis = true;
+                    c.Sub.Width = innerW;
+
+                    FitStatValueLabel(c.Stat, innerW);
+                }
+            }
+            finally
+            {
+                flpStatCards.ResumeLayout(true);
+            }
+        }
+
+        private static void FitStatValueLabel(Label statLabel, int maxWidth)
+        {
+            if (statLabel is null || maxWidth <= 20) return;
+
+            float[] candidateSizes = { 13.5F, 12F, 10.8F, 9.6F, 8.8F };
+            string fontFamily = statLabel.Font.FontFamily.Name;
+            float chosenSize = candidateSizes[^1];
+
+            foreach (float sz in candidateSizes)
+            {
+                using var testFont = new Font(fontFamily, sz, FontStyle.Bold);
+                int measuredW = TextRenderer.MeasureText(statLabel.Text ?? string.Empty, testFont).Width;
+                if (measuredW <= maxWidth)
+                {
+                    chosenSize = sz;
+                    break;
+                }
+            }
+
+            if (Math.Abs(statLabel.Font.Size - chosenSize) > 0.1F)
+            {
+                statLabel.Font = new Font(fontFamily, chosenSize, FontStyle.Bold);
+            }
+
+            statLabel.AutoSize = false;
+            statLabel.AutoEllipsis = true;
+            statLabel.Width = maxWidth;
+        }
+
+        private static void AdjustResponsiveChartHeader(Panel wrap, Label title, Label sub, IconButton exportBtn)
+        {
+            if (wrap is null || title is null || sub is null || exportBtn is null) return;
+            if (wrap.ClientSize.Width <= 80) return;
+
+            float s = wrap.DeviceDpi > 0 ? wrap.DeviceDpi / 96f : 1f;
+            int btnTextW = TextRenderer.MeasureText(exportBtn.Text ?? string.Empty, exportBtn.Font).Width;
+            int btnW = Math.Clamp(btnTextW + (int)(38 * s), (int)(108 * s), (int)(168 * s));
+            exportBtn.Width = btnW;
+            exportBtn.Left = Math.Max(wrap.Padding.Left + 60, wrap.ClientSize.Width - wrap.Padding.Right - btnW);
+
+            int maxLabelW = Math.Max(50, exportBtn.Left - title.Left - (int)(8 * s));
+
+            title.AutoSize = false;
+            title.AutoEllipsis = true;
+            title.Width = maxLabelW;
+
+            sub.AutoSize = false;
+            sub.AutoEllipsis = true;
+            sub.Width = maxLabelW;
+        }
+
+        private void AdjustResponsiveTableHeader()
+        {
+            if (pnlTableHeader is null || lblTableTitle is null || lblTableSub is null) return;
+            int totalW = pnlTableHeader.ClientSize.Width;
+            if (totalW <= 80) return;
+
+            int gap = 16;
+            int titleNaturalW = TextRenderer.MeasureText(lblTableTitle.Text ?? string.Empty, lblTableTitle.Font).Width + 6;
+            int subNaturalW = TextRenderer.MeasureText(lblTableSub.Text ?? string.Empty, lblTableSub.Font).Width + 6;
+
+            lblTableTitle.AutoSize = false;
+            lblTableTitle.AutoEllipsis = true;
+            lblTableTitle.TextAlign = ContentAlignment.MiddleLeft;
+
+            if (titleNaturalW + subNaturalW + gap <= totalW)
+            {
+                lblTableSub.Visible = true;
+                lblTableSub.AutoSize = false;
+                lblTableSub.AutoEllipsis = true;
+                lblTableSub.TextAlign = ContentAlignment.MiddleRight;
+                lblTableSub.Bounds = new Rectangle(totalW - subNaturalW, 6, subNaturalW, 22);
+                lblTableTitle.Bounds = new Rectangle(0, 4, totalW - subNaturalW - gap, 24);
+            }
+            else if (totalW >= 760)
+            {
+                int titleW = Math.Min(titleNaturalW, (int)(totalW * 0.58));
+                int subW = Math.Max(120, totalW - titleW - gap);
+                lblTableTitle.Bounds = new Rectangle(0, 4, titleW, 24);
+                lblTableSub.Visible = true;
+                lblTableSub.AutoSize = false;
+                lblTableSub.AutoEllipsis = true;
+                lblTableSub.TextAlign = ContentAlignment.MiddleRight;
+                lblTableSub.Bounds = new Rectangle(titleW + gap, 6, subW, 22);
+            }
+            else
+            {
+                lblTableSub.Visible = false;
+                lblTableTitle.Bounds = new Rectangle(0, 4, totalW - 4, 24);
+            }
+        }
+
         private void CboDateFilter_SelectedIndexChanged(object? sender, EventArgs e)
         {
+            if (_isUpdatingDateFilterList || cboDateFilter.SelectedIndex < 0) return;
             ApplySelectedDatePreset();
             // Đổi mốc lọc (7 ngày / 30 ngày / tháng này) thì nạp lại ngay; "Tùy chọn ngày" giữ nguyên ngày cũ nên không cần nạp
             if (cboDateFilter.SelectedIndex != 3)
@@ -171,7 +434,7 @@ namespace QuanLyVanTai.UI.UserControls
         private void DtpCustomDate_ValueChanged(object? sender, EventArgs e)
         {
             // Chỉ tự nạp ở "Tùy chọn ngày"; các preset khác gán ngày bằng code nên bỏ qua
-            if (cboDateFilter.SelectedIndex != 3) return;
+            if (_isUpdatingDateFilterList || cboDateFilter.SelectedIndex != 3) return;
             _dateChangeDebounceTimer?.Stop();
             _dateChangeDebounceTimer?.Start();
         }
@@ -209,6 +472,9 @@ namespace QuanLyVanTai.UI.UserControls
         private void BtnToggleMode_Click(object? sender, EventArgs e)
         {
             _isGdiMode = !_isGdiMode;
+            UpdateToggleModeButton();
+            AdjustResponsiveFilterButtons();
+
             if (_isGdiMode)
             {
                 cartesianChartTime.Visible = false;
@@ -216,10 +482,6 @@ namespace QuanLyVanTai.UI.UserControls
 
                 pieChartRoutes.Visible = false;
                 pnlRouteChartGdi.Visible = true;
-
-                btnToggleMode.Text = " Chế độ: GDI+ Canvas (Trực tiếp)";
-                btnToggleMode.IconChar = IconChar.PaintBrush;
-                btnToggleMode.IconColor = ThemeConfig.PrimaryColor;
 
                 pnlTimeChartGdi.Invalidate();
                 pnlRouteChartGdi.Invalidate();
@@ -231,10 +493,6 @@ namespace QuanLyVanTai.UI.UserControls
 
                 pnlRouteChartGdi.Visible = false;
                 pieChartRoutes.Visible = true;
-
-                btnToggleMode.Text = " Chế độ: LiveCharts2 (Hiện đại)";
-                btnToggleMode.IconChar = IconChar.ChartLine;
-                btnToggleMode.IconColor = ThemeConfig.PrimaryColor;
 
                 RenderLiveChartsTime(_dateRevenueData);
                 RenderLiveChartsRoutes(_routeRevenueData);
@@ -249,9 +507,11 @@ namespace QuanLyVanTai.UI.UserControls
             _dateChangeDebounceTimer?.Stop();
             if (dtpFromDate.Value.Date > dtpToDate.Value.Date)
             {
+                lblFooterStatus.Text = UiTranslator.Translate("⚠️ Ngày bắt đầu đang lớn hơn ngày kết thúc — vui lòng chọn lại.");
+                lblFooterStatus.ForeColor = Color.FromArgb(239, 68, 68);
                 MessageBox.Show(
-                    "Ngày bắt đầu không được lớn hơn ngày kết thúc. Vui lòng chọn lại khoảng thời gian hợp lệ.",
-                    "Khoảng thời gian không hợp lệ",
+                    UiTranslator.Translate("Ngày bắt đầu không được lớn hơn ngày kết thúc. Vui lòng chọn lại khoảng thời gian hợp lệ."),
+                    UiTranslator.Translate("Khoảng thời gian không hợp lệ"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 return;
@@ -271,6 +531,9 @@ namespace QuanLyVanTai.UI.UserControls
                 // Bỏ trạng thái drill-down khi tải lại dữ liệu tổng quan
                 _drillDate = null;
                 _drillRouteId = null;
+                _drillRouteCode = null;
+                _drillRouteName = null;
+                _drillCount = 0;
 
                 DateTime fromDate = dtpFromDate.Value.Date;
                 DateTime toDate = dtpToDate.Value.Date;
@@ -297,9 +560,11 @@ namespace QuanLyVanTai.UI.UserControls
                 _lastFromDate = fromDate;
                 _lastToDate = toDate;
                 _lastLoadError = null;
+                _hasSyncedOnce = true;
 
                 // 1. Cập nhật Stat Cards (dùng template đã dịch theo ngôn ngữ hiện hành)
                 RefreshLocalizedTexts();
+                AdjustResponsiveStatCards();
 
                 // 2. Cập nhật Biểu đồ (LiveCharts2 hoặc GDI+)
                 UpdateRouteLegendLayout();
@@ -356,8 +621,8 @@ namespace QuanLyVanTai.UI.UserControls
             if (selectedFrom > selectedTo)
             {
                 MessageBox.Show(
-                    "Ngày bắt đầu không được lớn hơn ngày kết thúc. Vui lòng chọn lại khoảng thời gian hợp lệ.",
-                    "Khoảng thời gian không hợp lệ",
+                    UiTranslator.Translate("Ngày bắt đầu không được lớn hơn ngày kết thúc. Vui lòng chọn lại khoảng thời gian hợp lệ."),
+                    UiTranslator.Translate("Khoảng thời gian không hợp lệ"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 return false;
@@ -378,7 +643,7 @@ namespace QuanLyVanTai.UI.UserControls
                 MessageBox.Show(
                     $"Không tải được dữ liệu cho khoảng {selectedFrom:dd/MM/yyyy} – {selectedTo:dd/MM/yyyy} nên chưa thể dựng báo cáo."
                     + (string.IsNullOrWhiteSpace(_lastLoadError) ? string.Empty : $"\n\nChi tiết: {_lastLoadError}"),
-                    "Không đồng bộ được dữ liệu báo cáo",
+                    UiTranslator.Translate("Thông báo"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 return false;
@@ -494,7 +759,7 @@ namespace QuanLyVanTai.UI.UserControls
             catch (Exception ex)
             {
                 LoggerService.Error(ex, "Lỗi mở xem trước báo cáo doanh thu.");
-                MessageBox.Show($"Lỗi xem trước báo cáo doanh thu: {ex.Message}", "Lỗi",
+                MessageBox.Show($"Lỗi xem trước báo cáo doanh thu: {ex.Message}", UiTranslator.Translate("Lỗi"),
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
@@ -561,9 +826,23 @@ namespace QuanLyVanTai.UI.UserControls
                     });
                 }
             }
+            catch (IOException ex)
+            {
+                LoggerService.Warning("Không thể ghi file PDF do đang được mở hoặc khóa: {Message}", ex.Message);
+                MessageBox.Show(
+                    UiTranslator.Translate("Không thể lưu file PDF vì file đang được mở trong ứng dụng khác (ví dụ Acrobat/trình duyệt) hoặc đang bị khóa.\nVui lòng đóng file và thử lại."),
+                    UiTranslator.Translate("Không thể ghi file"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                LoggerService.Warning("Không có quyền ghi file PDF: {Message}", ex.Message);
+                MessageBox.Show(
+                    UiTranslator.Translate("Không có quyền ghi vào thư mục đã chọn.\nVui lòng chọn thư mục khác và thử lại."),
+                    UiTranslator.Translate("Không có quyền ghi"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
             catch (Exception ex)
             {
-                MessageBox.Show($"Lỗi xuất báo cáo PDF: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Lỗi xuất báo cáo PDF: {ex.Message}", UiTranslator.Translate("Lỗi"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -584,6 +863,9 @@ namespace QuanLyVanTai.UI.UserControls
                 return;
             }
 
+            cartesianChartTime.AnimationsSpeed = data.Count > 60
+                ? TimeSpan.Zero
+                : TimeSpan.FromMilliseconds(350);
             cartesianChartTime.Series = CreateTimeSeries(data);
             cartesianChartTime.XAxes = CreateTimeXAxes(data);
             cartesianChartTime.YAxes = CreateTimeYAxes(data);
@@ -620,8 +902,13 @@ namespace QuanLyVanTai.UI.UserControls
             var ticketCounts = data.Select(d => (double)d.TicketCount).ToArray();
             double maxRevenue = revenues.Length > 0 ? revenues.Max() : 0;
 
+            bool showInlineLabels = data.Count <= 16;
+            double geometrySize = data.Count <= 16 ? 8 : (data.Count <= 45 ? 4.5 : 0);
+            float lineStrokeWidth = data.Count <= 60 ? 2.5f : 1.6f;
+            double maxBarWidth = data.Count <= 16 ? 46 : (data.Count <= 45 ? 20 : 10);
+
             // Cột khai báo trước để đường xu hướng số vé luôn vẽ đè lên trên (không bị cột che mất);
-            // nhãn doanh thu đặt giữa lòng cột nên không bị đường cắt ngang.
+            // khi khoảng lọc dài (>16 ngày), ẩn nhãn chữ trực tiếp trên cột/điểm để không chồng chữ, giữ nguyên Tooltip.
             return new ISeries[]
             {
                 new ColumnSeries<double>
@@ -629,17 +916,17 @@ namespace QuanLyVanTai.UI.UserControls
                     Name = UiTranslator.Translate("Doanh thu (VNĐ)"),
                     Values = revenues,
                     Fill = new SolidColorPaint(new SKColor(16, 185, 129)), // Emerald
-                    Stroke = new SolidColorPaint(new SKColor(5, 150, 105), 1.5f),
-                    MaxBarWidth = 46,
-                    Rx = 4,
-                    Ry = 4,
-                    DataLabelsPaint = new SolidColorPaint(new SKColor(30, 41, 59)),
-                    DataLabelsSize = 11,
-                    DataLabelsPosition = LiveChartsCore.Measure.DataLabelsPosition.Middle,
-                    DataLabelsFormatter = p => p.Model <= 0 || p.Model < maxRevenue * 0.06
+                    Stroke = data.Count <= 90 ? new SolidColorPaint(new SKColor(5, 150, 105), 1.2f) : null,
+                    MaxBarWidth = maxBarWidth,
+                    Rx = data.Count <= 45 ? 4 : 1,
+                    Ry = data.Count <= 45 ? 4 : 1,
+                    DataLabelsPaint = showInlineLabels ? new SolidColorPaint(SKColors.White) : null,
+                    DataLabelsSize = 10.5,
+                    DataLabelsPosition = LiveChartsCore.Measure.DataLabelsPosition.Start,
+                    DataLabelsFormatter = p => !showInlineLabels || p.Model <= 0 || p.Model < maxRevenue * 0.12
                         ? ""
-                        : (p.Model >= 1_000_000 ? $"{p.Model / 1_000_000:0.##} tr"
-                            : (p.Model >= 1_000 ? $"{p.Model / 1_000:0} k" : $"{p.Model:0}")),
+                        : (p.Model >= 1_000_000 ? $"{p.Model / 1_000_000:0.#}tr"
+                            : (p.Model >= 1_000 ? $"{p.Model / 1_000:0}k" : $"{p.Model:0}")),
                     YToolTipLabelFormatter = p => string.Format(UiTranslator.Translate("{0:N0} VNĐ"), p.Model),
                     ScalesYAt = 0
                 },
@@ -647,15 +934,16 @@ namespace QuanLyVanTai.UI.UserControls
                 {
                     Name = UiTranslator.Translate("Số lượng vé"),
                     Values = ticketCounts,
-                    Stroke = new SolidColorPaint(new SKColor(234, 88, 12), 2.5f), // Orange
-                    GeometryStroke = new SolidColorPaint(new SKColor(234, 88, 12), 2f),
-                    GeometryFill = new SolidColorPaint(SKColors.White),
-                    GeometrySize = 8,
+                    Stroke = new SolidColorPaint(new SKColor(234, 88, 12), lineStrokeWidth), // Orange
+                    GeometryStroke = geometrySize > 0 ? new SolidColorPaint(new SKColor(234, 88, 12), 2f) : null,
+                    GeometryFill = geometrySize > 0 ? new SolidColorPaint(SKColors.White) : null,
+                    GeometrySize = geometrySize,
                     Fill = null,
-                    DataLabelsPaint = new SolidColorPaint(new SKColor(154, 52, 18)),
+                    LineSmoothness = data.Count > 60 ? 0 : 0.35,
+                    DataLabelsPaint = showInlineLabels ? new SolidColorPaint(new SKColor(154, 52, 18)) : null,
                     DataLabelsSize = 10,
                     DataLabelsPosition = LiveChartsCore.Measure.DataLabelsPosition.Top,
-                    DataLabelsFormatter = p => p.Model > 0
+                    DataLabelsFormatter = p => showInlineLabels && p.Model > 0
                         ? string.Format(UiTranslator.Translate("{0} vé"), p.Model)
                         : "",
                     YToolTipLabelFormatter = p => string.Format(UiTranslator.Translate("{0} vé"), p.Model),
@@ -666,12 +954,21 @@ namespace QuanLyVanTai.UI.UserControls
 
         private static Axis[] CreateTimeXAxes(List<RevenueByDateDto> data)
         {
-            var labels = data.Select(d => d.DateLabel).ToArray();
+            int step = data.Count > 14 ? Math.Max(1, (int)Math.Ceiling(data.Count / 12.0)) : 1;
+
             return new Axis[]
             {
                 new Axis
                 {
-                    Labels = labels,
+                    Labeler = value =>
+                    {
+                        int idx = (int)Math.Round(value);
+                        if (idx < 0 || idx >= data.Count || Math.Abs(value - idx) > 0.01)
+                            return string.Empty;
+                        return idx % step == 0 ? data[idx].DateLabel : string.Empty;
+                    },
+                    MinStep = step,
+                    ForceStepToMin = true,
                     LabelsRotation = 15,
                     TextSize = 11,
                     LabelsPaint = new SolidColorPaint(new SKColor(100, 116, 139))
@@ -741,7 +1038,7 @@ namespace QuanLyVanTai.UI.UserControls
 
             pieChartRoutes.Series = CreateRouteSeries(data);
             pieChartRoutes.InitialRotation = 45;
-            // Chú thích tuyến do pnlRouteLegend vẽ (bên phải bánh xe) để legend của LiveCharts không chiếm chỗ làm bánh xe bị teo nhỏ khi có nhiều tuyến.
+            // Chú thích tuyến do pnlRouteLegend vẽ (bên phải bánh xe) để legend của LiveCharts không chiếm chỗ.
             pieChartRoutes.LegendPosition = LiveChartsCore.Measure.LegendPosition.Hidden;
             pieChartRoutes.TooltipTextPaint = new SolidColorPaint(new SKColor(30, 41, 59)) { SKTypeface = RouteChartTypeface() };
             pieChartRoutes.TooltipPosition = LiveChartsCore.Measure.TooltipPosition.Top;
@@ -789,6 +1086,25 @@ namespace QuanLyVanTai.UI.UserControls
         {
             ApplyChartTypeface();
 
+            // Khi lọc khoảng không có dữ liệu (fallback 5 tuyến Active có Revenue = 0),
+            // vẽ vòng tròn nền xám trung tính thể hiện 0% doanh thu thay vì để khung trống trắng.
+            if (data.All(r => r.Revenue <= 0))
+            {
+                return new ISeries[]
+                {
+                    new PieSeries<double>
+                    {
+                        Name = UiTranslator.Translate("0 VNĐ"),
+                        Values = new double[] { 1d },
+                        Fill = new SolidColorPaint(new SKColor(226, 232, 240)),
+                        Stroke = new SolidColorPaint(SKColors.White, 2),
+                        InnerRadius = 52,
+                        IsHoverable = false,
+                        DataLabelsPaint = null
+                    }
+                };
+            }
+
             var seriesList = new List<ISeries>();
             for (int i = 0; i < data.Count; i++)
             {
@@ -800,11 +1116,11 @@ namespace QuanLyVanTai.UI.UserControls
                     Values = new double[] { (double)item.Revenue },
                     Fill = new SolidColorPaint(new SKColor(color.R, color.G, color.B)),
                     Stroke = new SolidColorPaint(SKColors.White, 2),
-                    // Nhãn % đặt trong lòng miếng: bỏ vòng nhãn ngoài nên LiveCharts không trừ ~70px đường kính, biểu đồ to gần hết khung.
+                    // Nhãn % đặt trong lòng miếng để bánh xe chiếm trọn diện tích khung
                     DataLabelsPaint = new SolidColorPaint(RouteSliceLabelColor(color)),
-                    DataLabelsSize = 12,
+                    DataLabelsSize = 11.5,
                     DataLabelsPosition = LiveChartsCore.Measure.PolarLabelsPosition.Middle,
-                    DataLabelsFormatter = p => item.Percentage >= 5 ? $"{item.Percentage:0.#}%" : "",
+                    DataLabelsFormatter = p => item.Percentage >= 8 ? $"{item.Percentage:0.#}%" : "",
                     ToolTipLabelFormatter = point => string.Format(
                         UiTranslator.Translate("{0} ({1}): {2:N0} VNĐ ({3}%)"),
                         item.RouteCode, item.RouteName, point.Model, item.Percentage)
@@ -815,22 +1131,37 @@ namespace QuanLyVanTai.UI.UserControls
         }
 
         // =========================================================================
-        //  DRILL-DOWN: CLICK BIỂU ĐỒ → LỌC BẢNG GIAO DỊCH CHI TIẾT
+        //  DRILL-DOWN: CLICK BIỂU ĐỒ / CHÚ THÍCH → LỌC BẢNG GIAO DỊCH HỢP LỆ
         // =========================================================================
-        private async Task DrillDownAsync(DateTime? date, int? routeId, string description)
+        private Task DrillDownByDateAsync(DateTime date)
+            => ExecuteDrillDownAsync(date, null, null, null);
+
+        private Task DrillDownByRouteAsync(RevenueByRouteDto route)
+            => ExecuteDrillDownAsync(null, route.RouteId, route.RouteCode, route.RouteName);
+
+        private async Task ExecuteDrillDownAsync(
+            DateTime? date,
+            int? routeId,
+            string? routeCode,
+            string? routeName)
         {
             try
             {
                 _drillDate = date;
                 _drillRouteId = routeId;
+                _drillRouteCode = routeCode;
+                _drillRouteName = routeName;
 
-                var rows = await _dashboardService.GetTransactionsByFilterAsync(date, routeId);
+                var rows = await _dashboardService.GetTransactionsByFilterAsync(
+                    date: date,
+                    routeId: routeId,
+                    limit: 500,
+                    fromDate: _lastFromDate,
+                    toDate: _lastToDate);
+
+                _drillCount = rows.Count;
                 dgvRecentTransactions.DataSource = rows;
-
-                lblFooterStatus.Text = string.Format(
-                    UiTranslator.Translate("🔎 Đang xem chi tiết {0}: {1} giao dịch (bấm Làm mới để bỏ lọc)"),
-                    description, rows.Count);
-                lblFooterStatus.ForeColor = Color.FromArgb(234, 88, 12);
+                UpdateDrillDownFooterStatus();
             }
             catch (Exception ex)
             {
@@ -839,6 +1170,33 @@ namespace QuanLyVanTai.UI.UserControls
                     UiTranslator.Translate("⚠️ Lỗi tải chi tiết: {0}"), ex.Message);
                 lblFooterStatus.ForeColor = Color.FromArgb(239, 68, 68);
             }
+        }
+
+        private void UpdateDrillDownFooterStatus()
+        {
+            string description;
+            if (_drillDate.HasValue)
+            {
+                description = string.Format(
+                    UiTranslator.Translate("ngày {0}"),
+                    _drillDate.Value.ToString("dd/MM/yyyy"));
+            }
+            else if (_drillRouteId.HasValue)
+            {
+                description = string.Format(
+                    UiTranslator.Translate("tuyến {0} ({1})"),
+                    _drillRouteCode ?? string.Empty,
+                    _drillRouteName ?? string.Empty);
+            }
+            else
+            {
+                return;
+            }
+
+            lblFooterStatus.Text = string.Format(
+                UiTranslator.Translate("🔎 Đang xem chi tiết {0}: {1} giao dịch (bấm Làm mới để bỏ lọc)"),
+                description, _drillCount);
+            lblFooterStatus.ForeColor = Color.FromArgb(234, 88, 12);
         }
 
         private void PnlTimeChartGdi_MouseClick(object? sender, MouseEventArgs e)
@@ -854,13 +1212,15 @@ namespace QuanLyVanTai.UI.UserControls
             float step = cw / (float)Math.Max(1, _dateRevenueData.Count);
             int idx = Math.Clamp((int)((e.X - PL) / step), 0, _dateRevenueData.Count - 1);
             var d = _dateRevenueData[idx];
-            _ = DrillDownAsync(d.Date, null,
-                string.Format(UiTranslator.Translate("ngày {0}"), d.Date.ToString("dd/MM/yyyy")));
+            _ = DrillDownByDateAsync(d.Date);
         }
 
         private void PnlRouteChartGdi_MouseClick(object? sender, MouseEventArgs e)
         {
             if (sender is not Panel canvas || _routeRevenueData.Count == 0) return;
+
+            decimal total = _routeRevenueData.Sum(r => r.Revenue);
+            if (total <= 0) return;
 
             var pieRect = GetRoutePieRect(canvas);
             if (pieRect.Width <= 30) return;
@@ -877,19 +1237,49 @@ namespace QuanLyVanTai.UI.UserControls
             double angle = Math.Atan2(dy, dx) * 180.0 / Math.PI;
             if (angle < 0) angle += 360.0;
 
-            decimal total = _routeRevenueData.Sum(r => r.Revenue);
             double cursor = 0;
             for (int i = 0; i < _routeRevenueData.Count; i++)
             {
                 var r = _routeRevenueData[i];
-                double sweep = total > 0 ? (double)(r.Revenue / total) * 360.0 : 360.0 / _routeRevenueData.Count;
+                double sweep = (double)(r.Revenue / total) * 360.0;
                 if (angle >= cursor && angle <= cursor + sweep)
                 {
-                    _ = DrillDownAsync(null, r.RouteId,
-                        string.Format(UiTranslator.Translate("tuyến {0} ({1})"), r.RouteCode, r.RouteName));
+                    _ = DrillDownByRouteAsync(r);
                     return;
                 }
                 cursor += sweep;
+            }
+        }
+
+        private void PnlRouteLegend_MouseClick(object? sender, MouseEventArgs e)
+        {
+            if (sender is not Panel canvas || _routeRevenueData == null || _routeRevenueData.Count == 0)
+                return;
+
+            float s = canvas.DeviceDpi / 96f;
+            int padX = (int)(RouteLegendPadX * s);
+            int padY = (int)(RouteLegendPadY * s);
+            int colW = Math.Max(1, (int)(RouteLegendColumnWidth * s));
+            int cols = Math.Max(1, canvas.Width / colW);
+
+            using var codeFont = new Font(ChartFontFamily, RouteLegendFontSize, FontStyle.Bold);
+            float rowH = codeFont.GetHeight(canvas.DeviceDpi) + 4 * s;
+            if (rowH <= 1) return;
+
+            int rows = Math.Max(1, (int)((canvas.Height - 2 * padY) / rowH));
+            int slots = cols * rows;
+            int count = _routeRevenueData.Count;
+            int shown = count <= slots ? count : Math.Max(1, slots - 1);
+
+            if (e.X < padX || e.Y < padY) return;
+            int col = (e.X - padX) / colW;
+            int row = (int)((e.Y - padY) / rowH);
+            if (col < 0 || col >= cols || row < 0 || row >= rows) return;
+
+            int idx = col * rows + row;
+            if (idx >= 0 && idx < shown)
+            {
+                _ = DrillDownByRouteAsync(_routeRevenueData[idx]);
             }
         }
 
@@ -923,7 +1313,7 @@ namespace QuanLyVanTai.UI.UserControls
                 {
                     if (_dateRevenueData.Count == 0)
                     {
-                        MessageBox.Show("Chưa có dữ liệu để xuất biểu đồ.", "Thông báo",
+                        MessageBox.Show("Chưa có dữ liệu để xuất biểu đồ.", UiTranslator.Translate("Thông báo"),
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
                         return;
                     }
@@ -944,7 +1334,7 @@ namespace QuanLyVanTai.UI.UserControls
                 {
                     if (_routeRevenueData.Count == 0)
                     {
-                        MessageBox.Show("Chưa có dữ liệu để xuất biểu đồ.", "Thông báo",
+                        MessageBox.Show("Chưa có dữ liệu để xuất biểu đồ.", UiTranslator.Translate("Thông báo"),
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
                         return;
                     }
@@ -968,7 +1358,7 @@ namespace QuanLyVanTai.UI.UserControls
             catch (Exception ex)
             {
                 LoggerService.Error(ex, "Lỗi xuất ảnh biểu đồ PNG.");
-                MessageBox.Show($"Lỗi xuất ảnh biểu đồ: {ex.Message}", "Lỗi",
+                MessageBox.Show($"Lỗi xuất ảnh biểu đồ: {ex.Message}", UiTranslator.Translate("Lỗi"),
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -1001,7 +1391,9 @@ namespace QuanLyVanTai.UI.UserControls
 
             int count = _dateRevenueData.Count;
             float step = cw / (float)Math.Max(1, count);
-            float barWidth = Math.Min(34f * s, step * 0.6f);
+            float barWidth = Math.Max(1.5f, Math.Min(34f * s, step * 0.65f));
+            bool showInlineLabels = count <= 16;
+            bool showNodes = count <= 45;
 
             using var axisFont = new Font(ChartFontFamily, 7.8F);
             using var valFont = new Font(ChartFontFamily, 7.2F, FontStyle.Bold);
@@ -1015,7 +1407,6 @@ namespace QuanLyVanTai.UI.UserControls
             double maxTickets = dataMaxTickets <= 0 ? 1 : NiceCeil(dataMaxTickets * 1.1);
 
             // 1. Grid ngang & nhãn Y (trái: doanh thu, phải: số vé)
-
             using (var gridPen = new Pen(Color.FromArgb(241, 245, 249), 1))
             {
                 for (int i = 0; i <= 4; i++)
@@ -1041,7 +1432,7 @@ namespace QuanLyVanTai.UI.UserControls
                 var d = _dateRevenueData[i];
                 float cx = PL + step * i + step / 2f;
                 float barHeight = (float)(d.Revenue / maxRev) * ch;
-                if (barHeight <= 0) continue;
+                if (barHeight <= 0.5f) continue;
 
                 var rect = new RectangleF(cx - barWidth / 2f, PT + ch - barHeight, barWidth, barHeight);
                 using var br = new LinearGradientBrush(rect, Color.FromArgb(16, 185, 129), Color.FromArgb(5, 150, 105), LinearGradientMode.Vertical);
@@ -1049,7 +1440,7 @@ namespace QuanLyVanTai.UI.UserControls
             }
 
             // 3. Đường Xu Hướng Số Lượng Vé (vẽ sau cột để cột không che mất đường)
-            var points = new List<PointF>();
+            var points = new List<PointF>(count);
             for (int i = 0; i < count; i++)
             {
                 var d = _dateRevenueData[i];
@@ -1060,10 +1451,13 @@ namespace QuanLyVanTai.UI.UserControls
 
             if (points.Count > 1)
             {
-                using var linePen = new Pen(Color.FromArgb(234, 88, 12), 2.5f);
+                using var linePen = new Pen(Color.FromArgb(234, 88, 12), count <= 60 ? 2.5f : 1.5f);
                 g.DrawLines(linePen, points.ToArray());
+            }
 
-                float r = 3.5f * s;
+            if (showNodes && points.Count > 0)
+            {
+                float r = (count <= 16 ? 3.5f : 2.5f) * s;
                 using var nodeFill = new SolidBrush(Color.White);
                 using var nodeBorder = new Pen(Color.FromArgb(234, 88, 12), 2f);
                 foreach (var pt in points)
@@ -1073,35 +1467,32 @@ namespace QuanLyVanTai.UI.UserControls
                 }
             }
 
-            // 4. Nhãn giá trị cột + nhãn X (Ngày) - vẽ sau cùng để luôn nằm trên cùng
+            // 4. Nhãn giá trị cột + nhãn X (Ngày)
             float maxXLabelW = 0;
             foreach (var item in _dateRevenueData)
                 maxXLabelW = Math.Max(maxXLabelW, g.MeasureString(item.DateLabel, axisFont).Width);
-            int labelEvery = Math.Max(1, (int)Math.Ceiling((maxXLabelW + 6 * s) / step));
+            int labelEvery = Math.Max(1, (int)Math.Ceiling((maxXLabelW + 6 * s) / Math.Max(0.1f, step)));
 
             for (int i = 0; i < count; i++)
             {
                 var d = _dateRevenueData[i];
                 float cx = PL + step * i + step / 2f;
                 float barHeight = (float)(d.Revenue / maxRev) * ch;
-                float bx = cx - barWidth / 2f;
                 float by = PT + ch - barHeight;
 
-                if (barHeight > 0 && d.Revenue >= dataMaxRev * 0.06m)
+                if (showInlineLabels && barHeight > 0 && d.Revenue >= dataMaxRev * 0.06m)
                 {
                     string topLabel = d.Revenue >= 1_000_000m ? $"{d.Revenue / 1_000_000m:0.##}tr"
                         : (d.Revenue >= 1_000m ? $"{d.Revenue / 1_000m:0}k" : $"{d.Revenue:0}");
                     var sz = g.MeasureString(topLabel, valFont);
                     if (barHeight >= sz.Height + 4 * s)
                     {
-                        // Cột đủ cao: nhãn nằm giữa lòng cột, tránh xa đường xu hướng
                         float tx = cx - sz.Width / 2f;
                         float ty = by + (barHeight - sz.Height) / 2f + 1 * s;
                         g.DrawString(topLabel, valFont, valBrush, tx, ty);
                     }
                     else
                     {
-                        // Cột quá thấp: đặt nhãn ngay trên đầu cột (không để vượt khung vẽ)
                         float tx = Math.Max(2 * s, Math.Min(cx - sz.Width / 2f, W - PR - sz.Width));
                         float ty = Math.Max(2 * s, by - sz.Height - 1 * s);
                         g.DrawString(topLabel, valFont, valBrush, tx, ty);
@@ -1115,16 +1506,18 @@ namespace QuanLyVanTai.UI.UserControls
                 }
             }
 
-            // Nhãn số vé ngay trên từng điểm xanh để phân biệt rõ với cột doanh thu
-            for (int i = 0; i < points.Count; i++)
+            if (showInlineLabels)
             {
-                int tickets = _dateRevenueData[i].TicketCount;
-                if (tickets <= 0) continue;
-                string tLabel = string.Format(UiTranslator.Translate("{0} vé"), tickets);
-                var tsz = g.MeasureString(tLabel, valFont);
-                float tx = Math.Max(2 * s, Math.Min(points[i].X - tsz.Width / 2f, W - PR - tsz.Width));
-                float ty = Math.Max(2 * s, points[i].Y - tsz.Height - 5 * s);
-                g.DrawString(tLabel, valFont, ticketLabelBrush, tx, ty);
+                for (int i = 0; i < points.Count; i++)
+                {
+                    int tickets = _dateRevenueData[i].TicketCount;
+                    if (tickets <= 0) continue;
+                    string tLabel = string.Format(UiTranslator.Translate("{0} vé"), tickets);
+                    var tsz = g.MeasureString(tLabel, valFont);
+                    float tx = Math.Max(2 * s, Math.Min(points[i].X - tsz.Width / 2f, W - PR - tsz.Width));
+                    float ty = Math.Max(2 * s, points[i].Y - tsz.Height - 5 * s);
+                    g.DrawString(tLabel, valFont, ticketLabelBrush, tx, ty);
+                }
             }
         }
 
@@ -1245,7 +1638,7 @@ namespace QuanLyVanTai.UI.UserControls
                 }
 
                 float contentX = x + dot + dotGap;
-                float contentW = Math.Max(10, colW - (contentX - x) - rightPad);
+                float contentW = Math.Max(10, Math.Min(colW, canvas.Width - x) - (contentX - x) - rightPad);
 
                 string pct = $"{r.Percentage:0.#}%";
                 float pctW = g.MeasureString(pct, codeFont, 10000, noWrap).Width;
@@ -1299,24 +1692,34 @@ namespace QuanLyVanTai.UI.UserControls
             int pieY = pieRect.Y;
 
             decimal total = _routeRevenueData.Sum(r => r.Revenue);
-            float startAngle = 0;
 
-            for (int i = 0; i < _routeRevenueData.Count; i++)
+            if (total <= 0)
             {
-                var r = _routeRevenueData[i];
-                float sweepAngle = total > 0 ? (float)(r.Revenue / total) * 360f : 360f / _routeRevenueData.Count;
-                var col = RouteChartPalette[i % RouteChartPalette.Length];
-
-                using (var br = new SolidBrush(col))
+                // Không có doanh thu trong kỳ: vẽ vòng tròn xám trung tính thể hiện 0% (không chia lát giả)
+                using var emptyBrush = new SolidBrush(Color.FromArgb(226, 232, 240));
+                g.FillEllipse(emptyBrush, pieRect);
+            }
+            else
+            {
+                float startAngle = 0;
+                for (int i = 0; i < _routeRevenueData.Count; i++)
                 {
-                    g.FillPie(br, pieRect, startAngle, sweepAngle);
-                }
-                using (var pen = new Pen(Color.White, 2 * s))
-                {
-                    g.DrawPie(pen, pieRect, startAngle, sweepAngle);
-                }
+                    var r = _routeRevenueData[i];
+                    if (r.Revenue <= 0) continue;
+                    float sweepAngle = (float)(r.Revenue / total) * 360f;
+                    var col = RouteChartPalette[i % RouteChartPalette.Length];
 
-                startAngle += sweepAngle;
+                    using (var br = new SolidBrush(col))
+                    {
+                        g.FillPie(br, pieRect, startAngle, sweepAngle);
+                    }
+                    using (var pen = new Pen(Color.White, 2 * s))
+                    {
+                        g.DrawPie(pen, pieRect, startAngle, sweepAngle);
+                    }
+
+                    startAngle += sweepAngle;
+                }
             }
 
             // Khoét lỗ tâm tạo hiệu ứng Donut Chart
@@ -1363,6 +1766,21 @@ namespace QuanLyVanTai.UI.UserControls
             lblFooterRecords.Text = string.Format(
                 UiTranslator.Translate("Tổng ghi nhận: {0:N0} vé bán thành công | Giá vé TB: {1:N0} VNĐ"),
                 _summary.TotalTickets, _summary.AverageTicketPrice);
+
+            if (_drillDate.HasValue || _drillRouteId.HasValue)
+            {
+                UpdateDrillDownFooterStatus();
+            }
+            else if (!string.IsNullOrEmpty(_lastLoadError))
+            {
+                lblFooterStatus.Text = string.Format(UiTranslator.Translate("⚠️ Lỗi nạp số liệu: {0}"), _lastLoadError);
+                lblFooterStatus.ForeColor = Color.FromArgb(239, 68, 68);
+            }
+            else if (_hasSyncedOnce)
+            {
+                lblFooterStatus.Text = UiTranslator.Translate("● Đã đồng bộ dữ liệu giao dịch vé thực tế từ CSDL");
+                lblFooterStatus.ForeColor = Color.FromArgb(16, 185, 129);
+            }
         }
 
         private void DgvRecentTransactions_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
@@ -1375,6 +1793,7 @@ namespace QuanLyVanTai.UI.UserControls
                 "Paid" => UiTranslator.Translate("Đã thanh toán"),
                 "Pending" => UiTranslator.Translate("Chờ thanh toán"),
                 "Refunded" => UiTranslator.Translate("Đã hoàn tiền"),
+                "Failed" => UiTranslator.Translate("Thất bại"),
                 _ => status
             };
             if (localized != status)
@@ -1393,7 +1812,13 @@ namespace QuanLyVanTai.UI.UserControls
                 return;
             }
 
+            // Cho phép UiTranslator dịch các nhãn tĩnh trước khi đo đạc lại chiều rộng responsive
+            UiTranslator.Apply(this);
+            RefreshDateFilterOptions();
+            UpdateToggleModeButton();
             RefreshLocalizedTexts();
+            AdjustResponsiveLayout();
+
             dgvRecentTransactions.Invalidate();
             pnlRouteLegend.Invalidate();
             if (!_isGdiMode)

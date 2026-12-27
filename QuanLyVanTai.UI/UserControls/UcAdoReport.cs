@@ -16,6 +16,12 @@ namespace QuanLyVanTai.UI.UserControls
     public partial class UcAdoReport : UserControl
     {
         private readonly IReportAdoService _reportService;
+        private List<MonthlyRevenueDto>? _lastMonthly;
+        private List<RouteRevenueAdoDto>? _lastRoutes;
+        private decimal _lastTotal;
+        private DateTime _lastFrom;
+        private DateTime _lastTo;
+        private DateTime _lastUpdatedAt;
 
         // ─────────────────────────────────────────────────────────────────────
         //  Constructor — resolve service từ DI container (Repository → Service)
@@ -36,11 +42,27 @@ namespace QuanLyVanTai.UI.UserControls
 
             _reportService = AppServices.GetRequiredService<IReportAdoService>();
 
+            CultureHelper.CultureChanged += OnCultureChanged;
+            Disposed += (_, _) => CultureHelper.CultureChanged -= OnCultureChanged;
+
             // Preset: 12 tháng gần nhất
             dtpFrom.Value = DateTime.Today.AddMonths(-11).AddDays(1 - DateTime.Today.Day); // đầu tháng -11
             dtpTo.Value   = DateTime.Today;
 
             _ = LoadReportAsync();
+        }
+
+        private void OnCultureChanged()
+        {
+            if (IsDisposed || Disposing) return;
+            if (InvokeRequired)
+            {
+                BeginInvoke(new Action(OnCultureChanged));
+                return;
+            }
+
+            if (_lastMonthly != null && _lastRoutes != null)
+                BindReportData();
         }
 
         private void SetupUi()
@@ -107,50 +129,14 @@ namespace QuanLyVanTai.UI.UserControls
 
                 await Task.WhenAll(monthlyTask, routeTask, totalTask);
 
-                var monthly = await monthlyTask;
-                var routes  = await routeTask;
-                decimal total = await totalTask;
+                _lastMonthly = await monthlyTask;
+                _lastRoutes  = await routeTask;
+                _lastTotal   = await totalTask;
+                _lastFrom    = from;
+                _lastTo      = to;
+                _lastUpdatedAt = DateTime.Now;
 
-                // ── Binding vào DataGridView ──────────────────────────────────────
-
-                // Bảng 1: doanh thu theo tháng
-                dgvMonthly.DataSource = monthly.Select(m => new
-                {
-                    MonthLabel = LocalizeMonthLabel(m.MonthLabel),
-                    DoanhThu  = m.Revenue.ToString("N0") + " ₫",
-                    SoVe      = m.TicketCount,
-                    TrungBinh = m.TicketCount > 0
-                                ? (m.Revenue / m.TicketCount).ToString("N0") + " ₫"
-                                : "—"
-                }).ToList();
-
-                // Bảng 2: doanh thu theo tuyến
-                dgvRoutes.DataSource = routes.Select(r => new
-                {
-                    r.RouteCode,
-                    r.RouteName,
-                    DoanhThu = r.Revenue.ToString("N0") + " ₫",
-                    SoVe     = r.TicketCount
-                }).ToList();
-
-                // Tiêu đề cột: DataSource là anonymous type nên phải dịch thủ công
-                dgvMonthly.Columns["MonthLabel"]!.HeaderText = UiTranslator.Translate("Tháng");
-                dgvMonthly.Columns["DoanhThu"]!.HeaderText = UiTranslator.Translate("Doanh thu");
-                dgvMonthly.Columns["SoVe"]!.HeaderText = UiTranslator.Translate("Số vé");
-                dgvMonthly.Columns["TrungBinh"]!.HeaderText = UiTranslator.Translate("Trung bình");
-                dgvRoutes.Columns["RouteCode"]!.HeaderText = UiTranslator.Translate("Mã tuyến");
-                dgvRoutes.Columns["RouteName"]!.HeaderText = UiTranslator.Translate("Tên tuyến");
-                dgvRoutes.Columns["DoanhThu"]!.HeaderText = UiTranslator.Translate("Doanh thu");
-                dgvRoutes.Columns["SoVe"]!.HeaderText = UiTranslator.Translate("Số vé");
-
-                // Tổng
-                lblTotal.Text = string.Format(
-                    UiTranslator.Translate("Tổng doanh thu (ADO.NET): {0:N0} ₫"), total);
-
-                // Ghi chú kỹ thuật
-                lblNote.Text = string.Format(
-                    UiTranslator.Translate("✅  Truy vấn bằng SqlCommand + SqlDataReader (doanh thu tháng) và SqlDataAdapter + DataTable (theo tuyến). Khoảng: {0} → {1}. Cập nhật lúc {2}."),
-                    from.ToString("dd/MM/yyyy"), to.ToString("dd/MM/yyyy"), DateTime.Now.ToString("HH:mm:ss"));
+                BindReportData();
             }
             catch (Exception ex)
             {
@@ -163,6 +149,60 @@ namespace QuanLyVanTai.UI.UserControls
             {
                 SetLoadingState(false);
             }
+        }
+
+        private void BindReportData()
+        {
+            if (_lastMonthly == null || _lastRoutes == null)
+                return;
+
+            // Bảng 1: doanh thu theo tháng
+            dgvMonthly.DataSource = _lastMonthly.Select(m => new
+            {
+                MonthLabel = LocalizeMonthLabel(m.MonthLabel),
+                DoanhThu  = m.Revenue.ToString("N0") + " ₫",
+                SoVe      = m.TicketCount,
+                TrungBinh = m.TicketCount > 0
+                            ? (m.Revenue / m.TicketCount).ToString("N0") + " ₫"
+                            : "—"
+            }).ToList();
+
+            // Bảng 2: doanh thu theo tuyến
+            dgvRoutes.DataSource = _lastRoutes.Select(r => new
+            {
+                r.RouteCode,
+                r.RouteName,
+                DoanhThu = r.Revenue.ToString("N0") + " ₫",
+                SoVe     = r.TicketCount
+            }).ToList();
+
+            // Tiêu đề cột: DataSource là anonymous type nên phải dịch thủ công
+            dgvMonthly.Columns["MonthLabel"]!.HeaderText = UiTranslator.Translate("Tháng");
+            dgvMonthly.Columns["DoanhThu"]!.HeaderText = UiTranslator.Translate("Doanh thu");
+            dgvMonthly.Columns["SoVe"]!.HeaderText = UiTranslator.Translate("Số vé");
+            dgvMonthly.Columns["TrungBinh"]!.HeaderText = UiTranslator.Translate("Trung bình");
+            dgvMonthly.Columns["MonthLabel"]!.FillWeight = 128;
+            dgvMonthly.Columns["DoanhThu"]!.FillWeight = 115;
+            dgvMonthly.Columns["SoVe"]!.FillWeight = 62;
+            dgvMonthly.Columns["TrungBinh"]!.FillWeight = 105;
+
+            dgvRoutes.Columns["RouteCode"]!.HeaderText = UiTranslator.Translate("Mã tuyến");
+            dgvRoutes.Columns["RouteName"]!.HeaderText = UiTranslator.Translate("Tên tuyến");
+            dgvRoutes.Columns["DoanhThu"]!.HeaderText = UiTranslator.Translate("Doanh thu");
+            dgvRoutes.Columns["SoVe"]!.HeaderText = UiTranslator.Translate("Số vé");
+            dgvRoutes.Columns["RouteCode"]!.FillWeight = 82;
+            dgvRoutes.Columns["RouteName"]!.FillWeight = 158;
+            dgvRoutes.Columns["DoanhThu"]!.FillWeight = 100;
+            dgvRoutes.Columns["SoVe"]!.FillWeight = 60;
+
+            // Tổng
+            lblTotal.Text = string.Format(
+                UiTranslator.Translate("Tổng doanh thu (ADO.NET): {0:N0} ₫"), _lastTotal);
+
+            // Ghi chú kỹ thuật
+            lblNote.Text = string.Format(
+                UiTranslator.Translate("✅  Truy vấn bằng SqlCommand + SqlDataReader (doanh thu tháng) và SqlDataAdapter + DataTable (theo tuyến). Khoảng: {0} → {1}. Cập nhật lúc {2}."),
+                _lastFrom.ToString("dd/MM/yyyy"), _lastTo.ToString("dd/MM/yyyy"), _lastUpdatedAt.ToString("HH:mm:ss"));
         }
 
         private static string LocalizeMonthLabel(string label)

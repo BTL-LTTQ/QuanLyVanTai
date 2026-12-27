@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Printing;
 using System.Drawing.Text;
@@ -91,21 +91,26 @@ namespace QuanLyVanTai.BLL.Services
                 current.Y += TableHeaderHeight;
 
                 decimal dailyTotal = report.DailyRevenue.Sum(d => d.Revenue);
+                // Với kỳ báo cáo cực dài (> 400 ngày, ví dụ lọc nhiều năm), chỉ liệt kê các ngày có phát sinh
+                // giao dịch để tránh sinh hàng trăm trang 0 đ gây tốn bộ nhớ.
+                List<RevenueByDateDto> dailyRowsToRender = report.DailyRevenue.Count > 400
+                    ? report.DailyRevenue.Where(d => d.Revenue > 0 || d.TicketCount > 0).ToList()
+                    : report.DailyRevenue;
 
-                if (report.DailyRevenue.Count == 0)
+                if (dailyRowsToRender.Count == 0)
                 {
                     DrawEmptyRow(current.Graphics, current.Y, "Không phát sinh doanh thu trong khoảng thời gian đã chọn.");
                     current.Y += RowHeight;
                 }
                 else
                 {
-                    for (int i = 0; i < report.DailyRevenue.Count; i++)
+                    for (int i = 0; i < dailyRowsToRender.Count; i++)
                     {
                         if (current.Y + RowHeight > ContentBottom)
                         {
                             current = ContinueSection(report, pages, "1. DOANH THU THEO NGÀY (tiếp theo)", DailyTitles, DailyColumns, logo);
                         }
-                        DrawDailyRow(current.Graphics, current.Y, report.DailyRevenue[i], dailyTotal, i);
+                        DrawDailyRow(current.Graphics, current.Y, dailyRowsToRender[i], dailyTotal, i);
                         current.Y += RowHeight;
                     }
 
